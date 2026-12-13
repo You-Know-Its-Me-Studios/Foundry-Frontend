@@ -22,6 +22,7 @@ export function workspaceContext(path: string): string | undefined {
     return "/workspace/projects";
   if (
     [
+      "/workspace/channel",
       "/workspace/learning",
       "/workspace/creator",
       "/workspace/library"

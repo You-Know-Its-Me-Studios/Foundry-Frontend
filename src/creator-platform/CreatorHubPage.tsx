@@ -1,373 +1,326 @@
 import { useEffect, useState } from "react";
+import { useApp } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
 import { CreatorShell } from "./CreatorShell";
 import {
-  getCreatorPlatformOverview,
-  listBuildTogetherRooms,
-  listCreatorSprints,
-  listCreatorStreams,
-  listEpisodicSeries,
-  listShowdowns,
-  type BuildTogetherRoom,
-  type CreatorPlatformOverview,
-  type CreatorShowdown,
-  type CreatorSprintSummary,
-  type CreatorStreamSummary,
-  type EpisodicSeriesSummary,
-} from "./api";
+  VIDEO_CATEGORY_OPTIONS,
+  formatDuration,
+  getWatchFeed,
+  type WatchFeedResponse,
+} from "../video/api";
+import "../video/video.css";
 
-type PillarKey = keyof CreatorPlatformOverview["counts"];
-
-const PILLARS: {
-  key: PillarKey;
-  code: string;
-  label: string;
-  title: string;
-  description: string;
-  to: string;
-  action: string;
-  unit: string;
-  isLiveFormat?: boolean;
-}[] = [
-  {
-    key: "streams",
-    code: "01",
-    label: "Code with Me",
-    title: "Code with Me",
-    description:
-      "Live build sessions on any engine. Viewers upvote feature pitches and follow shipped checkpoints.",
-    to: "/live",
-    action: "Open Code with Me",
-    unit: "streams",
-    isLiveFormat: true,
-  },
-  {
-    key: "showdowns",
-    code: "02",
-    label: "Showdowns",
-    title: "Live Build Showdowns",
-    description:
-      "Timed multi-view build races on one theme. Switch camera feeds, vote on twists, and cast sealed final votes.",
-    to: "/showdowns",
-    action: "Open showdowns",
-    unit: "showdowns",
-    isLiveFormat: true,
-  },
-  {
-    key: "buildTogether",
-    code: "03",
-    label: "Build Together",
-    title: "Build Together",
-    description:
-      "Shared browser game built one prompt at a time. Claim a turn, play the new revision, and inspect past builds.",
-    to: "/build-together",
-    action: "Open Build Together",
-    unit: "rooms",
-    isLiveFormat: true,
-  },
-  {
-    key: "series",
-    code: "04",
-    label: "Weekly episodes",
-    title: "Episodic Games",
-    description:
-      "Weekly playable episodes with carried saves, drop countdowns, cliffhanger polls, and progress-gated Spoiler Shield.",
-    to: "/series",
-    action: "Open series",
-    unit: "series",
-  },
-  {
-    key: "sprints",
-    code: "05",
-    label: "Micro-Sprints",
-    title: "Micro-Sprints",
-    description:
-      "7 to 14 day sprints with daily build logs, backer votes, milestone tracking, and finished builds delivered on ship day.",
-    to: "/sprints",
-    action: "Open sprints",
-    unit: "sprints",
-  },
-];
-
-interface HubFeed {
-  streams: CreatorStreamSummary[];
-  showdowns: CreatorShowdown[];
-  buildTogether: BuildTogetherRoom[];
-  series: EpisodicSeriesSummary[];
-  sprints: CreatorSprintSummary[];
-}
-
-const EMPTY_FEED: HubFeed = {
-  streams: [],
+const EMPTY_WATCH: WatchFeedResponse = {
+  liveNow: [],
+  videos: [],
   showdowns: [],
   buildTogether: [],
-  series: [],
   sprints: [],
+  series: [],
+  counts: {
+    liveNow: 0,
+    videos: 0,
+    showdowns: 0,
+    buildTogether: 0,
+    sprints: 0,
+    series: 0,
+  },
 };
 
-function safeFetch<T>(fn: (() => Promise<T>) | undefined): Promise<T | null> {
-  if (typeof fn !== "function") return Promise.resolve(null);
-  return fn().catch(() => null);
-}
-
 export function CreatorHubPage() {
-  const [overview, setOverview] = useState<CreatorPlatformOverview | null>(null);
-  const [feed, setFeed] = useState<HubFeed>(EMPTY_FEED);
+  const { data } = useApp();
+  const [feed, setFeed] = useState<WatchFeedResponse>(EMPTY_WATCH);
+  const [category, setCategory] = useState<string>("all");
+  const [query, setQuery] = useState("");
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
-    getCreatorPlatformOverview()
-      .then((res) => {
-        if (active) setOverview(res);
-      })
-      .catch((err: unknown) => {
-        if (active) setError(err instanceof Error ? err.message : "Could not load overview.");
-      });
-
-    Promise.all([
-      safeFetch(listCreatorStreams),
-      safeFetch(listShowdowns),
-      safeFetch(listBuildTogetherRooms),
-      safeFetch(listEpisodicSeries),
-      safeFetch(listCreatorSprints),
-    ]).then(([streamsRes, showdownsRes, btRes, seriesRes, sprintsRes]) => {
-      if (!active) return;
-      setFeed({
-        streams: streamsRes?.items ?? [],
-        showdowns: showdownsRes?.items ?? [],
-        buildTogether: btRes?.items ?? [],
-        series: seriesRes?.items ?? [],
-        sprints: sprintsRes?.items ?? [],
-      });
-    });
-
+    const timer = window.setTimeout(() => {
+      setLoading(true);
+      getWatchFeed({ category, q: query })
+        .then((res) => {
+          if (!active) return;
+          setFeed(res);
+          setError(null);
+        })
+        .catch((err: unknown) => {
+          if (!active) return;
+          setError(err instanceof Error ? err.message : "Could not load Watch feed.");
+        })
+        .finally(() => {
+          if (active) setLoading(false);
+        });
+    }, query ? 220 : 0);
     return () => {
       active = false;
+      window.clearTimeout(timer);
     };
-  }, []);
+  }, [category, query]);
 
-  const liveStreams = feed.streams.filter((s) => s.status === "live");
-  const activeShowdowns = feed.showdowns.filter((sd) => sd.status === "live" || sd.status === "voting");
-  const openRooms = feed.buildTogether.filter((r) => r.status === "open" || r.status === "building");
-  const liveCountByPillar: Partial<Record<PillarKey, number>> = {
-    streams: liveStreams.length,
-    showdowns: activeShowdowns.length,
-    buildTogether: openRooms.length,
-  };
-
-  const activeNowItems: { key: string; format: string; title: string; meta: string; to: string; live: boolean }[] = [
-    ...activeShowdowns.slice(0, 2).map((sd) => ({
-      key: `sd-${sd.id}`,
-      format: "Showdown",
-      title: `No. ${sd.number} · ${sd.theme}`,
-      meta: `${sd.builders.length} creators · ${sd.status === "voting" ? "Final vote open" : `${sd.durationMinutes}m`}`,
-      to: `/showdowns/${encodeURIComponent(sd.slug)}`,
-      live: sd.status === "live",
-    })),
-    ...liveStreams.slice(0, 2).map((s) => ({
-      key: `st-${s.id}`,
-      format: "Stream",
-      title: s.projectTitle || s.title,
-      meta: `@${s.host.handle} · ${s.engine} · ${s.queuedPitchCount} pitches`,
-      to: `/live/${encodeURIComponent(s.slug)}`,
-      live: true,
-    })),
-    ...openRooms.slice(0, 2).map((r) => ({
-      key: `bt-${r.id}`,
-      format: "Build Together",
-      title: r.title,
-      meta: `Build ${String(r.currentBuildNumber).padStart(4, "0")} · ${r.activeTurn ? `Turn @${r.activeTurn.handle}` : "Turn open"}`,
-      to: `/build-together/${encodeURIComponent(r.slug)}`,
-      live: true,
-    })),
-  ];
-
-  function renderPreviews(key: PillarKey) {
-    if (key === "streams" && feed.streams.length > 0) {
-      return feed.streams.slice(0, 2).map((s) => (
-        <Link key={s.id} to={`/live/${encodeURIComponent(s.slug)}`} className="cp-hub-preview-row" style={{ textDecoration: "none" }}>
-          <span className="cp-hub-preview-title">
-            {s.status === "live" && <span className="cp-live-dot" style={{ marginRight: 6 }} aria-hidden="true" />}
-            {s.projectTitle}
-          </span>
-          <span className="cp-mono cp-subtle">{s.engine}</span>
-        </Link>
-      ));
-    }
-    if (key === "showdowns" && feed.showdowns.length > 0) {
-      return feed.showdowns.slice(0, 2).map((sd) => (
-        <Link key={sd.id} to={`/showdowns/${encodeURIComponent(sd.slug)}`} className="cp-hub-preview-row" style={{ textDecoration: "none" }}>
-          <span className="cp-hub-preview-title">
-            {sd.status === "live" && <span className="cp-live-dot" style={{ marginRight: 6 }} aria-hidden="true" />}
-            #{sd.number} {sd.theme}
-          </span>
-          <span className="cp-mono cp-subtle">{sd.builders.length} creators</span>
-        </Link>
-      ));
-    }
-    if (key === "buildTogether" && feed.buildTogether.length > 0) {
-      return feed.buildTogether.slice(0, 2).map((room) => (
-        <Link key={room.id} to={`/build-together/${encodeURIComponent(room.slug)}`} className="cp-hub-preview-row" style={{ textDecoration: "none" }}>
-          <span className="cp-hub-preview-title">{room.title}</span>
-          <span className="cp-mono cp-subtle">B{String(room.currentBuildNumber).padStart(4, "0")}</span>
-        </Link>
-      ));
-    }
-    if (key === "series" && feed.series.length > 0) {
-      return feed.series.slice(0, 2).map((s) => (
-        <Link key={s.id} to={`/series/${encodeURIComponent(s.slug)}`} className="cp-hub-preview-row" style={{ textDecoration: "none" }}>
-          <span className="cp-hub-preview-title">{s.title}</span>
-          <span className="cp-mono cp-subtle">
-            {s.airedEpisodeCount}/{s.totalEpisodeCount} ep
-          </span>
-        </Link>
-      ));
-    }
-    if (key === "sprints" && feed.sprints.length > 0) {
-      return feed.sprints.slice(0, 2).map((s) => (
-        <Link key={s.id} to={`/sprints/${encodeURIComponent(s.slug)}`} className="cp-hub-preview-row" style={{ textDecoration: "none" }}>
-          <span className="cp-hub-preview-title">{s.title}</span>
-          <span className="cp-mono cp-subtle">{s.backerCount} backers</span>
-        </Link>
-      ));
-    }
-    return null;
-  }
+  const hasLiveNow = feed.liveNow.length > 0 || feed.showdowns.length > 0;
+  const hasActivity =
+    feed.buildTogether.length > 0 || feed.sprints.length > 0 || feed.series.length > 0;
+  const isCompletelyEmpty = !loading && !hasLiveNow && feed.videos.length === 0 && !hasActivity;
 
   return (
     <CreatorShell surface="hub" register="theater">
       <div className="cp-container">
         <div className="cp-header-row">
           <div>
-            <div className="cp-row" style={{ marginBottom: 4 }}>
-              <span className="cp-kicker">LIVE &amp; PLAY</span>
-              {activeNowItems.length > 0 && (
-                <span className="cp-pill cp-pill-live">
-                  <span className="cp-live-dot" aria-hidden="true" />
-                  {activeNowItems.length} LIVE
-                </span>
-              )}
-            </div>
-            <h1 className="cp-display cp-display-xl">Live &amp; Play</h1>
+            <h1 className="cp-display cp-display-xl">Watch</h1>
           </div>
           <div className="cp-row">
-            <Link to="/live" className="cp-btn cp-btn-primary cp-btn-sm">
-              Start a stream
-            </Link>
-            <Link to="/showdowns" className="cp-btn cp-btn-sm">
-              Host a showdown
-            </Link>
+            {data.session.profileId ? (
+              <>
+                <Link to="/workspace/channel" className="cp-btn cp-btn-primary cp-btn-sm">
+                  Upload / Go Live
+                </Link>
+              </>
+            ) : (
+              <Link to="/sign-in" className="cp-btn cp-btn-primary cp-btn-sm">
+                Sign in to stream or upload
+              </Link>
+            )}
           </div>
+        </div>
+
+        <div className="fv-filter-row">
+          <div className="fv-filter-chips" role="group" aria-label="Filter videos by category">
+            <button
+              type="button"
+              className={`fv-chip ${category === "all" ? "is-active" : ""}`}
+              onClick={() => setCategory("all")}
+            >
+              All
+            </button>
+            {VIDEO_CATEGORY_OPTIONS.map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                className={`fv-chip ${category === opt.value ? "is-active" : ""}`}
+                onClick={() => setCategory(opt.value)}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+          <input
+            type="search"
+            className="fv-search-input"
+            aria-label="Search videos"
+            placeholder="Search videos..."
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
         </div>
 
         {error && <div className="cp-error">{error}</div>}
 
-        {/* KPI Strip */}
-        <div className="cp-stat-strip" role="region" aria-label="Live & Play format counts">
-          {PILLARS.map((pillar) => {
-            const count = overview?.counts[pillar.key] ?? 0;
-            const liveForPillar = liveCountByPillar[pillar.key] ?? 0;
-            return (
-              <Link key={pillar.key} to={pillar.to} className="cp-stat-cell">
-                <span className="cp-stat-label">
-                  {liveForPillar > 0 && <span className="cp-live-dot" aria-hidden="true" />}
-                  {pillar.label}
-                </span>
-                <span className="cp-stat-value">{count}</span>
-              </Link>
-            );
-          })}
-        </div>
-
-        {/* Active Live Sessions Strip (strictly when real live items exist; honest 1-line empty bar otherwise) */}
-        {activeNowItems.length > 0 ? (
-          <section className="cp-card" style={{ marginBottom: 14 }}>
-            <div className="cp-card-head">
-              <div className="cp-row">
-                <span className="cp-pill cp-pill-live">
-                  <span className="cp-live-dot" aria-hidden="true" />
-                  LIVE NOW
-                </span>
-                <h2 className="cp-display cp-display-md">On Air</h2>
+        {hasLiveNow && (
+          <section className="fv-stack" style={{ marginBottom: 24 }}>
+            <div className="fv-row-between">
+              <div className="fv-row">
+                <span className="fv-pill fv-pill-live">LIVE NOW</span>
+                <h2 className="fv-h2">Broadcasting Right Now</h2>
               </div>
-              <span className="cp-mono cp-subtle" style={{ fontSize: 12 }}>
-                {activeNowItems.length} active
-              </span>
+              <Link to="/live" className="fv-back-link">
+                All Code with Me &rarr;
+              </Link>
             </div>
-            <div className="cp-grid-compact">
-              {activeNowItems.map((item) => (
-                <Link key={item.key} to={item.to} className="cp-hub-live-item">
-                  <div style={{ minWidth: 0 }}>
-                    <div className="cp-row" style={{ gap: 6, marginBottom: 2 }}>
-                      {item.live && <span className="cp-live-dot" aria-hidden="true" />}
-                      <span className="cp-kicker">{item.format}</span>
-                    </div>
-                    <div className="cp-hub-preview-title">{item.title}</div>
-                    <div className="cp-mono cp-subtle" style={{ fontSize: 11.5 }}>
-                      {item.meta}
+
+            <div className="fv-grid">
+              {feed.liveNow.map((item) => (
+                <Link
+                  key={item.channelId}
+                  to={
+                    item.streamSlug
+                      ? `/live/${encodeURIComponent(item.streamSlug)}`
+                      : `/channel/${encodeURIComponent(item.handle)}`
+                  }
+                  className="fv-card"
+                >
+                  <div className="fv-thumb">
+                    {item.thumbnailUrl ? (
+                      <img src={item.thumbnailUrl} alt={item.title} className="fv-thumb-img" loading="lazy" />
+                    ) : (
+                      <span className="fv-thumb-empty">LIVE</span>
+                    )}
+                    <span className="fv-thumb-live">LIVE</span>
+                  </div>
+                  <div className="fv-card-body">
+                    <h3 className="fv-card-title">{item.projectTitle || item.title}</h3>
+                    <div className="fv-card-meta">
+                      <span>{item.channelTitle}</span>
+                      <span>·</span>
+                      <span className="fv-mono">@{item.handle}</span>
+                      {item.engine && (
+                        <>
+                          <span>·</span>
+                          <span>{item.engine}</span>
+                        </>
+                      )}
                     </div>
                   </div>
-                  <span className="cp-link-accent" style={{ flexShrink: 0 }}>
-                    Open &rarr;
-                  </span>
+                </Link>
+              ))}
+
+              {feed.showdowns.map((sd) => (
+                <Link
+                  key={sd.id}
+                  to={`/showdowns/${encodeURIComponent(sd.slug)}`}
+                  className="fv-card"
+                >
+                  <div className="fv-thumb">
+                    <span className="fv-thumb-empty">SHOWDOWN #{sd.number}</span>
+                    {sd.status === "live" && <span className="fv-thumb-live">LIVE</span>}
+                  </div>
+                  <div className="fv-card-body">
+                    <h3 className="fv-card-title">{sd.theme}</h3>
+                    <div className="fv-card-meta">
+                      <span>{sd.builders.length} builders</span>
+                      <span>·</span>
+                      <span>{sd.status === "voting" ? "Final vote open" : `${sd.durationMinutes}m`}</span>
+                    </div>
+                  </div>
                 </Link>
               ))}
             </div>
           </section>
-        ) : (
-          <div className="cp-empty-row" style={{ marginBottom: 14 }}>
-            <span className="cp-muted" style={{ fontSize: 13 }}>
-              No live streams or showdowns on air right now.
-            </span>
-            <Link to="/live" className="cp-btn cp-btn-sm">
-              Start a build stream
-            </Link>
-          </div>
         )}
 
-        {/* 6-Format Directory Grid */}
-        <div className="cp-grid-cards">
-          {PILLARS.map((pillar) => {
-            const count = overview?.counts[pillar.key] ?? 0;
-            const liveForPillar = liveCountByPillar[pillar.key] ?? 0;
-            const previews = renderPreviews(pillar.key);
-            return (
-              <section key={pillar.key} className="cp-card cp-pillar-card">
-                <div className="cp-stack-sm">
-                  <div className="cp-row-between">
-                    <span className="cp-kicker">{pillar.code} · {pillar.label}</span>
-                    <div className="cp-row" style={{ gap: 6 }}>
-                      <span className="cp-pill cp-pill-dev">In Development</span>
-                      {liveForPillar > 0 ? (
-                        <span className="cp-pill cp-pill-live">
-                          <span className="cp-live-dot" aria-hidden="true" />
-                          {liveForPillar} live
-                        </span>
+        {feed.videos.length > 0 && (
+          <section className="fv-stack" style={{ marginBottom: 24 }}>
+            <div className="fv-row-between">
+              <h2 className="fv-h2">Latest Videos &amp; Replays</h2>
+              <span className="fv-mono fv-muted" style={{ fontSize: 12 }}>
+                {feed.videos.length} video{feed.videos.length === 1 ? "" : "s"}
+              </span>
+            </div>
+
+            <div className="fv-grid">
+              {feed.videos.map((v) => (
+                <div key={v.id} className="fv-card">
+                  <Link to={`/watch/${encodeURIComponent(v.id)}`} style={{ textDecoration: "none", color: "inherit" }}>
+                    <div className="fv-thumb">
+                      {v.thumbnailUrl ? (
+                        <img src={v.thumbnailUrl} alt={v.title} className="fv-thumb-img" loading="lazy" />
                       ) : (
-                        <span className="cp-pill">
-                          {count} {pillar.unit}
-                        </span>
+                        <span className="fv-thumb-empty">VIDEO</span>
                       )}
+                      {v.durationSeconds ? (
+                        <span className="fv-thumb-duration">{formatDuration(v.durationSeconds)}</span>
+                      ) : null}
+                    </div>
+                  </Link>
+                  <div className="fv-card-body">
+                    <Link to={`/watch/${encodeURIComponent(v.id)}`} style={{ textDecoration: "none", color: "inherit" }}>
+                      <h3 className="fv-card-title">{v.title}</h3>
+                    </Link>
+                    <div className="fv-card-meta">
+                      <Link
+                        to={`/channel/${encodeURIComponent(v.creator.handle)}`}
+                        className="fv-card-channel"
+                      >
+                        {v.creator.channelTitle || v.creator.name}
+                      </Link>
+                      <span>·</span>
+                      <span className="fv-mono">{v.viewCount.toLocaleString("en-US")} views</span>
+                      <span>·</span>
+                      <span>{v.category}</span>
                     </div>
                   </div>
-                  <Link to={pillar.to} style={{ textDecoration: "none", color: "inherit" }}>
-                    <h2 className="cp-display cp-display-md">{pillar.title}</h2>
-                  </Link>
-                  <p className="cp-muted" style={{ margin: 0, fontSize: 13, lineHeight: 1.45 }}>
-                    {pillar.description}
-                  </p>
-                  {previews && <div className="cp-hub-preview-list">{previews}</div>}
                 </div>
-                <div className="cp-row-between" style={{ paddingTop: 10, borderTop: "1px solid var(--cp-border)" }}>
-                  <Link to={pillar.to} className="cp-link-accent">
-                    {pillar.action} &rarr;
-                  </Link>
-                </div>
-              </section>
-            );
-          })}
-        </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {hasActivity && (
+          <section className="fv-stack" style={{ marginBottom: 24 }}>
+            <h2 className="fv-h2">Happening Across Live &amp; Play</h2>
+            <div className="fv-grid">
+              {feed.buildTogether.map((room) => (
+                <Link
+                  key={room.id}
+                  to={`/build-together/${encodeURIComponent(room.slug)}`}
+                  className="fv-link-card"
+                >
+                  <div className="fv-row-between">
+                    <span className="fv-kicker">Build Together</span>
+                    <span className="fv-mono fv-muted" style={{ fontSize: 11.5 }}>
+                      Build #{room.currentBuildNumber}
+                    </span>
+                  </div>
+                  <strong>{room.title}</strong>
+                  <span className="fv-muted" style={{ fontSize: 12.5 }}>{room.description}</span>
+                </Link>
+              ))}
+
+              {feed.sprints.map((sp) => (
+                <Link
+                  key={sp.id}
+                  to={`/sprints/${encodeURIComponent(sp.slug)}`}
+                  className="fv-link-card"
+                >
+                  <div className="fv-row-between">
+                    <span className="fv-kicker">Micro-Sprint</span>
+                    <span className="fv-mono fv-muted" style={{ fontSize: 11.5 }}>
+                      {sp.durationDays}d · {sp.backerCount} backers
+                    </span>
+                  </div>
+                  <strong>{sp.title}</strong>
+                  <span className="fv-muted" style={{ fontSize: 12.5 }}>{sp.tagline}</span>
+                </Link>
+              ))}
+
+              {feed.series.map((sr) => (
+                <Link
+                  key={sr.id}
+                  to={`/series/${encodeURIComponent(sr.slug)}`}
+                  className="fv-link-card"
+                >
+                  <div className="fv-row-between">
+                    <span className="fv-kicker">Weekly Episodes</span>
+                    <span className="fv-mono fv-muted" style={{ fontSize: 11.5 }}>
+                      {sr.genre}
+                    </span>
+                  </div>
+                  <strong>{sr.title}</strong>
+                  <span className="fv-muted" style={{ fontSize: 12.5 }}>{sr.tagline}</span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {isCompletelyEmpty && (
+          <div className="fv-empty-box">
+            <h2 className="fv-h2">
+              {query.trim() || category !== "all" ? "No matching videos" : "Nothing live or uploaded yet"}
+            </h2>
+            <p className="fv-muted" style={{ margin: 0, fontSize: 13.5 }}>
+              {query.trim() || category !== "all"
+                ? "Try clearing your search or switching category."
+                : "Upload a devlog or connect OBS from your Workspace Channel to start the feed."}
+            </p>
+            <div className="fv-row">
+              {data.session.profileId ? (
+                <Link to="/workspace/channel" className="fv-btn fv-btn-primary fv-btn-sm">
+                  Open Your Channel
+                </Link>
+              ) : (
+                <Link to="/sign-in" className="fv-btn fv-btn-primary fv-btn-sm">
+                  Sign in
+                </Link>
+              )}
+              <Link to="/live" className="fv-btn fv-btn-sm">
+                Code with Me
+              </Link>
+            </div>
+          </div>
+        )}
       </div>
     </CreatorShell>
   );

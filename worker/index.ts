@@ -38,7 +38,7 @@ function buildContentSecurityPolicy(allowDevDelivery: boolean) {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' https: data: blob:",
     "font-src 'self'",
-    "connect-src 'self' https://cloudflareinsights.com https://www.clarity.ms https://*.clarity.ms https://api.joinfoundry.xyz wss://api.joinfoundry.xyz https://*.r2.cloudflarestorage.com https://api.stripe.com https://js.stripe.com",
+    "connect-src 'self' https://cloudflareinsights.com https://www.clarity.ms https://*.clarity.ms https://api.joinfoundry.xyz wss://api.joinfoundry.xyz https://*.r2.cloudflarestorage.com https://*.mux.com https://storage.googleapis.com https://api.stripe.com https://js.stripe.com",
     "media-src 'self' https: blob:",
     // games.joinfoundry.xyz serves Glint games; foundry-delivery-dev plays Workbench builds on dev preview only.
     `frame-src 'self' https://verify.didit.me https://api.joinfoundry.xyz https://downloads.joinfoundry.xyz https://games.joinfoundry.xyz${allowDevDelivery ? ` ${DEV_DELIVERY_FRAME_ORIGIN}` : ""} https://challenges.cloudflare.com https://js.stripe.com https://hooks.stripe.com`,

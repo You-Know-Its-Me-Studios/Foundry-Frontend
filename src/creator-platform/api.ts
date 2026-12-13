@@ -14,6 +14,7 @@ export interface CreatorPlatformOverview {
     showdowns: number;
     series: number;
     sprints: number;
+    videos?: number;
   };
 }
 
@@ -25,13 +26,18 @@ export interface CreatorStream {
   id: string;
   slug: string;
   hostId: string;
+  channelId?: string | null;
   title: string;
   projectTitle: string;
   description: string;
   engine: string;
   aiTool: string;
   artTool: string;
-  streamEmbedUrl: string | null;
+  livePlaybackId?: string | null;
+  livePlaybackUrl?: string | null;
+  replayVideoId?: string | null;
+  replayPlaybackUrl?: string | null;
+  replayThumbnailUrl?: string | null;
   dayDurationHours: number;
   status: "scheduled" | "live" | "ended";
   activePitchId: string | null;
@@ -94,6 +100,10 @@ export interface CreatorStreamMessage {
 export interface CreatorStreamDetail {
   stream: CreatorStream;
   host: CreatorActor;
+  channel?: {
+    hasLiveInput: boolean;
+    liveStatus: "offline" | "live" | "reconnecting" | "errored";
+  };
   isHost: boolean;
   activePitch: CreatorStreamPitch | null;
   pitches: CreatorStreamPitch[];
@@ -176,8 +186,9 @@ export interface ShowdownBuilder {
   gamePitch: string;
   engine: string;
   aiStack: string[];
-  streamEmbedUrl: string | null;
   accentColor: string;
+  livePlaybackUrl?: string | null;
+  liveStatus?: "offline" | "live" | "reconnecting" | "errored";
 }
 
 export interface ShowdownTwist {
@@ -204,7 +215,6 @@ export interface CreatorShowdown {
   startedAt: string | null;
   endsAt: string | null;
   votingEndsAt: string | null;
-  commentaryEmbedUrl: string | null;
   builders: ShowdownBuilder[];
   twists: ShowdownTwist[];
   winnerSlot: number | null;

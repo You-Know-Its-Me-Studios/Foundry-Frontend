@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useApp } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
 import { CreatorShell, formatCountdownParts, useClockTick } from "./CreatorShell";
+import { FoundryVideoPlayer } from "../video/FoundryVideoPlayer";
 import {
   AI_STACK_OPTIONS,
   ENGINE_OPTIONS,
@@ -601,11 +602,13 @@ export function ShowdownArenaDetailPage() {
                     >
                       <span className="cp-station-accent-bar" aria-hidden="true" />
                       <div className="cp-station-video">
-                        {focusedBuilder.streamEmbedUrl ? (
-                          <iframe
-                            src={focusedBuilder.streamEmbedUrl}
+                        {focusedBuilder.livePlaybackUrl ? (
+                          <FoundryVideoPlayer
+                            src={focusedBuilder.livePlaybackUrl}
                             title={`Station 0${focusedBuilder.slot} ${focusedBuilder.name}`}
-                            allow="autoplay; fullscreen"
+                            isLive={focusedBuilder.liveStatus === "live"}
+                            muted={audioSlot !== focusedBuilder.slot}
+                            autoPlay
                           />
                         ) : (
                           <>
@@ -690,11 +693,14 @@ export function ShowdownArenaDetailPage() {
                       >
                         <span className="cp-station-accent-bar" aria-hidden="true" />
                         <div className="cp-station-video">
-                          {b.streamEmbedUrl ? (
-                            <iframe
-                              src={b.streamEmbedUrl}
+                          {b.livePlaybackUrl ? (
+                            <FoundryVideoPlayer
+                              src={b.livePlaybackUrl}
                               title={`Station 0${b.slot} ${b.name}`}
-                              allow="autoplay; fullscreen"
+                              isLive={b.liveStatus === "live"}
+                              muted={audioSlot !== b.slot}
+                              autoPlay
+                              controls={false}
                             />
                           ) : (
                             <>

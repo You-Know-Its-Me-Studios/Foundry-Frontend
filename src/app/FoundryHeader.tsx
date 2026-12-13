@@ -81,7 +81,7 @@ function currentDestination(pathname: string, signedIn: boolean): string | undef
   }
 
   if (path === "/") return "/";
-  if (/^\/(?:creator|live|showdowns|build-together|series|sprints|kits)(?:\/|$)/.test(path)) {
+  if (/^\/(?:creator|watch|channel|live|showdowns|build-together|series|sprints|kits)(?:\/|$)/.test(path)) {
     return "/live";
   }
   const section = publicDestination(path);
@@ -172,6 +172,9 @@ export function breadcrumbsForPath(
     if (path === "/workspace/testing" || path === "/testing/me") {
       return [{ label: "Your studio", href: "/workspace" }, { label: "Tests" }];
     }
+    if (path === "/workspace/channel" || path.startsWith("/workspace/channel/")) {
+      return [{ label: "Your studio", href: "/workspace" }, { label: "Channel" }];
+    }
     if (/^\/workspace\/(?:store|storefront|courses|marketplace)(?:\/|$)/.test(path)) {
       return [{ label: "Your studio", href: "/workspace" }, { label: "Store" }];
     }
@@ -203,7 +206,7 @@ export function breadcrumbsForPath(
   if (/^\/(?:marketplace|products|stores)(?:\/|$)/.test(path)) {
     return [{ label: "Foundry", href: "/" }, { label: "Marketplace" }];
   }
-  if (/^\/(?:creator|live|showdowns|build-together|series|sprints|kits)(?:\/|$)/.test(path)) {
+  if (/^\/(?:creator|watch|channel|live|showdowns|build-together|series|sprints|kits)(?:\/|$)/.test(path)) {
     return [{ label: "Foundry", href: "/" }, { label: "Live & Play" }];
   }
   if (/^\/people(?:\/|$)/.test(path)) {

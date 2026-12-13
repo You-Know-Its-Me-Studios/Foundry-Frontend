@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useApp } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
 import { CreatorShell, formatMoneyCents, useClockTick } from "./CreatorShell";
+import { FoundryVideoPlayer } from "../video/FoundryVideoPlayer";
 import {
   AI_STACK_OPTIONS,
   ART_TOOL_OPTIONS,
@@ -56,7 +57,6 @@ export function CreatorStreamDirectoryPage() {
     aiToolOther: "",
     artTool: "",
     artToolOther: "",
-    streamEmbedUrl: "",
     dayDurationHours: "",
   });
 
@@ -92,7 +92,6 @@ export function CreatorStreamDirectoryPage() {
         engine: resolvedEngine,
         aiTool: resolvedAiTool,
         artTool: resolvedArtTool,
-        streamEmbedUrl: form.streamEmbedUrl.trim() || null,
         ...(hours ? { dayDurationHours: hours } : {}),
       });
       navigate(`/live/${encodeURIComponent(res.stream.slug)}`);
@@ -187,15 +186,6 @@ export function CreatorStreamDirectoryPage() {
                 onOtherChange={(value) => setForm({ ...form, artToolOther: value })}
               />
               <div className="cp-field">
-                <label className="cp-label">Stream embed URL (optional)</label>
-                <input
-                  className="cp-input"
-                  placeholder="https://..."
-                  value={form.streamEmbedUrl}
-                  onChange={(e) => setForm({ ...form, streamEmbedUrl: e.target.value })}
-                />
-              </div>
-              <div className="cp-field">
                 <label className="cp-label">Build-day length (hours)</label>
                 <input
                   className="cp-input"
@@ -220,8 +210,11 @@ export function CreatorStreamDirectoryPage() {
             </div>
             <div className="cp-row">
               <button type="submit" className="cp-btn cp-btn-primary" disabled={submitting}>
-                {submitting ? "Launching…" : "Go live now"}
+                {submitting ? "Opening room…" : "Open stream room"}
               </button>
+              <Link to="/workspace/channel" className="cp-btn">
+                OBS Stream Key Setup
+              </Link>
             </div>
           </form>
         )}
@@ -296,7 +289,6 @@ export function CreatorStreamDetailPage() {
   const [pitchInput, setPitchInput] = useState("");
   const [chatInput, setChatInput] = useState("");
   const [shipSummary, setShipSummary] = useState("");
-  const [embedDraft, setEmbedDraft] = useState("");
   const [showHostControls, setShowHostControls] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -305,7 +297,6 @@ export function CreatorStreamDetailPage() {
     getCreatorStream(slug, sort)
       .then((res) => {
         setDetail(res);
-        setEmbedDraft(res.stream.streamEmbedUrl ?? "");
       })
       .catch((err: unknown) => setError(err instanceof Error ? err.message : "Could not load stream."));
   }, [slug, sort]);
@@ -406,27 +397,14 @@ export function CreatorStreamDetailPage() {
     }
   }
 
-  async function handleUpdateHostSettings(e: React.FormEvent) {
-    e.preventDefault();
-    setError(null);
-    try {
-      await updateCreatorStream(slug, { streamEmbedUrl: embedDraft.trim() || null });
-      setShowHostControls(false);
-      load();
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Could not update stream settings.");
-    }
-  }
-
-  async function handleToggleStatus() {
+  async function handleEndStream() {
     if (!detail) return;
-    const nextStatus = detail.stream.status === "live" ? "ended" : "live";
     setError(null);
     try {
-      await updateCreatorStream(slug, { status: nextStatus });
+      await updateCreatorStream(slug, { status: "ended" });
       load();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Could not change stream status.");
+      setError(err instanceof Error ? err.message : "Could not end stream.");
     }
   }
 
@@ -491,7 +469,12 @@ export function CreatorStreamDetailPage() {
               </div>
               <div className="cp-stack-sm" style={{ alignItems: "flex-end" }}>
                 <div className="cp-row">
-                  <strong>{detail.host.name}</strong>
+                  <Link
+                    to={`/channel/${encodeURIComponent(detail.host.handle)}`}
+                    style={{ fontWeight: 700, color: "var(--cp-ink)", textDecoration: "none" }}
+                  >
+                    {detail.host.name}
+                  </Link>
                   <span className="cp-mono cp-muted" style={{ fontSize: 12 }}>
                     @{detail.host.handle}
                   </span>
@@ -508,26 +491,17 @@ export function CreatorStreamDetailPage() {
               <div className="cp-card cp-card-accent" style={{ marginBottom: 16 }}>
                 <div className="cp-row-between" style={{ marginBottom: 12 }}>
                   <h2 className="cp-display cp-display-md">Host Controls</h2>
-                  <button type="button" className="cp-btn cp-btn-sm" onClick={handleToggleStatus}>
-                    {stream.status === "live" ? "End stream" : "Reopen live"}
-                  </button>
+                  <div className="cp-row">
+                    <Link to="/workspace/channel" className="cp-btn cp-btn-sm">
+                      OBS Stream Key
+                    </Link>
+                    {stream.status !== "ended" && (
+                      <button type="button" className="cp-btn cp-btn-sm" onClick={handleEndStream}>
+                        End stream
+                      </button>
+                    )}
+                  </div>
                 </div>
-                <form className="cp-form-grid" onSubmit={handleUpdateHostSettings}>
-                  <div className="cp-field">
-                    <label className="cp-label">Video embed URL (Twitch, YouTube, Kick, Cloudflare Stream)</label>
-                    <input
-                      className="cp-input"
-                      value={embedDraft}
-                      onChange={(e) => setEmbedDraft(e.target.value)}
-                      placeholder="https://player.twitch.tv/?channel=..."
-                    />
-                  </div>
-                  <div className="cp-field" style={{ display: "flex", alignItems: "flex-end" }}>
-                    <button type="submit" className="cp-btn cp-btn-primary">
-                      Save embed URL
-                    </button>
-                  </div>
-                </form>
                 <form className="cp-form-grid" style={{ marginTop: 8 }} onSubmit={handleShip}>
                   <div className="cp-field">
                     <label className="cp-label">Log shipped checkpoint into changelog</label>
@@ -561,27 +535,42 @@ export function CreatorStreamDetailPage() {
             <div className="cp-grid-2">
               {/* Left Stage: Video + NOW BUILDING + Session Checkpoints & Changelog */}
               <div className="cp-stack">
-                <div className="cp-video-frame">
-                  {stream.streamEmbedUrl ? (
-                    <iframe
-                      src={stream.streamEmbedUrl}
-                      title={`${stream.projectTitle} live stream`}
-                      allow="autoplay; fullscreen; picture-in-picture"
-                      allowFullScreen
-                    />
-                  ) : (
-                    <div className="cp-video-placeholder">
-                      <span className="cp-pill">
-                        {stream.status === "live" ? "No video embed attached" : "Stream offline"}
-                      </span>
-                      <h2 className="cp-display cp-display-md">{stream.projectTitle}</h2>
-                      <p className="cp-muted" style={{ maxWidth: 440, margin: 0, fontSize: 13 }}>
-                        Add a Twitch, YouTube, Kick, or Cloudflare Stream embed URL in Host Controls. The prompt queue
-                        and checkpoint log run here without video.
-                      </p>
-                    </div>
-                  )}
-                </div>
+                <FoundryVideoPlayer
+                  src={
+                    stream.status === "live"
+                      ? stream.livePlaybackUrl
+                      : stream.status === "ended"
+                        ? stream.replayPlaybackUrl
+                        : null
+                  }
+                  poster={stream.status === "ended" ? stream.replayThumbnailUrl : null}
+                  title={`${stream.projectTitle} stream`}
+                  isLive={stream.status === "live"}
+                  emptyTitle={
+                    stream.status === "ended"
+                      ? "Stream ended"
+                      : "Waiting for broadcast signal"
+                  }
+                  emptyDescription={
+                    stream.status === "ended"
+                      ? stream.replayVideoId
+                        ? "Replay is processing and will play here once ready."
+                        : "This broadcast has ended."
+                      : detail.isHost
+                        ? "Start streaming in OBS using your stream key in Workspace -> My Channel. This room switches live automatically when your signal connects."
+                        : "The host has opened this room and will go live as soon as their broadcast connects."
+                  }
+                />
+                {stream.status === "ended" && stream.replayVideoId && (
+                  <div className="cp-row-between">
+                    <span className="cp-mono cp-muted" style={{ fontSize: 12 }}>
+                      Saved VOD replay available
+                    </span>
+                    <Link to={`/watch/${encodeURIComponent(stream.replayVideoId)}`} className="cp-btn cp-btn-sm">
+                      Open replay watch page
+                    </Link>
+                  </div>
+                )}
 
                 {/* Signal Yellow NOW BUILDING Banner */}
                 <section className="cp-now-building" aria-live="polite">

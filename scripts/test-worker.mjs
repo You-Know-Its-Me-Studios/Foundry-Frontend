@@ -193,7 +193,7 @@ function security(response) {
   // JavaScript eval and inline scripts stay blocked; only WebAssembly compilation is allowed.
   assert.doesNotMatch(policy, /script-src(?:-elem|-attr)?[^;]*'(?:unsafe-inline|unsafe-eval)'/);
   assert.match(policy, /script-src [^;]*'wasm-unsafe-eval'/);
-  assert.match(policy, /connect-src 'self' https:\/\/cloudflareinsights\.com https:\/\/www\.clarity\.ms https:\/\/\*\.clarity\.ms https:\/\/api\.joinfoundry\.xyz wss:\/\/api\.joinfoundry\.xyz https:\/\/\*\.r2\.cloudflarestorage\.com https:\/\/api\.stripe\.com https:\/\/js\.stripe\.com/);
+  assert.match(policy, /connect-src 'self' https:\/\/cloudflareinsights\.com https:\/\/www\.clarity\.ms https:\/\/\*\.clarity\.ms https:\/\/api\.joinfoundry\.xyz wss:\/\/api\.joinfoundry\.xyz https:\/\/\*\.r2\.cloudflarestorage\.com https:\/\/\*\.mux\.com https:\/\/storage\.googleapis\.com https:\/\/api\.stripe\.com https:\/\/js\.stripe\.com/);
   assert.match(policy, /script-src [^;]*https:\/\/www\.clarity\.ms https:\/\/\*\.clarity\.ms/);
   assert.match(policy, /frame-src 'self' https:\/\/verify\.didit\.me https:\/\/api\.joinfoundry\.xyz https:\/\/downloads\.joinfoundry\.xyz https:\/\/games\.joinfoundry\.xyz https:\/\/challenges\.cloudflare\.com https:\/\/js\.stripe\.com https:\/\/hooks\.stripe\.com(?:;|$)/);
   assert.doesNotMatch(policy, /foundry-delivery-dev\.youknowitsmestudios\.workers\.dev/);

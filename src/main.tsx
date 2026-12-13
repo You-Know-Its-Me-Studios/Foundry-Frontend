@@ -145,6 +145,15 @@ const PlaytestComparePage = lazyPage(() =>
 const CreatorHubPage = lazyPage(() =>
   import("./creator-platform/CreatorHubPage").then(module => ({ default: module.CreatorHubPage }))
 );
+const WatchVideoPage = lazyPage(() =>
+  import("./video/WatchVideoPage").then(module => ({ default: module.WatchVideoPage }))
+);
+const CreatorChannelPage = lazyPage(() =>
+  import("./video/CreatorChannelPage").then(module => ({ default: module.CreatorChannelPage }))
+);
+const WorkspaceChannelPage = lazyPage(() =>
+  import("./video/WorkspaceChannelPage").then(module => ({ default: module.WorkspaceChannelPage }))
+);
 const CreatorStreamDirectoryPage = lazyPage(() =>
   import("./creator-platform/CreatorStreamPage").then(module => ({ default: module.CreatorStreamDirectoryPage }))
 );
@@ -591,8 +600,11 @@ const routes: RouteObject[] = [
     element: <ApplicationRoot />,
     errorElement: <RouteError />,
     children: [
-      // Foundry Creator Platform surfaces (Live Streams, Build Together, Showdowns, Series, Sprints, Kits).
+      // Foundry Live & Play surfaces (Watch, Video, Creator Channels, Code with Me, Showdowns, Build Together, Series, Sprints).
       { path: "creator", element: <CreatorHubPage />, errorElement: <RouteError /> },
+      { path: "watch", element: <CreatorHubPage />, errorElement: <RouteError /> },
+      { path: "watch/:id", element: <WatchVideoPage />, errorElement: <RouteError /> },
+      { path: "channel/:handle", element: <CreatorChannelPage />, errorElement: <RouteError /> },
       { path: "live", element: <CreatorStreamDirectoryPage />, errorElement: <RouteError /> },
       { path: "live/:slug", element: <CreatorStreamDetailPage />, errorElement: <RouteError /> },
       { path: "build-together", element: <BuildTogetherDirectoryPage />, errorElement: <RouteError /> },
@@ -742,6 +754,7 @@ const routes: RouteObject[] = [
             element: <WorkspaceLayout />,
             children: [
               { index: true, element: <WorkspaceOverview /> },
+              { path: "channel", element: <WorkspaceChannelPage /> },
               { path: "commercial-onboarding", element: <CommercialOnboardingPage /> },
               { path: "projects", element: <WorkspaceProjects /> },
               { path: "testing", element: <WorkspaceTesting /> },

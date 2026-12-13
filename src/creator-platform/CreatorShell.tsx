@@ -21,7 +21,7 @@ export type CreatorSurfaceKey =
 export type CreatorRegister = "theater" | "editorial" | "series";
 
 const NAV_ITEMS: { key: CreatorSurfaceKey; label: string; to: string }[] = [
-  { key: "hub", label: "Overview", to: "/creator" },
+  { key: "hub", label: "Watch", to: "/creator" },
   { key: "live", label: "Code with Me", to: "/live" },
   { key: "showdowns", label: "Showdowns", to: "/showdowns" },
   { key: "build-together", label: "Build Together", to: "/build-together" },
@@ -130,6 +130,11 @@ export function CreatorShell({
 
               <div className="cp-subnav-actions">
                 <span className="cp-pill cp-pill-dev">In Development</span>
+                {signedIn && (
+                  <Link to="/workspace/channel" className="cp-btn cp-btn-sm">
+                    Your Channel
+                  </Link>
+                )}
                 {rightSlot}
                 <TheaterModeButton className="cp-theater-btn" />
               </div>

@@ -44,6 +44,7 @@ export const TRY_PATHS = [
 export const ADDITIONAL_PUBLIC_PATHS = [
   "/testing",
   "/creator",
+  "/watch",
   "/live",
   "/showdowns",
   "/build-together",
@@ -70,6 +71,8 @@ export function publicDynamicPath(path: string) {
     /^\/learning\/courses\/[a-zA-Z0-9_-]+\/lessons\/[a-zA-Z0-9_-]+$/.test(path) ||
     /^\/projects\/[a-zA-Z0-9_-]{1,100}\/roles\/[a-zA-Z0-9_-]{1,100}$/.test(path) ||
     /^\/marketplace\/products\/[a-zA-Z0-9_-]+$/.test(path) ||
+    /^\/watch\/[a-zA-Z0-9_-]+$/.test(path) ||
+    /^\/channel\/[a-zA-Z0-9_.-]+$/.test(path) ||
     /^\/(?:live|showdowns|build-together|series|sprints|kits)\/[a-z0-9-]+$/.test(path)
   );
 }

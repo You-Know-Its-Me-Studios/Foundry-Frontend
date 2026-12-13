@@ -251,6 +251,12 @@ function QuickStartStrip() {
       body: "Sell tools, assets, or courses, or publish on Glint."
     },
     {
+      key: "my-channel",
+      to: "/workspace/channel",
+      title: "My Channel",
+      body: "Upload videos, get your OBS stream key, and run Code with Me."
+    },
+    {
       key: "browse-profile",
       to: "/marketplace",
       title: "Marketplace & Profile",
@@ -1176,6 +1182,9 @@ function ActiveWork({ workspace }: { workspace: WorkspaceSummary }) {
       <nav className="ws-utility-strip" aria-label="More workspace tools">
         <span className="ws-utility-label">More</span>
         <div className="ws-utility-links">
+          <Link className="ws-utility-link" to="/workspace/channel" prefetch="intent">
+            My Channel
+          </Link>
           <Link className="ws-utility-link" to="/workspace/recruitment" prefetch="intent">
             Recruiting
             {recruitingAttentionCount > 0 && (

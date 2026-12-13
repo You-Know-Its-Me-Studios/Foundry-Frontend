@@ -60,7 +60,21 @@ const apiMocks = vi.hoisted(() => ({
   backCreatorSprint: vi.fn(),
 }));
 
+const videoApiMocks = vi.hoisted(() => ({
+  getWatchFeed: vi.fn(),
+  formatDuration: (sec: number | null | undefined) => (sec ? `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, "0")}` : ""),
+  VIDEO_CATEGORY_OPTIONS: [
+    { value: "devlog", label: "Devlog" },
+    { value: "gameplay", label: "Gameplay" },
+    { value: "tutorial", label: "Tutorial" },
+    { value: "showcase", label: "Showcase" },
+    { value: "replay", label: "Stream Replay" },
+    { value: "other", label: "Other" },
+  ],
+}));
+
 vi.mock("./api", () => apiMocks);
+vi.mock("../video/api", () => videoApiMocks);
 
 import { BuildTogetherDetailPage } from "./BuildTogetherPage";
 import { CreatorHubPage } from "./CreatorHubPage";
@@ -84,6 +98,15 @@ beforeEach(() => {
   apiMocks.listBuildTogetherRooms.mockResolvedValue({ items: [], modelReady: false, modelName: "Amity" });
   apiMocks.listEpisodicSeries.mockResolvedValue({ items: [] });
   apiMocks.listCreatorSprints.mockResolvedValue({ items: [] });
+  videoApiMocks.getWatchFeed.mockResolvedValue({
+    liveNow: [],
+    videos: [],
+    showdowns: [],
+    buildTogether: [],
+    sprints: [],
+    series: [],
+    counts: { liveNow: 0, videos: 0, showdowns: 0, buildTogether: 0, sprints: 0, series: 0 },
+  });
 });
 
 afterEach(async () => {
@@ -95,34 +118,38 @@ afterEach(async () => {
 });
 
 describe("Creator Platform frontend surfaces", () => {
-  it("renders the public Live & Play hub with its 5 formats, theater mode toggle, and no duplicate Style Kits pillar", async () => {
-    apiMocks.getCreatorPlatformOverview.mockResolvedValue({
-      counts: { streams: 2, buildTogether: 1, showdowns: 3, series: 4, sprints: 1 },
-    });
-
-    await act(async () => {
-      root.render(
-        createElement(
-          MemoryRouter,
-          { initialEntries: ["/creator"] },
-          createElement(Routes, null, createElement(Route, { path: "/creator", element: createElement(CreatorHubPage) })),
-        ),
-      );
-    });
+  it("renders the Live & Play Watch feed with Watch tab, Your Channel link, theater toggle, and zero fake LIVE badges", async () => {
+    vi.useFakeTimers();
+    try {
+      await act(async () => {
+        root.render(
+          createElement(
+            MemoryRouter,
+            { initialEntries: ["/creator"] },
+            createElement(Routes, null, createElement(Route, { path: "/creator", element: createElement(CreatorHubPage) })),
+          ),
+        );
+      });
+      await act(async () => {
+        vi.runAllTimers();
+      });
+    } finally {
+      vi.useRealTimers();
+    }
 
     expect(container.textContent).not.toContain("CREATOR_PLATFORM_ENABLED");
-    expect(container.textContent).toContain("Live & Play");
+    expect(container.textContent).toContain("Watch");
+    expect(container.textContent).not.toContain("Overview");
     expect(container.textContent).toContain("Code with Me");
-    expect(container.textContent).toContain("Live Build Showdowns");
+    expect(container.textContent).toContain("Showdowns");
     expect(container.textContent).toContain("Build Together");
-    expect(container.textContent).toContain("Episodic Games");
+    expect(container.textContent).toContain("Weekly episodes");
     expect(container.textContent).toContain("Micro-Sprints");
-    expect(container.textContent).not.toContain("Style Kits");
+    expect(container.textContent).toContain("Your Channel");
+    expect(container.querySelector(".fv-pill-live")).toBeNull();
     expect(container.querySelector(".cp-pill-live")).toBeNull();
-    expect(container.querySelector(".cp-live-dot")).toBeNull();
-    expect(container.querySelectorAll(".cp-pill-dev").length).toBeGreaterThanOrEqual(6);
     expect(container.textContent).toContain("In Development");
-    expect(container.textContent).toContain("No live streams or showdowns on air right now.");
+    expect(container.textContent).toContain("Nothing live or uploaded yet");
 
     expect(container.querySelector('[data-testid="foundry-rail"]')).toBeTruthy();
 
@@ -140,43 +167,84 @@ describe("Creator Platform frontend surfaces", () => {
     expect(container.textContent).toContain("Exit theater");
   });
 
-  it("shows LIVE badges on the Live & Play hub only when real live streams exist", async () => {
-    apiMocks.getCreatorPlatformOverview.mockResolvedValue({
-      counts: { streams: 1, buildTogether: 0, showdowns: 0, series: 0, sprints: 0 },
-    });
-    apiMocks.listCreatorStreams.mockResolvedValue({
-      items: [
+  it("shows LIVE NOW and uploaded videos on Watch only when real broadcasters and videos exist", async () => {
+    videoApiMocks.getWatchFeed.mockResolvedValue({
+      liveNow: [
         {
-          id: "st_live",
-          slug: "shader-pass",
+          channelId: "chan_1",
+          handle: "kei",
+          name: "Kei Amano",
+          channelTitle: "Kei Builds",
           title: "Writing the tide shader",
           projectTitle: "Tidewater",
-          description: "Live shader work.",
           engine: "Godot 4",
-          aiTool: "",
-          artTool: "",
-          status: "live",
-          shippedCount: 2,
-          queuedPitchCount: 4,
-          host: { id: "p_owner", handle: "kei", name: "Kei Amano" },
+          streamSlug: "shader-pass",
+          playbackUrl: "https://stream.mux.com/live_pb_1.m3u8",
+          thumbnailUrl: "https://image.mux.com/live_pb_1/thumbnail.jpg",
+          startedAt: new Date().toISOString(),
         },
       ],
+      videos: [
+        {
+          id: "vid_1",
+          ownerId: "p_owner",
+          channelId: "chan_1",
+          source: "upload",
+          status: "ready",
+          errorMessage: null,
+          title: "Procedural Lighting Devlog #1",
+          description: "Quick walkthrough.",
+          tags: ["Godot"],
+          category: "devlog",
+          visibility: "public",
+          durationSeconds: 312,
+          aspectRatio: "16:9",
+          playbackUrl: "https://stream.mux.com/vid_pb_1.m3u8",
+          thumbnailUrl: "https://image.mux.com/vid_pb_1/thumbnail.jpg",
+          linkedStreamSlug: null,
+          linkedGameSlug: null,
+          linkedProductId: null,
+          linkedProjectId: null,
+          viewCount: 42,
+          commentCount: 3,
+          expiresAt: null,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          publishedAt: new Date().toISOString(),
+          creator: { id: "p_owner", handle: "kei", name: "Kei Amano", channelTitle: "Kei Builds" },
+        },
+      ],
+      showdowns: [],
+      buildTogether: [],
+      sprints: [],
+      series: [],
+      counts: { liveNow: 1, videos: 1, showdowns: 0, buildTogether: 0, sprints: 0, series: 0 },
     });
 
-    await act(async () => {
-      root.render(
-        createElement(
-          MemoryRouter,
-          { initialEntries: ["/creator"] },
-          createElement(Routes, null, createElement(Route, { path: "/creator", element: createElement(CreatorHubPage) })),
-        ),
-      );
-    });
+    vi.useFakeTimers();
+    try {
+      await act(async () => {
+        root.render(
+          createElement(
+            MemoryRouter,
+            { initialEntries: ["/creator"] },
+            createElement(Routes, null, createElement(Route, { path: "/creator", element: createElement(CreatorHubPage) })),
+          ),
+        );
+      });
+      await act(async () => {
+        vi.runAllTimers();
+      });
+    } finally {
+      vi.useRealTimers();
+    }
 
-    expect(container.querySelector(".cp-pill-live")).toBeTruthy();
-    expect(container.textContent).toContain("1 LIVE");
+    expect(container.querySelector(".fv-pill-live")).toBeTruthy();
+    expect(container.textContent).toContain("LIVE NOW");
     expect(container.textContent).toContain("Tidewater");
-    expect(container.textContent).not.toContain("No live streams or showdowns on air right now.");
+    expect(container.textContent).toContain("Procedural Lighting Devlog #1");
+    expect(container.textContent).toContain("42 views");
+    expect(container.textContent).not.toContain("Nothing live or uploaded yet");
   });
 
   it("switches multi-view layout, active audio station, and renders The Brief spec table", async () => {
@@ -194,7 +262,6 @@ describe("Creator Platform frontend surfaces", () => {
         startedAt: new Date().toISOString(),
         endsAt: new Date(Date.now() + 30 * 60_000).toISOString(),
         votingEndsAt: null,
-        commentaryEmbedUrl: null,
         builders: [
           {
             slot: 1,
@@ -205,7 +272,6 @@ describe("Creator Platform frontend surfaces", () => {
             gamePitch: "Candle",
             engine: "Godot 4",
             aiStack: ["Claude Code"],
-            streamEmbedUrl: null,
             accentColor: "#fcc800",
           },
           {
@@ -217,7 +283,6 @@ describe("Creator Platform frontend surfaces", () => {
             gamePitch: "Ice grid",
             engine: "Unity 6",
             aiStack: ["Cursor"],
-            streamEmbedUrl: null,
             accentColor: "#fc5810",
           },
         ],
@@ -278,7 +343,6 @@ describe("Creator Platform frontend surfaces", () => {
         startedAt: null,
         endsAt: null,
         votingEndsAt: null,
-        commentaryEmbedUrl: null,
         builders: [
           {
             slot: 1,
@@ -289,7 +353,6 @@ describe("Creator Platform frontend surfaces", () => {
             gamePitch: "One-key runner",
             engine: "Godot 4",
             aiStack: [],
-            streamEmbedUrl: null,
             accentColor: "#fcc800",
           },
         ],
@@ -339,7 +402,6 @@ describe("Creator Platform frontend surfaces", () => {
         engine: "Godot 4",
         aiTool: "Claude Code",
         artTool: "Aseprite",
-        streamEmbedUrl: null,
         dayDurationHours: 12,
         status: "live",
         activePitchId: null,
@@ -708,6 +770,7 @@ describe("Creator Platform frontend surfaces", () => {
     expect(apiMocks.createCreatorStream).toHaveBeenCalledTimes(1);
     const payload = apiMocks.createCreatorStream.mock.calls[0][0];
     expect(payload).not.toHaveProperty("slug");
+    expect(payload).not.toHaveProperty("streamEmbedUrl");
     expect(payload.engine).toBe("Custom Rust Engine");
     expect(payload.aiTool).toBe("Custom Agent");
     expect(payload.artTool).toBe("Custom Synth");
