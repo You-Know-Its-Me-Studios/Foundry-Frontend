@@ -4903,7 +4903,7 @@ dialog > .actions {
 }
 .alloy-app {
   --focus-ring: var(--alloy-primary, var(--accent));
-  --control-radius: var(--alloy-control-radius, 5px);
+  --control-radius: var(--alloy-control-radius, 0px);
   --type-meta-size: var(--alloy-meta-size, 12px);
   --type-help-size: var(--alloy-body-size, 13px);
 }

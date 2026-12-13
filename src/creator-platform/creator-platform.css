@@ -37,8 +37,8 @@
   --cp-success: var(--success);
   --cp-warning: var(--warning);
   --cp-danger: var(--error);
-  --cp-radius: 6px;
-  --cp-radius-sm: 4px;
+  --cp-radius: 0px;
+  --cp-radius-sm: 0px;
 }
 
 .cp-register-theater,
@@ -817,7 +817,7 @@ a.cp-stat-cell:hover {
 
 .cp-timeline-seg {
   height: 26px;
-  border-radius: 4px;
+  border-radius: 0;
   background: var(--cp-surface-2);
   border: 1px solid var(--cp-border-strong);
   color: var(--cp-ink);
@@ -944,7 +944,7 @@ a.cp-stat-cell:hover {
   display: inline-flex;
   align-items: center;
   padding: 1px 6px;
-  border-radius: 4px;
+  border-radius: 0;
   font-family: var(--font-mono, monospace);
   font-size: 11px;
   font-weight: 700;
@@ -1233,7 +1233,7 @@ a.cp-stat-cell:hover {
 
 .cp-vote-bar-track {
   height: 6px;
-  border-radius: 2px;
+  border-radius: 0;
   background: var(--cp-surface-3);
   overflow: hidden;
 }
@@ -1241,7 +1241,7 @@ a.cp-stat-cell:hover {
 .cp-vote-bar-fill {
   height: 100%;
   background: var(--cp-accent);
-  border-radius: 2px;
+  border-radius: 0;
 }
 
 .cp-vote-bar-fill.is-live {
@@ -1403,7 +1403,7 @@ a.cp-stat-cell:hover {
 
 .cp-progress-track {
   height: 6px;
-  border-radius: 2px;
+  border-radius: 0;
   background: var(--cp-surface-3);
   border: 1px solid var(--cp-border);
   overflow: hidden;
@@ -1413,7 +1413,7 @@ a.cp-stat-cell:hover {
 .cp-progress-fill {
   height: 100%;
   background: var(--cp-accent);
-  border-radius: 2px;
+  border-radius: 0;
 }
 
 /* ============================================================================
@@ -1476,7 +1476,7 @@ a.cp-stat-cell:hover {
 .cp-stage-num {
   width: 24px;
   height: 24px;
-  border-radius: 4px;
+  border-radius: 0;
   background: var(--cp-accent);
   color: var(--cp-on-accent);
   font-family: var(--font-mono, monospace);
@@ -1515,7 +1515,7 @@ a.cp-stat-cell:hover {
 
 .cp-split-bar {
   height: 6px;
-  border-radius: 2px;
+  border-radius: 0;
   background: var(--cp-surface-3);
   overflow: hidden;
   display: flex;

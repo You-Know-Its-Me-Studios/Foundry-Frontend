@@ -266,7 +266,7 @@
 
 .toolkit-theme-swatch-bar {
   height: 8px;
-  border-radius: 4px;
+  border-radius: 0;
 }
 
 .toolkit-theme-meta strong {
@@ -313,7 +313,7 @@
   height: 28px;
   padding: 2px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 0;
   background: transparent;
   cursor: pointer;
 }
@@ -419,14 +419,14 @@
 
 .toolkit-bar-track {
   height: 6px;
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--line);
   overflow: hidden;
 }
 
 .toolkit-bar-fill {
   height: 100%;
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--accent);
 }
 

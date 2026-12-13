@@ -956,7 +956,7 @@
   width: 24px;
   height: 24px;
   margin-right: 8px;
-  border-radius: var(--radius-pill);
+  border-radius: 0;
   background: var(--kids-accent);
   color: var(--kids-on-accent);
   font: 600 var(--type-12) / 1 var(--font-sans);

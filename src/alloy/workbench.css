@@ -1192,7 +1192,7 @@
   margin-top: auto;
   padding: 4px 8px;
   border: 1px solid var(--alloy-border-hover);
-  border-radius: var(--radius-pill);
+  border-radius: 0;
   background: var(--alloy-surface);
   box-shadow: var(--alloy-shadow);
 }
@@ -1203,7 +1203,7 @@
   min-height: 30px;
   padding: 0 10px;
   border: 0;
-  border-radius: var(--radius-pill);
+  border-radius: 0;
   background: transparent;
   color: var(--alloy-text);
   font: 500 13px/1 var(--font-sans);
@@ -1239,7 +1239,7 @@
   min-height: 30px;
   padding: 0;
   border: 0;
-  border-radius: var(--radius-pill);
+  border-radius: 0;
   background: transparent;
   color: var(--alloy-secondary);
 }
@@ -2359,7 +2359,7 @@
   min-height: 30px;
   padding: 2px 4px 2px 6px;
   border: 1px solid var(--alloy-border);
-  border-radius: var(--radius-pill);
+  border-radius: 0;
   background: var(--alloy-raised);
   font-size: 12px;
 }
@@ -3302,7 +3302,7 @@
     width: 36px;
     height: 4px;
     margin: 8px auto 2px;
-    border-radius: 2px;
+    border-radius: 0;
     background: var(--alloy-border-hover);
   }
   .alloy-app .alloy-inspector {
@@ -3518,7 +3518,7 @@
   min-height: 36px;
   padding: 0 12px;
   border: 1px solid var(--alloy-border);
-  border-radius: var(--radius-pill);
+  border-radius: 0;
   background: var(--alloy-surface);
   box-shadow: none;
   color: var(--alloy-secondary);

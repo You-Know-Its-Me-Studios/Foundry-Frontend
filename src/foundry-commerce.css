@@ -93,7 +93,7 @@
   gap: 8px;
   padding: 10px 12px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 0;
   background: var(--surface-1);
 }
 .market-cat-tabs {
@@ -110,7 +110,7 @@
   min-height: 28px;
   padding: 0 10px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 0;
   background: var(--surface-2);
   color: var(--ink-2);
   font-family: var(--font-sans);
@@ -151,7 +151,7 @@
   min-height: 32px;
   padding: 0 8px 0 10px;
   border: 1px solid var(--line-strong);
-  border-radius: 6px;
+  border-radius: 0;
   background: var(--ground);
   color: var(--ink-3);
 }
@@ -175,7 +175,7 @@
   width: 22px;
   height: 22px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 0;
   background: transparent;
   color: var(--ink-2);
   cursor: pointer;
@@ -191,7 +191,7 @@
   min-height: 32px;
   padding: 0 10px;
   border: 1px solid var(--line-strong);
-  border-radius: 6px;
+  border-radius: 0;
   background: var(--surface-1);
   color: var(--ink);
   font-family: var(--font-sans);
@@ -227,7 +227,7 @@
   min-width: 17px;
   height: 17px;
   padding: 0 4px;
-  border-radius: 4px;
+  border-radius: 0;
   background: var(--surface-2);
   color: var(--ink);
   font-family: var(--font-mono);
@@ -244,7 +244,7 @@
   height: 32px;
   padding: 0 26px 0 10px;
   border: 1px solid var(--line-strong);
-  border-radius: 6px;
+  border-radius: 0;
   background: var(--surface-1);
   color: var(--ink);
   font-size: 12px;
@@ -261,7 +261,7 @@
 .market-filters-drawer {
   padding: 14px 16px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 0;
   background: var(--surface-1);
 }
 .market-filters-grid {
@@ -327,7 +327,7 @@
   min-width: 0;
   padding: 12px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 0;
   background: var(--surface-1);
   cursor: pointer;
   transition: border-color 120ms ease, background-color 120ms ease;
@@ -346,7 +346,7 @@
   aspect-ratio: 16 / 10;
   padding: 0;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 0;
   background: #141818;
   overflow: hidden;
   text-align: left;
@@ -379,7 +379,7 @@
   align-self: flex-start;
   padding: 2px 6px;
   border: 1px solid rgba(236, 232, 224, 0.18);
-  border-radius: 4px;
+  border-radius: 0;
   background: rgba(28, 28, 36, 0.9);
   color: #b2b6bc;
   font-family: var(--font-mono);
@@ -408,7 +408,7 @@
 .market-media-tag {
   padding: 2px 6px;
   border: 1px solid rgba(236, 232, 224, 0.2);
-  border-radius: 4px;
+  border-radius: 0;
   background: rgba(20, 24, 24, 0.88);
   color: #ece8e0;
   font-family: var(--font-mono);
@@ -437,7 +437,7 @@
   margin: 0;
   padding: 2px 6px;
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: 0;
   background: var(--surface-2);
   color: var(--ink-2);
   font: 600 10px/1.3 var(--font-mono);
@@ -511,7 +511,7 @@
 .market-split-tag {
   padding: 2px 5px;
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: 0;
   background: var(--surface-2);
   color: var(--ink-3);
   font-family: var(--font-mono);
@@ -541,7 +541,7 @@
   min-width: 0;
   padding: 0;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 0;
   background: var(--surface-1);
 }
 .storefront-page .market-card .browse-media-frame {
@@ -553,7 +553,7 @@
   width: 100%;
   aspect-ratio: 16 / 9;
   min-height: 0;
-  border-radius: 7px 7px 0 0;
+  border-radius: 0;
   background: var(--surface-2);
 }
 .storefront-page .market-card .browse-card-main {
@@ -610,7 +610,7 @@
   gap: 12px;
   padding: 16px;
   border: 1px solid var(--line-strong);
-  border-radius: 8px;
+  border-radius: 0;
   background: var(--surface-1);
   min-width: 0;
 }
@@ -638,7 +638,7 @@
   align-items: center;
   padding: 2px 6px;
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: 0;
   background: var(--surface-2);
   color: var(--ink-2);
   font-family: var(--font-mono);
@@ -704,7 +704,7 @@
   gap: 12px;
   padding: 10px 12px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 0;
   background: var(--surface-2);
 }
 .market-inspector-price {
@@ -730,7 +730,7 @@
   gap: 8px;
   padding: 11px 12px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 0;
   background: var(--surface-2);
 }
 .market-inspector-sec-head {
@@ -781,7 +781,7 @@
   align-self: flex-start;
   gap: 4px;
   padding: 2px 7px;
-  border-radius: 4px;
+  border-radius: 0;
   border: 1px solid var(--line);
   background: var(--surface-1);
   color: var(--ink);
@@ -847,7 +847,7 @@
 }
 .market-inspector-free-bar {
   height: 7px;
-  border-radius: 4px;
+  border-radius: 0;
   background: var(--accent);
   border: 1px solid var(--line-strong);
 }
@@ -867,7 +867,7 @@
   margin: 0;
   padding: 14px 16px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 0;
   background: var(--surface-1);
 }
 .commerce-marketplace-page .market-grid > .browse-creator-prompt > div {
@@ -1055,7 +1055,7 @@
   padding: 12px;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 0;
   background: var(--surface-2);
 }
 .commerce-product-preview > img,
@@ -1357,7 +1357,7 @@
   gap: 8px;
   padding: 12px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 0;
   background: var(--surface-2);
 }
 .commerce-purchase-split-head {
@@ -1560,7 +1560,7 @@
 }
 /* Without a logo, the store's initial on an ink circle. */
 .storefront-page .commerce-store-initial {
-  border-radius: var(--radius-pill);
+  border-radius: 0;
   background: var(--foundry-text);
   color: var(--foundry-bg);
   font: 600 16px/1 var(--font-display);
@@ -1990,7 +1990,7 @@
   width: 44px;
   height: 44px;
   border: 0;
-  border-radius: var(--radius-pill);
+  border-radius: 0;
   background: var(--foundry-text);
   color: var(--foundry-bg);
   font: 600 20px/1 var(--font-display);

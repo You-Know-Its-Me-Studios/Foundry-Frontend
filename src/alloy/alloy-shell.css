@@ -232,7 +232,7 @@
   min-width: 18px;
   height: 18px;
   padding: 0 5px;
-  border-radius: var(--radius-pill);
+  border-radius: 0;
   background: var(--alloy-accent);
   color: var(--alloy-accent-ink);
   font: 600 11px/18px var(--font-sans);
@@ -709,7 +709,7 @@
   margin: 0;
   padding: 0;
   border: 1px solid var(--alloy-border-hover);
-  border-radius: var(--radius-pill);
+  border-radius: 0;
   background: var(--alloy-raised);
   appearance: none;
   cursor: pointer;
@@ -867,7 +867,7 @@
 }
 .alloy-app .alloy-embedded-badge {
   padding: 1px 6px;
-  border-radius: var(--radius-pill);
+  border-radius: 0;
   background: var(--surface-accent, var(--app-alloy-accent));
   color: var(--surface-on-accent, var(--app-alloy-on-accent));
   font: 700 11px/1.4 var(--font-sans);

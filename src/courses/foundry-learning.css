@@ -1770,7 +1770,7 @@
 /* A tab's count is a count badge. */
 .learning-dashboard-tabs button > span {
   min-width: 20px;
-  border-radius: var(--radius-pill);
+  border-radius: 0;
   background: var(--surface-2);
   color: var(--text);
   padding: 1px 7px;
@@ -3105,7 +3105,7 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: var(--radius-pill);
+  border-radius: 0;
   background: var(--foundry-text);
   color: var(--foundry-bg);
   font: 600 16px/1 var(--display);

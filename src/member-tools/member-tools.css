@@ -146,7 +146,7 @@
   background: #fff;
   color: #1f2623;
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: 0;
   box-shadow: 0 1px 3px #1f262314;
   font-size: 13px;
   line-height: 1.45;

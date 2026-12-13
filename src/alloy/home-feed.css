@@ -555,7 +555,7 @@
   height: 32px;
   min-height: 32px;
   padding: 0;
-  border-radius: 999px;
+  border-radius: 0;
   color: var(--alloy-secondary);
 }
 .alloy-home-popover-list {
@@ -784,7 +784,7 @@
   overflow: hidden;
   padding: 5px 6px 5px 8px;
   border: 1px solid var(--alloy-border);
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--alloy-input);
   color: var(--alloy-muted);
   text-align: left;
@@ -813,7 +813,7 @@
   flex: 0 0 auto;
   min-height: 30px;
   padding: 0 12px;
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--alloy-accent);
   color: var(--alloy-accent-ink);
   font: 600 13px / 1 var(--font-sans);
@@ -2037,7 +2037,7 @@
   }
   .alloy-home-search {
     min-height: 38px;
-    border-radius: 10px;
+    border-radius: 0;
   }
   .alloy-app .alloy-home-search input,
   .alloy-app .alloy-home-search input:is(:hover, :focus, :focus-visible) {
@@ -2047,7 +2047,7 @@
     grid-template-columns: 34px minmax(0, 1fr);
     gap: 8px 10px;
     padding: 12px 12px 10px;
-    border-radius: 14px;
+    border-radius: 0;
   }
   .alloy-home-composer-avatar .alloy-avatar {
     width: 34px;
@@ -2064,14 +2064,14 @@
     min-width: 38px;
     height: 38px;
     min-height: 38px;
-    border-radius: 10px;
+    border-radius: 0;
   }
   .alloy-app .alloy-home-tag-add {
     min-height: 36px;
     margin-left: 2px;
     padding: 0 10px;
     gap: 5px;
-    border-radius: 999px;
+    border-radius: 0;
     font-size: 13px;
     white-space: nowrap;
   }
@@ -2079,7 +2079,7 @@
     min-width: 4.8em;
     min-height: 36px;
     padding: 0 14px;
-    border-radius: 999px;
+    border-radius: 0;
     font-size: 13.5px;
   }
   .alloy-home-filterbar {
@@ -2105,7 +2105,7 @@
     flex: 0 0 auto;
     min-height: 32px;
     padding: 0 11px;
-    border-radius: 999px;
+    border-radius: 0;
     font-size: 13px;
   }
 
@@ -2131,7 +2131,7 @@
     max-height: min(62dvh, 440px);
     padding: 12px;
     gap: 8px;
-    border-radius: 16px;
+    border-radius: 0;
     border-color: var(--alloy-border-hover);
     box-shadow: 0 24px 60px -12px rgb(0 0 0 / 0.85);
   }
@@ -2145,7 +2145,7 @@
   .alloy-home-popover-search {
     margin: 0;
     min-height: 40px;
-    border-radius: 10px;
+    border-radius: 0;
   }
   .alloy-home-popover-list {
     gap: 4px;
@@ -2153,7 +2153,7 @@
   }
   .alloy-app .alloy-home-attachable {
     padding: 10px 12px;
-    border-radius: 10px;
+    border-radius: 0;
     background: var(--alloy-input);
     border: 1px solid var(--alloy-border);
   }
@@ -2165,7 +2165,7 @@
     justify-content: center;
     min-height: 42px;
     border: 1px solid var(--alloy-border);
-    border-radius: 10px;
+    border-radius: 0;
     background: var(--alloy-input);
     font-weight: 600;
   }

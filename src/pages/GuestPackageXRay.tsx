@@ -399,7 +399,7 @@ export function GuestPackageXRay() {
                         alignItems: "center",
                         gap: 6,
                         padding: "5px 11px",
-                        borderRadius: "var(--radius-pill, 999px)",
+                        borderRadius: 0,
                         fontWeight: 600,
                         background: result.clean ? "var(--success-bg)" : "var(--surface-2)",
                         color: result.clean ? "var(--success)" : "var(--warning, var(--ink))"

@@ -159,7 +159,7 @@ export function PublicReviewPortal() {
                       justifyContent: "space-between",
                       padding: "10px 14px",
                       border: "1px solid var(--line)",
-                      borderRadius: 8
+                      borderRadius: 0
                     }}
                   >
                     <strong>{m.title}</strong>
@@ -179,7 +179,7 @@ export function PublicReviewPortal() {
                       justifyContent: "space-between",
                       padding: "8px 12px",
                       border: "1px solid var(--line)",
-                      borderRadius: 8,
+                      borderRadius: 0,
                       fontSize: 14
                     }}
                   >
@@ -203,7 +203,7 @@ export function PublicReviewPortal() {
                   justifyContent: "space-between",
                   padding: "10px 14px",
                   border: "1px solid var(--line)",
-                  borderRadius: 8
+                  borderRadius: 0
                 }}
               >
                 <strong>{art.title}</strong>
@@ -252,7 +252,7 @@ export function PublicReviewPortal() {
                   style={{
                     padding: 12,
                     border: "1px solid var(--line)",
-                    borderRadius: 8
+                    borderRadius: 0
                   }}
                 >
                   <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>

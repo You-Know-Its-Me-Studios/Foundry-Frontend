@@ -243,7 +243,7 @@
   align-items: center;
   gap: 4px;
   padding: 2px 8px;
-  border-radius: var(--radius-pill);
+  border-radius: 0;
   background: color-mix(in srgb, var(--alloy-surface) 92%, transparent);
   border: 1px solid color-mix(in srgb, var(--alloy-success) 50%, var(--alloy-border));
   color: var(--alloy-success);
@@ -483,7 +483,7 @@
   min-width: 20px;
   height: 20px;
   padding: 0 6px;
-  border-radius: var(--radius-pill);
+  border-radius: 0;
   background: var(--alloy-accent);
   color: var(--alloy-accent-ink);
   font: 600 12px / 20px var(--font-sans);
@@ -587,7 +587,7 @@
   min-height: 30px;
   padding: 4px 12px;
   border: 1px solid var(--alloy-border-hover);
-  border-radius: var(--radius-pill);
+  border-radius: 0;
   background: var(--alloy-surface);
   color: var(--alloy-text);
   font: 600 12px/1.2 var(--font-sans);

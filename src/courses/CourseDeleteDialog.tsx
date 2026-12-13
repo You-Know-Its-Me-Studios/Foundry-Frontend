@@ -71,7 +71,7 @@ export function CourseDeleteDialog({
         </p>
       )}
       {managed?.deletion.canDelete && (
-        <fieldset className="stack-sm" style={{ border: "1px solid var(--line)", borderRadius: 10, padding: "12px 14px", margin: "4px 0 8px" }}>
+        <fieldset className="stack-sm" style={{ border: "1px solid var(--line)", borderRadius: 0, padding: "12px 14px", margin: "4px 0 8px" }}>
           <legend style={{ fontWeight: 600, fontSize: 14, padding: "0 4px" }}>
             Do you want to delete the associated files as well?
           </legend>

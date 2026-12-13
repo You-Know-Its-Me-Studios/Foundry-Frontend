@@ -235,7 +235,7 @@
   min-width: 20px;
   height: 20px;
   padding: 0 5px;
-  border-radius: var(--radius-pill);
+  border-radius: 0;
   background: var(--foundry-text);
   color: var(--foundry-bg);
   font: 700 12px/1 var(--body);
@@ -317,7 +317,7 @@
   min-height: 34px;
   padding: 0 14px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-pill, 999px);
+  border-radius: 0;
   background: transparent;
   color: var(--muted);
   font: 500 13px/1 var(--body);
@@ -404,7 +404,7 @@
 }
 .browse-filter-count {
   padding: 0 6px;
-  border-radius: var(--radius-pill);
+  border-radius: 0;
   background: var(--foundry-text);
   color: var(--foundry-bg);
   font: 700 12px/1.6 var(--body);
@@ -841,7 +841,7 @@
 }
 .person-listing-skills > li {
   padding: 2px 8px;
-  border-radius: var(--radius-pill, 999px);
+  border-radius: 0;
   border: 1px solid var(--line);
   background: var(--surface-2, transparent);
   color: var(--ink-2);

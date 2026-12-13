@@ -513,7 +513,7 @@ function StudioGameWorkspace({
             Permanently delete {game.title}? Achievements and leaderboards will be removed. Games players have bought or
             claimed can only be unpublished.
           </p>
-          <fieldset style={{ border: "1px solid var(--line)", borderRadius: 6, padding: "10px 12px", margin: "8px 0 12px", display: "grid", gap: 6 }}>
+          <fieldset style={{ border: "1px solid var(--line)", borderRadius: 0, padding: "10px 12px", margin: "8px 0 12px", display: "grid", gap: 6 }}>
             <legend style={{ fontWeight: 600, fontSize: 13, padding: "0 4px" }}>
               Delete uploaded build files too?
             </legend>

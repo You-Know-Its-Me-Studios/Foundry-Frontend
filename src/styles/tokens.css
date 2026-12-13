@@ -12,9 +12,9 @@
  *     --live-signal (#fc5810).
  *   - One type family, IBM Plex: Sans for reading and controls, Sans Condensed for headings and
  *     display, Mono for code.
- *   - One shape scale: 4px for tags and small chips, 6px for controls, buttons, inputs, menus and
- *     toasts, 8px for cards, panels, media and dialogs. Pills only for avatars, toggles, LIVE
- *     badges and count chips.
+ *   - One shape scale: 0px sharp industrial corners across cards, panels, buttons, controls,
+ *     inputs, menus, tables, tags, chips, badges, and dialogs. Circles only for avatars, status
+ *     dots, and toggle switch controls.
  *
  * An element that sets its own data-theme also sets its data-surface, so its palette resolves on
  * the same ground. App stylesheets (foundry-theme.css, alloy/theme.css, glint/brand.css and
@@ -69,11 +69,11 @@
   --motion-disclosure: 180ms;
   --ease-editorial: cubic-bezier(0.22, 0.61, 0.36, 1);
 
-  /* Studio corners: 4px chips/tags, 6px controls/buttons, 8px cards/panels. */
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-xl: 8px;
+  /* Sharp industrial corners: 0px across all structural surfaces, controls, cards, and tags. */
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
   --radius-pill: 999px;
 
   /* Flat industrial chrome: crisp 1px hairlines without drop shadows or glow gimmicks. */

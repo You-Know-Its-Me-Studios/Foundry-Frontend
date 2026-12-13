@@ -377,7 +377,7 @@
   height: 15px;
   box-sizing: border-box;
   padding: 0 4px;
-  border-radius: var(--radius-pill);
+  border-radius: 0;
   background: var(--accent);
   color: var(--on-accent);
   font: 700 10px/15px var(--font-sans);

@@ -93,7 +93,7 @@
   top: 4px;
   bottom: 4px;
   width: 3px;
-  border-radius: 2px;
+  border-radius: 0;
   background: var(--accent);
 }
 .unified-settings-rail-link.is-active > svg {
@@ -1391,7 +1391,7 @@ body:has(.page-frame.foundry-public-portfolio) {
   margin: 0;
 }
 .page-frame.foundry-public-portfolio .portfolio-work :is(.work-sample-media, img) {
-  border-radius: calc(var(--radius-lg) - 4px);
+  border-radius: 0;
   margin-bottom: 6px;
 }
 .page-frame.foundry-public-portfolio .portfolio-work h3 {

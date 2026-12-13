@@ -823,7 +823,7 @@
   margin: 0;
   padding: 10px 12px;
   border: 1px solid var(--line-strong);
-  border-radius: 0 0 var(--foundry-radius, 7px) var(--foundry-radius, 7px);
+  border-radius: 0;
   background: var(--panel);
   font: 14px/1.6 var(--body);
 }

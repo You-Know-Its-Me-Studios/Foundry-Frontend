@@ -67,7 +67,7 @@
 .foundry-home-page .front-spotlight-inline .project-spotlight-card .browse-media-frame,
 .foundry-home-page .front-spotlight-inline .project-spotlight-card .browse-media {
   max-height: 156px;
-  border-radius: 8px;
+  border-radius: 0;
   border: 1px solid var(--home-hairline);
   background: var(--home-surface);
 }
@@ -439,7 +439,7 @@
   gap: 8px;
   padding: 10px 12px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 0;
   background: var(--surface-1);
 }
 
@@ -453,7 +453,7 @@
   min-height: 32px;
   padding: 0 8px 0 10px;
   border: 1px solid var(--line-strong);
-  border-radius: 6px;
+  border-radius: 0;
   background: var(--ground);
   color: var(--ink-3);
 }
@@ -480,7 +480,7 @@
   width: 22px;
   height: 22px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 0;
   background: transparent;
   color: var(--ink-2);
   cursor: pointer;
@@ -497,7 +497,7 @@
   height: 32px;
   padding: 0 24px 0 9px;
   border: 1px solid var(--line-strong);
-  border-radius: 6px;
+  border-radius: 0;
   background: var(--surface-1);
   color: var(--ink);
   font-size: 12px;
@@ -511,7 +511,7 @@
   min-height: 32px;
   padding: 0 10px;
   border: 1px solid var(--line-strong);
-  border-radius: 6px;
+  border-radius: 0;
   background: var(--surface-1);
   color: var(--ink);
   font: 600 12px/1.2 var(--font-sans);
@@ -549,7 +549,7 @@
   min-width: 17px;
   height: 17px;
   padding: 0 4px;
-  border-radius: 4px;
+  border-radius: 0;
   background: var(--surface-2);
   color: var(--ink);
   font-family: var(--font-mono);
@@ -580,7 +580,7 @@
 .project-filters-drawer {
   padding: 14px 16px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 0;
   background: var(--surface-1);
 }
 
@@ -636,7 +636,7 @@
 
 .project-table-card {
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 0;
   background: var(--surface-1);
   overflow-x: auto;
 }
@@ -743,7 +743,7 @@
   width: 32px;
   height: 32px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 0;
   background: #141818;
   color: #ece8e0;
   text-decoration: none;
@@ -801,7 +801,7 @@
   flex: none;
   padding: 1px 5px;
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: 0;
   background: var(--surface-2);
   color: var(--ink-3);
   font-family: var(--font-mono);
@@ -846,7 +846,7 @@
   max-width: 100%;
   padding: 2px 6px;
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: 0;
   background: var(--surface-2);
   color: var(--ink);
   font-family: var(--font-mono);
@@ -889,7 +889,7 @@ a.project-role-badge:hover {
   max-width: 100%;
   padding: 2px 5px;
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: 0;
   background: var(--surface-2);
   color: var(--ink-2);
   font-family: var(--font-mono);
@@ -920,7 +920,7 @@ a.project-role-badge:hover {
   gap: 2px;
   padding: 2px 4px;
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: 0;
   background: var(--surface-2);
   color: var(--ink-2);
   font-family: var(--font-mono);
@@ -953,7 +953,7 @@ a.project-role-badge:hover {
   min-height: 28px;
   padding: 0 9px;
   border: 1px solid var(--line-strong);
-  border-radius: 4px;
+  border-radius: 0;
   background: var(--surface-1);
   color: var(--ink-2);
   font-family: var(--font-sans);
@@ -994,7 +994,7 @@ a.project-role-badge:hover {
   height: 24px;
   padding: 0;
   border: 1px solid var(--line-strong);
-  border-radius: 4px;
+  border-radius: 0;
   background: var(--surface-1);
   color: var(--ink-2);
 }
@@ -1053,7 +1053,7 @@ a.project-role-badge:hover {
   gap: 10px;
   padding: 14px 16px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 0;
   background: var(--surface-1);
 }
 
@@ -1085,7 +1085,7 @@ a.project-role-badge:hover {
 .project-zero-fee-pill {
   padding: 2px 6px;
   border: 1px solid color-mix(in srgb, var(--success) 35%, transparent);
-  border-radius: 4px;
+  border-radius: 0;
   background: var(--success-bg);
   color: var(--success);
   font-family: var(--font-mono);
@@ -1174,7 +1174,7 @@ a.project-role-badge:hover {
   align-items: center;
   padding: 2px 6px;
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: 0;
   background: var(--surface-2);
   color: var(--ink);
   font-family: var(--font-mono);
@@ -1207,7 +1207,7 @@ a.project-role-badge:hover {
   gap: 3px;
   padding: 10px 12px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 0;
   background: var(--surface-2);
 }
 
@@ -1237,7 +1237,7 @@ a.project-role-badge:hover {
   gap: 12px;
   padding: 16px;
   border: 1px solid var(--line-strong);
-  border-radius: 8px;
+  border-radius: 0;
   background: var(--surface-1);
   min-width: 0;
 }
@@ -1273,7 +1273,7 @@ a.project-role-badge:hover {
   height: 28px;
   padding: 0;
   border: 1px solid var(--line-strong);
-  border-radius: 4px;
+  border-radius: 0;
   background: var(--surface-1);
   color: var(--ink-2);
 }
@@ -1306,7 +1306,7 @@ a.project-role-badge:hover {
   align-items: center;
   padding: 2px 6px;
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: 0;
   background: var(--surface-2);
   color: var(--ink-2);
   font-family: var(--font-mono);
@@ -1318,7 +1318,7 @@ a.project-role-badge:hover {
 .project-preview-media {
   aspect-ratio: 16 / 9;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 0;
   background: #141818;
   overflow: hidden;
 }
@@ -1348,7 +1348,7 @@ a.project-role-badge:hover {
   align-self: flex-start;
   padding: 2px 6px;
   border: 1px solid rgba(236, 232, 224, 0.18);
-  border-radius: 4px;
+  border-radius: 0;
   background: rgba(28, 28, 36, 0.9);
   color: #b2b6bc;
   font-family: var(--font-mono);
@@ -1408,7 +1408,7 @@ a.project-role-badge:hover {
   margin: 0;
   padding: 10px 12px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 0;
   background: var(--surface-2);
   font-size: 12px;
 }
@@ -1481,7 +1481,7 @@ a.project-role-badge:hover {
   margin: 0;
   padding: 10px 12px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 0;
   background: var(--surface-2);
   list-style: none;
 }
@@ -1527,7 +1527,7 @@ a.project-role-badge:hover {
 .project-preview-stack > li {
   padding: 2px 7px;
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: 0;
   background: var(--surface-2);
   color: var(--ink);
   font-family: var(--font-mono);
@@ -1549,7 +1549,7 @@ a.project-role-badge:hover {
   gap: 2px;
   padding: 7px 9px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 0;
   background: var(--surface-2);
   color: var(--ink);
   text-decoration: none;
@@ -1575,7 +1575,7 @@ a.project-role-badge:hover {
   gap: 6px;
   padding: 6px 9px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 0;
   background: var(--surface-2);
   color: var(--ink);
   font-size: 12.5px;
@@ -1633,7 +1633,7 @@ a.project-role-badge:hover {
   margin: 0;
   padding: 10px 12px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 0;
   background: var(--surface-2);
   color: var(--ink-2);
   font-size: 13px;
@@ -1645,7 +1645,7 @@ a.project-role-badge:hover {
 /* People directory cards: studio hairline polish matching Concept 7 */
 .person-listings .person-listing {
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 0;
   background: var(--surface-1);
   transition: border-color 120ms ease;
 }
