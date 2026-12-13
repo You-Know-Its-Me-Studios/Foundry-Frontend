@@ -1297,16 +1297,6 @@
   color: var(--alloy-muted);
   font: 600 12px / 1.3 var(--font-sans);
 }
-.alloy-home-embed-glint-head {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-.alloy-home-embed-glint-mark {
-  width: 13px;
-  height: 13px;
-  flex: 0 0 auto;
-}
 .alloy-home-embed-glint-meta {
   margin-top: 2px;
 }

@@ -2,7 +2,6 @@ import { BookOpen, FileText, GameController, Package, Play, UsersThree, X } from
 import { Link } from "../components/ApplicationNavigation";
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
 import { PackageXRayBadge } from "../components/BrandMarks";
-import { GlintMark } from "../glint/brand";
 import { usePublicApiBase } from "../app/publicApiBase";
 import { glintUrl, servesGlintUnderPath } from "../domain/origins";
 import { courseFileUrl } from "../services/courses";
@@ -160,10 +159,7 @@ export function FoundryEmbedCard({
     <>
       <EmbedPicture embed={embed} />
       <span className="alloy-home-embed-copy">
-        <small className={embed.kind === "glint" ? "alloy-home-embed-glint-head" : undefined}>
-          {embed.kind === "glint" && (
-            <GlintMark decorative className="alloy-home-embed-glint-mark" />
-          )}
+        <small>
           <span>{eyebrow}</span>
         </small>
         <strong className="alloy-home-embed-title">{embed.title}</strong>

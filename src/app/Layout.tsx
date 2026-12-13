@@ -41,6 +41,7 @@ import { MessagesHost } from "../messaging/Messages";
 import { AmityWidgetHost } from "../amity/AmityWidget";
 import { MaintenanceNotice } from "../platform/MaintenanceNotice";
 import { isAccountDestination } from "./AccountLayout";
+import { WorkspaceSectionNav } from "./WorkspaceSectionNav";
 import { updatePublicMetadata } from "./publicMetadata";
 
 export function Layout() {
@@ -404,6 +405,7 @@ export function WorkspaceLayout() {
       <PageFrame
         className={`workspace-main workspace-frame operational-page${courseAuthoring ? " course-writing-frame" : ""}`}
       >
+        <WorkspaceSectionNav />
         <RouteContent>
           <Outlet />
           <RoutePages />

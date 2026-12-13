@@ -284,6 +284,7 @@ export function WorkspaceChannelPage() {
   return (
     <div className="fv-studio-stack">
       <PageHead
+        variant="operational"
         title="My Channel"
         actions={
           ch ? (
@@ -310,7 +311,7 @@ export function WorkspaceChannelPage() {
         <>
           {!state.providerConfigured && (
             <div className="fv-notice">
-              Video uploads and native RTMP streaming require server video provider credentials (`MUX_TOKEN_ID`, `MUX_TOKEN_SECRET`, `MUX_WEBHOOK_SECRET`). You can still configure your channel details here.
+              Video uploads and live streaming are temporarily unavailable on this server. You can still update your channel details.
             </div>
           )}
 

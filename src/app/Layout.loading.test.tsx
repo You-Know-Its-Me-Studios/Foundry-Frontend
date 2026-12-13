@@ -59,7 +59,10 @@ function routes(editor?: ComponentType): RouteObject[] {
           path: "workspace",
           element: <WorkspaceLayout />,
           children: [
+            { index: true, element: <p>Workspace overview</p> },
             { path: "projects", element: <Projects /> },
+            { path: "channel", element: <p>My Channel</p> },
+            { path: "settings", element: <p>Workspace settings</p> },
             { path: "notifications", element: <p>Notification history</p> }
           ]
         },
@@ -253,12 +256,53 @@ it.each(["NOT_FOUND", "PERMISSION"] as const)(
     const headings = container.querySelectorAll("main h1");
     expect(headings).toHaveLength(1);
     expect(headings[0]?.textContent).toBe(code === "NOT_FOUND" ? "Unavailable" : "Access Required");
-    expect(container.querySelector('main a[href="/workspace"]')?.textContent).toBe(
-      "Return to Workspace"
-    );
+    expect(
+      Array.from(container.querySelectorAll('main a[href="/workspace"]')).some(
+        a => a.textContent === "Return to Workspace"
+      )
+    ).toBe(true);
     expect(header()).not.toBeNull();
   }
 );
+
+it("keeps primary Workspace tabs mounted across Workspace routes and hides them on Settings", async () => {
+  mocks.readData.mockResolvedValue({ projects: [project("Orbit Salvage")], pages: {} });
+  const router = await mount("/workspace");
+  const subnav = () => container.querySelector("nav.ws-subnav");
+  expect(subnav()).not.toBeNull();
+  const tabHrefs = Array.from(subnav()!.querySelectorAll("a")).map(a => a.getAttribute("href"));
+  expect(tabHrefs).toEqual([
+    "/workspace",
+    "/workspace/projects",
+    "/workspace/store",
+    "/workspace/channel",
+    "/workspace/testing",
+    "/workspace/files",
+    "/workspace/analytics"
+  ]);
+  expect(subnav()!.querySelector('a[href="/workspace"]')?.getAttribute("aria-current")).toBe("page");
+
+  await act(async () => {
+    await router.navigate("/workspace/projects");
+  });
+  expect(subnav()).not.toBeNull();
+  expect(subnav()!.querySelector('a[href="/workspace/projects"]')?.getAttribute("aria-current")).toBe(
+    "page"
+  );
+
+  await act(async () => {
+    await router.navigate("/workspace/channel");
+  });
+  expect(subnav()).not.toBeNull();
+  expect(subnav()!.querySelector('a[href="/workspace/channel"]')?.getAttribute("aria-current")).toBe(
+    "page"
+  );
+
+  await act(async () => {
+    await router.navigate("/workspace/settings");
+  });
+  expect(subnav()).toBeNull();
+});
 
 it("keeps the reader's position for preventScrollReset tab changes and restores for ordinary navigation", async () => {
   const router = await mount("/workspace/notifications");

@@ -7,8 +7,10 @@ import {
   File as FileIcon,
   Flask,
   Folder,
+  GameController,
   Plus,
   ShoppingBag,
+  Stack,
   Storefront
 } from "@/components/icons";
 import { expansionServices, useExpansion } from "../app/expansion";
@@ -28,8 +30,6 @@ import { enumLabel } from "../domain/labels";
 import type { Project } from "../domain/models";
 import { alloyDestination } from "../alloy/navigation";
 import { useAlloyUnread, useAlloyUnreadError } from "../alloy/unread";
-import { AlloyMark } from "../alloy/AlloyBrand";
-import { GlintMark } from "../glint/brand";
 import { useNotificationRead } from "../components/useNotificationRead";
 import { notificationAge } from "../components/NotificationMenu";
 import { Badge, DateLabel, ErrorBox, PageHead } from "../components/ui";
@@ -422,7 +422,7 @@ function StudioApps({
           prefetch="intent"
           aria-label={unreadLabel ? `Alloy, ${unreadLabel}` : "Alloy"}
         >
-          <AlloyMark />
+          <Stack size={18} aria-hidden="true" />
           <span className="workspace-overview-app-copy">
             <span className="workspace-overview-app-name">Alloy</span>
             <span className="workspace-overview-app-sub">
@@ -439,7 +439,7 @@ function StudioApps({
           <ArrowUpRight size={15} aria-hidden="true" />
         </Link>
         <Link className="workspace-overview-app is-glint" to="/glint/studio" prefetch="intent">
-          <GlintMark />
+          <GameController size={18} aria-hidden="true" />
           <span className="workspace-overview-app-copy">
             <span className="workspace-overview-app-name">Glint Studio</span>
             <span className="workspace-overview-app-sub">
@@ -648,33 +648,6 @@ function ActiveWork({ workspace }: { workspace: WorkspaceSummary }) {
 
   return (
     <div className="ws-layout">
-      <nav className="ws-subnav" aria-label="Workspace sections">
-        <span className="ws-subnav-tab is-active" aria-current="page">
-          Overview
-        </span>
-        <Link className="ws-subnav-tab" to="/workspace/projects" prefetch="intent">
-          Projects
-          {projectCount > 0 && <span className="ws-subnav-count">{projectCount}</span>}
-        </Link>
-        <Link className="ws-subnav-tab" to="/workspace/store" prefetch="intent">
-          Store
-          {publishedProductsCount > 0 && (
-            <span className="ws-subnav-count">{publishedProductsCount}</span>
-          )}
-        </Link>
-        <Link className="ws-subnav-tab" to="/workspace/testing" prefetch="intent">
-          Tests
-          {totalTestsFigure > 0 && <span className="ws-subnav-count">{totalTestsFigure}</span>}
-        </Link>
-        <Link className="ws-subnav-tab" to="/workspace/files" prefetch="intent">
-          Library &amp; Files
-          {filesCount > 0 && <span className="ws-subnav-count">{filesCount}</span>}
-        </Link>
-        <Link className="ws-subnav-tab" to="/workspace/analytics" prefetch="intent">
-          Analytics
-        </Link>
-      </nav>
-
       <section className="ws-kpi-ledger" aria-label="Workspace key metrics">
         {kpis.map(item => (
           <Link
@@ -1001,7 +974,7 @@ function ActiveWork({ workspace }: { workspace: WorkspaceSummary }) {
                 >
                   <header className="ws-panel-head">
                     <div className="ws-panel-title">
-                      <GlintMark />
+                      <GameController size={16} aria-hidden="true" />
                       <h2 id="ws-glint-heading">Glint Studio</h2>
                       {liveGamesCount > 0 ? (
                         <Badge tone="active">{liveGamesCount} published</Badge>
@@ -1053,7 +1026,7 @@ function ActiveWork({ workspace }: { workspace: WorkspaceSummary }) {
                 >
                   <header className="ws-panel-head">
                     <div className="ws-panel-title">
-                      <AlloyMark />
+                      <Stack size={16} aria-hidden="true" />
                       <h2 id="ws-alloy-heading">Alloy Hubs</h2>
                       {unreadLabel ? (
                         <span className="ws-live-pill">{unreadLabel}</span>
@@ -1182,9 +1155,6 @@ function ActiveWork({ workspace }: { workspace: WorkspaceSummary }) {
       <nav className="ws-utility-strip" aria-label="More workspace tools">
         <span className="ws-utility-label">More</span>
         <div className="ws-utility-links">
-          <Link className="ws-utility-link" to="/workspace/channel" prefetch="intent">
-            My Channel
-          </Link>
           <Link className="ws-utility-link" to="/workspace/recruitment" prefetch="intent">
             Recruiting
             {recruitingAttentionCount > 0 && (

@@ -133,7 +133,7 @@ describe("WorkspaceOverview", () => {
     expect(text).not.toContain("Presence");
     expect(text).not.toContain("+ Start Something New");
     expect(text).not.toContain("Courses & Learning");
-    expect(host.querySelector(".ws-subnav")).not.toBeNull();
+    expect(host.querySelector(".foundry-mark")).toBeNull();
     expect(host.querySelectorAll(".ws-kpi-cell")).toHaveLength(4);
     expect(host.querySelector("#ws-projects-heading")).not.toBeNull();
     expect(host.querySelector("#ws-store-heading")).not.toBeNull();
