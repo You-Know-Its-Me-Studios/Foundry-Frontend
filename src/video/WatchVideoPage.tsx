@@ -3,6 +3,11 @@ import { useParams } from "react-router-dom";
 import { useApp } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
 import { CreatorShell } from "../creator-platform/CreatorShell";
+import {
+  CreatorSupportActions,
+  RecentTipsStrip,
+  useConfirmSupportCheckout,
+} from "./CreatorSupportControls";
 import { FoundryVideoPlayer } from "./FoundryVideoPlayer";
 import {
   deleteVideoComment,
@@ -39,6 +44,7 @@ export function WatchVideoPage() {
   const [detail, setDetail] = useState<VideoDetailResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [commentBody, setCommentBody] = useState("");
   const [posting, setPosting] = useState(false);
   const [followBusy, setFollowBusy] = useState(false);
@@ -60,6 +66,16 @@ export function WatchVideoPage() {
     setLoading(true);
     load();
   }, [load]);
+
+  const handleSupportConfirmed = useCallback(
+    (msg: string) => {
+      setNotice(msg);
+      load();
+    },
+    [load],
+  );
+  const handleSupportError = useCallback((msg: string) => setError(msg), []);
+  useConfirmSupportCheckout(handleSupportConfirmed, handleSupportError);
 
   async function handlePlayStarted() {
     if (!detail) return;
@@ -159,6 +175,7 @@ export function WatchVideoPage() {
         </div>
 
         {error && <div className="fv-error" style={{ marginBottom: 14 }}>{error}</div>}
+        {notice && <div className="fv-notice" style={{ marginBottom: 14 }}>{notice}</div>}
 
         {loading || !detail || !video || !channel ? (
           <div className="fv-empty-box">
@@ -260,6 +277,21 @@ export function WatchVideoPage() {
                   )}
                 </div>
               </div>
+
+              <CreatorSupportActions
+                creatorHandle={channel.handle}
+                creatorName={channel.title}
+                targetKind="video"
+                targetId={video.id}
+                isOwner={detail.isOwner}
+                signedIn={Boolean(data.session.profileId)}
+                support={detail.support}
+                onUpdated={load}
+                onNotice={setNotice}
+                onError={setError}
+              />
+
+              <RecentTipsStrip support={detail.support} />
 
               {channel.pinnedItem && (
                 <div className="fv-pinned-bar">
@@ -367,6 +399,7 @@ export function WatchVideoPage() {
                             >
                               {comment.authorName}
                             </Link>
+                            {comment.authorIsMember && <span className="fv-pill fv-pill-accent">Member</span>}
                             <span className="fv-mono fv-muted">@{comment.authorHandle}</span>
                             <span className="fv-mono fv-muted">{formatDate(comment.createdAt)}</span>
                           </div>

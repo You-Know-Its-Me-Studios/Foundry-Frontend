@@ -1,4 +1,5 @@
 import { API_BASE, request } from "../services/api";
+import type { PublicSupportSummary } from "../video/monetizationApi";
 
 export interface CreatorActor {
   id: string;
@@ -102,9 +103,11 @@ export interface CreatorStreamMessage {
   authorHandle: string;
   authorName: string;
   role: "viewer" | "host" | "system";
-  kind: "chat" | "pitch" | "announcement";
+  kind: "chat" | "pitch" | "announcement" | "tip";
   body: string;
   pitchId: string | null;
+  tipAmountCents?: number | null;
+  authorIsMember?: boolean;
   createdAt: string;
 }
 
@@ -122,6 +125,7 @@ export interface CreatorStreamDetail {
   pitches: CreatorStreamPitch[];
   shipped: CreatorStreamShippedItem[];
   messages: CreatorStreamMessage[];
+  support?: PublicSupportSummary;
 }
 
 // ============================================================================
@@ -443,8 +447,10 @@ export interface CreatorSprintDetail {
   isCreator: boolean;
   isBacker: boolean;
   viewerPledgeCents: number | null;
+  viewerFundingMode?: "free-rsvp" | "paid" | null;
   deliverableUnlocked: boolean;
   paidCheckoutAvailable: boolean;
+  paidCheckoutReason?: string | null;
   logs: CreatorSprintLog[];
   activeVote: CreatorSprintVoteView | null;
   earlierVotes: CreatorSprintVoteView[];
@@ -625,7 +631,13 @@ export const createCreatorSprint = (payload: Record<string, unknown>) =>
 export const getCreatorSprint = (slug: string) =>
   request<CreatorSprintDetail>(`/creator-platform/sprints/${encodeURIComponent(slug)}`);
 export const backCreatorSprint = (slug: string, pledgeCents: number) =>
-  request<{ alreadyBacked: boolean }>(`/creator-platform/sprints/${encodeURIComponent(slug)}/back`, "POST", {
+  request<{
+    alreadyBacked?: boolean;
+    checkoutUrl?: string;
+    sessionId?: string;
+    pledgeId?: string;
+    amountCents?: number;
+  }>(`/creator-platform/sprints/${encodeURIComponent(slug)}/back`, "POST", {
     pledgeCents,
   });
 export const postSprintLog = (slug: string, payload: Record<string, unknown>) =>

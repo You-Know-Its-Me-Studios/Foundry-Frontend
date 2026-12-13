@@ -785,3 +785,97 @@
   border-color: var(--line-strong);
   text-decoration: none;
 }
+
+/* Creator Monetization: Tips & Channel Memberships */
+.fv-support-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fv-support-panel {
+  padding: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--line-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 280px;
+}
+
+.fv-btn-member {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.fv-pill-tip {
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface-1));
+  border-color: var(--accent);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+.fv-perk-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.fv-tips-strip {
+  padding: 12px 14px;
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fv-tips-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fv-tip-row {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.fv-tip-row:first-child {
+  padding-top: 0;
+  border-top: none;
+}
+
+.fv-tip-msg {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.fv-checkbox-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fv-support-ledger-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}

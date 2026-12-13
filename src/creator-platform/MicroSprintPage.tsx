@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useApp } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
 import { CreatorShell, formatCountdownParts, formatMoneyCents, useClockTick } from "./CreatorShell";
+import { useConfirmSupportCheckout } from "../video/CreatorSupportControls";
 import {
   backCreatorSprint,
   castSprintBallot,
@@ -279,11 +280,25 @@ export function MicroSprintDetailPage() {
     load();
   }, [load]);
 
+  const handleBackingConfirmed = useCallback(
+    (msg: string) => {
+      setNotice(msg);
+      load();
+    },
+    [load],
+  );
+  const handleBackingError = useCallback((msg: string) => setError(msg), []);
+  useConfirmSupportCheckout(handleBackingConfirmed, handleBackingError);
+
   async function handleBack() {
     setError(null);
     setNotice(null);
     try {
-      await backCreatorSprint(slug, selectedTier);
+      const res = await backCreatorSprint(slug, selectedTier);
+      if (res.checkoutUrl) {
+        window.location.assign(res.checkoutUrl);
+        return;
+      }
       setNotice("Backed. Daily backer votes are now open for this sprint.");
       load();
     } catch (err: unknown) {
@@ -515,7 +530,9 @@ export function MicroSprintDetailPage() {
 
                 {detail.isBacker ? (
                   <div className="cp-pill cp-pill-success" style={{ width: "100%", justifyContent: "center", padding: "9px 12px" }}>
-                    ✓ Backed · Daily voting open
+                    {detail.viewerPledgeCents && detail.viewerPledgeCents > 0
+                      ? `✓ Backed (${formatMoneyCents(detail.viewerPledgeCents)}) · Daily voting open`
+                      : "✓ Backed · Daily voting open"}
                   </div>
                 ) : (
                   <>
@@ -538,7 +555,7 @@ export function MicroSprintDetailPage() {
                       type="button"
                       className="cp-btn cp-btn-primary"
                       style={{ width: "100%" }}
-                      disabled={!data.session.profileId}
+                      disabled={!data.session.profileId || (selectedTier > 0 && !detail.paidCheckoutAvailable)}
                       onClick={handleBack}
                     >
                       {selectedTier === 0
@@ -547,8 +564,13 @@ export function MicroSprintDetailPage() {
                     </button>
                     {selectedTier > 0 && !detail.paidCheckoutAvailable && (
                       <p className="cp-muted" style={{ fontSize: 11.5, margin: "8px 0 0" }}>
-                        Paid Stripe Connect checkout is not enabled for Sprints yet. Choose $0 RSVP to join backer
-                        voting now.
+                        {detail.paidCheckoutReason ||
+                          "Paid Stripe checkout is unavailable for this sprint right now. Choose $0 RSVP if available."}
+                      </p>
+                    )}
+                    {selectedTier > 0 && detail.paidCheckoutAvailable && (
+                      <p className="cp-muted" style={{ fontSize: 11.5, margin: "8px 0 0" }}>
+                        Paid directly to {detail.creator.name}&apos;s connected Stripe account.
                       </p>
                     )}
                   </>

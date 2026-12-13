@@ -6,6 +6,7 @@ import type {
   CreatorStream,
   EpisodicSeriesSummary,
 } from "../creator-platform/api";
+import type { PublicSupportSummary } from "./monetizationApi";
 
 export type VideoCategory = "devlog" | "gameplay" | "tutorial" | "showcase" | "replay" | "other";
 export type VideoVisibility = "public" | "unlisted" | "private";
@@ -73,6 +74,7 @@ export interface VideoCommentItem {
   authorHandle: string;
   authorName: string;
   body: string;
+  authorIsMember?: boolean;
   createdAt: string;
 }
 
@@ -96,6 +98,7 @@ export interface VideoDetailResponse {
   };
   comments: VideoCommentItem[];
   related: CreatorVideoItem[];
+  support?: PublicSupportSummary;
 }
 
 export interface StudioStateResponse {
@@ -173,6 +176,7 @@ export interface PublicChannelResponse {
     free: boolean;
     priceCents: number;
   }[];
+  support?: PublicSupportSummary;
 }
 
 export interface WatchLiveItem {

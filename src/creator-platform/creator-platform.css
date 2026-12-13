@@ -1433,6 +1433,12 @@ a.cp-stat-cell:hover {
   gap: 10px;
 }
 
+.cp-chat-tip-card {
+  padding: 10px 12px;
+  border: 1px solid var(--cp-accent);
+  background: color-mix(in srgb, var(--cp-accent) 12%, var(--cp-surface-2));
+}
+
 /* ============================================================================
  * Responsive
  * ============================================================================ */

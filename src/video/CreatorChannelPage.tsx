@@ -3,6 +3,11 @@ import { useParams } from "react-router-dom";
 import { useApp } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
 import { CreatorShell, formatMoneyCents } from "../creator-platform/CreatorShell";
+import {
+  CreatorSupportActions,
+  RecentTipsStrip,
+  useConfirmSupportCheckout,
+} from "./CreatorSupportControls";
 import { FoundryVideoPlayer } from "./FoundryVideoPlayer";
 import {
   formatDuration,
@@ -30,6 +35,7 @@ export function CreatorChannelPage() {
   const [tab, setTab] = useState<ChannelTab>("videos");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [followBusy, setFollowBusy] = useState(false);
 
   const load = useCallback(async () => {
@@ -49,6 +55,16 @@ export function CreatorChannelPage() {
     setLoading(true);
     load();
   }, [load]);
+
+  const handleSupportConfirmed = useCallback(
+    (msg: string) => {
+      setNotice(msg);
+      load();
+    },
+    [load],
+  );
+  const handleSupportError = useCallback((msg: string) => setError(msg), []);
+  useConfirmSupportCheckout(handleSupportConfirmed, handleSupportError);
 
   async function handleFollow() {
     if (!payload || !data.session.profileId) return;
@@ -82,6 +98,7 @@ export function CreatorChannelPage() {
     <CreatorShell surface="hub" register="theater">
       <div className="fv-container">
         {error && <div className="fv-error" style={{ marginBottom: 14 }}>{error}</div>}
+        {notice && <div className="fv-notice" style={{ marginBottom: 14 }}>{notice}</div>}
         {loading || !payload || !ch ? (
           <div className="fv-empty-box">
             <span className="fv-muted">{loading ? "Loading channel..." : "Channel not found."}</span>
@@ -139,7 +156,25 @@ export function CreatorChannelPage() {
                   </Link>
                 )}
               </div>
+              <CreatorSupportActions
+                creatorHandle={ch.handle}
+                creatorName={ch.title}
+                targetKind="channel"
+                targetId={ch.handle}
+                isOwner={ch.isOwner}
+                signedIn={Boolean(data.session.profileId)}
+                support={payload.support}
+                onUpdated={load}
+                onNotice={setNotice}
+                onError={setError}
+              />
             </section>
+
+            {payload.support && payload.support.recentTips.length > 0 && (
+              <div style={{ marginBottom: 16 }}>
+                <RecentTipsStrip support={payload.support} />
+              </div>
+            )}
 
             {ch.liveStatus === "live" && ch.livePlaybackUrl && (
               <section className="fv-studio-panel" style={{ marginBottom: 16 }}>

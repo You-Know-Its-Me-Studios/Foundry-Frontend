@@ -62,7 +62,22 @@ const videoMocks = vi.hoisted(() => ({
   uploadVideoFileResumable: vi.fn(),
 }));
 
+const monetizationMocks = vi.hoisted(() => ({
+  formatSupportDollars: (cents: number) => {
+    const v = (cents / 100).toFixed(2);
+    return v.endsWith(".00") ? `$${v.slice(0, -3)}` : `$${v}`;
+  },
+  getStudioMonetization: vi.fn(),
+  updateStudioMembershipPlan: vi.fn(),
+  startCreatorPayoutOnboarding: vi.fn(),
+  createTipCheckout: vi.fn(),
+  createChannelMembershipCheckout: vi.fn(),
+  cancelChannelMembership: vi.fn(),
+  confirmMonetizationCheckout: vi.fn(),
+}));
+
 vi.mock("./api", () => videoMocks);
+vi.mock("./monetizationApi", () => monetizationMocks);
 
 import { CreatorChannelPage } from "./CreatorChannelPage";
 import { WatchVideoPage } from "./WatchVideoPage";
@@ -77,6 +92,47 @@ beforeEach(() => {
   document.body.appendChild(container);
   root = createRoot(container);
   vi.clearAllMocks();
+  monetizationMocks.getStudioMonetization.mockResolvedValue({
+    payout: {
+      ready: true,
+      connected: true,
+      stripeAccountId: "acct_owner_1",
+      status: "ready",
+      chargesEnabled: true,
+      payoutsEnabled: true,
+      transfersEnabled: true,
+      country: "US",
+      commissionBps: 500,
+      feePercent: 5,
+      creatorSharePercent: 95,
+      tierName: "Pro",
+      paymentsConfigured: true,
+    },
+    membershipPlan: {
+      id: "p_owner",
+      ownerId: "p_owner",
+      enabled: true,
+      title: "Studio Supporter",
+      description: "Support monthly devlogs.",
+      priceCents: 500,
+      perks: ["Member badge in chat"],
+      createdAt: "2026-12-13T12:00:00.000Z",
+      updatedAt: "2026-12-13T12:00:00.000Z",
+    },
+    summary: {
+      tipsCount: 2,
+      tipsGrossCents: 2500,
+      tipsNetBeforeStripeCents: 2375,
+      sprintPledgesCount: 1,
+      sprintGrossCents: 1500,
+      sprintNetBeforeStripeCents: 1425,
+      activeMemberCount: 3,
+      estimatedMrrCents: 1500,
+    },
+    recentTips: [],
+    recentSprintPledges: [],
+    members: [],
+  });
 });
 
 afterEach(async () => {
@@ -306,5 +362,140 @@ describe("Native Foundry Video pages (Watch, Channel, Workspace Channel Studio)"
       gamesTab!.click();
     });
     expect(container.textContent).toContain("VoltBreach");
+  });
+
+  it("renders Earnings & Membership tab in WorkspaceChannelPage with payout share and plan editor", async () => {
+    videoMocks.getVideoStudioState.mockResolvedValue({
+      providerConfigured: true,
+      providerName: "mux",
+      channel: {
+        id: "chan_owner",
+        ownerId: "p_owner",
+        handle: "josh",
+        name: "Josh",
+        title: "Josh Dev",
+        description: "Building Foundry.",
+        pinnedItem: null,
+        hasLiveInput: false,
+        ingestUrl: null,
+        streamKeyLast4: null,
+        liveStatus: "offline",
+        livePlaybackUrl: null,
+        activeStreamSlug: null,
+        liveStartedAt: null,
+        lastConnectedAt: null,
+      },
+      quota: {
+        tier: "pro",
+        usedStoredMinutes: 14,
+        maxStoredMinutes: 1200,
+        maxUploadMinutes: 120,
+        maxLiveMinutesPerSession: 480,
+        replayRetentionDays: 90,
+      },
+      videos: [],
+      linkable: { games: [], products: [], projects: [] },
+    });
+
+    await act(async () => {
+      root.render(
+        createElement(
+          MemoryRouter,
+          { initialEntries: ["/workspace/channel?tab=monetization"] },
+          createElement(
+            Routes,
+            null,
+            createElement(Route, { path: "/workspace/channel", element: createElement(WorkspaceChannelPage) }),
+          ),
+        ),
+      );
+    });
+
+    expect(container.textContent).toContain("Stripe Payout Account");
+    expect(container.textContent).toContain("95%");
+    expect(container.textContent).toContain("$25");
+    expect(container.textContent).toContain("$15/mo recurring");
+    expect(container.textContent).toContain("Channel Membership Tier");
+  });
+
+  it("renders Tip and Join Membership controls plus recent tips on CreatorChannelPage", async () => {
+    videoMocks.getPublicChannel.mockResolvedValue({
+      channel: {
+        id: "chan_mira",
+        ownerId: "p_other",
+        handle: "mira",
+        name: "Mira",
+        title: "Mira Games",
+        description: "Indie arcade builder.",
+        liveStatus: "offline",
+        livePlaybackUrl: null,
+        activeStreamSlug: null,
+        liveStartedAt: null,
+        followers: 24,
+        viewerFollows: false,
+        isOwner: false,
+        prooflineEarned: true,
+        pinnedItem: null,
+      },
+      videos: [],
+      streams: [],
+      games: [],
+      products: [],
+      support: {
+        paymentsConfigured: true,
+        tippingEnabled: true,
+        creatorPayoutReady: true,
+        tipLimits: { minCents: 200, maxCents: 50_000, maxMessageLength: 280 },
+        membershipPlan: {
+          enabled: true,
+          title: "Arcade Insider",
+          description: "Support weekly arcade builds.",
+          priceCents: 500,
+          perks: ["Member badge in chat"],
+          activeMemberCount: 4,
+        },
+        viewerMembership: null,
+        recentTips: [
+          {
+            id: "ctip_1",
+            tipperHandle: "sam",
+            tipperName: "Sam",
+            amountCents: 1000,
+            message: "Awesome boss design!",
+            targetKind: "channel",
+            targetLabel: "Mira Games",
+            paidAt: "2026-12-13T15:00:00.000Z",
+            isMember: true,
+          },
+        ],
+        tipCount: 1,
+        tipTotalCents: 1000,
+      },
+    });
+
+    await act(async () => {
+      root.render(
+        createElement(
+          MemoryRouter,
+          { initialEntries: ["/channel/mira"] },
+          createElement(
+            Routes,
+            null,
+            createElement(Route, { path: "/channel/:handle", element: createElement(CreatorChannelPage) }),
+          ),
+        ),
+      );
+    });
+
+    expect(container.textContent).toContain("Join · $5/mo");
+    expect(container.textContent).toContain("Recent Tips (1)");
+    expect(container.textContent).toContain("Awesome boss design!");
+
+    const tipBtn = Array.from(container.querySelectorAll("button")).find((b) => b.textContent?.trim() === "Tip");
+    expect(tipBtn).toBeTruthy();
+    await act(async () => {
+      tipBtn!.click();
+    });
+    expect(container.textContent).toContain("Send a direct tip to Mira Games");
   });
 });

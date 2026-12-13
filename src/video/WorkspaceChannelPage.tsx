@@ -1,6 +1,14 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
 import { PageHead } from "../components/ui";
+import {
+  formatSupportDollars,
+  getStudioMonetization,
+  startCreatorPayoutOnboarding,
+  updateStudioMembershipPlan,
+  type StudioMonetizationResponse,
+} from "./monetizationApi";
 import {
   VIDEO_CATEGORY_OPTIONS,
   createStudioDirectUpload,
@@ -22,14 +30,30 @@ import {
 } from "./api";
 import "./video.css";
 
-type StudioTab = "videos" | "live" | "settings";
+type StudioTab = "videos" | "live" | "monetization" | "settings";
 
 export function WorkspaceChannelPage() {
+  const [searchParams] = useSearchParams();
+  const initialTab = (() => {
+    const raw = searchParams.get("tab");
+    if (raw === "live" || raw === "monetization" || raw === "settings") return raw;
+    return "videos";
+  })();
   const [state, setState] = useState<StudioStateResponse | null>(null);
+  const [monetization, setMonetization] = useState<StudioMonetizationResponse | null>(null);
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState<StudioTab>("videos");
+  const [tab, setTab] = useState<StudioTab>(initialTab);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [payoutBusy, setPayoutBusy] = useState(false);
+  const [savingPlan, setSavingPlan] = useState(false);
+  const [planForm, setPlanForm] = useState({
+    enabled: false,
+    title: "Channel Member",
+    description: "",
+    priceDollars: "5",
+    perksText: "Member badge in channel comments and live chat\nDirect recurring support for upcoming games and devlogs",
+  });
 
   // Upload state
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -78,7 +102,10 @@ export function WorkspaceChannelPage() {
 
   const load = useCallback(async () => {
     try {
-      const res = await getVideoStudioState();
+      const [res, mon] = await Promise.all([
+        getVideoStudioState(),
+        getStudioMonetization().catch(() => null),
+      ]);
       setState(res);
       setChannelForm({
         title: res.channel.title,
@@ -86,6 +113,16 @@ export function WorkspaceChannelPage() {
         pinnedKind: res.channel.pinnedItem?.kind ?? "",
         pinnedId: res.channel.pinnedItem?.id ?? "",
       });
+      if (mon) {
+        setMonetization(mon);
+        setPlanForm({
+          enabled: mon.membershipPlan.enabled,
+          title: mon.membershipPlan.title,
+          description: mon.membershipPlan.description,
+          priceDollars: String(Math.round(mon.membershipPlan.priceCents / 100)),
+          perksText: mon.membershipPlan.perks.join("\n"),
+        });
+      }
       setError(null);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Could not load channel studio.");
@@ -269,6 +306,56 @@ export function WorkspaceChannelPage() {
     }
   }
 
+  async function handleConnectPayouts() {
+    setPayoutBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await startCreatorPayoutOnboarding("/workspace/channel?tab=monetization&payout=return");
+      window.location.assign(res.url);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Could not start Stripe payout setup.");
+      setPayoutBusy(false);
+    }
+  }
+
+  async function handleSaveMembershipPlan(e: React.FormEvent) {
+    e.preventDefault();
+    setSavingPlan(true);
+    setError(null);
+    setNotice(null);
+    const priceCents = Math.round((Number(planForm.priceDollars) || 0) * 100);
+    if (priceCents < 300 || priceCents > 10_000) {
+      setError("Monthly membership price must be between $3 and $100.");
+      setSavingPlan(false);
+      return;
+    }
+    const perks = planForm.perksText
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .slice(0, 6);
+    try {
+      await updateStudioMembershipPlan({
+        enabled: planForm.enabled,
+        title: planForm.title.trim(),
+        description: planForm.description.trim(),
+        priceCents,
+        perks,
+      });
+      setNotice(
+        planForm.enabled
+          ? "Channel Membership is live on your channel."
+          : "Channel Membership settings saved.",
+      );
+      await load();
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Could not save Channel Membership settings.");
+    } finally {
+      setSavingPlan(false);
+    }
+  }
+
   async function copyText(text: string, label: string) {
     try {
       await navigator.clipboard.writeText(text);
@@ -358,6 +445,15 @@ export function WorkspaceChannelPage() {
               onClick={() => setTab("live")}
             >
               Go Live (OBS Setup)
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === "monetization"}
+              className={`fv-tab ${tab === "monetization" ? "is-active" : ""}`}
+              onClick={() => setTab("monetization")}
+            >
+              Earnings &amp; Membership
             </button>
             <button
               type="button"
@@ -748,6 +844,230 @@ export function WorkspaceChannelPage() {
                 </div>
               )}
             </section>
+          )}
+
+          {tab === "monetization" && (
+            <div className="fv-studio-stack">
+              <section className="fv-studio-panel">
+                <div className="fv-studio-head">
+                  <div>
+                    <h2 className="fv-h2">Stripe Payout Account</h2>
+                    <p className="fv-muted" style={{ margin: "4px 0 0", fontSize: 13 }}>
+                      Tips, Channel Memberships, and paid Micro-Sprint pledges pay straight to your unified Foundry Stripe Connect account.
+                    </p>
+                  </div>
+                  <span className={`fv-pill ${monetization?.payout.ready ? "fv-pill-accent" : ""}`}>
+                    {monetization?.payout.ready
+                      ? "Payouts Ready"
+                      : monetization?.payout.connected
+                        ? "Setup Incomplete"
+                        : "Not Connected"}
+                  </span>
+                </div>
+
+                {monetization ? (
+                  <>
+                    <div className="fv-studio-grid">
+                      <div className="fv-stat-box">
+                        <span className="fv-stat-label">Your Creator Share</span>
+                        <span className="fv-stat-value">{monetization.payout.creatorSharePercent}%</span>
+                        <span className="fv-muted" style={{ fontSize: 11.5 }}>
+                          {monetization.payout.tierName} plan ({monetization.payout.feePercent}% Foundry fee)
+                        </span>
+                      </div>
+                      <div className="fv-stat-box">
+                        <span className="fv-stat-label">Active Members</span>
+                        <span className="fv-stat-value">{monetization.summary.activeMemberCount}</span>
+                        <span className="fv-muted" style={{ fontSize: 11.5 }}>
+                          {formatSupportDollars(monetization.summary.estimatedMrrCents)}/mo recurring
+                        </span>
+                      </div>
+                      <div className="fv-stat-box">
+                        <span className="fv-stat-label">Tips Received</span>
+                        <span className="fv-stat-value">{formatSupportDollars(monetization.summary.tipsGrossCents)}</span>
+                        <span className="fv-muted" style={{ fontSize: 11.5 }}>
+                          {monetization.summary.tipsCount} tip{monetization.summary.tipsCount === 1 ? "" : "s"}
+                        </span>
+                      </div>
+                      <div className="fv-stat-box">
+                        <span className="fv-stat-label">Sprint Backing</span>
+                        <span className="fv-stat-value">{formatSupportDollars(monetization.summary.sprintGrossCents)}</span>
+                        <span className="fv-muted" style={{ fontSize: 11.5 }}>
+                          {monetization.summary.sprintPledgesCount} paid pledge{monetization.summary.sprintPledgesCount === 1 ? "" : "s"}
+                        </span>
+                      </div>
+                    </div>
+
+                    {!monetization.payout.ready && (
+                      <div className="fv-notice">
+                        {monetization.payout.reason ||
+                          "Connect Stripe once to accept tips, monthly channel memberships, and paid Micro-Sprint pledges."}
+                      </div>
+                    )}
+
+                    <div className="fv-row">
+                      {!monetization.payout.ready && monetization.payout.paymentsConfigured && (
+                        <button
+                          type="button"
+                          className="fv-btn fv-btn-primary"
+                          disabled={payoutBusy}
+                          onClick={handleConnectPayouts}
+                        >
+                          {payoutBusy
+                            ? "Opening Stripe..."
+                            : monetization.payout.connected
+                              ? "Finish Stripe Setup"
+                              : "Connect Stripe Payouts"}
+                        </button>
+                      )}
+                      <Link to="/workspace/billing" className="fv-btn fv-btn-sm">
+                        Billing &amp; Plan
+                      </Link>
+                    </div>
+                  </>
+                ) : (
+                  <p className="fv-muted" style={{ margin: 0, fontSize: 13 }}>
+                    Monetization details are unavailable right now.
+                  </p>
+                )}
+              </section>
+
+              <form className="fv-studio-panel" onSubmit={handleSaveMembershipPlan}>
+                <div className="fv-studio-head">
+                  <div>
+                    <h2 className="fv-h2">Channel Membership Tier</h2>
+                    <p className="fv-muted" style={{ margin: "4px 0 0", fontSize: 13 }}>
+                      Offer an optional monthly membership on your channel. Members receive a Member badge across your videos and Code with Me live chat.
+                    </p>
+                  </div>
+                </div>
+
+                <label className="fv-checkbox-row">
+                  <input
+                    type="checkbox"
+                    checked={planForm.enabled}
+                    disabled={!monetization?.payout.ready && !planForm.enabled}
+                    onChange={(e) => setPlanForm({ ...planForm, enabled: e.target.checked })}
+                  />
+                  <span>Enable monthly Channel Membership on my public channel</span>
+                </label>
+
+                <div className="fv-form-grid">
+                  <div className="fv-field">
+                    <label className="fv-label" htmlFor="fv-plan-title">Tier name</label>
+                    <input
+                      id="fv-plan-title"
+                      className="fv-input"
+                      required
+                      minLength={2}
+                      maxLength={60}
+                      value={planForm.title}
+                      onChange={(e) => setPlanForm({ ...planForm, title: e.target.value })}
+                    />
+                  </div>
+                  <div className="fv-field">
+                    <label className="fv-label" htmlFor="fv-plan-price">Monthly price (USD, $3 to $100)</label>
+                    <input
+                      id="fv-plan-price"
+                      type="number"
+                      min={3}
+                      max={100}
+                      step="1"
+                      className="fv-input"
+                      required
+                      value={planForm.priceDollars}
+                      onChange={(e) => setPlanForm({ ...planForm, priceDollars: e.target.value })}
+                    />
+                  </div>
+                </div>
+
+                <div className="fv-field">
+                  <label className="fv-label" htmlFor="fv-plan-desc">Description</label>
+                  <input
+                    id="fv-plan-desc"
+                    className="fv-input"
+                    maxLength={280}
+                    placeholder="What monthly members help fund on your channel"
+                    value={planForm.description}
+                    onChange={(e) => setPlanForm({ ...planForm, description: e.target.value })}
+                  />
+                </div>
+
+                <div className="fv-field">
+                  <label className="fv-label" htmlFor="fv-plan-perks">Member perks (one per line, up to 6)</label>
+                  <textarea
+                    id="fv-plan-perks"
+                    className="fv-textarea"
+                    value={planForm.perksText}
+                    onChange={(e) => setPlanForm({ ...planForm, perksText: e.target.value })}
+                  />
+                </div>
+
+                <div className="fv-row">
+                  <button type="submit" className="fv-btn fv-btn-primary" disabled={savingPlan}>
+                    {savingPlan ? "Saving..." : "Save Channel Membership"}
+                  </button>
+                </div>
+              </form>
+
+              {monetization && (monetization.recentTips.length > 0 || monetization.members.length > 0 || monetization.recentSprintPledges.length > 0) && (
+                <section className="fv-studio-panel">
+                  <h2 className="fv-h2">Recent Support Activity</h2>
+                  {monetization.members.length > 0 && (
+                    <div className="fv-stack-sm">
+                      <span className="fv-label">Channel Members ({monetization.members.length})</span>
+                      {monetization.members.map((m) => (
+                        <div key={m.id} className="fv-support-ledger-row">
+                          <div className="fv-row">
+                            <strong>{m.subscriberName}</strong>
+                            <span className="fv-mono fv-muted" style={{ fontSize: 12 }}>@{m.subscriberHandle}</span>
+                            <span className="fv-pill fv-pill-accent">{m.planTitle}</span>
+                          </div>
+                          <span className="fv-mono" style={{ fontSize: 12.5 }}>
+                            {formatSupportDollars(m.priceCents)}/mo · {m.cancelAtPeriodEnd ? "Ending" : m.status}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {monetization.recentTips.length > 0 && (
+                    <div className="fv-stack-sm">
+                      <span className="fv-label">Recent Tips ({monetization.recentTips.length})</span>
+                      {monetization.recentTips.map((t) => (
+                        <div key={t.id} className="fv-support-ledger-row">
+                          <div className="fv-stack-sm" style={{ gap: 2 }}>
+                            <div className="fv-row">
+                              <strong>{t.tipperName}</strong>
+                              <span className="fv-mono fv-muted" style={{ fontSize: 12 }}>@{t.tipperHandle}</span>
+                              <span className="fv-muted" style={{ fontSize: 12 }}>on {t.targetLabel}</span>
+                            </div>
+                            {t.message && <span className="fv-muted" style={{ fontSize: 12.5 }}>{t.message}</span>}
+                          </div>
+                          <span className="fv-pill fv-pill-tip">{formatSupportDollars(t.amountCents)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {monetization.recentSprintPledges.length > 0 && (
+                    <div className="fv-stack-sm">
+                      <span className="fv-label">Paid Sprint Pledges ({monetization.recentSprintPledges.length})</span>
+                      {monetization.recentSprintPledges.map((p) => (
+                        <div key={p.id} className="fv-support-ledger-row">
+                          <div className="fv-row">
+                            <strong>{p.backerName}</strong>
+                            <span className="fv-mono fv-muted" style={{ fontSize: 12 }}>@{p.backerHandle}</span>
+                            <Link to={`/sprints/${encodeURIComponent(p.sprintSlug)}`} className="fv-back-link">
+                              {p.sprintTitle}
+                            </Link>
+                          </div>
+                          <span className="fv-pill fv-pill-accent">{formatSupportDollars(p.amountCents)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              )}
+            </div>
           )}
 
           {tab === "settings" && (

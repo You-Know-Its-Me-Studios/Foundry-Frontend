@@ -3,6 +3,10 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useApp } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
 import { CreatorShell, formatMoneyCents, useClockTick } from "./CreatorShell";
+import {
+  CreatorSupportActions,
+  useConfirmSupportCheckout,
+} from "../video/CreatorSupportControls";
 import { FoundryVideoPlayer } from "../video/FoundryVideoPlayer";
 import {
   AI_STACK_OPTIONS,
@@ -301,6 +305,7 @@ export function CreatorStreamDetailPage() {
   const [shipSummary, setShipSummary] = useState("");
   const [showHostControls, setShowHostControls] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [seekTarget, setSeekTarget] = useState<{ seconds: number; reqId: number } | null>(null);
   const playerSectionRef = useRef<HTMLDivElement | null>(null);
 
@@ -353,6 +358,17 @@ export function CreatorStreamDetailPage() {
     if (!slug) return;
     return subscribeCreatorEvents(`/creator-platform/streams/${encodeURIComponent(slug)}/events`, load);
   }, [slug, load]);
+
+  const handleSupportConfirmed = useCallback(
+    (msg: string) => {
+      setNotice(msg);
+      load();
+      loadLinkedSprint();
+    },
+    [load, loadLinkedSprint],
+  );
+  const handleSupportError = useCallback((msg: string) => setError(msg), []);
+  useConfirmSupportCheckout(handleSupportConfirmed, handleSupportError);
 
   async function handleSubmitPitch(e: React.FormEvent) {
     e.preventDefault();
@@ -430,7 +446,11 @@ export function CreatorStreamDetailPage() {
     setError(null);
     setSprintNotice(null);
     try {
-      await backCreatorSprint(linkedSprint.sprint.slug, sprintTier);
+      const res = await backCreatorSprint(linkedSprint.sprint.slug, sprintTier);
+      if (res.checkoutUrl) {
+        window.location.assign(res.checkoutUrl);
+        return;
+      }
       setSprintNotice("Backed. Daily backer votes are now open.");
       loadLinkedSprint();
     } catch (err: unknown) {
@@ -461,6 +481,7 @@ export function CreatorStreamDetailPage() {
     >
       <div className="cp-container">
         {error && <div className="cp-error">{error}</div>}
+        {notice && <div className="cp-notice">{notice}</div>}
         {!detail || !stream ? (
           <p className="cp-muted">Loading stream…</p>
         ) : (
@@ -504,6 +525,18 @@ export function CreatorStreamDetailPage() {
                   {stream.aiTool && <span className="cp-tag">AI {stream.aiTool}</span>}
                   {stream.artTool && <span className="cp-tag">ART {stream.artTool}</span>}
                 </div>
+                <CreatorSupportActions
+                  creatorHandle={detail.host.handle}
+                  creatorName={detail.host.name}
+                  targetKind="stream"
+                  targetId={stream.slug}
+                  isOwner={detail.isHost}
+                  signedIn={Boolean(data.session.profileId)}
+                  support={detail.support}
+                  onUpdated={load}
+                  onNotice={setNotice}
+                  onError={setError}
+                />
               </div>
             </div>
 
@@ -873,7 +906,20 @@ export function CreatorStreamDetailPage() {
                           </p>
                         ) : (
                           visibleMessages.map((msg) =>
-                            msg.kind === "pitch" ? (
+                            msg.kind === "tip" ? (
+                              <div key={msg.id} className="cp-chat-tip-card">
+                                <div className="cp-row-between">
+                                  <div className="cp-row" style={{ gap: 6 }}>
+                                    <span className="cp-pill cp-pill-accent">
+                                      TIP {msg.tipAmountCents ? formatMoneyCents(msg.tipAmountCents) : ""}
+                                    </span>
+                                    <strong>@{msg.authorHandle}</strong>
+                                    {msg.authorIsMember && <span className="cp-pill">MEMBER</span>}
+                                  </div>
+                                </div>
+                                <div style={{ marginTop: 5, fontSize: 13 }}>{msg.body}</div>
+                              </div>
+                            ) : msg.kind === "pitch" ? (
                               <div key={msg.id} className="cp-chat-pitch-card">
                                 <div className="cp-row-between">
                                   <span className="cp-pill cp-pill-accent">PITCH</span>
@@ -911,6 +957,7 @@ export function CreatorStreamDetailPage() {
                                       @{msg.authorHandle}
                                     </strong>{" "}
                                     {msg.role === "host" && <span className="cp-pill cp-pill-accent">HOST</span>}{" "}
+                                    {msg.authorIsMember && <span className="cp-pill">MEMBER</span>}{" "}
                                     <span className="cp-muted">{msg.body}</span>
                                   </>
                                 )}
