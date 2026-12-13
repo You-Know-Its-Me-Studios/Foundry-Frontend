@@ -32,12 +32,12 @@ const PILLARS: {
   {
     key: "streams",
     code: "01",
-    label: "Live streams",
-    title: "Creator Live Streams",
+    label: "Code with Me",
+    title: "Code with Me",
     description:
       "Live build sessions on any engine. Viewers upvote feature pitches and follow shipped checkpoints.",
     to: "/live",
-    action: "Open streams",
+    action: "Open Code with Me",
     unit: "streams",
     isLiveFormat: true,
   },

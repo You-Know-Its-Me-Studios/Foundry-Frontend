@@ -112,7 +112,7 @@ describe("Creator Platform frontend surfaces", () => {
 
     expect(container.textContent).not.toContain("CREATOR_PLATFORM_ENABLED");
     expect(container.textContent).toContain("Live & Play");
-    expect(container.textContent).toContain("Creator Live Streams");
+    expect(container.textContent).toContain("Code with Me");
     expect(container.textContent).toContain("Live Build Showdowns");
     expect(container.textContent).toContain("Build Together");
     expect(container.textContent).toContain("Episodic Games");

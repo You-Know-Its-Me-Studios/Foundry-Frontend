@@ -118,7 +118,7 @@ export function CreatorStreamDirectoryPage() {
       <div className="cp-container">
         <div className="cp-header-row">
           <div>
-            <h1 className="cp-display cp-display-xl">Live Streams</h1>
+            <h1 className="cp-display cp-display-xl">Code with Me</h1>
           </div>
           {data.session.profileId && (
             <button type="button" className="cp-btn cp-btn-primary cp-btn-sm" onClick={() => setShowCreate((v) => !v)}>
@@ -132,7 +132,7 @@ export function CreatorStreamDirectoryPage() {
         {showCreate && (
           <form className="cp-card cp-card-accent" style={{ marginBottom: 20 }} onSubmit={handleCreate}>
             <h2 className="cp-display cp-display-md" style={{ marginBottom: 12 }}>
-              Launch a Creator Stream
+              Launch a Code with Me Stream
             </h2>
             <div className="cp-form-grid">
               <div className="cp-field">
@@ -474,7 +474,7 @@ export function CreatorStreamDetailPage() {
               <div>
                 <div className="cp-row" style={{ marginBottom: 6 }}>
                   <Link to="/live" className="cp-back-link">
-                    &larr; All Streams
+                    &larr; Code with Me
                   </Link>
                   <span className={`cp-pill ${stream.status === "live" ? "cp-pill-live" : ""}`}>
                     {stream.status === "live" && <span className="cp-live-dot" aria-hidden="true" />}

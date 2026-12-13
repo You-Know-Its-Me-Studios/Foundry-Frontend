@@ -479,7 +479,7 @@ export function HomeView({
           </div>
           <div className="front-band-links">
             <Link className="front-quiet-link" to="/live">
-              Streams
+              Code with Me
             </Link>
             <Link className="front-quiet-link" to="/showdowns">
               Showdowns

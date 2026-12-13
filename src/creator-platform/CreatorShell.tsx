@@ -22,7 +22,7 @@ export type CreatorRegister = "theater" | "editorial" | "series";
 
 const NAV_ITEMS: { key: CreatorSurfaceKey; label: string; to: string }[] = [
   { key: "hub", label: "Overview", to: "/creator" },
-  { key: "live", label: "Live streams", to: "/live" },
+  { key: "live", label: "Code with Me", to: "/live" },
   { key: "showdowns", label: "Showdowns", to: "/showdowns" },
   { key: "build-together", label: "Build Together", to: "/build-together" },
   { key: "series", label: "Weekly episodes", to: "/series" },
