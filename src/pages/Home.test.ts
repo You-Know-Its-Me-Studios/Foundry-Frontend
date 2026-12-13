@@ -11,13 +11,10 @@ import { homeCopy } from "../home/content";
 const mocks = vi.hoisted(() => ({
   app: {} as any,
   route: {} as any,
+  discover: {} as any,
+  discoverKeys: [] as string[],
   people: {} as any,
   marketplace: {} as any,
-  streams: {} as any,
-  showdowns: {} as any,
-  testing: {} as any,
-  glint: {} as any,
-  pulse: {} as any,
   metrics: { data: undefined as any, error: false }
 }));
 vi.mock("../home/metrics", () => ({
@@ -36,13 +33,12 @@ vi.mock("../app/data", async () => ({
 }));
 vi.mock("../app/expansion", () => ({
   useExpansion: (key: string) => {
+    if (key.startsWith("discover:feed:")) {
+      mocks.discoverKeys.push(key);
+      return mocks.discover;
+    }
     if (key === "marketplace:home:preview") return mocks.marketplace;
     if (key === "catalog:true:home") return mocks.people;
-    if (key === "home:creator:streams") return mocks.streams;
-    if (key === "home:creator:showdowns") return mocks.showdowns;
-    if (key === "home:testing:open") return mocks.testing;
-    if (key === "home:glint:games") return mocks.glint;
-    if (key === "home:alloy:pulse") return mocks.pulse;
     return { data: undefined, error: undefined, refresh: vi.fn() };
   }
 }));
@@ -106,13 +102,10 @@ beforeEach(() => {
     account: null
   };
   mocks.route = { loading: false, error: undefined, refresh: vi.fn(), counts: {} };
+  mocks.discover = { data: undefined, error: undefined, refresh: vi.fn() };
+  mocks.discoverKeys = [];
   mocks.people = { data: undefined, error: undefined, refresh: vi.fn() };
   mocks.marketplace = { data: undefined, error: undefined, refresh: vi.fn() };
-  mocks.streams = { data: { items: [] }, error: undefined, refresh: vi.fn() };
-  mocks.showdowns = { data: { items: [] }, error: undefined, refresh: vi.fn() };
-  mocks.testing = { data: { items: [] }, error: undefined, refresh: vi.fn() };
-  mocks.glint = { data: { items: [] }, error: undefined, refresh: vi.fn() };
-  mocks.pulse = { data: { items: [] }, error: undefined, refresh: vi.fn() };
   mocks.metrics = { data: undefined, error: false };
   container = document.createElement("div");
   document.body.append(container);
@@ -221,8 +214,17 @@ it("shows live project and marketplace totals only at 25 or more items", async (
   expect(metricText).not.toContain("1 project");
 });
 
-it("renders the compact utilities bar, SHOW ME controls, and clean Marketplace cards without legacy marketing boxes", async () => {
-  mocks.marketplace.data = { items: [], total: 0, page: 1, pageSize: 8 };
+it("renders the compact utilities bar, SHOW ME controls, and personalized Discover feed without legacy marketing boxes", async () => {
+  mocks.discover.data = {
+    mode: "preview",
+    canPersonalize: false,
+    signals: { topCategories: [], topGenres: [], followedCount: 0, purchaseCount: 0, playCount: 0, savedCount: 0, testClaimCount: 0 },
+    sectionOrder: [],
+    spotlight: null,
+    continuePlaying: [],
+    glintMeta: { openRoomCount: 0, activeJam: null },
+    sections: { marketplace: [], glint: [], live: [], projects: [], testing: [], courses: [], pulse: [], creators: [] }
+  };
   await render();
   expect(container.querySelector(".front-rooms-strip")).toBeNull();
   expect(container.querySelector(".front-tools-grid")).toBeNull();
@@ -243,37 +245,68 @@ it("renders the compact utilities bar, SHOW ME controls, and clean Marketplace c
   expect(container.textContent).not.toContain("Glint Cloud Save Kit");
   expect(container.querySelector(".front-live-honest")?.textContent).toContain("No listings published yet.");
 
-  mocks.marketplace.data = {
-    items: [
-      {
-        id: "prod-live-1",
-        title: "Real Pixel Shader Kit",
-        state: "published",
-        pricing: "free",
-        category: "game-assets",
-        licenses: []
-      },
-      {
-        id: "prod-live-2",
-        title: "Indie Audio Pack",
-        state: "published",
-        pricing: "fixed",
-        category: "audio",
-        licenses: [{ id: "lic-1", kind: "audio-commercial", price: 1200, minimum: 0 }]
-      },
-      {
-        id: "prod-demo-skip",
-        title: "Demo Fake Item",
-        state: "published",
-        demo: true,
-        pricing: "free",
-        category: "tools-utilities",
-        licenses: []
-      }
-    ],
-    total: 2,
-    page: 1,
-    pageSize: 8
+  mocks.discover.data = {
+    mode: "personalized",
+    canPersonalize: true,
+    signals: { topCategories: ["Assets"], topGenres: ["Arcade"], followedCount: 1, purchaseCount: 2, playCount: 1, savedCount: 0, testClaimCount: 0 },
+    sectionOrder: ["marketplace", "creators"],
+    spotlight: null,
+    continuePlaying: [],
+    glintMeta: { openRoomCount: 0, activeJam: null },
+    sections: {
+      marketplace: [
+        {
+          id: "prod-live-1",
+          title: "Real Pixel Shader Kit",
+          summary: "Crisp pixel shaders.",
+          category: "game-assets",
+          pricing: "free",
+          priceCents: 0,
+          priceLabel: "Free",
+          isFree: true,
+          hasXRay: true,
+          ownerId: "c-1",
+          ratingAverage: null,
+          ratingCount: 0,
+          reason: "Assets"
+        },
+        {
+          id: "prod-live-2",
+          title: "Indie Audio Pack",
+          summary: "Looping soundtrack.",
+          category: "audio",
+          pricing: "fixed",
+          priceCents: 1200,
+          priceLabel: "$12.00",
+          isFree: false,
+          hasXRay: true,
+          ownerId: "c-2",
+          ratingAverage: null,
+          ratingCount: 0
+        }
+      ],
+      glint: [],
+      live: [],
+      projects: [],
+      testing: [],
+      courses: [],
+      pulse: [],
+      creators: [
+        {
+          id: "c-1",
+          name: "Shader Lab",
+          handle: "shaderlab",
+          headline: "Pixel shaders & art tools",
+          disciplines: ["Art"],
+          productCount: 3,
+          gameCount: 0,
+          projectCount: 0,
+          courseCount: 0,
+          following: true,
+          reason: "Ships Assets"
+        }
+      ]
+    }
   };
   await render();
   const marketLinks = [
@@ -291,7 +324,16 @@ it("renders the compact utilities bar, SHOW ME controls, and clean Marketplace c
   expect(marketLinks[1].textContent).toContain("$12.00");
   expect(marketLinks[1].textContent).toContain("View");
   expect(marketLinks[1].textContent).not.toContain("Up to 97% to creator");
-  expect(container.textContent).not.toContain("Demo Fake Item");
+  expect(container.querySelector(".front-creators-grid")?.textContent).toContain("Shader Lab");
+  expect(container.querySelector(".front-creators-grid")?.textContent).toContain("3 listings");
+
+  // Switching from For You to All Latest requests ?mode=preview key
+  const allLatestBtn = [...container.querySelectorAll<HTMLButtonElement>(".front-mode-btn")].find(
+    btn => btn.textContent === "All Latest"
+  );
+  expect(allLatestBtn).toBeDefined();
+  await act(() => allLatestBtn!.click());
+  expect(mocks.discoverKeys.some(key => key.endsWith(":preview"))).toBe(true);
 });
 
 it("routes visitors to clean registration or MFA without forcing /projects/new", async () => {
@@ -346,31 +388,16 @@ it("navigates via the compact utilities bar without a duplicate inline project s
   expect(container.querySelector("[data-location]")?.textContent).toBe("/try/package-xray");
 });
 
-it("does not confuse profile state with the homepage people request", async () => {
+it("does not confuse profile state with Discover active creators", async () => {
   mocks.app.data.profiles = [
     { id: "spotlight-owner", name: "Spotlight Owner", visibility: "public" }
   ];
   await render();
-  const section = () => container.querySelector(".front-people");
-  expect(section()?.textContent).toContain("Loading People");
-  expect(section()?.textContent).not.toContain("Spotlight Owner");
-  mocks.people.data = { items: [], total: 0 };
-  await render();
-  expect(section()).toBeNull();
-  mocks.people.error = new Error("People request failed");
-  await render();
-  expect(section()?.querySelector('[role="alert"]')?.textContent).toContain(
-    "People could not be loaded"
-  );
-  await act(() => section()!.querySelector<HTMLButtonElement>("button")!.click());
-  expect(mocks.people.refresh).toHaveBeenCalledOnce();
-  mocks.people.error = undefined;
-  mocks.people.data = { items: [], total: 0 };
-  await render();
-  expect(section()).toBeNull();
+  expect(container.querySelector(".front-people")).toBeNull();
+  expect(container.textContent).not.toContain("Spotlight Owner");
 });
 
-it("keeps the actual server people markup identical to the initial client state", async () => {
+it("keeps SSR HomeDocument markup clean without flashing a blank people loader", async () => {
   await loadAllPublicPages();
   const server = document.createElement("div");
   server.innerHTML = renderToString(
@@ -384,17 +411,6 @@ it("keeps the actual server people markup identical to the initial client state"
     )
   );
   await render();
-  const markup = (html?: string) =>
-    html
-      ?.replace(/(fl[hi]-|foundry-rock-)[A-Za-z0-9_]+/g, "$1id")
-      .replace(
-        /style="([^"]*)"/g,
-        (_, style: string) => `style="${style.replace(/\s+/g, "").replace(/;$/, "")}"`
-      );
-  expect(markup(container.querySelector(".front-people")?.innerHTML)).toBe(
-    markup(server.querySelector(".front-people")?.innerHTML)
-  );
-  expect(container.querySelector(".front-people [role=status]")?.textContent).toBe(
-    "Loading People…"
-  );
+  expect(server.querySelector(".front-people")).toBeNull();
+  expect(container.querySelector(".front-people")).toBeNull();
 });

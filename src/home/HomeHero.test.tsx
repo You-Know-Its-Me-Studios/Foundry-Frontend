@@ -329,12 +329,150 @@ it("promotes a lone Glint game into the hero spotlight without duplicating a spa
 
     // Selecting Glint Arcade in SHOW ME focuses directly on the horizontal Glint feature view.
     const arcadeBtn = [...host.querySelectorAll<HTMLButtonElement>(".front-filter-pill")].find(
-      btn => btn.textContent === "Glint Arcade"
+      btn => btn.textContent?.includes("Glint Arcade")
     );
     expect(arcadeBtn).toBeDefined();
     await act(async () => arcadeBtn!.click());
     expect(host.querySelector(".front-glint-band .front-glint-feature")).not.toBeNull();
     expect(host.querySelector(".front-market-band")).toBeNull();
+  } finally {
+    await act(async () => root.unmount());
+    host.remove();
+  }
+});
+
+it("renders personalized For You controls, Continue Playing rail, dynamic section order, Courses, and Active Creators", async () => {
+  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+  const host = document.createElement("div"),
+    root = createRoot(host);
+  document.body.append(host);
+  let selectedMode = "";
+  try {
+    await act(async () =>
+      root.render(
+        createElement(
+          MemoryRouter,
+          {},
+          createElement(HomeView, {
+            start: "/workspace",
+            discoverMode: "personalized",
+            canPersonalize: true,
+            onSelectMode: mode => {
+              selectedMode = mode;
+            },
+            signals: {
+              topCategories: ["Templates"],
+              topGenres: ["Arcade"],
+              followedCount: 2,
+              purchaseCount: 3,
+              playCount: 4,
+              savedCount: 1,
+              testClaimCount: 0
+            },
+            sectionOrder: ["glint", "courses", "marketplace", "creators"],
+            continuePlaying: [
+              {
+                id: "game-1",
+                slug: "voltbreach",
+                title: "VoltBreach",
+                genreLabel: "Arcade",
+                priceLabel: "Free"
+              }
+            ],
+            glintMeta: {
+              openRoomCount: 2,
+              activeJam: {
+                slug: "weekend-jam",
+                title: "Weekend Jam",
+                theme: "One Button",
+                phase: "live"
+              }
+            },
+            glintState: {
+              status: "populated",
+              items: [
+                {
+                  id: "game-1",
+                  slug: "voltbreach",
+                  title: "VoltBreach",
+                  genreLabel: "Arcade",
+                  priceLabel: "Free",
+                  loadsFast: true,
+                  reason: "More Arcade"
+                }
+              ]
+            },
+            coursesState: {
+              status: "populated",
+              items: [
+                {
+                  id: "course-1",
+                  title: "Shader Fundamentals",
+                  summary: "Write crisp WebGL shaders.",
+                  difficulty: "Intermediate",
+                  priceLabel: "Free",
+                  instructorName: "Maya UI",
+                  reason: "Followed creator"
+                }
+              ]
+            },
+            marketplaceState: {
+              status: "populated",
+              items: [
+                {
+                  id: "prod-1",
+                  title: "Admin RBAC UI Pack",
+                  priceLabel: "$19",
+                  categoryLabel: "Templates",
+                  reason: "Templates"
+                }
+              ]
+            },
+            creatorsState: {
+              status: "populated",
+              items: [
+                {
+                  id: "c-1",
+                  name: "Maya UI",
+                  handle: "mayaui",
+                  headline: "Design systems & SaaS UI packs",
+                  disciplines: ["Design"],
+                  productCount: 4,
+                  gameCount: 1,
+                  projectCount: 0,
+                  courseCount: 1,
+                  following: true,
+                  reason: "Ships Templates"
+                }
+              ]
+            }
+          })
+        )
+      )
+    );
+    expect(host.querySelector(".front-personalize-bar")?.textContent).toContain("For You");
+    expect(host.querySelector(".front-personalize-bar")?.textContent).toContain("All Latest");
+    expect(host.querySelector(".front-signal-chips")?.textContent).toContain("Templates");
+    expect(host.querySelector(".front-signal-chips")?.textContent).toContain("Arcade");
+    expect(host.querySelector(".front-continue-strip")?.textContent).toContain("Continue Playing");
+    expect(host.querySelector(".front-glint-ticker")?.textContent).toContain("2 public lobbies open");
+    expect(host.querySelector(".front-glint-ticker")?.textContent).toContain("Weekend Jam");
+
+    // Verify dynamic section ordering placed Glint before Courses before Marketplace before Active Creators
+    const bandHeadings = [...host.querySelectorAll(".front-band h2")].map(el => el.textContent);
+    expect(bandHeadings).toEqual([
+      "Glint Arcade For You",
+      "Courses",
+      "Marketplace For You",
+      "Creators to Watch"
+    ]);
+    expect(host.querySelector(".front-creators-grid")?.textContent).toContain("4 listings · 1 game · 1 course");
+
+    const allLatestBtn = [...host.querySelectorAll<HTMLButtonElement>(".front-mode-btn")].find(
+      b => b.textContent === "All Latest"
+    );
+    await act(async () => allLatestBtn!.click());
+    expect(selectedMode).toBe("preview");
   } finally {
     await act(async () => root.unmount());
     host.remove();

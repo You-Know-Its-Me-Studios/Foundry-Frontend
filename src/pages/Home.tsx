@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { RelatedData, useRouteData } from "../app/data";
 import { useExpansion } from "../app/expansion";
 import { useApp, usePerson } from "../app/state";
@@ -7,12 +8,14 @@ import { isRecruitingRole, weeklySummary } from "../domain/collaboration";
 import { homeProjects } from "../domain/home";
 import { enumLabel } from "../domain/labels";
 import { MARKET_CATEGORIES, type MarketProduct } from "../domain/marketplace";
-import type { MediaAttachment, Project, Role } from "../domain/models";
+import type { Project, Role } from "../domain/models";
 import {
   HomeView,
+  type HomeCoursesState,
+  type HomeCreatorsState,
+  type HomeGlintGameItem,
   type HomeGlintState,
   type HomeLiveState,
-  type HomeLiveStreamItem,
   type HomeMarketplaceState,
   type HomePeopleState,
   type HomeProjectRowItem,
@@ -21,9 +24,7 @@ import {
 } from "../home/HomeView";
 import { HomeHero } from "../home/HomeHero";
 import { marketplaceServices } from "../services/marketplace";
-import { formatCents, formatTargetBadge, testingApi } from "../services/testing";
-import { listCreatorStreams, listShowdowns } from "../creator-platform/api";
-import { request } from "../services/api";
+import { discoverApi } from "../services/discover";
 import "../home.css";
 import "../home/home-flow.css";
 
@@ -43,7 +44,7 @@ function formatMarketplacePrice(product: MarketProduct): string {
   return currencyFormat.format(lowest / 100);
 }
 
-function marketplaceCategoryLabel(value: MarketProduct["category"]): string {
+function marketplaceCategoryLabel(value: string): string {
   const shortLabels: Record<string, string> = {
     "small-games": "Games",
     "tools-utilities": "Tools",
@@ -58,7 +59,7 @@ function marketplaceCategoryLabel(value: MarketProduct["category"]): string {
   return shortLabels[value] || MARKET_CATEGORIES.find(entry => entry.value === value)?.label || "Tool";
 }
 
-function marketplaceCategoryCode(value: MarketProduct["category"]): string {
+function marketplaceCategoryCode(value: string): string {
   const map: Record<string, string> = {
     "small-games": "GAME",
     "tools-utilities": "TOOL",
@@ -106,27 +107,6 @@ function projectTermsLabel(project: Project, roles: Role[]): string {
   return enumLabel(project.recruitment);
 }
 
-type GlintListResponse = {
-  items?: {
-    id: string;
-    slug: string;
-    title: string;
-    price: number;
-    genres?: string[];
-    cover?: MediaAttachment;
-    creator?: { name?: string };
-  }[];
-};
-
-type AlloyPulseFeedResponse = {
-  items?: {
-    id: string;
-    author?: { name?: string; handle?: string };
-    tag?: string;
-    blocks?: { kind?: string; text?: string; code?: string }[];
-  }[];
-};
-
 const PULSE_TAG_LABELS: Record<string, string> = {
   shipped: "Shipped",
   "build-log": "Build Log",
@@ -134,17 +114,6 @@ const PULSE_TAG_LABELS: Record<string, string> = {
   code: "Code",
   recruiting: "Recruiting"
 };
-
-function pulseExcerpt(blocks?: { kind?: string; text?: string; code?: string }[]): string {
-  if (!blocks?.length) return "Shared a hub update on Alloy Pulse.";
-  const text = blocks
-    .map(block => block.text || block.code || "")
-    .join(" ")
-    .replace(/\s+/g, " ")
-    .trim();
-  if (!text) return "Shared a hub update on Alloy Pulse.";
-  return text.length > 130 ? `${text.slice(0, 127).trimEnd()}...` : text;
-}
 
 /** Unified Discover hub rendered inside Foundry's collapsible left siderail for BOTH signed-out
  * visitors and signed-in members. */
@@ -156,6 +125,7 @@ function HomeLanding() {
   const { data, services, mfaChallenge, publicPresentation } = useApp();
   const person = usePerson();
   const route = useRouteData();
+  const [feedMode, setFeedMode] = useState<"auto" | "preview">("auto");
 
   const start =
     person && !mfaChallenge
@@ -168,196 +138,39 @@ function HomeLanding() {
     ...(data.session.profileId ? [data.session.profileId] : [])
   ];
 
-  // Bounded public-directory reads for Discover sections (strictly backed by live APIs).
-  const people = useExpansion("catalog:true:home", () =>
-    services.catalog.people({ page: 1, pageSize: 3, publicOnly: true })
-  );
-  const market = useExpansion("marketplace:home:preview", () =>
-    marketplaceServices.search({ page: 1, pageSize: 8, sort: "recent" })
-  );
-  const streams = useExpansion("home:creator:streams", () => listCreatorStreams(), {
-    enabled: !publicPresentation
-  });
-  const showdowns = useExpansion("home:creator:showdowns", () => listShowdowns(), {
-    enabled: !publicPresentation
-  });
-  const openTests = useExpansion(
-    "home:testing:open",
-    () => testingApi.list({ filter: "all", sort: "bounty", limit: 5 }),
-    { enabled: !publicPresentation }
-  );
-  const glintGames = useExpansion(
-    "home:glint:games",
-    () => request<GlintListResponse>("/glint/games?sort=trending&page=1"),
-    { enabled: !publicPresentation }
-  );
-  const pulseFeed = useExpansion(
-    "home:alloy:pulse",
-    () => request<AlloyPulseFeedResponse>("/alloy/home/feed"),
+  const isMobileViewport =
+    typeof window !== "undefined" && window.matchMedia?.("(max-width: 760px)").matches;
+
+  // Single authoritative personalized Discover endpoint for interactive clients.
+  const discover = useExpansion(
+    `discover:feed:${person?.id || "anon"}:${feedMode}`,
+    () => discoverApi.getFeed({ mode: feedMode, mobile: isMobileViewport }),
     { enabled: !publicPresentation }
   );
 
-  const liveMarketItems = (market.data?.items || []).filter(
-    item => item.state === "published" && !item.demo
+  // Public presentation / SSR fallback reads (kept isolated to publicPresentation mode).
+  const people = useExpansion(
+    "catalog:true:home",
+    () => services.catalog.people({ page: 1, pageSize: 3, publicOnly: true }),
+    { enabled: Boolean(publicPresentation) }
   );
-  const marketplaceState: HomeMarketplaceState = !market.data
-    ? { status: "loading" }
-    : liveMarketItems.length
-      ? {
-          status: "populated",
-          items: liveMarketItems.slice(0, 4).map(item => {
-            const image = item.previews?.find(preview => preview.kind === "image");
-            return {
-              id: item.id,
-              title: item.title,
-              summary: item.summary,
-              priceLabel: formatMarketplacePrice(item),
-              categoryLabel: marketplaceCategoryLabel(item.category),
-              categoryCode: marketplaceCategoryCode(item.category),
-              isFree: item.pricing === "free",
-              hasXRay: item.releaseState !== "preorder",
-              coverUrl: image?.url,
-              coverMediaId: image?.mediaId,
-              coverMedia: image?.media,
-              coverAlt: image?.alt
-            };
-          })
-        }
-      : { status: "empty" };
+  const market = useExpansion(
+    "marketplace:home:preview",
+    () => marketplaceServices.search({ page: 1, pageSize: 8, sort: "recent" }),
+    { enabled: Boolean(publicPresentation) }
+  );
 
-  const combinedLiveItems: HomeLiveStreamItem[] = [
-    ...(streams.data?.items || []).map(stream => ({
-      id: stream.id,
-      slug: stream.slug,
-      title: stream.title,
-      projectTitle: stream.projectTitle,
-      status: stream.status,
-      hostName: stream.host?.name || stream.host?.handle || "Creator",
-      engine: stream.engine,
-      shippedCount: stream.shippedCount,
-      queuedPitchCount: stream.queuedPitchCount,
-      kind: "stream" as const,
-      to: `/live/${encodeURIComponent(stream.slug)}`
-    })),
-    ...(showdowns.data?.items || []).map(sd => ({
-      id: sd.id,
-      slug: sd.slug,
-      title: sd.theme,
-      projectTitle: `Showdown #${sd.number}`,
-      status: (sd.status === "live" || sd.status === "voting"
-        ? "live"
-        : sd.status === "scheduled"
-          ? "scheduled"
-          : "ended") as "scheduled" | "live" | "ended",
-      hostName: `${sd.builders?.length || 0} builders`,
-      engine: sd.builders?.[0]?.engine || "Showdown",
-      shippedCount: 0,
-      queuedPitchCount: sd.twists?.length || 0,
-      kind: "showdown" as const,
-      to: `/showdowns/${encodeURIComponent(sd.slug)}`
-    }))
-  ].sort((a, b) => (a.status === "live" ? -1 : b.status === "live" ? 1 : 0));
+  const feed = discover.data;
 
-  const liveState: HomeLiveState = publicPresentation
-    ? { status: "empty" }
-    : combinedLiveItems.length
-      ? { status: "populated", items: combinedLiveItems.slice(0, 4) }
-      : streams.error && showdowns.error
-        ? { status: "empty" }
-        : !streams.data && !showdowns.data
-          ? { status: "loading" }
-          : { status: "empty" };
-
-  const testingItems = openTests.data?.items || [];
-  const testingState: HomeTestingState = publicPresentation
-    ? { status: "empty" }
-    : openTests.error
-      ? { status: "empty" }
-      : !openTests.data
-        ? { status: "loading" }
-        : testingItems.length
-          ? {
-              status: "populated",
-              items: testingItems.slice(0, 5).map(card => ({
-                id: card.id,
-                title: card.title,
-                versionLabel: card.versionLabel,
-                targetLabel: formatTargetBadge(card),
-                bountyLabel:
-                  card.bountyPerTesterCents > 0
-                    ? `${formatCents(card.bountyPerTesterCents, true)} / Report`
-                    : "Free",
-                isPaid: card.bountyPerTesterCents > 0,
-                openSlots: card.openSlots,
-                totalSlots: card.totalSlots,
-                minTierLabel: minTierLabel(card.minTesterTier),
-                creatorName: card.creator.name
-              }))
-            }
-          : { status: "empty" };
-
-  const rawGlintGames = glintGames.data?.items || [];
-  const glintState: HomeGlintState = publicPresentation
-    ? { status: "empty" }
-    : glintGames.error || !glintGames.data
-      ? { status: "empty" }
-      : rawGlintGames.length
-        ? {
-            status: "populated",
-            items: rawGlintGames.slice(0, 4).map(game => ({
-              id: game.id,
-              slug: game.slug,
-              title: game.title,
-              genreLabel: game.genres?.[0] ? enumLabel(game.genres[0]) : "Browser Game",
-              priceLabel: game.price ? currencyFormat.format(game.price / 100) : "Free",
-              creatorName: game.creator?.name,
-              coverMediaId: game.cover?.id,
-              coverMedia: game.cover
-            }))
-          }
-        : { status: "empty" };
-
-  const rawPulsePosts = pulseFeed.data?.items || [];
-  const pulseState: HomePulseState = publicPresentation
-    ? { status: "empty" }
-    : pulseFeed.error || !pulseFeed.data
-      ? { status: "empty" }
-      : rawPulsePosts.length
-        ? {
-            status: "populated",
-            items: rawPulsePosts.slice(0, 3).map(post => ({
-              id: post.id,
-              authorName: post.author?.name || "Foundry member",
-              authorHandle: post.author?.handle || "",
-              tagLabel: post.tag ? PULSE_TAG_LABELS[post.tag] || enumLabel(post.tag) : undefined,
-              excerpt: pulseExcerpt(post.blocks)
-            }))
-          }
-        : { status: "empty" };
-
-  const publicPeople =
-    people.data?.items.filter(
-      profile => profile.visibility === "public" && !blockedIds.includes(profile.id)
-    ) || [];
-  const peopleState: HomePeopleState = people.error
-    ? { status: "error", retry: () => void people.refresh() }
-    : !people.data
-      ? { status: "loading" }
-      : publicPeople.length
-        ? {
-            status: "populated",
-            content: (
-              <RelatedData related={people.data.related}>
-                {publicPeople.map(profile => (
-                  <PersonCard key={profile.id} person={profile} variant="gallery" />
-                ))}
-              </RelatedData>
-            )
-          }
-        : { status: "empty" };
-
-  const featured = homeProjects(data.projects, data.roles, excludedProjectOwners, route.counts, 6);
-  const projectRows: HomeProjectRowItem[] = featured.map(({ project }) => {
+  // Fallback route projects (used during SSR or when interactive feed has not hydrated yet).
+  const featuredRouteProjects = homeProjects(
+    data.projects,
+    data.roles,
+    excludedProjectOwners,
+    route.counts,
+    6
+  );
+  const fallbackProjectRows: HomeProjectRowItem[] = featuredRouteProjects.map(({ project }) => {
     const projectRoles = data.roles.filter(
       role =>
         role.projectId === project.id &&
@@ -379,6 +192,208 @@ function HomeLanding() {
     };
   });
 
+  // Map personalized / sneak-preview feed sections when available.
+  const marketplaceState: HomeMarketplaceState = feed
+    ? feed.sections.marketplace.length
+      ? {
+          status: "populated",
+          items: feed.sections.marketplace.map(item => ({
+            id: item.id,
+            title: item.title,
+            summary: item.summary,
+            priceLabel: item.priceLabel,
+            categoryLabel: marketplaceCategoryLabel(item.category),
+            categoryCode: marketplaceCategoryCode(item.category),
+            isFree: item.isFree,
+            hasXRay: item.hasXRay,
+            coverUrl: item.coverUrl,
+            coverMediaId: item.coverMediaId,
+            coverMedia: item.coverMedia,
+            coverAlt: item.coverAlt,
+            reason: item.reason
+          }))
+        }
+      : { status: "empty" }
+    : publicPresentation
+      ? !market.data
+        ? { status: "loading" }
+        : (() => {
+            const liveMarketItems = (market.data.items || []).filter(
+              item => item.state === "published" && !item.demo
+            );
+            return liveMarketItems.length
+              ? {
+                  status: "populated" as const,
+                  items: liveMarketItems.slice(0, 4).map(item => {
+                    const image = item.previews?.find(preview => preview.kind === "image");
+                    return {
+                      id: item.id,
+                      title: item.title,
+                      summary: item.summary,
+                      priceLabel: formatMarketplacePrice(item),
+                      categoryLabel: marketplaceCategoryLabel(item.category),
+                      categoryCode: marketplaceCategoryCode(item.category),
+                      isFree: item.pricing === "free",
+                      hasXRay: item.releaseState !== "preorder",
+                      coverUrl: image?.url,
+                      coverMediaId: image?.mediaId,
+                      coverMedia: image?.media,
+                      coverAlt: image?.alt
+                    };
+                  })
+                }
+              : { status: "empty" as const };
+          })()
+      : discover.error
+        ? { status: "empty" }
+        : { status: "loading" };
+
+  const liveState: HomeLiveState = feed?.sections.live.length
+    ? {
+        status: "populated",
+        items: feed.sections.live.map(item => ({
+          id: item.id,
+          slug: item.slug,
+          title: item.title,
+          projectTitle: item.subtitle,
+          status: item.status,
+          hostName: item.hostName,
+          engine: item.engine,
+          shippedCount: 0,
+          queuedPitchCount: 0,
+          metaLabel: item.metaLabel,
+          kind: item.kind,
+          to: item.to,
+          reason: item.reason
+        }))
+      }
+    : { status: "empty" };
+
+  const testingState: HomeTestingState = feed?.sections.testing.length
+    ? {
+        status: "populated",
+        items: feed.sections.testing.map(card => ({
+          id: card.id,
+          title: card.title,
+          versionLabel: card.versionLabel,
+          targetLabel: card.targetLabel,
+          bountyLabel: card.bountyLabel,
+          isPaid: card.isPaid,
+          openSlots: card.openSlots,
+          totalSlots: card.totalSlots,
+          minTierLabel: minTierLabel(card.minTesterTier),
+          creatorName: card.creatorName,
+          reason: card.reason
+        }))
+      }
+    : { status: "empty" };
+
+  const glintState: HomeGlintState = feed?.sections.glint.length
+    ? {
+        status: "populated",
+        items: feed.sections.glint.map(game => ({
+          id: game.id,
+          slug: game.slug,
+          title: game.title,
+          genreLabel: game.genreLabel,
+          priceLabel: game.priceLabel,
+          creatorName: game.creatorName,
+          loadsFast: game.loadsFast,
+          playingNow: game.playingNow,
+          openRooms: game.openRooms,
+          coverMediaId: game.coverMediaId,
+          coverMedia: game.coverMedia,
+          lastPlayedAt: game.lastPlayedAt,
+          reason: game.reason
+        }))
+      }
+    : { status: "empty" };
+
+  const continuePlaying: HomeGlintGameItem[] = (feed?.continuePlaying || []).map(game => ({
+    id: game.id,
+    slug: game.slug,
+    title: game.title,
+    genreLabel: game.genreLabel,
+    priceLabel: game.priceLabel,
+    creatorName: game.creatorName,
+    coverMediaId: game.coverMediaId,
+    coverMedia: game.coverMedia,
+    lastPlayedAt: game.lastPlayedAt
+  }));
+
+  const coursesState: HomeCoursesState = feed?.sections.courses.length
+    ? {
+        status: "populated",
+        items: feed.sections.courses.map(course => ({
+          id: course.id,
+          title: course.title,
+          summary: course.summary,
+          difficulty: course.difficulty,
+          priceLabel: course.priceLabel,
+          instructorName: course.instructorName,
+          coverMediaId: course.coverMediaId,
+          coverMedia: course.coverMedia,
+          reason: course.reason
+        }))
+      }
+    : { status: "empty" };
+
+  const pulseState: HomePulseState = feed?.sections.pulse.length
+    ? {
+        status: "populated",
+        items: feed.sections.pulse.map(post => ({
+          id: post.id,
+          authorName: post.authorName,
+          authorHandle: post.authorHandle,
+          tagLabel: post.tag ? PULSE_TAG_LABELS[post.tag] || enumLabel(post.tag) : undefined,
+          excerpt: post.excerpt,
+          reason: post.reason
+        }))
+      }
+    : { status: "empty" };
+
+  const creatorsState: HomeCreatorsState | undefined = feed
+    ? feed.sections.creators.length
+      ? { status: "populated", items: feed.sections.creators }
+      : { status: "empty" }
+    : undefined;
+
+  const publicPeople =
+    people.data?.items.filter(
+      profile => profile.visibility === "public" && !blockedIds.includes(profile.id)
+    ) || [];
+  const peopleState: HomePeopleState = !publicPresentation
+    ? { status: "empty" }
+    : people.error
+      ? { status: "error", retry: () => void people.refresh() }
+      : publicPeople.length
+        ? {
+            status: "populated",
+            content: (
+              <RelatedData related={people.data!.related}>
+                {publicPeople.map(profile => (
+                  <PersonCard key={profile.id} person={profile} variant="gallery" />
+                ))}
+              </RelatedData>
+            )
+          }
+        : { status: "empty" };
+
+  const projectRows: HomeProjectRowItem[] = feed
+    ? feed.sections.projects.map(row => ({
+        id: row.id,
+        name: row.name,
+        tagline: row.tagline,
+        stageLabel: row.stage ? enumLabel(row.stage) : undefined,
+        demo: row.demo,
+        engineLabel: row.engineLabel,
+        termsLabel: row.termsLabel,
+        roles: row.roles,
+        totalOpenRoles: row.totalOpenRoles,
+        reason: row.reason
+      }))
+    : fallbackProjectRows;
+
   const resumeDraft =
     person && !mfaChallenge
       ? data.projects.find(project => project.ownerId === person.id && project.status === "draft") ||
@@ -394,15 +409,25 @@ function HomeLanding() {
           resumeDraft={resumeDraft ? { id: resumeDraft.id, name: resumeDraft.name } : null}
         />
       }
+      discoverMode={feed?.mode || "preview"}
+      canPersonalize={Boolean(feed?.canPersonalize)}
+      onSelectMode={setFeedMode}
+      signals={feed?.signals}
+      sectionOrder={feed?.sectionOrder}
+      discoverSpotlight={feed ? feed.spotlight : undefined}
+      continuePlaying={continuePlaying}
+      glintMeta={feed?.glintMeta}
       projectRows={projectRows}
-      projectsLoading={route.loading}
-      projectsError={route.error}
-      onRetryProjects={() => void route.refresh()}
+      projectsLoading={!feed && route.loading}
+      projectsError={!feed ? route.error : undefined}
+      onRetryProjects={() => void (feed ? discover.refresh() : route.refresh())}
       peopleState={peopleState}
+      creatorsState={creatorsState}
       marketplaceState={marketplaceState}
       liveState={liveState}
       testingState={testingState}
       glintState={glintState}
+      coursesState={coursesState}
       pulseState={pulseState}
     />
   );
