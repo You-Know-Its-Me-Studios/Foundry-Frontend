@@ -151,7 +151,7 @@ describe("Creator Platform frontend surfaces", () => {
     expect(container.textContent).not.toContain("Overview");
     expect(container.textContent).toContain("Code with Me");
     expect(container.textContent).toContain("Showdowns");
-    expect(container.textContent).toContain("Build Together");
+    expect(container.textContent).not.toContain("Build Together");
     expect(container.textContent).toContain("Weekly episodes");
     expect(container.textContent).toContain("Micro-Sprints");
     expect(container.textContent).toContain("Your Channel");

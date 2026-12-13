@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useApp } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
 import { CreatorShell } from "./CreatorShell";
+import { BUILD_TOGETHER_ENABLED } from "./featureFlags";
 import {
   VIDEO_CATEGORY_OPTIONS,
   formatDuration,
@@ -60,8 +61,9 @@ export function CreatorHubPage() {
   }, [category, query]);
 
   const hasLiveNow = feed.liveNow.length > 0 || feed.showdowns.length > 0;
+  const visibleBuildTogether = BUILD_TOGETHER_ENABLED ? feed.buildTogether : [];
   const hasActivity =
-    feed.buildTogether.length > 0 || feed.sprints.length > 0 || feed.series.length > 0;
+    visibleBuildTogether.length > 0 || feed.sprints.length > 0 || feed.series.length > 0;
   const isCompletelyEmpty = !loading && !hasLiveNow && feed.videos.length === 0 && !hasActivity;
 
   return (
@@ -241,7 +243,7 @@ export function CreatorHubPage() {
           <section className="fv-stack" style={{ marginBottom: 24 }}>
             <h2 className="fv-h2">Happening Across Live &amp; Play</h2>
             <div className="fv-grid">
-              {feed.buildTogether.map((room) => (
+              {visibleBuildTogether.map((room) => (
                 <Link
                   key={room.id}
                   to={`/build-together/${encodeURIComponent(room.slug)}`}

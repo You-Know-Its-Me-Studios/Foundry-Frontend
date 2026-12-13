@@ -7,6 +7,7 @@ import { UploadManagerHost, UploadSessionGuard } from "./uploads/UploadManager";
 import React from "react";
 import { brandedTitle, foundryPageLabel } from "./domain/page-title";
 import { publicIndexCandidate } from "./domain/public-routes";
+import { BUILD_TOGETHER_ENABLED } from "./creator-platform/featureFlags";
 import { FoundryAlloyUnread } from "./alloy/unread";
 // These keep the cascade position they had when Alloy's provider was imported here.
 import "./components/ConsentText.module.css";
@@ -609,8 +610,16 @@ const routes: RouteObject[] = [
       { path: "channel/:handle", element: <CreatorChannelPage />, errorElement: <RouteError /> },
       { path: "live", element: <CreatorStreamDirectoryPage />, errorElement: <RouteError /> },
       { path: "live/:slug", element: <CreatorStreamDetailPage />, errorElement: <RouteError /> },
-      { path: "build-together", element: <BuildTogetherDirectoryPage />, errorElement: <RouteError /> },
-      { path: "build-together/:slug", element: <BuildTogetherDetailPage />, errorElement: <RouteError /> },
+      {
+        path: "build-together",
+        element: BUILD_TOGETHER_ENABLED ? <BuildTogetherDirectoryPage /> : <Navigate to="/creator" replace />,
+        errorElement: <RouteError />
+      },
+      {
+        path: "build-together/:slug",
+        element: BUILD_TOGETHER_ENABLED ? <BuildTogetherDetailPage /> : <Navigate to="/creator" replace />,
+        errorElement: <RouteError />
+      },
       { path: "showdowns", element: <ShowdownDirectoryPage />, errorElement: <RouteError /> },
       { path: "showdowns/:slug", element: <ShowdownArenaDetailPage />, errorElement: <RouteError /> },
       { path: "series", element: <EpisodicSeriesDirectoryPage />, errorElement: <RouteError /> },

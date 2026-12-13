@@ -13,6 +13,7 @@ import type {
 import { SectionLoader } from "../components/loading/Loaders";
 import { HomeHeroView } from "./HomeHeroView";
 import { usePublicMetrics } from "./metrics";
+import { BUILD_TOGETHER_ENABLED } from "../creator-platform/featureFlags";
 import "../home.css";
 import "./home-flow.css";
 
@@ -324,7 +325,10 @@ export function HomeView({
           .join(" · ")
       : "";
 
-  const liveSessions = liveState.status === "populated" ? liveState.items : [];
+  const rawLiveSessions = liveState.status === "populated" ? liveState.items : [];
+  const liveSessions = BUILD_TOGETHER_ENABLED
+    ? rawLiveSessions
+    : rawLiveSessions.filter(item => item.kind !== "build-together");
   const hasActiveBroadcast = liveSessions.some(item => item.status === "live");
   const activeLiveSession = liveSessions.find(item => item.status === "live") || liveSessions[0];
   const marketItems = marketplaceState.status === "populated" ? marketplaceState.items : [];
@@ -482,11 +486,13 @@ export function HomeView({
               Code with Me
             </Link>
             <Link className="front-quiet-link" to="/showdowns">
-              Showdowns
+              Showdowns{!BUILD_TOGETHER_ENABLED && <> <ArrowRight size={13} aria-hidden="true" /></>}
             </Link>
-            <Link className="front-quiet-link" to="/build-together">
-              Build Together <ArrowRight size={13} aria-hidden="true" />
-            </Link>
+            {BUILD_TOGETHER_ENABLED && (
+              <Link className="front-quiet-link" to="/build-together">
+                Build Together <ArrowRight size={13} aria-hidden="true" />
+              </Link>
+            )}
           </div>
         </header>
 
