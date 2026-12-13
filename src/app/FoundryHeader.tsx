@@ -83,7 +83,7 @@ function currentDestination(pathname: string, signedIn: boolean): string | undef
   if (path === "/") return "/";
   if (path === "/discover") return signedIn ? "/" : "/discover";
   if (/^\/(?:creator|watch|channel|live|showdowns|build-together|series|sprints|kits)(?:\/|$)/.test(path)) {
-    return "/live";
+    return "/creator";
   }
   const section = publicDestination(path);
   if (section === "/learning/courses") return "/marketplace";
@@ -294,7 +294,7 @@ function unifiedDesktopRail({
         link("/projects", "Projects & Recruiting", icon(Briefcase)),
         link("/testing", "Testing Suite", icon(Flask)),
         link("/marketplace", "Marketplace", icon(ShoppingBag)),
-        link("/live", "Live & Play", icon(Play), liveBadge ? { badge: liveBadge } : undefined),
+        link("/creator", "Live & Play", icon(Play), liveBadge ? { badge: liveBadge } : undefined),
         link("/people", "Creators", icon(Users))
       ]
     },
@@ -401,7 +401,7 @@ function unifiedMobileNav({
       surface: "foundry",
       items: [
         ...(signedIn ? [link("/testing", "Testing Suite", icon(Flask))] : []),
-        link("/live", "Live & Play", icon(Play), liveBadge ? { badge: liveBadge } : undefined),
+        link("/creator", "Live & Play", icon(Play), liveBadge ? { badge: liveBadge } : undefined),
         link("/people", "Creators", icon(Users)),
         link("/learning/courses", "Courses", icon(GraduationCap))
       ]

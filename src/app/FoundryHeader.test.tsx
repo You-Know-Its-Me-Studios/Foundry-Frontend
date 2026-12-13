@@ -27,7 +27,7 @@ afterEach(() => {
   setRailCollapsed(false);
 });
 
-const foundryCoreSignedOut = ["/discover", "/projects", "/testing", "/marketplace", "/live", "/people"];
+const foundryCoreSignedOut = ["/discover", "/projects", "/testing", "/marketplace", "/creator", "/people"];
 const alloyCore = ["/alloy", "/alloy/pulse", "/alloy/communities"];
 const glintCore = ["/glint", "/glint/jams", "/glint/rooms", "/glint/studio"];
 
@@ -114,10 +114,10 @@ it("organizes all 4 studio groups with single-domain in-app routes, unread count
   expect(host.querySelector('.app-rail a[href="/projects"]')?.getAttribute("aria-current")).toBe(
     "page"
   );
-  expect(host.querySelector('.app-rail a[href="/live"] .app-rail-badge[data-tone="live"]')).toBeNull();
-  expect(host.querySelector('.app-rail a[href="/live"] .app-rail-badge[data-tone="dev"]')?.textContent).toBe("In Dev");
-  expect(host.querySelector('dialog.phone-drawer a[href="/live"] .app-rail-badge[data-tone="live"]')).toBeNull();
-  expect(host.querySelector('dialog.phone-drawer a[href="/live"] .app-rail-badge[data-tone="dev"]')?.textContent).toBe("In Dev");
+  expect(host.querySelector('.app-rail a[href="/creator"] .app-rail-badge[data-tone="live"]')).toBeNull();
+  expect(host.querySelector('.app-rail a[href="/creator"] .app-rail-badge[data-tone="dev"]')?.textContent).toBe("In Dev");
+  expect(host.querySelector('dialog.phone-drawer a[href="/creator"] .app-rail-badge[data-tone="live"]')).toBeNull();
+  expect(host.querySelector('dialog.phone-drawer a[href="/creator"] .app-rail-badge[data-tone="dev"]')?.textContent).toBe("In Dev");
   expect(host.querySelector('.app-rail a[href="/alloy"] .app-rail-count')?.textContent).toBe("4");
   expect(hrefs(host.querySelectorAll(".app-rail-foot a"))).toEqual(["/pricing"]);
   expect(host.querySelector(".app-rail-foot .app-rail-collapse")?.getAttribute("aria-expanded")).toBe(
@@ -127,25 +127,25 @@ it("organizes all 4 studio groups with single-domain in-app routes, unread count
 
 it("renders the Live & Play In Dev badge at 0 live and vermilion LIVE badge when liveCount > 0 across desktop rail and mobile drawer", () => {
   const zeroHost = render("/discover", { signedIn: false, liveCount: 0 });
-  expect(zeroHost.querySelector('.app-rail a[href="/live"] .app-rail-badge[data-tone="live"]')).toBeNull();
-  expect(zeroHost.querySelector('.app-rail a[href="/live"] .app-rail-badge[data-tone="dev"]')?.textContent).toBe("In Dev");
-  expect(zeroHost.querySelector('dialog.phone-drawer a[href="/live"] .app-rail-badge[data-tone="live"]')).toBeNull();
-  expect(zeroHost.querySelector('dialog.phone-drawer a[href="/live"] .app-rail-badge[data-tone="dev"]')?.textContent).toBe("In Dev");
+  expect(zeroHost.querySelector('.app-rail a[href="/creator"] .app-rail-badge[data-tone="live"]')).toBeNull();
+  expect(zeroHost.querySelector('.app-rail a[href="/creator"] .app-rail-badge[data-tone="dev"]')?.textContent).toBe("In Dev");
+  expect(zeroHost.querySelector('dialog.phone-drawer a[href="/creator"] .app-rail-badge[data-tone="live"]')).toBeNull();
+  expect(zeroHost.querySelector('dialog.phone-drawer a[href="/creator"] .app-rail-badge[data-tone="dev"]')?.textContent).toBe("In Dev");
 
   const oneHost = render("/discover", { signedIn: false, liveCount: 1 });
   expect(
-    oneHost.querySelector('.app-rail a[href="/live"] .app-rail-badge[data-tone="live"]')?.textContent
+    oneHost.querySelector('.app-rail a[href="/creator"] .app-rail-badge[data-tone="live"]')?.textContent
   ).toBe("LIVE");
   expect(
-    oneHost.querySelector('dialog.phone-drawer a[href="/live"] .app-rail-badge[data-tone="live"]')?.textContent
+    oneHost.querySelector('dialog.phone-drawer a[href="/creator"] .app-rail-badge[data-tone="live"]')?.textContent
   ).toBe("LIVE");
 
   const multiHost = render("/discover", { signedIn: false, liveCount: 2 });
   expect(
-    multiHost.querySelector('.app-rail a[href="/live"] .app-rail-badge[data-tone="live"]')?.textContent
+    multiHost.querySelector('.app-rail a[href="/creator"] .app-rail-badge[data-tone="live"]')?.textContent
   ).toBe("2 LIVE");
   expect(
-    multiHost.querySelector('dialog.phone-drawer a[href="/live"] .app-rail-badge[data-tone="live"]')?.textContent
+    multiHost.querySelector('dialog.phone-drawer a[href="/creator"] .app-rail-badge[data-tone="live"]')?.textContent
   ).toBe("2 LIVE");
 });
 
@@ -203,7 +203,7 @@ it("highlights Alloy and Glint in-app rail destinations and sets accurate route 
     ["/glint/jams", "/glint/jams", "Glint/Game Jams"],
     ["/glint/rooms", "/glint/rooms", "Glint/Rooms"],
     ["/glint/studio", "/glint/studio", "Glint/Studio & SDK"],
-    ["/showdowns/mech-duel", "/live", "Foundry/Live & Play"]
+    ["/showdowns/mech-duel", "/creator", "Foundry/Live & Play"]
   ];
 
   for (const [pathname, expectedHref, expectedBreadcrumb] of cases) {
@@ -285,7 +285,7 @@ it("keeps compact PhoneNav tabs and single-domain mobile More drawer without Acc
   const drawer = signedInHost.querySelector("dialog.phone-drawer")!;
   for (const href of [
     "/testing",
-    "/live",
+    "/creator",
     "/people",
     "/alloy",
     "/alloy/pulse",
@@ -358,7 +358,7 @@ it("supports TheaterModeButton, custom theater events, top bar rail restore, and
   const drawer = liveHost.querySelector<HTMLDialogElement>("dialog.app-rail-drawer")!;
   expect(drawer).not.toBeNull();
   expect(drawer.hasAttribute("open")).toBe(true);
-  expect(drawer.querySelector('a[href="/live"]')).not.toBeNull();
+  expect(drawer.querySelector('a[href="/creator"]')).not.toBeNull();
   expect(drawer.querySelector('a[href="/alloy"]')).not.toBeNull();
   expect(drawer.querySelector('a[href="/glint"]')).not.toBeNull();
   const closeDrawer = drawer.querySelector<HTMLButtonElement>('button[aria-label="Close Navigation"]')!;
