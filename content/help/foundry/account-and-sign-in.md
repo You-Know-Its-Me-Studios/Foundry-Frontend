@@ -11,7 +11,7 @@ One account signs you in to Foundry, Alloy, and Glint. Manage your email, connec
 - **Email and password.** Enter both and choose **Sign In**.
 - **Continue with Google** or **Continue with GitHub.** These open the same account once the provider is connected.
 - **Sign In with a Passkey.** Use your fingerprint, face or device PIN once you have added a passkey. See [Passkeys](/help/foundry/passkeys).
-- **From Alloy or Glint.** If you're signed in to either one, you're signed in to Foundry too. One sign-in covers all three apps, and signing out of one signs you out of all of them.
+- **Across Foundry, Alloy, and Glint.** One sign-in covers the entire platform, and signing out signs your browser out everywhere.
 
 If you turned on an authenticator app, Foundry asks for a code after you sign in, except when you sign in with a passkey. See [Two-Factor Authentication](/help/foundry/two-factor-authentication).
 

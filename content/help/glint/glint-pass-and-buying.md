@@ -4,7 +4,7 @@ description: "Try a paid game with its 15-minute demo, buy it to keep, ask the c
 keywords: [glint pass, subscription, buy, purchase, checkout, refund, receipt, demo, cancel, owned]
 ---
 
-Paid games on Glint are bought once and kept. Many have a 15-minute demo you can try first. Glint Pass gives you unlimited playtime on every free game on Glint: it is included free with Foundry Solo, Creator, and Studio memberships (and the Game Dev Pack), or available as a standalone subscription.
+Paid games on Glint are bought once and kept. Many have a 15-minute demo you can try first. Glint Pass gives you unlimited playtime on every free game on Glint: it is included free with Foundry Pro and Studio memberships (and the Game Dev Pack), or available as a standalone subscription.
 
 ## Paid Game Demos
 
@@ -34,14 +34,14 @@ Games rated Adult (18+) need a verified adult identity before you can buy them. 
 
 - The game is yours to keep in your Library under **Owned**, with no time limit. It never uses free hours.
 - Updates the creator publishes are included. Glint notifies you when a game you own gets a new version.
-- Your purchases and receipts are under **Purchases** in your Glint account. Games bought on Glint are listed only on Glint, not in your Marketplace library on Foundry.
+- Your purchases and receipts are under **Purchases** in your Foundry account settings (`/glint/account`) and Library.
 - Paid games aren't part of Glint Pass.
 
 ## Refunds
 
 Refunds for games are handled by the game's creator, under the refund policy shown when you bought it.
 
-1. In your Glint account, go to **Purchases** and choose **Request a refund** on the order.
+1. In your Foundry account (`/glint/account`), go to **Purchases** and choose **Request a refund** on the order.
 2. Say why you're asking, in at least 10 characters, and choose **Send request**. It goes to the creator.
 3. Open **Messages** on the request to read and reply to the creator.
 
@@ -51,7 +51,7 @@ If the creator hasn't answered seven days after your last message, **Ask Foundry
 
 ## Glint Pass
 
-Glint Pass gives you unlimited time on every free game on Glint. It is **included free** with **Foundry Solo ($15/mo)**, **Creator ($24/mo)**, and **Studio ($39/mo)** memberships (as well as the Game Dev Pack), and can also be bought standalone ($3.99/month or $29.99/year) if you are on Foundry Free.
+Glint Pass gives you unlimited time on every free game on Glint. It is **included free** with **Foundry Pro ($19/mo)** and **Studio ($39/mo)** memberships (as well as the Game Dev Pack), and can also be bought standalone ($3.99/month or $29.99/year) if you are on Foundry Free.
 
 | | Guest (signed out) | Free verified account | With Glint Pass |
 | --- | --- | --- | --- |
@@ -60,7 +60,7 @@ Glint Pass gives you unlimited time on every free game on Glint. It is **include
 | Demos of paid games | Sign in required | 15 minutes each | 15 minutes each |
 | Paid games | Buy to play | Buy to play | Buy to play |
 
-The current monthly and annual prices are shown on the [Glint Pass page](https://glint.joinfoundry.xyz/glint-pass). Taxes are calculated at checkout.
+The current monthly and annual prices are shown on the [Glint Pass page](/glint/glint-pass). Taxes are calculated at checkout.
 
 ### For Game Creators
 
@@ -81,7 +81,7 @@ Glint Pass costs the same for everyone, plus any tax. It renews automatically ea
 
 ### Managing or Cancelling
 
-Open **Glint Pass** in your Glint account to see your plan and renewal date.
+Open **Glint Pass** in your Foundry account settings (`/glint/account`) to see your plan and renewal date.
 
 - **Change card** opens Stripe's billing page and brings you back to your account.
 - **Cancel Glint Pass** stops renewal at the end of your current billing period. You keep unlimited free games until then.

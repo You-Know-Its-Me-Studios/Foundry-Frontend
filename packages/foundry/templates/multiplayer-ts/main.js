@@ -104,7 +104,7 @@ async function boot() {
 
     const w = canvas.width;
     const h = canvas.height;
-    ctx.fillStyle = "#0b0a1a";
+    ctx.fillStyle = "#141818";
     ctx.fillRect(0, 0, w, h);
 
     if (room) {
@@ -112,16 +112,16 @@ async function boot() {
         const isMe = id === room.selfId;
         const x = (isMe ? selfPos.x : peer.x) * w;
         const y = (isMe ? selfPos.y : peer.y) * h;
-        ctx.fillStyle = isMe ? "#c6ff2e" : "#b9a5f2";
+        ctx.fillStyle = isMe ? "#fcc800" : "#b2b6bc";
         ctx.beginPath();
         ctx.arc(x, y, Math.min(w, h) * 0.032, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = "#f3f2ff";
+        ctx.fillStyle = "#ece8e0";
         ctx.font = "600 13px system-ui, sans-serif";
         ctx.fillText(peer.isHost ? `${peer.name} ★` : peer.name, x - 24, y - 22);
       }
     } else {
-      ctx.fillStyle = "#c6ff2e";
+      ctx.fillStyle = "#fcc800";
       ctx.beginPath();
       ctx.arc(selfPos.x * w, selfPos.y * h, Math.min(w, h) * 0.032, 0, Math.PI * 2);
       ctx.fill();

@@ -26,7 +26,7 @@ const groups = [
         email: "messagesEmail"
       },
       {
-        name: "Alloy Home Activity",
+        name: "Alloy Pulse Activity",
         description: "Replies and forks on your Pulse posts.",
         app: "home",
         email: "homeEmail"

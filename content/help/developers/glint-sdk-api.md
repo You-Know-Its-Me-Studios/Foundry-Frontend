@@ -27,7 +27,7 @@ const sdk = await Glint.init();
 </script>
 ```
 
-`npx @foundry-ykims/foundry glint init` copies `glint.js` into every starter. It's also in the package at `dist/glint.js` (importable as `@foundry-ykims/foundry/glint/browser` or `@foundry-ykims/foundry/browser`), and you can download it from `https://glint.joinfoundry.xyz/sdk/glint.js`. Ship the file inside your build: games can't load scripts from other hosts.
+`npx @foundry-ykims/foundry glint init` copies `glint.js` into every starter. It's also in the package at `dist/glint.js` (importable as `@foundry-ykims/foundry/glint/browser` or `@foundry-ykims/foundry/browser`), and you can download it from `https://joinfoundry.xyz/sdk/glint.js`. Ship the file inside your build: games can't load scripts from other hosts.
 
 All types (`GlintSdk`, `MultiplayerRoom`, `SaveSlotMeta` and the rest) are exported from the package for TypeScript.
 
@@ -579,7 +579,7 @@ A room closes 60 seconds after its last member leaves or times out.
 
 ## Controller Input and Remapping
 
-`sdk.input` gives you synchronous, remappable input from USB and Bluetooth controllers (Xbox, PlayStation, Nintendo Switch, 8BitDo and generic pads). Players can remap buttons and sticks for each controller, rebind your game's actions from the controller button in the player or the **Controller** section of Glint Account, and set the deadzone and invert-Y. Signed-in players' settings follow them across devices.
+`sdk.input` gives you synchronous, remappable input from USB and Bluetooth controllers (Xbox, PlayStation, Nintendo Switch, 8BitDo and generic pads). Players can remap buttons and sticks for each controller, rebind your game's actions from the controller button in the player or the **Controller** section of Foundry Account Settings, and set the deadzone and invert-Y. Signed-in players' settings follow them across devices.
 
 ```ts
 type GamepadButtonId =

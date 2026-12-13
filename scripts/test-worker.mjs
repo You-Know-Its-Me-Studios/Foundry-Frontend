@@ -434,7 +434,7 @@ try {
   const query = await get("/people/public?ignored=1"); assert.match(query.headers["x-robots-tag"], /noindex/); assert.match(query.body, /rel="canonical" href="https:\/\/joinfoundry.xyz\/people\/public"/); checks++;
   for (const path of ["/alloy/messages/a?messageId=b&thread=c#d", "/alloy/spaces/hub/rooms"]) {
     const redirect=await get(path);assert.equal(redirect.status,301);const target=new URL(redirect.headers.location);assert.equal(target.hostname,"alloy.joinfoundry.xyz");
-    const response=await get(target.pathname+target.search,target.hostname);assert.equal(response.status,200);assert.equal(new JSDOM(response.body).window.document.title,"Alloy");assert.match(response.body,/href="\/media\/alloy-mark\.svg\?v=[a-z0-9-]+"/);if(target.pathname!=="/")assert.match(response.headers["x-robots-tag"],/noindex/);checks++;
+    const response=await get(target.pathname+target.search,target.hostname);assert.equal(response.status,200);assert.equal(new JSDOM(response.body).window.document.title,"Alloy | Foundry");assert.match(response.body,/href="\/media\/foundry-mark\.svg\?v=[a-z0-9-]+"/);if(target.pathname!=="/")assert.match(response.headers["x-robots-tag"],/noindex/);checks++;
   }
   const dom = new JSDOM("");
   const xml = body => { const document = new dom.window.DOMParser().parseFromString(body, "application/xml"); assert.equal(document.querySelector("parsererror"), null); assert.equal(document.documentElement.namespaceURI, "http://www.sitemaps.org/schemas/sitemap/0.9"); return document; };

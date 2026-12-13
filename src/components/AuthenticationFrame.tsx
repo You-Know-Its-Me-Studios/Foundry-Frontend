@@ -5,7 +5,7 @@ import { useApp } from "../app/state";
 import { PageFrame } from "./PageFrame";
 import { Field } from "./ui/field";
 import { FamilyOwnershipLine } from "./FamilyAccountCues";
-import { alloyPath, FOUNDRY_ORIGIN, glintPath } from "../domain/origins";
+import { FOUNDRY_ORIGIN } from "../domain/origins";
 import {
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
@@ -13,29 +13,27 @@ import {
   passwordRules
 } from "../domain/password";
 import { useGlintSurface } from "../glint/surface";
-import { AlloyWordmark } from "../alloy/AlloyBrand";
+import { FoundryWordmark } from "./FoundryBrand";
 import { supportContactEmail } from "../content/legal-contact";
 import "../auth.css";
 import { RootFlag } from "../app/rootFlags";
 
-/** Sign-in, registration, verification and recovery: one 400px column for every app, under the
- * family bar. Each app keeps its own help links and account destination; Alloy keeps its wordmark
- * as the way back to Alloy's home. */
+/** Sign-in, registration, verification and recovery: one 400px Foundry account column across
+ * Foundry, Alloy, and Glint. */
 export function AuthenticationFrame({ children }: { children: ReactNode }) {
   const { application, account } = useApp(),
     glint = useGlintSurface(),
-    app = glint ? "glint" : application === "alloy" ? "alloy" : "foundry",
-    name = app === "glint" ? "Glint" : app === "alloy" ? "Alloy" : "Foundry";
+    app = glint ? "glint" : application === "alloy" ? "alloy" : "foundry";
   const sheet = (
     <section
       className={`authentication-sheet authentication-${app}`}
       data-application={app === "alloy" ? application : undefined}
-      aria-label={`${name} Account`}
+      aria-label="Foundry Account"
     >
       {app === "alloy" && <RootFlag name="alloySurface" />}
-      {app === "alloy" && (
-        <Link className="authentication-brand" to={alloyPath("/alloy")} aria-label="Alloy Pulse">
-          <AlloyWordmark decorative />
+      {app !== "foundry" && (
+        <Link className="authentication-brand" to="/" aria-label="Foundry">
+          <FoundryWordmark decorative />
         </Link>
       )}
       <div className="authentication-content">{children}</div>
@@ -46,21 +44,10 @@ export function AuthenticationFrame({ children }: { children: ReactNode }) {
       )}
       <nav className="authentication-footer" aria-label="Account Help">
         <span>You Know Its Me Studios</span>
-        {app === "glint" ? (
-          <>
-            <Link to={glintPath("/help")}>Help</Link>
-            <a href={`mailto:${supportContactEmail}?subject=Glint%20Account`}>
-              {supportContactEmail}
-            </a>
-          </>
-        ) : (
-          <>
-            <Link to="/help">Help</Link>
-            <a href={`mailto:${supportContactEmail}?subject=Account%20Assistance`}>
-              {supportContactEmail}
-            </a>
-          </>
-        )}
+        <Link to="/help">Help</Link>
+        <a href={`mailto:${supportContactEmail}?subject=Account%20Assistance`}>
+          {supportContactEmail}
+        </a>
       </nav>
     </section>
   );

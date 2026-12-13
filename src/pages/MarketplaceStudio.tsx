@@ -72,10 +72,10 @@ function DeleteStorefront({ store, onDeleted }: { store: PublicMarketStore; onDe
             anyone has bought or claimed an item, this storefront can't be deleted; delist its
             products instead.
           </p>
-          <a className="text-link" href={glintUrl("/studio")} target="_blank" rel="noopener noreferrer">
+          <Link className="text-link" to={glintUrl("/studio")}>
             Review your games in Glint Studio
             <ArrowRight size={16} aria-hidden="true" />
-          </a>
+          </Link>
         </div>
         <div className="actions">
           {confirming ? (
@@ -229,14 +229,9 @@ export function MarketplaceStudio() {
             <Link className="text-link commerce-quiet-link" to="/marketplace">
               Browse Marketplace
             </Link>
-            <a
-              className="text-link commerce-quiet-link"
-              href={glintUrl("/studio")}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+            <Link className="text-link commerce-quiet-link" to={glintUrl("/studio")}>
               Glint Studio <ArrowUpRight size={14} aria-hidden="true" />
-            </a>
+            </Link>
             {selected?.permission === "manager" && !state.data?.storeSummary?.owned && (
               <Link className="text-link" to="/marketplace/sell">
                 Start Your Own Storefront

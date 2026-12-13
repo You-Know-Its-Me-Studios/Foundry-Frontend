@@ -44,16 +44,16 @@ export async function initProject(templateName = "vanilla-ts", targetDir = ".") 
   console.log(`Initialized Glint "${templateName}" starter in ${destDir}`);
   console.log(`Next steps:`);
   if (entry.kind === "template") {
-    console.log(`  1. Preview in the Local Emulator: npx glint preview ${targetDir}${templateName === "multiplayer-ts" ? " --players 2" : ""}`);
-    console.log(`  2. Certify your build:            npx glint validate ${targetDir}`);
+    console.log(`  1. Preview in the Local Emulator: npx @foundry-ykims/foundry glint preview ${targetDir}${templateName === "multiplayer-ts" ? " --players 2" : ""}`);
+    console.log(`  2. Certify your build:            npx @foundry-ykims/foundry glint validate ${targetDir}`);
   } else if (templateName === "godot") {
     console.log(`  1. Add Glint.gd as an AutoLoad singleton named "Glint" in Godot 4.3+.`);
     console.log(`  2. Use export_presets.cfg (single-threaded WebGL2 default) and foundry-shell.html.`);
-    console.log(`  3. Run "npx glint preview <export-dir>" and "npx glint validate <export-dir>".`);
+    console.log(`  3. Run "npx @foundry-ykims/foundry glint preview <export-dir>" and "npx @foundry-ykims/foundry glint validate <export-dir>".`);
   } else if (templateName === "unity") {
     console.log(`  1. Copy Glint.jslib and Glint.cs into Assets/Plugins/WebGL/Glint/.`);
     console.log(`  2. Copy WebGLTemplate/ into Assets/WebGLTemplates/Glint/ and export uncompressed.`);
-    console.log(`  3. Run "npx glint preview <build-dir>" and "npx glint validate <build-dir>".`);
+    console.log(`  3. Run "npx @foundry-ykims/foundry glint preview <build-dir>" and "npx @foundry-ykims/foundry glint validate <build-dir>".`);
   }
   console.log(`  MCP docs for coding agents: https://api.joinfoundry.xyz/mcp/public`);
 }

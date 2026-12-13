@@ -120,7 +120,7 @@ export function PresenceLinkHub() {
     headline: "",
     bio: "",
     theme: "obsidian" as LinkHubThemeId,
-    accentColor: "#6366f1",
+    accentColor: "#fcc800",
     showBusinessCard: true,
     showPortfolio: true,
     showStorefront: true,
@@ -352,7 +352,7 @@ export function PresenceLinkHub() {
                     value={
                       /^#[0-9a-fA-F]{6}$/.test(linkHub.accentColor)
                         ? linkHub.accentColor
-                        : "#6366f1"
+                        : "#fcc800"
                     }
                     onChange={e => setLinkHub(h => ({ ...h, accentColor: e.target.value }))}
                     aria-label="Custom accent color"

@@ -4,7 +4,7 @@ import { paths as startingGuides } from "./learning-start";
 import type { Breadcrumb, PublicFacts } from "../domain/public-facts";
 
 const origin = "https://joinfoundry.xyz";
-export const SOCIAL_IMAGE = `${origin}/media/foundry-share-card.png?v=luminous`;
+export const SOCIAL_IMAGE = `${origin}/media/foundry-share-card.png?v=unified`;
 const publisher = {
   "@type": "Organization",
   "@id": `${origin}/#organization`,

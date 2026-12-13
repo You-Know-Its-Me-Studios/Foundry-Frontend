@@ -198,8 +198,7 @@
   cursor: not-allowed;
 }
 
-/* Glint's signature: the Play button is a flat signal plate with one 10px cut corner. The plate is
- * a layer behind the label, so the cut never clips the focus ring. */
+/* Primary Play action: flat Signal Yellow industrial plate with sharp 0px corners. */
 .glint-button-play {
   position: relative;
   z-index: 0;
@@ -222,7 +221,6 @@
   inset: 0;
   z-index: -1;
   background: var(--accent);
-  clip-path: var(--glint-cut-action);
   transition: background-color 140ms ease;
 }
 .glint-button-play:is(:hover, :active):not(:disabled, [aria-disabled="true"]) {
@@ -789,7 +787,10 @@
   gap: 8px 16px;
 }
 .glint-footer-brand .glint-wordmark {
-  height: 28px;
+  height: auto;
+}
+.glint-footer-brand .glint-wordmark-icon {
+  height: 20px;
 }
 .glint-footer-parent {
   color: var(--ink-2);
@@ -2776,7 +2777,10 @@
     padding-block: 16px;
   }
   .glint-arcade-site .glint-footer-brand .glint-wordmark {
-    height: 24px;
+    height: auto;
+  }
+  .glint-arcade-site .glint-footer-brand .glint-wordmark-icon {
+    height: 18px;
   }
   .glint-arcade-site .glint-footer-parent {
     font-size: 12px;

@@ -77,7 +77,7 @@ async function fetchGlintJamsMeta(request: Request, url: URL, env: ApplicationSh
   if (!env.API_BASE_URL) return null;
   const base = env.API_BASE_URL.replace(/\/+$/, "");
   if (url.pathname === "/jams") {
-    const title = "Game Jams · Glint";
+    const title = "Game Jams · Glint | Foundry";
     const description = "Branded community and studio game jams on Glint with browser-playable galleries, voting, and participant badges.";
     let listHtml = "";
     try {
@@ -130,7 +130,7 @@ async function fetchGlintJamsMeta(request: Request, url: URL, env: ApplicationSh
           : "";
         return {
           kind: "page",
-          title: `${jamTitle} · Glint Game Jam`,
+          title: `${jamTitle} · Glint Game Jam | Foundry`,
           description,
           canonicalPath,
           noindex: false,
@@ -153,7 +153,7 @@ async function fetchGlintJamsMeta(request: Request, url: URL, env: ApplicationSh
   }
   return {
     kind: "page",
-    title: "Game Jam · Glint",
+    title: "Game Jam · Glint | Foundry",
     description: "Play browser game entries and vote in Glint Game Jams.",
     canonicalPath: url.pathname,
     noindex: false,
@@ -209,17 +209,17 @@ function glintHead(
   const imageType = escapeAttribute(resolved.imageType);
   const imageAlt = escapeAttribute(resolved.imageAlt);
   const parts = [
-    `<link rel="icon" type="image/svg+xml" href="/glint/favicon.svg?v=glint" />`,
-    `<link rel="icon" type="image/png" sizes="32x32" href="/glint/icon-32.png?v=glint" />`,
-    `<link rel="apple-touch-icon" href="/glint/apple-touch-icon.png?v=glint" />`,
-    // Every Glint page (the arcade, Studio and Kids) uses the platform's grounds and follows the
+    `<link rel="icon" type="image/svg+xml" href="/media/foundry-mark.svg?v=unified" />`,
+    `<link rel="icon" type="image/png" sizes="32x32" href="/glint/icon-32.png?v=unified" />`,
+    `<link rel="apple-touch-icon" href="/glint/apple-touch-icon.png?v=unified" />`,
+    // Every Glint page (the arcade, Studio and Kids) uses Foundry's grounds and follows the
     // device until application-branding.js applies the member's own choice.
-    `<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5efe3" />`,
-    `<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#15120e" />`,
+    `<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f0f0ec" />`,
+    `<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141818" />`,
     `<meta name="description" content="${description}" />`,
     `<link rel="canonical" href="${page}" />`,
     ...(resolved.noindex ? [`<meta name="robots" content="noindex, follow" />`] : []),
-    `<meta property="og:site_name" content="Glint" />`,
+    `<meta property="og:site_name" content="Foundry" />`,
     `<meta property="og:title" content="${title}" />`,
     `<meta property="og:description" content="${description}" />`,
     `<meta property="og:type" content="website" />`,
@@ -262,7 +262,7 @@ The Glint SDK and CLI ship in the unified modular @foundry-ykims/foundry npm pac
 
 ## Core Constraints
 1. Bundle everything locally with relative paths (./assets/...). Zero external URLs, CDN scripts, Google Fonts, raw WebSockets, or WebRTC.
-2. Put index.html and glint.json (schema: https://glint.joinfoundry.xyz/schemas/glint-manifest-v1.json) at the ZIP root.
+2. Put index.html and glint.json (schema: https://joinfoundry.xyz/schemas/glint-manifest-v1.json) at the ZIP root.
 3. Budgets: <= 2.0 MB compressed initial boot ("Loads Fast" badge; warning at 1.6 MB; excludes lazy-loaded 3D models/audio/textures), <= 30 MB hard initial boot cap, <= 500 MB total, <= 30 MB per file, <= 10,000 files, ready within 15s.
 4. Export uncompressed by default; Glint repackages uploads (<= 128 MB) with Brotli automatically (quality 11 for text/code <= 2 MB, quality 6 for larger text, quality 9 for binary <= 256 KB, quality 5 for binary > 256 KB).
 5. Package X-Ray inspects every build: normal minified web-game JS bundles are allowed (not flagged as obfuscation), and URLs inside source code comments and Foundry's $schema are ignored.
@@ -270,7 +270,7 @@ The Glint SDK and CLI ship in the unified modular @foundry-ykims/foundry npm pac
 7. Use sdk.saves (4 slots, 1 MB total) instead of localStorage for isolated cloud saves.
 8. Use sdk.multiplayer (2-16 players + up to 32 spectators, 20 msg/s, 4 KB/msg, host-authoritative with onHostChange) for online multiplayer. Glint automatically renders a collapsible Room, Text Chat, and Voice Chat sidebar beside the game iframe when multiplayer.online.enabled=true; do not build duplicate chat/voice UI, just handle live iframe resize smoothly.
 9. Keep capabilities.threads: false unless SharedArrayBuffer / multithreaded WASM is strictly required.
-10. Controller support & remapping: declare inputs.gamepad.actions in glint.json (or call sdk.input.defineActions) and read remapped inputs with sdk.input.poll(0). Glint provides an in-game Controller button and Glint Account controller hub where players can use any USB/Bluetooth controller, remap physical buttons and sticks, rebind game actions, choose Xbox/PlayStation/Nintendo glyphs, and sync mappings across devices.
+10. Controller support & remapping: declare inputs.gamepad.actions in glint.json (or call sdk.input.defineActions) and read remapped inputs with sdk.input.poll(0). Glint provides an in-game Controller button and Foundry Account Settings controller hub where players can use any USB/Bluetooth controller, remap physical buttons and sticks, rebind game actions, choose Xbox/PlayStation/Nintendo glyphs, and sync mappings across devices.
 11. Where It Plays (Desktop Only / Desktop and Mobile / Mobile Only): Desktop Only games are strictly hidden and blocked on mobile web and the mobile app. If your game supports mobile screens and touch controls, set inputs.mobileOptimized: true (or --mobile-optimized true / Desktop and Mobile under Where It Plays in Glint Studio) so it appears on desktop, mobile web, and the mobile app with the Optimized for Mobile badge.
 
 ## CLI Workflow (Build, Validate, and Agent-Assisted Publish)
@@ -431,10 +431,10 @@ async function glintShell(request: Request, assets: Fetcher, url: URL, env?: App
 
   const roomCode = (url.searchParams.get("room") || "").trim().toUpperCase();
   const hasRoomInvite = /^[A-Z0-9]{4,8}$/.test(roomCode);
-  let title = meta?.title || "Glint";
+  let title = meta?.title || "Glint | Foundry";
   let description = meta?.description || GLINT_DESCRIPTION;
   if (hasRoomInvite && meta?.kind === "game" && meta.gameTitle) {
-    title = `Join ${meta.gameTitle} · Glint`;
+    title = `Join ${meta.gameTitle} · Glint | Foundry`;
     // Keep private room invite codes out of link-preview crawlers and social cards.
     description = `You're invited to play ${meta.gameTitle} together in your browser.`;
   }
@@ -448,7 +448,7 @@ async function glintShell(request: Request, assets: Fetcher, url: URL, env?: App
     : rawCanonicalPath;
   const canonical = `${url.origin}${canonicalPath}`;
   const validCover = typeof meta?.imagePath === "string" && SAFE_IMAGE_PATH.test(meta.imagePath) ? meta.imagePath : null;
-  const image = validCover ? `${url.origin}${validCover}` : `${url.origin}/glint/share-card.png?v=luminous`;
+  const image = validCover ? `${url.origin}${validCover}` : `${url.origin}/glint/share-card.png?v=unified`;
   const imageWidth = validCover && meta?.imageWidth ? meta.imageWidth : 1200;
   const imageHeight = validCover && meta?.imageHeight ? meta.imageHeight : 630;
   const imageType = meta?.imageType || (validCover ? "image/webp" : "image/png");
@@ -547,8 +547,8 @@ export async function applicationShell(request: Request, assets: Fetcher, env?: 
   const result = page
     ? renderAlloyPage(response, page)
     : new HTMLRewriter()
-        .on("title", { element: element => { element.setInnerContent("Alloy"); element.setAttribute("data-foundry-path", url.pathname); } })
-        .on('link[rel="icon"]', { element: element => { element.setAttribute("type", "image/svg+xml"); element.setAttribute("href", "/media/alloy-mark.svg?v=bond"); } })
+        .on("title", { element: element => { element.setInnerContent("Alloy | Foundry"); element.setAttribute("data-foundry-path", url.pathname); } })
+        .on('link[rel="icon"]', { element: element => { element.setAttribute("type", "image/svg+xml"); element.setAttribute("href", "/media/foundry-mark.svg?v=unified"); } })
         .on('link[rel="canonical"]', { element: element => { element.setAttribute("href", url.origin + url.pathname); } })
         .transform(response);
   return request.method === "HEAD" ? new Response(null, result) : result;

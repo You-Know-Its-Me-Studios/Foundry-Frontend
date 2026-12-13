@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { Glint } from "@joinfoundry/glint-sdk";
+import { Glint } from "@foundry-ykims/foundry/glint";
 
 async function start() {
   const sdk = await Glint.init();
@@ -11,9 +11,9 @@ async function start() {
 
     create() {
       this.sound.mute = sdk.system.isMuted();
-      this.player = this.add.circle(400, 225, 20, 0xc6ff2e);
+      this.player = this.add.circle(400, 225, 20, 0xfcc800);
       this.cursors = this.input.keyboard!.createCursorKeys();
-      this.add.text(16, 16, `Welcome, ${sdk.player.get().displayName}`, { color: "#f3f2ff", fontFamily: "system-ui" });
+      this.add.text(16, 16, `Welcome, ${sdk.player.get().displayName}`, { color: "#ece8e0", fontFamily: "system-ui" });
       sdk.lifecycle.loadingProgress(1);
       sdk.lifecycle.ready();
       sdk.lifecycle.gameplayStart();
@@ -31,7 +31,7 @@ async function start() {
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent: "app",
-    backgroundColor: "#0b0a1a",
+    backgroundColor: "#141818",
     scale: { mode: Phaser.Scale.RESIZE, autoCenter: Phaser.Scale.CENTER_BOTH, width: "100%", height: "100%" },
     scene: [MainScene],
   });

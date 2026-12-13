@@ -7,7 +7,7 @@
     "build": "vite build && cp glint.json dist/glint.json"
   },
   "dependencies": {
-    "@joinfoundry/glint-sdk": "^1.0.0",
+    "@foundry-ykims/foundry": "^1.3.1",
     "phaser": "^3.88.2"
   },
   "devDependencies": {

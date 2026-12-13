@@ -180,7 +180,7 @@ export function PhoneNav({
         </div>
         <div className="phone-drawer-body">
           {useUnifiedPills ? (
-            <div className="family-switch-pills" role="group" aria-label="Switch app">
+            <div className="family-switch-pills" role="group" aria-label="Switch space">
               {UNIFIED_SWITCH_PILLS.map(item => {
                 const active = item.key === activeSurface;
                 return (

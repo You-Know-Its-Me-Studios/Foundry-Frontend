@@ -2842,30 +2842,6 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   color: var(--ink);
 }
 
-/* Light-ground colourways for Alloy & Glint marks */
-:root:not([data-theme="dark"]) :is(.workspace-overview-app, .ws-alloy-panel) .alloy-brand-mark {
-  --alloy-brand-copper-base: #c4522c;
-  --alloy-brand-copper-upper: #de6e46;
-  --alloy-brand-copper-dark: #a13e1d;
-  --alloy-brand-copper-hook: #d05f37;
-  --alloy-brand-steel-base: #6f8396;
-  --alloy-brand-steel-lower: #536679;
-  --alloy-brand-steel-dark: #405264;
-  --alloy-brand-steel-hook: #607487;
-}
-:root:not([data-theme="dark"]) :is(.workspace-overview-app, .ws-glint-panel) .glint-mark {
-  --glint-lime-hi: #278a4e;
-  --glint-lime-mid: #1b6b3a;
-  --glint-lime-base: #1f7a43;
-  --glint-lime-lo: #124d29;
-  --glint-silver-hi: #7a6d5c;
-  --glint-silver-mid: #5a4f43;
-  --glint-silver-base: #695d4f;
-  --glint-silver-lo: #3f372e;
-  --glint-pink: #bf3b12;
-  --glint-core: #201c15;
-}
-
 @media (max-width: 1080px) {
   .ws-kpi-ledger {
     grid-template-columns: repeat(2, minmax(0, 1fr));

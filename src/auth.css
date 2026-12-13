@@ -32,8 +32,9 @@
   color: var(--ink);
   text-decoration: none;
 }
+.authentication-brand .foundry-wordmark,
 .authentication-brand .alloy-brand-wordmark {
-  height: 28px;
+  height: 24px;
 }
 .authentication-content {
   display: flex;

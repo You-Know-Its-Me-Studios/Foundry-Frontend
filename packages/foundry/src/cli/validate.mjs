@@ -147,7 +147,7 @@ function validateManifestObject(raw) {
   }
   for (const key of Object.keys(raw)) {
     if (!ALLOWED_MANIFEST_TOP_KEYS.has(key)) {
-      errors.push(`Unknown manifest property "${key}" (see https://glint.joinfoundry.xyz/schemas/glint-manifest-v2.json).`);
+      errors.push(`Unknown manifest property "${key}" (see https://joinfoundry.xyz/schemas/glint-manifest-v2.json).`);
     }
   }
   if (raw.schemaVersion !== 1 && raw.schemaVersion !== 2) errors.push("schemaVersion must be 1 or 2.");
@@ -354,7 +354,7 @@ export function validateBuild(targetPath) {
       }
     }
     if (/\bnew\s+SharedArrayBuffer\s*\(|\bAtomics\.wait\s*\(/.test(text) && !rel.endsWith("glint.js")) usesSharedArrayBuffer = true;
-    if (/Glint\.init|@glint\/sdk|glint:hello/.test(text)) usesSdk = true;
+    if (/Glint\.init|@foundry-ykims\/foundry|@joinfoundry\/glint-sdk|@glint\/sdk|glint:hello/.test(text)) usesSdk = true;
     if (/onHostChange/.test(text)) usesHostChange = true;
     if (/\blocalStorage\.(?:getItem|setItem)/.test(text) && !rel.endsWith("glint.js")) usesLocalStorage = true;
     if (/devicePixelRatio/.test(text) && !/Math\.min\s*\(|maxDpr/.test(text) && !rel.endsWith("glint.js")) uncappedDpr = true;
@@ -369,7 +369,7 @@ export function validateBuild(targetPath) {
   const onlineMp = !!manifest?.multiplayer?.online?.enabled;
   if (!usesSdk) {
     const sev = onlineMp ? "error" : "warn";
-    add(sev, "GL013", "No @joinfoundry/glint-sdk integration detected (Glint.init / lifecycle.ready).");
+    add(sev, "GL013", "No @foundry-ykims/foundry/glint integration detected (Glint.init / lifecycle.ready).");
   }
   if (onlineMp && !usesHostChange) {
     add("warn", "GL014", "Online multiplayer is enabled, but no room.onHostChange handler was detected for host migration.");

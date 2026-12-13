@@ -19,7 +19,7 @@ Playtime on free games is shared across all free games and resets on the 1st of 
 - **At the top of Glint**, a pill such as "4h 12m free" or "30m free" shows what's left this month. It's highlighted when time runs low. Select it to open your Library.
 - **In your Library**, a bar shows the free play left and the date it resets.
 - **While you play a free game**, the bar above the game shows your free time left. Choose **When does this refill?** to see the reset date.
-- **Signed in**, you get a notification once a month when your free time drops below 30 minutes. To also get it by email, turn on "When your free hours are running low" under Email notifications in your Glint account.
+- **Signed in**, you get a notification once a month when your free time drops below 30 minutes. To also get it by email, turn on "When your free hours are running low" under Email notifications in your Foundry account settings (`/glint/account`).
 
 ## How Time Is Counted
 
@@ -71,7 +71,7 @@ Games built only for phones and tablets are marked **Mobile Only** and appear in
 
 Your Library has four views: **All**, **Owned**, **Recently Played** and **Wishlist**. Games you played recently also appear in **Continue Playing** on Glint's home page. Sign in to keep the games you buy and wishlist.
 
-Signed in, you can follow creators from their pages. Glint notifies you when a creator you follow releases a game, and when a game you own gets a new version. Choose which of these are also emailed under Email notifications in your Glint account.
+Signed in, you can follow creators from their pages. Foundry notifies you when a creator you follow releases a game, and when a game you own gets a new version. Choose which of these are also emailed under Email notifications in your Foundry account settings (`/glint/account`).
 
 ## Multiplayer Rooms, Text Chat, and Voice
 
@@ -89,8 +89,8 @@ Online multiplayer games on Glint open with a docked **Room & Chat** sidebar on 
 Games that support controllers work with USB and Bluetooth gamepads, including Xbox, PlayStation, Nintendo Switch, and generic controllers:
 
 - **In-game remapping:** Click the **Controller** icon in the player bar to pause and rebind actions, adjust stick deadzone, or invert the Y-axis.
-- **Any controller layout:** In **Account** (`glint.joinfoundry.xyz/account#controller`) or the **Controller layout & settings** tab in-game, you can test buttons and sticks live, calibrate sticks, pick Xbox, PlayStation, Nintendo, or generic button prompts, and remap any physical button on non-standard controllers.
-- **Synced across devices:** When signed in, your controller profiles and per-game button bindings save to your Glint account automatically. Signed-out players keep mappings in their browser.
+- **Any controller layout:** In **Account** (`/glint/account#controller`) or the **Controller layout & settings** tab in-game, you can test buttons and sticks live, calibrate sticks, pick Xbox, PlayStation, Nintendo, or generic button prompts, and remap any physical button on non-standard controllers.
+- **Synced across devices:** When signed in, your controller profiles and per-game button bindings save to your Foundry account automatically. Signed-out players keep mappings in their browser.
 
 ## Rating a Game
 

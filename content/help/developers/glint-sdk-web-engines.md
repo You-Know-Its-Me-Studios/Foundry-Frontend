@@ -74,7 +74,7 @@ export default defineConfig({
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
   <title>Glint Starter</title>
   <style>
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0b0a1a; color: #f3f2ff; font-family: system-ui, sans-serif; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #141818; color: #ece8e0; font-family: system-ui, sans-serif; }
     canvas { display: block; width: 100%; height: 100%; touch-action: none; }
   </style>
 </head>
@@ -94,7 +94,7 @@ export default defineConfig({
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
   <title>Phaser Foundry Starter</title>
   <style>
-    html, body, #app { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0b0a1a; }
+    html, body, #app { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #141818; }
   </style>
 </head>
 <body>
@@ -112,7 +112,7 @@ export default defineConfig({
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
   <title>Three.js Foundry Starter</title>
   <style>
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0b0a1a; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #141818; }
     canvas { display: block; width: 100%; height: 100%; }
   </style>
 </head>
@@ -130,7 +130,7 @@ export default defineConfig({
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
   <title>KAPLAY Foundry Starter</title>
   <style>
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0b0a1a; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #141818; }
   </style>
 </head>
 <body>
@@ -175,9 +175,9 @@ async function boot() {
 
   const tick = () => {
     if (paused) return;
-    ctx.fillStyle = "#0b0a1a";
+    ctx.fillStyle = "#141818";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = "#f3f2ff";
+    ctx.fillStyle = "#ece8e0";
     ctx.font = "700 20px system-ui, sans-serif";
     ctx.fillText(`${sdk.player.get().displayName} · Best: ${bestScore} · ${muted ? "Muted" : "Audio On"}`, 20, 40);
     rafId = requestAnimationFrame(tick);
@@ -221,9 +221,9 @@ async function start() {
 
     create() {
       this.sound.mute = sdk.system.isMuted();
-      this.player = this.add.circle(400, 225, 20, 0xc6ff2e);
+      this.player = this.add.circle(400, 225, 20, 0xfcc800);
       this.cursors = this.input.keyboard!.createCursorKeys();
-      this.add.text(16, 16, `Welcome, ${sdk.player.get().displayName}`, { color: "#f3f2ff", fontFamily: "system-ui" });
+      this.add.text(16, 16, `Welcome, ${sdk.player.get().displayName}`, { color: "#ece8e0", fontFamily: "system-ui" });
       sdk.lifecycle.loadingProgress(1);
       sdk.lifecycle.ready();
       sdk.lifecycle.gameplayStart();
@@ -241,7 +241,7 @@ async function start() {
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent: "app",
-    backgroundColor: "#0b0a1a",
+    backgroundColor: "#141818",
     scale: { mode: Phaser.Scale.RESIZE, autoCenter: Phaser.Scale.CENTER_BOTH, width: "100%", height: "100%" },
     scene: [MainScene],
   });
@@ -278,18 +278,18 @@ async function start() {
   document.body.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x0b0a1a);
+  scene.background = new THREE.Color(0x141818);
   const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
   camera.position.z = 3.2;
 
   const cube = new THREE.Mesh(
     new THREE.BoxGeometry(1, 1, 1),
-    new THREE.MeshStandardMaterial({ color: 0xc6ff2e, roughness: 0.35 }),
+    new THREE.MeshStandardMaterial({ color: 0xfcc800, roughness: 0.35 }),
   );
   scene.add(cube);
   const light = new THREE.DirectionalLight(0xffffff, 2.2);
   light.position.set(2, 3, 4);
-  scene.add(light, new THREE.AmbientLight(0xb9a5f2, 0.8));
+  scene.add(light, new THREE.AmbientLight(0xece8e0, 0.8));
 
   const resize = () => {
     camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
@@ -339,7 +339,7 @@ import { Glint } from "@foundry-ykims/foundry/glint";
 async function start() {
   const sdk = await Glint.init();
   const k = kaplay({
-    background: [11, 10, 26],
+    background: [20, 24, 24],
     pixelDensity: Math.min(2, sdk.system.getHints().maxDpr),
   });
 
@@ -355,7 +355,7 @@ async function start() {
     k.setVolume(sdk.system.isMuted() ? 0 : 1);
   });
 
-  const player = k.add([k.rect(36, 36), k.pos(k.width() / 2, k.height() / 2), k.color(198, 255, 46), k.anchor("center")]);
+  const player = k.add([k.rect(36, 36), k.pos(k.width() / 2, k.height() / 2), k.color(252, 200, 0), k.anchor("center")]);
   k.onKeyDown("left", () => player.move(-260, 0));
   k.onKeyDown("right", () => player.move(260, 0));
   k.onKeyDown("up", () => player.move(0, -260));

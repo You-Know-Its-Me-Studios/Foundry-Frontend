@@ -70,7 +70,7 @@ export function HelpHome() {
         </header>
 
         <section className="help-home-section" aria-labelledby="help-products">
-          <h2 id="help-products">Browse by Product</h2>
+          <h2 id="help-products">Browse by Area</h2>
           <ul className="help-cards">
             {value.sections.map(section => {
               const articles = sectionArticles(value, section.id);

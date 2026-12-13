@@ -1,6 +1,6 @@
 ---
 title: "Building With an AI Agent"
-description: "Give a coding agent Glint's rules and SDK docs through Foundry's public MCP server, glint.joinfoundry.xyz/llms.txt and the portable SKILL.md."
+description: "Give a coding agent Glint's rules and SDK docs through Foundry's public MCP server, joinfoundry.xyz/glint/llms.txt and the portable SKILL.md."
 keywords: [ai agent, coding agent, claude code, codex, cursor, mcp, llms.txt, skill, glint_sdk_rules, glint_sdk_api, glint_sdk_engine_guide, glint_sdk_diagnose, glint_studio_game_config]
 ---
 
@@ -65,7 +65,7 @@ The full list of Foundry's tools is in the [Tool Reference](/help/developers/mcp
 Glint publishes a plain-text summary for AI agents at:
 
 ```text
-https://glint.joinfoundry.xyz/llms.txt
+https://joinfoundry.xyz/glint/llms.txt
 ```
 
 It lists the public and authenticated MCP tools, the core platform rules, and the `glint` CLI commands for validating and publishing builds.
@@ -92,7 +92,7 @@ Following `SKILL.md`, your agent will:
 2. Run `glint publish --inspect --json` to read `glint.json`, locate your build folder, check existing Glint Studio games, and scan for cover and screenshot images (including checking Glint's `16:10`, minimum `640x400` cover requirement).
 3. Ask for any missing details: whether this is a new game or an update, title, semver version, short description, 1 to 3 genres, controls, orientation, free or paid pricing, and whether to use project images for the cover and screenshots or upload them manually on the site.
 4. Update `glint.json`, run `glint validate --json` (fixing any blocking `GL001`-`GL014` errors), and run `glint publish ... --json` to create or update the game, upload media and the build ZIP, and wait for Package X-Ray and Brotli inspection.
-5. Return a direct Glint Studio link (`https://glint.joinfoundry.xyz/studio/games/<gameId>`; the game is also in the **Releases** list at `https://glint.joinfoundry.xyz/studio`) and list what's left to finish in Glint Studio, such as content rating, rights confirmation or a cover image.
+5. Return a direct Glint Studio link (`https://joinfoundry.xyz/glint/studio/games/<gameId>`; the game is also in the **Releases** list at `https://joinfoundry.xyz/glint/studio`) and list what's left to finish in Glint Studio, such as content rating, rights confirmation or a cover image.
 
 ## Recommended Workflow
 

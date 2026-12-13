@@ -53,7 +53,7 @@ You can upload either from your terminal with the latest `@foundry-ykims/foundry
 
 - **From the CLI:** Set `FOUNDRY_API_TOKEN` using a personal token with `marketplace:write` access from [Developers & AI settings](/workspace/agents), then run `npx @foundry-ykims/foundry glint publish <dir-or-zip> --interactive` (for a new or existing game with cover art and metadata) or `npx @foundry-ykims/foundry glint upload <dir-or-zip> --game <id-or-slug>` (for a build update). For interactive guided setup, run `npx @foundry-ykims/foundry` (Spacebar to pick modules, Enter to install locally or globally). Always verify you are on the latest `@foundry-ykims/foundry` release (`npm view @foundry-ykims/foundry version`).
 - **In Glint Studio:**
-  1. Open **Glint Studio** (`glint.joinfoundry.xyz/studio`), find your game in **Releases** and choose **Open**.
+  1. Open **Glint Studio** (`/glint/studio`), find your game in **Releases** and choose **Open**.
   2. In the **Build & X-Ray** tab, choose **Upload build**, or **Replace build** if one is live.
   3. If the game is rated and already has a live build, first answer "did the content change in a way that affects the rating?" See [New Builds and the Rating](/help/glint/ratings-and-publishing#new-builds-and-the-rating).
   4. Optionally, describe the update under **What's new in this build**. It shows on your game's page and in the update notice buyers get.

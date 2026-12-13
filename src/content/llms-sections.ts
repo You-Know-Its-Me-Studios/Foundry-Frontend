@@ -32,7 +32,7 @@ export const QUESTIONS_AND_ANSWERS: LlmsQuestion[] = [
   {
     question: "Where can I host HTML5/WebGL browser games with demos and multiplayer?",
     answer:
-      "Glint (glint.joinfoundry.xyz) hosts browser games built with Godot 4.3+, Unity WebGL, Phaser, Three.js, KAPLAY, or plain Canvas with automatic Brotli-11 packaging. Paid games include a 15-minute demo, and free games run on monthly free playtime (with Glint Pass for unmetered play). The @foundry-ykims/foundry package (@foundry-ykims/foundry/glint) provides cloud saves, achievements, leaderboards, and multiplayer rooms with chat and voice."
+      "Glint (joinfoundry.xyz/glint) hosts browser games built with Godot 4.3+, Unity WebGL, Phaser, Three.js, KAPLAY, or plain Canvas with automatic Brotli-11 packaging. Paid games include a 15-minute demo, and free games run on monthly free playtime (with Glint Pass for unmetered play). The @foundry-ykims/foundry package (@foundry-ykims/foundry/glint) provides cloud saves, achievements, leaderboards, and multiplayer rooms with chat and voice."
   },
   {
     question: "How do I sell game assets and dev tools without buyers worrying about malware?",

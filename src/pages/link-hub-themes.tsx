@@ -66,13 +66,13 @@ export const LINK_HUB_THEME_LIST: LinkHubThemeSpec[] = [
 ];
 
 export const LINK_HUB_ACCENTS = [
-  { hex: "#6366f1", name: "Indigo" },
+  { hex: "#fcc800", name: "Signal Yellow" },
   { hex: "#0ea5e9", name: "Sky" },
   { hex: "#10b981", name: "Emerald" },
   { hex: "#f59e0b", name: "Amber" },
   { hex: "#ef4444", name: "Crimson" },
   { hex: "#ec4899", name: "Rose" },
-  { hex: "#8b5cf6", name: "Violet" }
+  { hex: "#6366f1", name: "Indigo" }
 ] as const;
 
 export type LinkHubPreviewData = {
@@ -114,7 +114,8 @@ export function LinkHubCanvas({
 }) {
   const showFooter = (showBrandingFooter ?? !compact) && !data.hideFoundryBranding;
   const palette = LINK_HUB_THEMES[data.theme] || LINK_HUB_THEMES.obsidian;
-  const accent = /^#[0-9a-fA-F]{6}$/.test(data.accentColor) ? data.accentColor : "#6366f1";
+  const accent = /^#[0-9a-fA-F]{6}$/.test(data.accentColor) ? data.accentColor : "#fcc800";
+  const featuredInk = accent.toLowerCase() === "#fcc800" || accent.toLowerCase() === "#f59e0b" ? "#141418" : "#ffffff";
   const displayName = data.headline.trim() || data.handle || "Your Name";
 
   const itemStyle = (opts?: { accentBorder?: boolean; featured?: boolean }): React.CSSProperties => ({
@@ -123,10 +124,10 @@ export function LinkHubCanvas({
     alignItems: "center",
     gap: 10,
     padding: compact ? "11px 14px" : "14px 18px",
-    borderRadius: 12,
+    borderRadius: 0,
     background: opts?.featured ? accent : palette.card,
     border: `1px solid ${opts?.featured || opts?.accentBorder ? accent : palette.border}`,
-    color: opts?.featured ? "#ffffff" : palette.fg,
+    color: opts?.featured ? featuredInk : palette.fg,
     textDecoration: "none",
     fontWeight: 600,
     fontSize: compact ? 13 : 15,

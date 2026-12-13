@@ -5,9 +5,9 @@ keywords: [session, workshop, demonstration, troubleshooting, register, cancel r
 ---
 
 > [!NOTE]
-> Standalone Sessions, Challenges, and Sprints directories have been retired to focus Learning on self-paced [Courses](/learning/courses) and unify game jams under [Glint Game Jams](https://glint.joinfoundry.xyz/jams). Existing records and historical orders remain preserved.
+> Standalone Sessions, Challenges, and Sprints directories have been retired to focus Learning on self-paced [Courses](/learning/courses) and unify game jams under [Glint Game Jams](/glint/jams). Existing records and historical orders remain preserved.
 
-Sessions were scheduled, hosted online events, Challenges were standalone practice materials, and Sprints were weekend build events. New learning content lives under [Courses](/learning/courses), starter kits and templates live in the [Marketplace](/marketplace), and game jams live on [Glint Game Jams](https://glint.joinfoundry.xyz/jams).
+Sessions were scheduled, hosted online events, Challenges were standalone practice materials, and Sprints were weekend build events. New learning content lives under [Courses](/learning/courses), starter kits and templates live in the [Marketplace](/marketplace), and game jams live on [Glint Game Jams](/glint/jams).
 
 ## Sessions
 
@@ -79,4 +79,4 @@ A project owner can list up to three published Challenges as Suggested Prep on a
 
 ## Sprints and Game Jams
 
-Weekend game jams and build events are now unified on [Glint Game Jams](https://glint.joinfoundry.xyz/jams), free for creators in good standing. See [What Alloy Is](/help/alloy/what-is-alloy) for team Hubs.
+Weekend game jams and build events are now unified on [Glint Game Jams](/glint/jams), free for creators in good standing. See [What Alloy Is](/help/alloy/what-is-alloy) for team Hubs.

@@ -10,7 +10,7 @@ Glint runs every game in a strict, offline sandbox and checks each build before 
 
 | Host | What it serves |
 | --- | --- |
-| `https://glint.joinfoundry.xyz` | The Glint store, game pages, Glint Studio and the player that frames your game. |
+| `https://joinfoundry.xyz/glint` | The Glint arcade, game pages, Glint Studio, and the player that frames your game. |
 | `https://games.joinfoundry.xyz` | Your game's files, inside that frame. |
 
 A build is served from a path like `/<slug>/b/<hash>/index.html`, or `/<slug>/x/<hash>/index.html` for games in [advanced mode](#advanced-mode-for-threads). Glint talks to your game through the SDK over a private message channel, so your game never needs its own network access.

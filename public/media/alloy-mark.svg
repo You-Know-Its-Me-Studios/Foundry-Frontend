@@ -1,18 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" width="144" height="144" role="img" aria-label="Alloy">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Foundry">
   <defs>
-    <linearGradient id="alloy-fav-accent" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#5eead4"/>
-      <stop offset="58%" stop-color="#2dd4bf"/>
-      <stop offset="100%" stop-color="#22d3ee"/>
+    <linearGradient id="foundry-fav-wing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffd426"/>
+      <stop offset="54%" stop-color="#fcc800"/>
+      <stop offset="100%" stop-color="#e0ad00"/>
     </linearGradient>
-    <linearGradient id="alloy-fav-steel" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#f3f6fc"/>
-      <stop offset="100%" stop-color="#8b9ebc"/>
+    <linearGradient id="foundry-fav-stem" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ece8e0"/>
+      <stop offset="100%" stop-color="#b2b6bc"/>
     </linearGradient>
   </defs>
-  <rect width="144" height="144" rx="32" fill="#080b12"/>
-  <g transform="translate(10 32) scale(0.86)">
-    <path fill="url(#alloy-fav-accent)" d="M62.84 4.00L27.35 4.00L3.10 46.00L27.35 88.00L75.85 88.00L100.10 46.00L82.62 15.73L74.66 29.53L84.16 46.00L67.88 74.20L35.32 74.20L19.04 46.00L35.32 17.80L54.87 17.80Z"/>
-    <path fill="url(#alloy-fav-steel)" d="M81.16 88.00L116.65 88.00L140.90 46.00L116.65 4.00L68.15 4.00L43.90 46.00L61.38 76.27L69.34 62.47L59.84 46.00L76.12 17.80L108.68 17.80L124.96 46.00L108.68 74.20L89.13 74.20Z"/>
+  <rect width="128" height="128" fill="#141818"/>
+  <g transform="translate(8 8)">
+    <path fill="url(#foundry-fav-wing)" d="M28 14 H92 C96 14 97 18 94 23 L85 37 C82 41 78 43 72 43 H17 C15 43 14 41 15 39 L20 22 C21 17 24 14 28 14 Z"/>
+    <path fill="url(#foundry-fav-stem)" d="M22 53 H70 C74 53 75 57 72 62 L66 71 C63 75 59 77 54 77 H40 V94 C40 97 38 99 35 99 H21 C18 99 16 97 16 94 V59 C16 55 18 53 22 53 Z"/>
   </g>
 </svg>

@@ -194,7 +194,7 @@ const axis = {
   axisLine: { lineStyle: { color: "#c9d5d0" } },
   splitLine: { lineStyle: { color: "#e8eeeb" } }
 };
-const palette = ["#b5472e", "#2b746a", "#7462a1", "#ad812e", "#4779aa", "#6b8a55"];
+const palette = ["#d4a200", "#3b82f6", "#16a34a", "#7c3aed", "#ea580c", "#64748b"];
 const tooltip = {
   trigger: "axis" as const,
   valueFormatter: (value: unknown) =>

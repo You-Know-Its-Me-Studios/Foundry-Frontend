@@ -42,44 +42,46 @@ function parseBoolFlag(value) {
 }
 
 function printHelp() {
-  console.log(`Glint CLI (@joinfoundry/glint-sdk)
+  console.log(`Glint CLI (@foundry-ykims/foundry)
 
-Usage:
-  glint init [template] [dir]       Scaffold a starter game or engine adapter
-                                           Templates: vanilla-ts, phaser, threejs, kaplay,
-                                                      multiplayer-ts, godot, unity
-  glint preview [dir] [options]     Start Local Glint Emulator + Multi-Player Room Lab
-      --port <port>                        Emulator shell port (default: 4173)
-      --players <n>                        Initial multiplayer panes (1-4, default: 1)
-      --advanced                           Force COOP/COEP cross-origin isolation headers
-  glint validate [dir|zip] [--json] Run Glint certification checks & Performance Score
-  glint games [--token <fdy_...>] [--api <url>] [--json]
-                                           List the games in your Glint Studio account
-  glint publish [dir|zip] [options] Create or update a Glint Studio game, upload cover/screenshots, and push a build
-      --inspect                            Inspect project manifest, build target, candidate images, and Studio games (no changes)
-      --interactive                        Prompt interactively for title, version, metadata, and cover image
-      --create                             Create a new Glint Studio draft game
-      --game <id|slug>                     Update an existing Glint Studio game
-      --title <title>                      Game title (also synced into glint.json)
-      --version <semver>                   Game version like 1.0.0 (synced into glint.json)
-      --slug <slug>                        URL slug (3-48 lowercase letters, digits, single hyphens)
-      --description <text>                 About text (at least 20 chars required to publish)
-      --genres <g1,g2>                     1-3 genres (comma-separated)
-      --controls <c1,c2>                   keyboard, gamepad, touch (comma-separated)
-      --orientation <mode>                 landscape, portrait, or any
-      --mobile-optimized <true|false>      Tag game as Optimized for Mobile (still playable on desktop)
-      --price <free|4.99|cents>            free or one-time price (min $0.50)
-      --cover <file>                       16:10 cover image (>= 640x400, PNG/JPEG/WebP/GIF)
-      --skip-cover                         Skip cover upload (upload manually later in Glint Studio)
-      --screenshots <f1,f2,...>            Up to 8 screenshot image files (comma-separated)
-      --notes <text>                       Patch / update notes ("What's new")
-      --content-changed <true|false>       Required when replacing a build on an already-rated game
-      --slot <build|demo>                  Target slot (default: build)
-      --no-wait                            Return after upload completes without waiting for inspection
-      --token <fdy_...>                    Foundry personal token (or FOUNDRY_API_TOKEN env var)
-      --api <url>                          API base URL (default: https://api.joinfoundry.xyz)
-      --json                               Output machine-readable JSON for scripts and AI agents
-  glint upload [dir|zip] --game <id|slug> [--token <fdy_...>] [--slot build|demo] [--notes <text>] [--content-changed <true|false>] [--no-wait] [--json]
+Usage (via npx @foundry-ykims/foundry glint ... or global \`glint ...\`):
+  foundry glint init [template] [dir]       Scaffold a starter game or engine adapter
+                                            Templates: vanilla-ts, phaser, threejs, kaplay,
+                                                       multiplayer-ts, godot, unity
+  foundry glint preview [dir] [options]     Start Local Glint Emulator + Multi-Player Room Lab
+      --port <port>                         Emulator shell port (default: 4173)
+      --players <n>                         Initial multiplayer panes (1-4, default: 1)
+      --advanced                            Force COOP/COEP cross-origin isolation headers
+  foundry glint validate [dir|zip] [--json] Run Glint certification checks & Performance Score
+  foundry glint games [--token <fdy_...>] [--api <url>] [--json]
+                                            List the games in your Glint Studio account
+  foundry glint publish [dir|zip] [options] Create or update a Glint Studio game, upload cover/screenshots, and push a build
+      --inspect                             Inspect project manifest, build target, candidate images, and Studio games (no changes)
+      --interactive                         Prompt interactively for title, version, metadata, and cover image
+      --create                              Create a new Glint Studio draft game
+      --game <id|slug>                      Update an existing Glint Studio game
+      --title <title>                       Game title (also synced into glint.json)
+      --version <semver>                    Game version like 1.0.0 (synced into glint.json)
+      --slug <slug>                         URL slug (3-48 lowercase letters, digits, single hyphens)
+      --description <text>                  About text (at least 20 chars required to publish)
+      --genres <g1,g2>                      1-3 genres (comma-separated)
+      --controls <c1,c2>                    keyboard, gamepad, touch (comma-separated)
+      --orientation <mode>                  landscape, portrait, or any
+      --mobile-optimized <true|false>       Tag game as Optimized for Mobile (still playable on desktop)
+      --price <free|4.99|cents>             free or one-time price (min $0.50)
+      --cover <file>                        16:10 cover image (>= 640x400, PNG/JPEG/WebP/GIF)
+      --skip-cover                          Skip cover upload (upload manually later in Glint Studio)
+      --screenshots <f1,f2,...>             Up to 8 screenshot image files (comma-separated)
+      --notes <text>                        Patch / update notes ("What's new")
+      --content-changed <true|false>        Required when replacing a build on an already-rated game
+      --slot <build|demo>                   Target slot (default: build)
+      --no-wait                             Return after upload completes without waiting for inspection
+      --token <fdy_...>                     Foundry personal token (or FOUNDRY_API_TOKEN env var)
+      --api <url>                           API base URL (default: https://api.joinfoundry.xyz)
+      --json                                Output machine-readable JSON for scripts and AI agents
+  foundry glint upload [dir|zip] --game <id|slug> [--token <fdy_...>] [--slot build|demo] [--notes <text>] [--content-changed <true|false>] [--no-wait] [--json]
+
+Tip: Run \`npx @foundry-ykims/foundry\` for the interactive modular setup wizard.
 `);
 }
 
@@ -128,7 +130,7 @@ export async function main(argv) {
     if (flags.json) {
       console.log(JSON.stringify(listed, null, 2));
     } else if (!listed.items?.length) {
-      console.log("No Glint games yet. Run `glint publish --create` to upload your first game.");
+      console.log("No Glint games yet. Run `npx @foundry-ykims/foundry glint publish --create` to upload your first game.");
     } else {
       for (const game of listed.items) {
         const status = game.build ? `${game.state}, build ready` : `${game.state}, no build`;

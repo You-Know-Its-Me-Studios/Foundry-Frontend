@@ -1,9 +1,9 @@
 (function () {
-  // Startup theme and branding for every interface: Foundry, Alloy, Glint, Glint Studio and Glint Kids.
-  // This script only marks the document (data-surface, data-theme, data-density, color-scheme) before paint.
-  // The one palette lives in CSS under those attributes (src/styles/tokens.css); a surface adds only its accent.
-  // One Light, Dark or System choice serves every surface on every subdomain: the foundry_theme cookie,
-  // shared across joinfoundry.xyz, and localStorage foundry-theme. Without a saved choice the device decides.
+  // Startup theme and branding for the unified Foundry platform (Foundry, Alloy, Glint, Glint Studio, and Glint Kids).
+  // This script marks the document (data-surface, data-theme, data-density, color-scheme) before paint.
+  // The unified palette and accent live in CSS under those attributes (src/styles/tokens.css).
+  // One Light, Dark or System choice serves every surface across joinfoundry.xyz: the foundry_theme cookie
+  // and localStorage foundry-theme. Without a saved choice the device decides.
   const root = document.documentElement;
   const shareDomain = /(?:^|\.)joinfoundry\.xyz$/i.test(location.hostname);
   const darkQuery = window.matchMedia?.("(prefers-color-scheme: dark)");
@@ -195,12 +195,12 @@
     const titleNode = target.querySelector("title");
     const initialTitle = titleNode?.getAttribute("data-foundry-path") === pathname ? target.title : undefined;
     target.title = alloy
-      ? "Alloy"
-      : title || initialTitle || (kids ? "Glint Kids" : studio ? "Glint Studio · Glint" : glint ? "Glint" : "Foundry");
+      ? "Alloy | Foundry"
+      : title || initialTitle || (kids ? "Glint Kids | Foundry" : studio ? "Glint Studio | Foundry" : glint ? "Glint | Foundry" : "Foundry");
     target.querySelector("title")?.setAttribute("data-foundry-path", pathname);
     const icon = target.querySelector('link[rel="icon"]') || target.head.appendChild(target.createElement("link"));
     const type = "image/svg+xml";
-    const href = glint || studio || kids ? "/glint/favicon.svg?v=glass" : alloy ? "/media/alloy-mark.svg?v=glass" : "/media/foundry-mark.svg?v=glass";
+    const href = "/media/foundry-mark.svg?v=unified";
     if (icon.rel !== "icon") icon.rel = "icon";
     if (icon.getAttribute("type") !== type) icon.type = type;
     if (icon.getAttribute("href") !== href) icon.href = href;

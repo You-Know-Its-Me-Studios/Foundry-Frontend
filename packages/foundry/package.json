@@ -1,8 +1,8 @@
 {
-  "name": "@joinfoundry/glint-sdk",
-  "version": "1.1.1",
-  "description": "Glint Platform SDK, CLI validator, local emulator, Multi-Player Room Lab, and engine adapters for browser games on glint.joinfoundry.xyz.",
-  "homepage": "https://glint.joinfoundry.xyz",
+  "name": "@foundry-ykims/foundry",
+  "version": "1.3.1",
+  "description": "Official modular Foundry SDK & interactive CLI — install Glint browser game tools (< 7 KB runtime, Local Emulator, validator, publisher) and Foundry developer tools from one package.",
+  "homepage": "https://joinfoundry.xyz",
   "license": "MIT",
   "publishConfig": {
     "access": "public"
@@ -18,9 +18,16 @@
       "import": "./dist/index.mjs",
       "require": "./dist/index.cjs"
     },
+    "./glint": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs"
+    },
+    "./glint/browser": "./dist/glint.js",
     "./browser": "./dist/glint.js"
   },
   "bin": {
+    "foundry": "bin/foundry.mjs",
     "glint": "bin/glint.mjs"
   },
   "files": [
@@ -44,6 +51,8 @@
   "keywords": [
     "foundry",
     "glint",
+    "mcp",
+    "cli",
     "browser-games",
     "webgl",
     "webgpu",

@@ -2,8 +2,8 @@ import { useId } from "react";
 import "./foundry-brand.css";
 
 /**
- * Standalone Foundry emblem: Direction 2 Luminous Glass split-blade F
- * (electric indigo-to-cyan upper wing + frosted silver/obsidian stem).
+ * Standalone Foundry emblem: unified split-blade F
+ * (Signal Yellow upper wing + Warm Bone / Charcoal stem).
  */
 export function FoundryMark({
   className = "",
@@ -50,7 +50,7 @@ export function FoundryMark({
 }
 
 /**
- * Full Foundry wordmark: the Luminous Glass split-blade F integrated directly
+ * Full Foundry wordmark: the unified split-blade F integrated directly
  * as the leading F of "Foundry" with matched geometric sans-serif lettering.
  */
 export function FoundryWordmark({
@@ -83,7 +83,7 @@ export function FoundryWordmark({
           <stop className="foundry-stem-stop-2" offset="100%" />
         </linearGradient>
       </defs>
-      {/* Integrated Luminous Glass F */}
+      {/* Integrated split-blade F */}
       <path
         className="foundry-brand-wing"
         fill={`url(#${wingId})`}

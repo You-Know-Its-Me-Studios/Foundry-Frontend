@@ -1,74 +1,31 @@
-/* Alloy brand mark and wordmark: interlocking hexagonal bond paired with geometric ALLOY
- * lettering, harmonized with the unified studio palette (Warm Bone light / Matte Charcoal dark)
- * while preserving Alloy's distinct teal room identity from styles/tokens.css. */
+/* Alloy brand mark and wordmark: unified with Foundry's split-blade F emblem and IBM Plex
+ * condensed display lettering on Warm Bone light and Matte Charcoal dark surfaces. */
 
-.alloy-brand-mark,
-.alloy-brand-wordmark,
-.alloy-brand-wordmark-text {
-  --alloy-accent-1: #0d8278;
-  --alloy-accent-2: #0d8278;
-  --alloy-accent-3: #0b6e66;
-  --alloy-steel-1: #4e5258;
-  --alloy-steel-2: #141418;
-  display: block;
-  flex: none;
-  width: auto;
-  overflow: visible;
-}
 .alloy-brand-mark {
-  height: 24px;
+  height: 22px;
 }
+
 .alloy-brand-wordmark {
-  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  color: var(--ink, #141418);
+  line-height: 1;
+  user-select: none;
 }
+
+.alloy-brand-wordmark-icon {
+  height: 22px;
+}
+
+.alloy-brand-wordmark-label,
 .alloy-brand-wordmark-text {
-  height: 18px;
-}
-
-/* Dark Matte Charcoal surfaces (root dark theme or explicit dark preview islands). */
-:root[data-theme="dark"] :is(.alloy-brand-mark, .alloy-brand-wordmark),
-[data-theme="dark"] :is(.alloy-brand-mark, .alloy-brand-wordmark) {
-  --alloy-accent-1: #5eead4;
-  --alloy-accent-2: #2dd4bf;
-  --alloy-accent-3: #14b8a6;
-  --alloy-steel-1: #ece8e0;
-  --alloy-steel-2: #b2b6bc;
-}
-
-/* Explicit light preview islands nested inside dark mode restore light tokens. */
-[data-theme="light"] :is(.alloy-brand-mark, .alloy-brand-wordmark) {
-  --alloy-accent-1: #0d8278;
-  --alloy-accent-2: #0d8278;
-  --alloy-accent-3: #0b6e66;
-  --alloy-steel-1: #4e5258;
-  --alloy-steel-2: #141418;
-}
-
-.alloy-accent-stop-1 {
-  stop-color: var(--alloy-accent-1);
-}
-.alloy-accent-stop-2 {
-  stop-color: var(--alloy-accent-2);
-}
-.alloy-accent-stop-3 {
-  stop-color: var(--alloy-accent-3);
-}
-.alloy-steel-stop-1 {
-  stop-color: var(--alloy-steel-1);
-}
-.alloy-steel-stop-2 {
-  stop-color: var(--alloy-steel-2);
-}
-.alloy-brand-letters {
-  fill: currentColor;
-}
-
-@media (forced-colors: active) {
-  .alloy-brand-accent {
-    fill: LinkText;
-  }
-  .alloy-brand-steel,
-  .alloy-brand-letters {
-    fill: currentColor;
-  }
+  display: inline-block;
+  font-family: var(--font-display, "IBM Plex Sans Condensed", system-ui, sans-serif);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1;
+  color: currentColor;
 }

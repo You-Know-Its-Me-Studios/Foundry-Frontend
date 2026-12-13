@@ -287,10 +287,10 @@ const worker = {
         copy.headers.delete("Content-Length");
         copy.headers.delete("ETag");
         const titled = new HTMLRewriter()
-          .on("title", { element: element => { element.setInnerContent(alloy ? "Alloy" : brandedTitle(foundryPageLabel(url.pathname, url.search))); element.setAttribute("data-foundry-path", url.pathname); } })
+          .on("title", { element: element => { element.setInnerContent(alloy ? "Alloy | Foundry" : brandedTitle(foundryPageLabel(url.pathname, url.search))); element.setAttribute("data-foundry-path", url.pathname); } })
           .on('link[rel="icon"]', { element: element => {
             element.setAttribute("type", "image/svg+xml");
-            element.setAttribute("href", alloy ? "/media/alloy-mark.svg?v=glass" : "/media/foundry-mark.svg?v=glass");
+            element.setAttribute("href", "/media/foundry-mark.svg?v=unified");
           } })
           .transform(copy);
         return withSecurityHeaders(await discoveryDocument(request, env, titled), allowDevDelivery);
@@ -299,10 +299,10 @@ const worker = {
       response.headers.delete("Content-Length");
       response.headers.delete("ETag");
       response = new HTMLRewriter()
-        .on("title", { element: element => { element.setInnerContent(alloy ? "Alloy" : brandedTitle(foundryPageLabel(url.pathname, url.search))); element.setAttribute("data-foundry-path", url.pathname); } })
+        .on("title", { element: element => { element.setInnerContent(alloy ? "Alloy | Foundry" : brandedTitle(foundryPageLabel(url.pathname, url.search))); element.setAttribute("data-foundry-path", url.pathname); } })
         .on('link[rel="icon"]', { element: element => {
           element.setAttribute("type", "image/svg+xml");
-          element.setAttribute("href", alloy ? "/media/alloy-mark.svg?v=glass" : "/media/foundry-mark.svg?v=glass");
+          element.setAttribute("href", "/media/foundry-mark.svg?v=unified");
         } })
         .transform(response);
     } else {

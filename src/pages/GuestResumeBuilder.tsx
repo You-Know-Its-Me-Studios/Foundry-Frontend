@@ -98,7 +98,7 @@ const EXAMPLE_RESUME: GuestResumeState = {
       tools: "TypeScript, Three.js, Web Audio",
       description:
         "- Shipped zero-install 4-player browser racer with cloud saves and ghost leaderboards.",
-      url: "https://glint.joinfoundry.xyz"
+      url: "https://joinfoundry.xyz/glint"
     }
   ],
   education: [

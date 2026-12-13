@@ -3,7 +3,7 @@ import { PUBLIC_CRAWLER_GROUP } from "./crawler-policy";
 import { publicReadHeaders } from "./edge-identity";
 import { INDEXNOW_KEY } from "./indexnow";
 
-export const ALLOY_SHARE_IMAGE = `${FOUNDRY_ORIGIN}/media/alloy-share-card.png?v=luminous`;
+export const ALLOY_SHARE_IMAGE = `${FOUNDRY_ORIGIN}/media/alloy-share-card.png?v=unified`;
 
 /** Social link-preview bots that need Alloy's Open Graph card and dynamic title/description. */
 export const SOCIAL_UNFURL_BOTS = [
@@ -197,7 +197,7 @@ const postList = (posts: Post[], empty: string, prefix = "") => (posts.length ? 
  * run no scripts. */
 export type AlloyPage = { canonical: string; robots: string; title: string; description: string; html?: string };
 
-const shell = (canonical: string, robots: string): AlloyPage => ({ canonical, robots, title: "Alloy", description: ALLOY_DESCRIPTION });
+const shell = (canonical: string, robots: string): AlloyPage => ({ canonical, robots, title: "Alloy | Foundry", description: ALLOY_DESCRIPTION });
 
 export async function alloyPage(
   request: Request,
@@ -211,9 +211,9 @@ export async function alloyPage(
   const own = origin + path(url.pathname);
   if (FEED_PATHS.includes(url.pathname)) {
     const canonical = origin + path(FEED_PATH);
-    if (url.search) return { ...shell(canonical, "noindex, follow"), title: "Pulse · Alloy" };
+    if (url.search) return { ...shell(canonical, "noindex, follow"), title: "Alloy Pulse | Foundry" };
     const feed = await readPublic(request, "/feed", env);
-    const page = { ...shell(canonical, INDEX), title: "Pulse · Alloy" };
+    const page = { ...shell(canonical, INDEX), title: "Alloy Pulse | Foundry" };
     return isObject(feed) && Array.isArray(feed.items) ? { ...page, html: `<h1>Pulse</h1>${postList(readPosts(feed), "No posts yet.", prefix)}` } : page;
   }
   const post = POST_PATH.exec(url.pathname);
@@ -231,7 +231,7 @@ export async function alloyPage(
     const replies = Array.isArray(thread.replies) ? thread.replies.map(readPost).filter((reply): reply is Post => !!reply) : [];
     return {
       canonical, robots: INDEX,
-      title: text ? `${root.author.name} on Alloy: "${excerpt(text, 70)}"` : `Post by ${root.author.name} · Alloy`,
+      title: text ? `${root.author.name} on Alloy: "${excerpt(text, 70)}" | Foundry` : `Post by ${root.author.name} · Alloy | Foundry`,
       description: text ? excerpt(text, 200) : `A post by ${root.author.name} on Alloy.`,
       html: `${postHtml(root, prefix)}<h2>Replies</h2>${postList(replies, "No replies yet.", prefix)}`,
     };
@@ -247,7 +247,7 @@ export async function alloyPage(
     const head = `<header><h1>${escapeHtml(member.name)}</h1>${member.handle ? `<p>@${escapeHtml(member.handle)}</p>` : ""}${member.headline ? `<p>${escapeHtml(member.headline)}</p>` : ""}</header>`;
     return {
       canonical, robots: INDEX,
-      title: `${member.name}${member.handle ? ` (@${member.handle})` : ""} · Alloy`,
+      title: `${member.name}${member.handle ? ` (@${member.handle})` : ""} · Alloy | Foundry`,
       description: member.headline ? excerpt(member.headline, 200) : `${member.name}'s posts on Alloy.`,
       // Without the posts the profile is still the member's real page; it just lists none.
       html: `${head}<h2>Posts</h2>${isObject(posts) && Array.isArray(posts.items) ? postList(readPosts(posts), "No posts yet.", prefix) : ""}`,
@@ -306,7 +306,7 @@ export function renderAlloyPage(response: Response, page: AlloyPage): Response {
   const head = [
     `<link rel="canonical" href="${canonical}">`,
     `<link rel="describedby" href="/llms.txt">`,
-    `<meta property="og:site_name" content="Alloy">`,
+    `<meta property="og:site_name" content="Foundry">`,
     `<meta property="og:type" content="website">`,
     `<meta property="og:title" content="${title}">`,
     `<meta property="og:description" content="${description}">`,
@@ -325,7 +325,7 @@ export function renderAlloyPage(response: Response, page: AlloyPage): Response {
   ].join("");
   return new HTMLRewriter()
     .on("title", { element: element => { element.setInnerContent(page.title); } })
-    .on('link[rel="icon"]', { element: element => { element.setAttribute("type", "image/svg+xml"); element.setAttribute("href", "/media/alloy-mark.svg?v=bond"); } })
+    .on('link[rel="icon"]', { element: element => { element.setAttribute("type", "image/svg+xml"); element.setAttribute("href", "/media/foundry-mark.svg?v=unified"); } })
     .on('meta[name="description"]', { element: element => { element.setAttribute("content", page.description); } })
     .on('meta[name="robots"]', { element: element => { element.setAttribute("content", page.robots); } })
     .on('link[rel="canonical"]', { element: element => { element.remove(); } })

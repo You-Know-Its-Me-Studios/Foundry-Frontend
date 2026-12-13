@@ -115,7 +115,7 @@ Zip the contents of the build folder so that `index.html` and `glint.json` sit a
 
 ## Upload and Publish
 
-You can upload from the command line or in Glint Studio (`glint.joinfoundry.xyz/studio`, under **Glint Studio** in the account menu):
+You can upload from the command line or in Glint Studio (`joinfoundry.xyz/glint/studio`, under **Studio & SDK** in the sidebar):
 
 1. **From the CLI:** Create a Foundry personal token with **Marketplace write** (`marketplace:write`) access in [Developers & AI settings](/workspace/agents), set `FOUNDRY_API_TOKEN`, and run:
    ```bash

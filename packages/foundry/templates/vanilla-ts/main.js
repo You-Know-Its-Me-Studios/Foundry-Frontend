@@ -60,20 +60,20 @@ async function boot() {
 
     const w = canvas.width;
     const h = canvas.height;
-    ctx.fillStyle = "#0b0a1a";
+    ctx.fillStyle = "#141818";
     ctx.fillRect(0, 0, w, h);
 
-    ctx.fillStyle = "#c6ff2e";
+    ctx.fillStyle = "#fcc800";
     ctx.beginPath();
     ctx.arc(tx * w, ty * h, Math.min(w, h) * 0.025, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = "#b9a5f2";
+    ctx.fillStyle = "#ece8e0";
     ctx.beginPath();
     ctx.arc(px * w, py * h, Math.min(w, h) * 0.035, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = "#f3f2ff";
+    ctx.fillStyle = "#ece8e0";
     ctx.font = `700 ${Math.max(14, Math.round(h * 0.032))}px system-ui, sans-serif`;
     ctx.fillText(
       `${sdk.player.get().displayName} · Score: ${score} · Best: ${bestScore} · ${muted ? "Muted" : "Audio On"}`,

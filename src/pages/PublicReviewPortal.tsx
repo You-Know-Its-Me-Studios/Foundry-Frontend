@@ -126,7 +126,7 @@ export function PublicReviewPortal() {
             className="muted"
             style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, textDecoration: "none" }}
           >
-            Client Review Portal powered by <strong>Foundry &amp; Alloy</strong>
+            Client Review Portal powered by <strong>Foundry</strong>
           </Link>
         </footer>
       </PageFrame>
@@ -271,7 +271,7 @@ export function PublicReviewPortal() {
             className="muted"
             style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, textDecoration: "none" }}
           >
-            Client Review Portal powered by <strong>Foundry &amp; Alloy</strong>
+            Client Review Portal powered by <strong>Foundry</strong>
           </Link>
         </footer>
       </div>

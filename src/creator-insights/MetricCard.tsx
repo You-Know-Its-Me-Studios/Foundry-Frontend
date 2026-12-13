@@ -43,7 +43,7 @@ const styles: { id: MetricCardStyle; label: string; Icon: Icon }[] = [
 ];
 /** The donut is 75px with its legend in a row this tall under it (creator-insights.css matches). */
 const DONUT = 75, DONUT_LEGEND = 22;
-const colors = ["#b5472e", "#2b746a", "#ad812e", "#4779aa", "#7462a1", "#6b8a55"];
+const colors = ["#d4a200", "#3b82f6", "#16a34a", "#7c3aed", "#ea580c", "#64748b"];
 const escapeHtml = (value: string) =>
   value.replace(
     /[&<>"']/g,

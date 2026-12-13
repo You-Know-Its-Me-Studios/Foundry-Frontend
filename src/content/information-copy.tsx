@@ -394,14 +394,7 @@ export const faq: { id: string; title: string; items: [string, ReactNode][] }[] 
       [
         "Where Are Conversations and Updates?",
         <p>
-          <Link
-            to="/alloy/messages"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Direct Messages in Alloy (Opens in a New Tab)"
-          >
-            Direct Messages
-          </Link>{" "}
+          <Link to="/alloy/messages">Direct Messages</Link>{" "}
           in Alloy holds your one-on-one and group conversations, including private conversations
           with built-in assistants. Hub and Room conversations are under Hubs. Project, recruitment
           and support conversations open from the project, application or support request they

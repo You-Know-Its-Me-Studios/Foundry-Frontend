@@ -165,9 +165,9 @@ export function MarketplaceLibrary() {
                 title="No Glint Games Yet"
                 body="Games you own, play, or wishlist on Glint appear here."
                 action={
-                  <a className="button" href={glintUrl("/")} target="_blank" rel="noopener noreferrer">
+                  <Link className="button" to={glintUrl("/")}>
                     Explore Glint Games <ArrowUpRight size={16} aria-hidden="true" />
-                  </a>
+                  </Link>
                 }
               />
             ) : (

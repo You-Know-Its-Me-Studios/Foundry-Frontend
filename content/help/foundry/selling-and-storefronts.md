@@ -55,7 +55,7 @@ Before your first paid product, you need to:
 
 Open **Store Settings**, then **Payouts & Legal**, and choose **Review Selling Requirements**. You can also start publishing a paid product and follow the steps shown. Your draft is kept while you finish. Buyers pay you directly through your own Stripe account; see [Payouts and Refunds](/help/foundry/payouts-and-refunds).
 
-Every Foundry membership, including Free, allows **unlimited free and paid products** within your shared storage allowance. Your membership sets the Foundry platform fee on each paid sale: **10%** flat on Free, **8%** on Solo ($15/mo), **5%** on Creator ($24/mo), and **3%** on Studio ($39/mo). See [Pricing](/pricing) for current prices, fees and storage limits, and [Memberships and Storage](/help/foundry/memberships-and-storage).
+Every Foundry membership, including Free, allows **unlimited free and paid products** within your shared storage allowance. Your membership sets the Foundry platform fee on each paid sale: **10%** flat on Free, **5%** on Pro ($19/mo), and **3%** on Studio ($39/mo). See [Pricing](/pricing) for current prices, fees and storage limits, and [Memberships and Storage](/help/foundry/memberships-and-storage).
 
 ## Preorders
 

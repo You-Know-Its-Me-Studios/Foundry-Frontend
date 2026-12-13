@@ -4,7 +4,7 @@ description: "Every field of glint.json version 1: type, whether it's required, 
 keywords: [glint.json, manifest, schema, schemaVersion, json schema, engine, orientation, aspect ratio, capabilities, threads, multiplayer, devMock]
 ---
 
-`glint.json` describes your game to Glint: its name and version, engine, display and inputs, multiplayer settings and the browser features it needs. This page documents every field of version 1. The JSON Schema is published at [https://glint.joinfoundry.xyz/schemas/glint-manifest-v1.json](https://glint.joinfoundry.xyz/schemas/glint-manifest-v1.json).
+`glint.json` describes your game to Glint: its name and version, engine, display and inputs, multiplayer settings and the browser features it needs. This page documents every field of version 1. The JSON Schema is published at [https://joinfoundry.xyz/schemas/glint-manifest-v1.json](https://joinfoundry.xyz/schemas/glint-manifest-v1.json).
 
 ## Where the File Goes
 
@@ -14,7 +14,7 @@ Add `$schema` so your editor can check and complete the file as you type:
 
 ```json
 {
-  "$schema": "https://glint.joinfoundry.xyz/schemas/glint-manifest-v1.json",
+  "$schema": "https://joinfoundry.xyz/schemas/glint-manifest-v1.json",
   "schemaVersion": 1,
   "name": "My Game",
   "version": "1.0.0"
@@ -29,7 +29,7 @@ The manifest from the `multiplayer-ts` starter:
 
 ```json
 {
-  "$schema": "https://glint.joinfoundry.xyz/schemas/glint-manifest-v1.json",
+  "$schema": "https://joinfoundry.xyz/schemas/glint-manifest-v1.json",
   "schemaVersion": 1,
   "name": "Glint Multiplayer Arena",
   "version": "1.0.0",
@@ -38,7 +38,7 @@ The manifest from the `multiplayer-ts` starter:
   "display": {
     "orientation": "landscape",
     "aspectRatio": "16:9",
-    "backgroundColor": "#0b0a1a",
+    "backgroundColor": "#141818",
     "fullscreen": true
   },
   "inputs": {
@@ -79,7 +79,7 @@ The manifest from the `multiplayer-ts` starter:
 
 | Field | Type | Required | Allowed values | Default |
 | --- | --- | --- | --- | --- |
-| `$schema` | string (URL) | No | `https://glint.joinfoundry.xyz/schemas/glint-manifest-v1.json` | None |
+| `$schema` | string (URL) | No | `https://joinfoundry.xyz/schemas/glint-manifest-v1.json` | None |
 | `schemaVersion` | number | Yes | `1` | None |
 | `name` | string | Yes | 2 to 120 characters | None |
 | `version` | string | Yes | Semantic version: `1.0.0`, or with a pre-release tag like `1.2.0-beta.1` | None |
@@ -99,7 +99,7 @@ No other top-level fields are allowed. `version` takes three numbers separated b
 | --- | --- | --- | --- |
 | `orientation` | string | `landscape`, `portrait`, `any` | `"landscape"` |
 | `aspectRatio` | string | `16:9`, `4:3`, `9:16`, `free` | `"16:9"` |
-| `backgroundColor` | string | A 6-digit hex color such as `#0b0a1a` | `"#0b0e14"` |
+| `backgroundColor` | string | A 6-digit hex color such as `#141818` | `"#141818"` |
 | `fullscreen` | boolean | `true` or `false` | `true` |
 
 ## inputs
@@ -114,7 +114,7 @@ No other top-level fields are allowed. `version` takes three numbers separated b
 
 ### inputs.gamepad
 
-Declare named controller actions to show your default controls on the game page. Players can rebind them in the game or in the **Controller** section of Glint Account.
+Declare named controller actions to show your default controls on the game page. Players can rebind them in the game or in the **Controller** section of Foundry Account Settings.
 
 | Field | Type | Allowed values | Default |
 | --- | --- | --- | --- |

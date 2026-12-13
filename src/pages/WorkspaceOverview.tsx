@@ -991,7 +991,6 @@ function ActiveWork({ workspace }: { workspace: WorkspaceSummary }) {
               {hasGlint && (
                 <section
                   className="ws-panel ws-glint-panel"
-                  data-surface="glint"
                   aria-labelledby="ws-glint-heading"
                 >
                   <header className="ws-panel-head">
@@ -1044,7 +1043,6 @@ function ActiveWork({ workspace }: { workspace: WorkspaceSummary }) {
               {hasAlloy && (
                 <section
                   className="ws-panel ws-alloy-panel"
-                  data-surface="alloy"
                   aria-labelledby="ws-alloy-heading"
                 >
                   <header className="ws-panel-head">

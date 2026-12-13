@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://glint.joinfoundry.xyz/schemas/glint-manifest-v1.json",
+  "$id": "https://joinfoundry.xyz/schemas/glint-manifest-v1.json",
   "title": "Glint Manifest v1",
   "type": "object",
   "additionalProperties": false,
@@ -22,7 +22,7 @@
       "properties": {
         "orientation": { "type": "string", "enum": ["landscape", "portrait", "any"], "default": "landscape" },
         "aspectRatio": { "type": "string", "enum": ["16:9", "4:3", "9:16", "free"], "default": "16:9" },
-        "backgroundColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "default": "#0b0e14" },
+        "backgroundColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "default": "#141818" },
         "fullscreen": { "type": "boolean", "default": true }
       }
     },

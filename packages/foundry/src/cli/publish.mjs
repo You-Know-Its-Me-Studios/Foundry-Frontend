@@ -234,7 +234,7 @@ function syncManifestIfRequested(buildDir, isZip, { title, version, controls, or
 }
 
 /**
- * Interactive terminal wizard when a developer runs `glint publish` directly in a TTY.
+ * Interactive terminal wizard when a developer runs `npx @foundry-ykims/foundry glint publish` directly in a TTY.
  */
 async function promptInteractive(options) {
   const rl = createInterface({ input, output });

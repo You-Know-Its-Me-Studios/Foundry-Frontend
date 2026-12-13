@@ -92,7 +92,7 @@ export function FamilySwitchProduct({
 
   if (compact) {
     return (
-      <div className="family-switch-pills" role="group" aria-label="Switch app">
+      <div className="family-switch-pills" role="group" aria-label="Switch space">
         {items.map(item => {
           const active = item.key === current || (current === "glint-studio" && item.key === "glint");
           return (
@@ -112,8 +112,8 @@ export function FamilySwitchProduct({
   }
 
   return (
-    <div className="family-switch-group" role="group" aria-label="Switch product">
-      <p className="family-switch-heading">Switch product</p>
+    <div className="family-switch-group" role="group" aria-label="Foundry spaces">
+      <p className="family-switch-heading">Spaces</p>
       {items.map(item => {
         const active = item.key === current;
         return (

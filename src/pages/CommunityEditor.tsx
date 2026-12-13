@@ -1271,7 +1271,7 @@ function CommunityEditorContent() {
                     </Field>
                     {account.data && !account.data.entitlements.matchingAlerts && (
                       <p>
-                        Matching alerts are included with Solo and above.{" "}
+                        Matching alerts are included with Pro and Studio plans.{" "}
                         <Link to="/pricing">View Plans & Availability</Link>
                       </p>
                     )}

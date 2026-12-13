@@ -4,7 +4,7 @@ description: "Start a game in Glint Studio and fill in its page: title, address,
 keywords: [glint studio, share a game, new game, cover image, screenshots, genres, price, paid game, ai disclosure, address, slug]
 ---
 
-Glint Studio is where you create and manage games on Glint. Open it from **Glint Studio** in the account menu, from **Publish a game** in Glint's menu or footer, or go directly to `https://glint.joinfoundry.xyz/studio`. Set up your game's store page here, then see [Upload a Build](/help/glint/upload-a-build) to upload your game files.
+Glint Studio is where you create and manage games on Foundry. Open it from **Studio & SDK** under **Glint** in the sidebar, or go directly to [/glint/studio](/glint/studio) (`joinfoundry.xyz/glint/studio`). Set up your game's store page here, then see [Upload a Build](/help/glint/upload-a-build) to upload your game files.
 
 ## Before You Start
 

@@ -106,7 +106,7 @@ it("describes only page facts: breadcrumbs, a profile, a priced product and an o
   expect(pageStructuredData("/projects/p", { title: "P", description: "" })).toBeUndefined();
   const guide = pageStructuredData("/learning/start/work") as { "@graph": Record<string, any>[] };
   expect(guide["@graph"][0]).toMatchObject({ "@type": "Article" });
-  expect(guide["@graph"][0].image).toBe("https://joinfoundry.xyz/media/foundry-share-card.png?v=luminous");
+  expect(guide["@graph"][0].image).toBe("https://joinfoundry.xyz/media/foundry-share-card.png?v=unified");
   expect(JSON.stringify(guide)).not.toMatch(/FAQPage|"Course"/);
 });
 

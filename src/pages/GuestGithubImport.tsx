@@ -82,20 +82,21 @@ function LiveReadmeBadgePreview({
       aria-label={`${cleanName} Foundry README badge preview: ${progressText}, ${rolesText}`}
       style={{ width: "100%", maxWidth: 440, height: "auto", display: "block" }}
     >
-      <rect x="1" y="1" width="438" height="122" rx="8" fill="#111719" stroke="#4e8ba1" />
-      <g fill="#edf5f7" fontFamily="Arial, sans-serif">
-        <text x="20" y="30" fontSize="12" fill="#82c6d2">
+      <rect x="1" y="1" width="438" height="122" fill="#141818" stroke="#2d323c" />
+      <rect x="1" y="1" width="438" height="3" fill="#fcc800" />
+      <g fill="#ece8e0" fontFamily="Arial, sans-serif">
+        <text x="20" y="30" fontSize="12" fontWeight="700" fill="#fcc800">
           FOUNDRY · PROJECT PROGRESS
         </text>
         <text x="20" y="57" fontSize="19" fontWeight="700">
           {cleanName}
         </text>
-        <rect x="20" y="71" width={track} height="8" rx="4" fill="#26343a" />
-        {filled > 0 && <rect x="20" y="71" width={filled} height="8" rx="4" fill="#82c6d2" />}
-        <text x="20" y="103" fontSize="13" fill="#bdd5dc">
+        <rect x="20" y="71" width={track} height="8" fill="#242830" />
+        {filled > 0 && <rect x="20" y="71" width={filled} height="8" fill="#fcc800" />}
+        <text x="20" y="103" fontSize="13" fill="#b2b6bc">
           {progressText}
         </text>
-        <text x="420" y="103" fontSize="13" fill="#82c6d2" textAnchor="end">
+        <text x="420" y="103" fontSize="13" fontWeight="700" fill="#fcc800" textAnchor="end">
           {rolesText}
         </text>
       </g>

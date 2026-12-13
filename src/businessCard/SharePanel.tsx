@@ -32,7 +32,7 @@ export function SharePanel({
     let current = true;
     setQr(undefined);
     setQrError(false);
-    QRCode.toString(link, { type: "svg", margin: 2, errorCorrectionLevel: "M", color: { dark: "#1f2623", light: "#ffffff" } })
+    QRCode.toString(link, { type: "svg", margin: 2, errorCorrectionLevel: "M", color: { dark: "#141418", light: "#ffffff" } })
       .then(svg => current && setQr(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`))
       .catch(() => current && setQrError(true));
     return () => {

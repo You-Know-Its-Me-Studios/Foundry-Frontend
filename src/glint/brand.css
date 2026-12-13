@@ -1,8 +1,7 @@
-/* Glint on the platform tokens (styles/tokens.css). The arcade ([data-surface="glint"]), Glint
- * Studio ([data-surface="glint-studio"]) and Glint Kids ([data-surface="kids"]) share the unified
- * warm industrial palette (Warm Bone light / Matte Charcoal dark) and signal yellow primary actions
- * while keeping Glint's room badge identity (--surface-accent). Glint's older --glint-* names map
- * onto the tokens here. The cut corner survives only on the arcade's primary action, as its signature. */
+/* Glint on the unified Foundry tokens (styles/tokens.css). The arcade ([data-surface="glint"]),
+ * Glint Studio ([data-surface="glint-studio"]), and Glint Kids ([data-surface="kids"]) share the
+ * Warm Bone light / Matte Charcoal dark palette, Foundry Signal Yellow accent, and sharp 0px
+ * industrial corners. Older --glint-* names map directly onto the shared tokens here. */
 
 /* Mapped at the Glint root and again on each Glint scope (the arcade and Studio shells, the
  * player, Kids), so a scope that sets its own theme resolves these names on its own ground. */
@@ -103,11 +102,11 @@
   /* The family bar draws itself (styles/family.css); each app gives it only its accent. */
   --family-bar-accent: var(--bar-accent);
 }
-/* Glint's signature: the arcade's primary action keeps one 10px cut corner. */
+/* Sharp 0px industrial corners everywhere, matching Foundry. */
 :root[data-glint][data-surface="glint"],
 .glint-site:not(.glint-studio-site),
 .glint-fullscreen {
-  --glint-cut-action: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+  --glint-cut-action: none;
 }
 
 :root[data-glint] body {
@@ -118,61 +117,32 @@
   color: var(--glint-on-lime);
 }
 
-.glint-mark,
-.glint-wordmark {
-  --glint-star-1: #65a30d;
-  --glint-star-2: #4d7c0f;
-  --glint-star-3: #15803d;
-  --glint-core: #f8f8f4;
-  --glint-core-opacity: 0.94;
-  --glint-letters: var(--glint-title, #141418);
-  display: block;
-  flex: none;
-  width: auto;
-  overflow: visible;
-}
 .glint-mark {
   height: 20px;
 }
+
 .glint-wordmark {
-  height: 36px;
-}
-.glint-star-stop-1 {
-  stop-color: var(--glint-star-1);
-}
-.glint-star-stop-2 {
-  stop-color: var(--glint-star-2);
-}
-.glint-star-stop-3 {
-  stop-color: var(--glint-star-3);
-}
-.glint-star-core {
-  fill: var(--glint-core);
-  fill-opacity: var(--glint-core-opacity);
-}
-.glint-wordmark-letters {
-  fill: var(--glint-letters);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  color: var(--glint-title, var(--ink, #141418));
+  line-height: 1;
+  user-select: none;
 }
 
-/* Dark Matte Charcoal surfaces (root dark theme or explicit dark preview islands). */
-:root[data-theme="dark"] :is(.glint-mark, .glint-wordmark),
-[data-theme="dark"] :is(.glint-mark, .glint-wordmark) {
-  --glint-star-1: #bef264;
-  --glint-star-2: #a3e635;
-  --glint-star-3: #34d399;
-  --glint-core: #f8f8f4;
-  --glint-core-opacity: 0.92;
-  --glint-letters: #ece8e0;
+.glint-wordmark-icon {
+  height: 22px;
 }
 
-/* Explicit light preview islands nested inside dark mode restore Warm Bone light tokens. */
-[data-theme="light"] :is(.glint-mark, .glint-wordmark) {
-  --glint-star-1: #65a30d;
-  --glint-star-2: #4d7c0f;
-  --glint-star-3: #15803d;
-  --glint-core: #f8f8f4;
-  --glint-core-opacity: 0.94;
-  --glint-letters: var(--glint-title, #141418);
+.glint-wordmark-label {
+  display: inline-block;
+  font-family: var(--font-display, "IBM Plex Sans Condensed", system-ui, sans-serif);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1;
+  color: currentColor;
 }
 
 .glint-signal {
@@ -209,7 +179,7 @@
   height: 1px;
   background: var(--glint-rule);
 }
-/* Lime is never text on a light ground; the link and its underline use --accent-text. */
+/* Accent text stays readable on Warm Bone light paper by using --accent-text. */
 .glint-section-more {
   display: inline-flex;
   align-items: center;
@@ -262,11 +232,6 @@
   .glint-signal-arc {
     stroke: currentColor;
   }
-  .glint-star-outer {
-    fill: LinkText;
-  }
-  .glint-star-core,
-  .glint-wordmark-letters,
   .glint-signal-dot {
     fill: currentColor;
   }

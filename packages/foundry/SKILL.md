@@ -1,27 +1,33 @@
 ---
-name: glint-sdk
-description: Build, optimize, test, certify, and upload browser games (single-player and online/local multiplayer) to Glint (glint.joinfoundry.xyz) using JS/TS, Phaser, Three.js, KAPLAY, Godot 4.3+, or Unity WebGL.
+name: foundry-glint
+description: Install Foundry modular tools and build, optimize, test, certify, and upload browser games (single-player and online/local multiplayer) to Glint on Foundry (joinfoundry.xyz/glint) using JS/TS, Phaser, Three.js, KAPLAY, Godot 4.3+, or Unity WebGL.
 ---
 
-# Glint Game Development & Publishing Skill
+# Foundry & Glint Game Development & Publishing Skill
 
-Use this skill whenever building, porting, optimizing, debugging, or uploading a browser game targeting **Glint** (`https://glint.joinfoundry.xyz`).
+Use this skill whenever setting up Foundry developer tools (`@foundry-ykims/foundry`) or building, porting, optimizing, debugging, or uploading a browser game targeting **Glint** on Foundry (`https://joinfoundry.xyz/glint`).
 
-## 0. Always Ensure the Latest `@joinfoundry/glint-sdk` Package First
-Before scaffolding, validating, or uploading, make sure the developer has the latest `@joinfoundry/glint-sdk` release (Node.js 20+):
-- Check the latest version on npm: `npm view @joinfoundry/glint-sdk version`
-- Run the always-latest CLI from any folder (bypasses stale `npx` caches and works outside initialized projects):
-  `npx --yes --prefer-online -p @joinfoundry/glint-sdk@latest glint <command>`
-- Update a project's local dependency: `npm install @joinfoundry/glint-sdk@latest`
-- Update a global CLI install: `npm install --global @joinfoundry/glint-sdk@latest`
-- Never tell the user to run bare `npx glint ...` in an uninitialized folder; `@joinfoundry/glint-sdk` is scoped, so bare `npx glint` fails unless it is already in `node_modules`.
+## 0. Start with `@foundry-ykims/foundry` (Node.js 20+)
+Foundry ships its modular SDK, Glint CLI, and MCP configuration helper in one unified npm package (`@foundry-ykims/foundry`):
+- **Interactive modular setup wizard** (Spacebar to pick modules, Enter to install locally, globally, or scaffold a game):
+  `npx @foundry-ykims/foundry`
+- **Run Glint CLI directly from any folder** (no `-p` flag required):
+  `npx @foundry-ykims/foundry glint <command>`
+  *(To bypass stale `npx` caches in automated runs, use `npx --yes --prefer-online @foundry-ykims/foundry@latest glint <command>`.)*
+- **Write or merge `.mcp.json` for Foundry MCP servers:**
+  `npx @foundry-ykims/foundry mcp --write`
+- **Check latest version on npm:** `npm view @foundry-ykims/foundry version`
+- **Install/update inside a project:** `npm install @foundry-ykims/foundry@latest`
+- **Install/update globally (adds both `foundry` and `glint` CLIs):** `npm install --global @foundry-ykims/foundry@latest`
+- **Modular TypeScript/JS import:** `import { Glint } from "@foundry-ykims/foundry/glint";`
 
 ## 1. Pull Live Rules & API Docs via Foundry MCP First
 Foundry exposes complete, progressive-disclosure SDK docs on its **unauthenticated public MCP server**:
 - **Public MCP URL:** `https://api.joinfoundry.xyz/mcp/public`
+- **Quick `.mcp.json` setup:** `npx @foundry-ykims/foundry mcp --write`
 - **Public Read-Only Tools:**
   1. `glint_sdk_rules(section?)` (`all` | `limits` | `sandbox` | `manifest` | `multiplayer` | `cli` | `publishing`) - Hard constraints, performance budgets, Brotli repackaging tiers, Package X-Ray rules, CSP sandbox rules, multiplayer + built-in Room chat/voice rules, full CLI flags, and Glint Studio publishing workflow.
-  2. `glint_sdk_api(topic?)` (`all` | `overview` | `lifecycle` | `meter` | `demo` | `system` | `player` | `saves` | `achievements` | `leaderboards` | `multiplayer` | `input`) - Exact `@joinfoundry/glint-sdk` TypeScript signatures and snippets.
+  2. `glint_sdk_api(topic?)` (`all` | `overview` | `lifecycle` | `meter` | `demo` | `system` | `player` | `saves` | `achievements` | `leaderboards` | `multiplayer` | `input`) - Exact `@foundry-ykims/foundry/glint` TypeScript signatures and snippets.
   3. `glint_sdk_engine_guide(engine)` (`vanilla` | `phaser` | `threejs` | `pixijs` | `kaplay` | `godot` | `unity` | `wasm`) - Step-by-step presets and export settings.
   4. `glint_sdk_diagnose(code)` - Exact fixes for CLI validator codes (`GL001`-`GL014`, `GL101`-`GL104`) and runtime sandbox errors.
 - **Authenticated Glint Studio MCP Tools** (`https://api.joinfoundry.xyz/mcp`, requires `marketplace:read` / `marketplace:write`):
@@ -33,13 +39,13 @@ Foundry exposes complete, progressive-disclosure SDK docs on its **unauthenticat
 
 ## 2. Hard Platform Rules (Never Violate)
 1. **Zero External Network:** `games.joinfoundry.xyz` enforces `connect-src 'self'` and `script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:`. Bundle EVERY script, font, texture, shader, and audio file inside the ZIP using relative paths (`./assets/...`). Never load Google Fonts, CDNs, analytics, or external APIs.
-2. **ZIP Root Layout:** Put `index.html` and `glint.json` (`$schema`: `https://glint.joinfoundry.xyz/schemas/glint-manifest-v1.json`) at the ZIP root. Strip `.DS_Store`, `__MACOSX`, `Thumbs.db`, and `.map` files.
+2. **ZIP Root Layout:** Put `index.html` and `glint.json` (`$schema`: `https://joinfoundry.xyz/schemas/glint-manifest-v1.json`) at the ZIP root. Strip `.DS_Store`, `__MACOSX`, `Thumbs.db`, and `.map` files.
 3. **Performance Budgets:**
    - Initial boot: `<= 2 MB` compressed earns the **"Loads Fast"** badge; `> 1.6 MB` warns; `> 30 MB` is rejected.
    - Total build: `<= 500 MB` compressed and unzipped, `<= 30 MB` per file, `<= 10,000` files, `sdk.lifecycle.ready()` within 15s.
    - Export **uncompressed** by default so Glint automatically applies **Brotli-11** repackaging once on upload.
 4. **Mandatory Lifecycle & Master Mute:**
-   - Call `const sdk = await Glint.init()`, report `sdk.lifecycle.loadingProgress(0..1)`, and call `sdk.lifecycle.ready()` once the first frame is interactive.
+   - Import `import { Glint } from "@foundry-ykims/foundry/glint";` (or load `./glint.js` in zero-build HTML5 games), call `const sdk = await Glint.init()`, report `sdk.lifecycle.loadingProgress(0..1)`, and call `sdk.lifecycle.ready()` once the first frame is interactive.
    - Subscribe to `sdk.lifecycle.onPause()` and `sdk.lifecycle.onResume()`: halt `requestAnimationFrame` / physics / audio immediately on pause and flush saves.
    - Read `sdk.system.isMuted()` on boot and subscribe to `sdk.system.onMuteChange(muted)` to toggle master audio gain cleanly.
 5. **Rendering & Responsiveness:**
@@ -56,11 +62,13 @@ Foundry exposes complete, progressive-disclosure SDK docs on its **unauthenticat
 9. **Universal Controller Support & Button Remapping:** Add `"gamepad"` to `inputs.supported` and declare `inputs.gamepad.actions` in `glint.json` (or call `sdk.input.defineActions(...)`), then read remapped actions each frame via `sdk.input.poll(0)` (`pressed`, `justPressed`, `actionValue`, `actionAxis`, `getActionLabel`, `rumble`). Glint renders an in-game Controller button and an Account controller hub where players can map any USB/Bluetooth controller and rebind actions live without page reload.
 
 ## 3. Build, Preview, and Validate Workflow
-1. Scaffold: `npx --yes --prefer-online -p @joinfoundry/glint-sdk@latest glint init [vanilla-ts|phaser|threejs|kaplay|multiplayer-ts|godot|unity] [dir]`
+1. Guided setup or scaffold:
+   - Interactive: `npx @foundry-ykims/foundry`
+   - Direct scaffold: `npx @foundry-ykims/foundry glint init [vanilla-ts|phaser|threejs|kaplay|multiplayer-ts|godot|unity] [dir]`
 2. Test locally with exact production CSP & Multi-Player Room Lab:
-   `npx --yes --prefer-online -p @joinfoundry/glint-sdk@latest glint preview [buildDir] --players 2`
+   `npx @foundry-ykims/foundry glint preview [buildDir] --players 2`
 3. Certify before shipping:
-   `npx --yes --prefer-online -p @joinfoundry/glint-sdk@latest glint validate [buildDir] --json`
+   `npx @foundry-ykims/foundry glint validate [buildDir] --json`
 4. Fix all `GL001`-`GL014` errors until `ok: true` and aim for `loadsFast: true`.
 
 ## 4. Uploading & Publishing From Your Coding Agent ("Upload this to Glint")
@@ -69,7 +77,7 @@ When the developer asks you to upload or publish their game to Glint, follow thi
 ### Step 1: Inspect the Project & Account First
 Run:
 ```bash
-npx --yes --prefer-online -p @joinfoundry/glint-sdk@latest glint publish [buildDir] --inspect --json
+npx --yes --prefer-online @foundry-ykims/foundry@latest glint publish [buildDir] --inspect --json
 ```
 This returns:
 - Detected build output folder (`buildTarget`), `glint.json`, suggested `title` and `version`, and local validation status.
@@ -95,10 +103,10 @@ Pre-fill everything you already discovered from `glint.json`, `package.json`, an
 
 ### Step 3: Build, Validate, and Upload
 1. Ensure the production build is up to date (run the project's build command if applicable) and that `glint.json` has the confirmed name, version, controls, and orientation.
-2. Run `npx --yes --prefer-online -p @joinfoundry/glint-sdk@latest glint validate <buildDir> --json` and fix any blocking `GL001`-`GL014` errors before uploading.
+2. Run `npx --yes --prefer-online @foundry-ykims/foundry@latest glint validate <buildDir> --json` and fix any blocking `GL001`-`GL014` errors before uploading.
 3. Run the non-interactive publisher command:
    ```bash
-   npx --yes --prefer-online -p @joinfoundry/glint-sdk@latest glint publish <buildDir> \
+   npx --yes --prefer-online @foundry-ykims/foundry@latest glint publish <buildDir> \
      --create \
      --title "My Game" \
      --version "1.0.0" \
@@ -117,4 +125,4 @@ Pre-fill everything you already discovered from `glint.json`, `package.json`, an
 Report:
 - Build validation & server inspection results (`performanceScore`, `loadsFast`, Brotli savings).
 - Whether cover/screenshots were uploaded or skipped for manual upload.
-- Direct Glint Studio link (`https://glint.joinfoundry.xyz/studio/games/<gameId>`, also listed under **Waiting to publish** at `https://glint.joinfoundry.xyz/studio`) and any remaining items from `publishChecklist` (new games always require the developer to complete **content rating questions**, **rights confirmation**, any skipped cover art, paid seller setup if paid, and click **Publish** in Glint Studio; updates to an already-published game go live automatically once inspection passes).
+- Direct Glint Studio link (`https://joinfoundry.xyz/glint/studio/games/<gameId>`, also listed under **Waiting to publish** at `https://joinfoundry.xyz/glint/studio`) and any remaining items from `publishChecklist` (new games always require the developer to complete **content rating questions**, **rights confirmation**, any skipped cover art, paid seller setup if paid, and click **Publish** in Glint Studio; updates to an already-published game go live automatically once inspection passes).

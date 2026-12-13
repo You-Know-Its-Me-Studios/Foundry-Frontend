@@ -1,10 +1,10 @@
 import kaplay from "kaplay";
-import { Glint } from "@joinfoundry/glint-sdk";
+import { Glint } from "@foundry-ykims/foundry/glint";
 
 async function start() {
   const sdk = await Glint.init();
   const k = kaplay({
-    background: [11, 10, 26],
+    background: [20, 24, 24],
     pixelDensity: Math.min(2, sdk.system.getHints().maxDpr),
   });
 
@@ -20,7 +20,7 @@ async function start() {
     k.setVolume(sdk.system.isMuted() ? 0 : 1);
   });
 
-  const player = k.add([k.rect(36, 36), k.pos(k.width() / 2, k.height() / 2), k.color(198, 255, 46), k.anchor("center")]);
+  const player = k.add([k.rect(36, 36), k.pos(k.width() / 2, k.height() / 2), k.color(252, 200, 0), k.anchor("center")]);
   k.onKeyDown("left", () => player.move(-260, 0));
   k.onKeyDown("right", () => player.move(260, 0));
   k.onKeyDown("up", () => player.move(0, -260));

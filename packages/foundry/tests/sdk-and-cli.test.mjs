@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { EventEmitter } from "node:events";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -8,14 +10,24 @@ import { fileURLToPath } from "node:url";
 import { brotliCompressSync, constants as zlibConstants } from "node:zlib";
 import { inspectImageFile, scanProjectImages } from "../src/cli/images.mjs";
 import { initProject } from "../src/cli/init.mjs";
+import { FOUNDRY_MEMBER_MCP_URL, FOUNDRY_PUBLIC_MCP_URL, writeMcpConfig } from "../src/cli/mcp.mjs";
 import { startPreview } from "../src/cli/preview.mjs";
 import { inspectProjectForPublish, parsePriceToCents, publishGame } from "../src/cli/publish.mjs";
 import { estimateBuildProgress, formatProgressBar, packCleanZip } from "../src/cli/upload.mjs";
 import { validateBuild } from "../src/cli/validate.mjs";
+import {
+  buildExecutionPlan,
+  executeWizardPlan,
+  getAvailableScopes,
+  runWizard,
+  toggleModule,
+  WIZARD_MODULES,
+  WIZARD_SCOPES,
+} from "../src/cli/wizard.mjs";
 
 const PKG_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-test("built @joinfoundry/glint-sdk browser bundle stays under 7 KB Brotli-11 and exports Glint", () => {
+test("built @foundry-ykims/foundry browser bundle stays under 7 KB Brotli-11 and exports Glint", () => {
   const bundle = readFileSync(resolve(PKG_ROOT, "dist/glint.js"));
   const br = brotliCompressSync(bundle, {
     params: {
@@ -279,8 +291,8 @@ test("CLI publish --inspect and full agent publish workflow upload cover, metada
       state.created = parsed;
       return json(201, {
         game: { id: "game-1", slug: "orbit-rush", title: parsed.title, state: "draft", revision: 1, screenshots: [], manifest: null },
-        studioUrl: "https://glint.joinfoundry.xyz/studio/game-1",
-        glintUrl: "https://glint.joinfoundry.xyz/games/orbit-rush",
+        studioUrl: "https://joinfoundry.xyz/glint/studio/game-1",
+        glintUrl: "https://joinfoundry.xyz/glint/games/orbit-rush",
         publishChecklist: { ready: false, missing: ["a build", "a cover image"] },
         uploads: {},
       });
@@ -302,8 +314,8 @@ test("CLI publish --inspect and full agent publish workflow upload cover, metada
           cover: parsed.coverMediaId ? { id: parsed.coverMediaId } : undefined,
           screenshots: [],
         },
-        studioUrl: "https://glint.joinfoundry.xyz/studio/game-1",
-        glintUrl: "https://glint.joinfoundry.xyz/games/orbit-rush",
+        studioUrl: "https://joinfoundry.xyz/glint/studio/game-1",
+        glintUrl: "https://joinfoundry.xyz/glint/games/orbit-rush",
         publishChecklist: { ready: false, missing: ["answers to the content rating questions"] },
         uploads: {},
       });
@@ -333,8 +345,8 @@ test("CLI publish --inspect and full agent publish workflow upload cover, metada
           manifest: { version: "1.2.0" },
           build: state.uploadDone ? { size: state.uploadedBuildBytes, loadsFast: true, performanceScore: 100 } : undefined,
         },
-        studioUrl: "https://glint.joinfoundry.xyz/studio/game-1",
-        glintUrl: "https://glint.joinfoundry.xyz/games/orbit-rush",
+        studioUrl: "https://joinfoundry.xyz/glint/studio/game-1",
+        glintUrl: "https://joinfoundry.xyz/glint/games/orbit-rush",
         publishChecklist: { ready: false, missing: ["confirmation that you have the rights to publish it", "answers to the content rating questions"] },
         uploads: state.uploadDone ? { build: { id: "upload-1", state: "inspection_passed" } } : {},
       });
@@ -392,7 +404,7 @@ test("CLI publish --inspect and full agent publish workflow upload cover, metada
     assert.equal(published.coverUploaded, true);
     assert.equal(published.coverSkipped, false);
     assert.equal(published.upload.live, true);
-    assert.equal(published.studioUrl, "https://glint.joinfoundry.xyz/studio/game-1");
+    assert.equal(published.studioUrl, "https://joinfoundry.xyz/glint/studio/game-1");
     assert.equal(state.patched[0].coverMediaId, "media-1");
     assert.deepEqual(state.patched[0].genres, ["action", "arcade"]);
     assert.equal(state.patched[0].mobileOptimized, true);
@@ -605,4 +617,374 @@ test("CLI validator accepts valid inputs.gamepad actions and rejects duplicate i
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
+});
+
+test("package metadata, subpath exports (./glint), and engine templates target @foundry-ykims/foundry v1.3.1", async () => {
+  const pkg = JSON.parse(readFileSync(resolve(PKG_ROOT, "package.json"), "utf8"));
+  assert.equal(pkg.name, "@foundry-ykims/foundry");
+  assert.equal(pkg.version, "1.3.1");
+  assert.equal(pkg.sideEffects, false);
+  assert.equal(pkg.dependencies, undefined);
+  assert.deepEqual(pkg.bin, {
+    foundry: "bin/foundry.mjs",
+    glint: "bin/glint.mjs",
+  });
+  assert.deepEqual(pkg.exports["./glint"], pkg.exports["."]);
+  assert.equal(pkg.exports["./glint/browser"], "./dist/glint.js");
+  assert.equal(pkg.exports["./browser"], "./dist/glint.js");
+
+  // Verify self-referencing subpath import resolves cleanly in Node 20+
+  const rootMod = await import("@foundry-ykims/foundry");
+  const glintMod = await import("@foundry-ykims/foundry/glint");
+  assert.equal(typeof rootMod.Glint?.init, "function");
+  assert.equal(typeof glintMod.Glint?.init, "function");
+  assert.equal(glintMod.Glint, rootMod.Glint);
+
+  for (const engine of ["kaplay", "phaser", "threejs"]) {
+    const tplPkg = JSON.parse(readFileSync(resolve(PKG_ROOT, "templates", engine, "package.json"), "utf8"));
+    assert.equal(tplPkg.dependencies["@foundry-ykims/foundry"], "^1.3.1");
+    const tplMain = readFileSync(resolve(PKG_ROOT, "templates", engine, "src/main.ts"), "utf8");
+    assert.match(tplMain, /from "@foundry-ykims\/foundry\/glint"/);
+  }
+});
+
+function runBin(binRelPath, args = [], { cwd = PKG_ROOT } = {}) {
+  try {
+    const stdout = execFileSync(process.execPath, [resolve(PKG_ROOT, binRelPath), ...args], {
+      cwd,
+      encoding: "utf8",
+      stdio: ["pipe", "pipe", "pipe"],
+    });
+    return { status: 0, stdout, stderr: "" };
+  } catch (err) {
+    return {
+      status: typeof err.status === "number" ? err.status : 1,
+      stdout: String(err.stdout || ""),
+      stderr: String(err.stderr || ""),
+    };
+  }
+}
+
+test("bin/foundry.mjs handles help, version, glint validate, mcp, and non-TTY fallback", async () => {
+  const helpRes = runBin("bin/foundry.mjs", ["--help"]);
+  assert.equal(helpRes.status, 0);
+  assert.match(helpRes.stdout, /@foundry-ykims\/foundry v1\.3\.1/);
+  assert.match(helpRes.stdout, /foundry glint/);
+  assert.match(helpRes.stdout, /foundry playtest/);
+  assert.match(helpRes.stdout, /foundry mcp/);
+
+  const verRes = runBin("bin/foundry.mjs", ["--version"]);
+  assert.equal(verRes.status, 0);
+  assert.match(verRes.stdout, /@foundry-ykims\/foundry v1\.3\.1/);
+
+  const shortVerRes = runBin("bin/foundry.mjs", ["-v"]);
+  assert.equal(shortVerRes.status, 0);
+  assert.match(shortVerRes.stdout, /1\.3\.1/);
+
+  // Non-TTY fallback prints non-interactive usage cleanly and exits 0
+  const fallbackRes = runBin("bin/foundry.mjs", []);
+  assert.equal(fallbackRes.status, 0);
+  assert.match(fallbackRes.stdout, /Interactive terminal \(TTY\) not detected/i);
+  assert.match(fallbackRes.stdout, /npx @foundry-ykims\/foundry glint validate/);
+
+  // Non-TTY dry-run prints planned actions without touching files
+  const dryRes = runBin("bin/foundry.mjs", ["setup", "--dry-run"]);
+  assert.equal(dryRes.status, 0);
+  assert.match(dryRes.stdout, /\[dry-run\] Planned Foundry setup/);
+
+  // Direct glint shortcut still works
+  const glintHelp = runBin("bin/glint.mjs", ["--help"]);
+  assert.equal(glintHelp.status, 0);
+  assert.match(glintHelp.stdout, /Glint CLI \(@foundry-ykims\/foundry\)/);
+
+  // Unknown top-level glint subcommand prints helpful suggestion
+  const wrongCmd = runBin("bin/foundry.mjs", ["validate", "."]);
+  assert.equal(wrongCmd.status, 1);
+  assert.match(wrongCmd.stderr, /Did you mean: npx @foundry-ykims\/foundry glint validate/);
+
+  const tmp = mkdtempSync(join(tmpdir(), "foundry-cli-test-"));
+  try {
+    // foundry glint validate routes cleanly into Glint CLI
+    const gameDir = join(tmp, "game");
+    await initProject("vanilla-ts", gameDir);
+    const valRes = runBin("bin/foundry.mjs", ["glint", "validate", gameDir, "--json"]);
+    assert.equal(valRes.status, 0, valRes.stderr);
+    const parsed = JSON.parse(valRes.stdout);
+    assert.equal(parsed.ok, true);
+    assert.equal(parsed.performanceScore, 100);
+
+    // foundry mcp prints both endpoints without writing
+    const mcpPrint = runBin("bin/foundry.mjs", ["mcp"], { cwd: tmp });
+    assert.equal(mcpPrint.status, 0);
+    assert.ok(mcpPrint.stdout.includes(FOUNDRY_PUBLIC_MCP_URL));
+    assert.ok(mcpPrint.stdout.includes(FOUNDRY_MEMBER_MCP_URL));
+    assert.equal(existsSync(join(tmp, ".mcp.json")), false);
+
+    // foundry mcp --write merges cleanly without clobbering existing servers
+    const mcpFile = join(tmp, ".mcp.json");
+    writeFileSync(
+      mcpFile,
+      JSON.stringify({ mcpServers: { custom: { type: "http", url: "https://example.invalid/mcp" } } }, null, 2),
+      "utf8",
+    );
+    const mcpWrite = runBin("bin/foundry.mjs", ["mcp", "--write", "--dir", tmp]);
+    assert.equal(mcpWrite.status, 0, mcpWrite.stderr);
+    const written = JSON.parse(readFileSync(mcpFile, "utf8"));
+    assert.equal(written.mcpServers.custom.url, "https://example.invalid/mcp");
+    assert.equal(written.mcpServers["foundry-public"].url, FOUNDRY_PUBLIC_MCP_URL);
+    assert.equal(written.mcpServers.foundry.url, FOUNDRY_MEMBER_MCP_URL);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("wizard.mjs module toggles respect disabled [coming soon] items and execution plans cover local, global, scaffold, and --dry-run", async () => {
+  // Verify catalog definitions
+  const byId = new Map(WIZARD_MODULES.map(m => [m.id, m]));
+  assert.equal(byId.get("glint")?.defaultSelected, true);
+  assert.equal(byId.get("glint")?.disabled, false);
+  assert.equal(byId.get("mcp")?.disabled, false);
+  assert.equal(byId.get("playtest")?.disabled, false);
+  assert.equal(byId.get("courses")?.disabled, true);
+  assert.equal(byId.get("marketplace")?.disabled, true);
+  assert.deepEqual(WIZARD_SCOPES.map(s => s.id), ["local", "global", "scaffold"]);
+
+  // Checkbox toggling + disabled guard (works for Set and Array without mutating input)
+  const initialSet = new Set(["glint"]);
+  const withMcp = toggleModule(initialSet, "mcp");
+  assert.equal(initialSet.has("mcp"), false, "toggleModule must not mutate input");
+  assert.deepEqual([...withMcp], ["glint", "mcp"]);
+
+  const tryCourses = toggleModule(withMcp, "courses");
+  assert.equal(tryCourses.has("courses"), false, "disabled courses module must not toggle on");
+  const tryMarketplace = toggleModule(withMcp, "marketplace");
+  assert.equal(tryMarketplace.has("marketplace"), false, "disabled marketplace module must not toggle on");
+
+  const withoutGlint = toggleModule(["glint", "mcp"], "glint");
+  assert.deepEqual(withoutGlint, ["mcp"]);
+  assert.deepEqual(
+    getAvailableScopes(withoutGlint).map(s => s.id),
+    ["local", "global"],
+    "scaffold scope only shows when glint is selected",
+  );
+  assert.deepEqual(
+    getAvailableScopes(["glint"]).map(s => s.id),
+    ["local", "global", "scaffold"],
+  );
+
+  // Guard: 0 selected enabled modules throws
+  assert.throws(() => buildExecutionPlan({ modules: [], scope: "local" }), /at least one enabled module/i);
+  assert.throws(() => buildExecutionPlan({ modules: ["courses", "marketplace"], scope: "local" }), /at least one enabled module/i);
+
+  // Local plan WITH package.json (cross-platform win32 vs posix)
+  const winLocalPlan = buildExecutionPlan({
+    modules: ["glint", "mcp"],
+    scope: "local",
+    cwd: "/tmp/example-app",
+    hasPackageJson: true,
+    platform: "win32",
+  });
+  assert.equal(winLocalPlan.actions.length, 2);
+  assert.equal(winLocalPlan.actions[0].type, "npm");
+  assert.equal(winLocalPlan.actions[0].command, "npm.cmd");
+  assert.equal(winLocalPlan.actions[0].shell, true);
+  assert.deepEqual(winLocalPlan.actions[0].args, ["install", "@foundry-ykims/foundry@latest"]);
+  assert.equal(winLocalPlan.actions[1].type, "write-mcp");
+
+  // Local plan WITHOUT package.json drops standalone glint.js cleanly
+  const htmlLocalPlan = buildExecutionPlan({
+    modules: ["glint"],
+    scope: "local",
+    cwd: "/tmp/plain-html5",
+    hasPackageJson: false,
+    platform: "linux",
+  });
+  assert.equal(htmlLocalPlan.actions.length, 1);
+  assert.equal(htmlLocalPlan.actions[0].type, "copy-browser-sdk");
+
+  // Global plan on POSIX
+  const globalPlan = buildExecutionPlan({
+    modules: ["glint", "mcp"],
+    scope: "global",
+    cwd: "/tmp/example-app",
+    platform: "linux",
+  });
+  assert.equal(globalPlan.actions[0].type, "npm");
+  assert.equal(globalPlan.actions[0].command, "npm");
+  assert.equal(globalPlan.actions[0].shell, false);
+  assert.deepEqual(globalPlan.actions[0].args, ["install", "--global", "@foundry-ykims/foundry@latest"]);
+  assert.equal(globalPlan.actions[1].type, "print-mcp");
+
+  // Scaffold plan with engine + targetDir + mcp
+  const scaffoldPlan = buildExecutionPlan({
+    modules: ["glint", "mcp"],
+    scope: "scaffold",
+    cwd: "/tmp/games",
+    engine: "phaser",
+    targetDir: "star-drifter",
+  });
+  assert.equal(scaffoldPlan.actions.length, 2);
+  assert.equal(scaffoldPlan.actions[0].type, "scaffold");
+  assert.equal(scaffoldPlan.actions[0].template, "phaser");
+  assert.equal(scaffoldPlan.actions[1].type, "write-mcp");
+  assert.match(scaffoldPlan.actions[1].filePath, /star-drifter[\\/]\.mcp\.json$/);
+
+  // Dry-run executes nothing and writes no files
+  const tmp = mkdtempSync(join(tmpdir(), "foundry-wizard-test-"));
+  try {
+    const dryLogs = [];
+    let runnerCalls = 0;
+    const dryPlan = buildExecutionPlan({
+      modules: ["glint", "mcp"],
+      scope: "local",
+      cwd: tmp,
+      hasPackageJson: false,
+    });
+    const dryResult = await executeWizardPlan(dryPlan, {
+      dryRun: true,
+      runner: () => {
+        runnerCalls++;
+        return { status: 0 };
+      },
+      logger: line => dryLogs.push(line),
+    });
+    assert.equal(dryResult.dryRun, true);
+    assert.equal(dryResult.executed.length, 0);
+    assert.equal(runnerCalls, 0);
+    assert.equal(existsSync(join(tmp, "glint.js")), false);
+    assert.equal(existsSync(join(tmp, ".mcp.json")), false);
+    assert.ok(dryLogs.some(l => l.includes("[dry-run]")));
+
+    // Real execution for plain HTML5 folder drops glint.js & merges .mcp.json without clobbering
+    writeFileSync(join(tmp, ".mcp.json"), JSON.stringify({ mcpServers: { existing: { url: "https://keep.me/mcp" } } }), "utf8");
+    const execResult = await executeWizardPlan(dryPlan, { dryRun: false, logger: () => {} });
+    assert.equal(execResult.ok, true);
+    assert.equal(existsSync(join(tmp, "glint.js")), true);
+    const mcpAfter = JSON.parse(readFileSync(join(tmp, ".mcp.json"), "utf8"));
+    assert.equal(mcpAfter.mcpServers.existing.url, "https://keep.me/mcp");
+    assert.equal(mcpAfter.mcpServers["foundry-public"].url, FOUNDRY_PUBLIC_MCP_URL);
+    assert.equal(mcpAfter.mcpServers.foundry.url, FOUNDRY_MEMBER_MCP_URL);
+
+    // Real execution for scaffold creates a valid Glint project + .mcp.json
+    const scPlan = buildExecutionPlan({
+      modules: ["glint", "mcp"],
+      scope: "scaffold",
+      cwd: tmp,
+      engine: "vanilla-ts",
+      targetDir: "my-glint-game",
+    });
+    const scResult = await executeWizardPlan(scPlan, { dryRun: false, logger: () => {} });
+    assert.equal(scResult.ok, true);
+    const scDir = join(tmp, "my-glint-game");
+    assert.equal(existsSync(join(scDir, "index.html")), true);
+    assert.equal(existsSync(join(scDir, "glint.js")), true);
+    assert.equal(existsSync(join(scDir, ".mcp.json")), true);
+    assert.equal(validateBuild(scDir).ok, true);
+
+    // Non-TTY runWizard with dryRun returns plan cleanly; without dryRun returns nonInteractive
+    const nonTtyLogs = [];
+    const fakeStream = { isTTY: false };
+    const nonInt = await runWizard({ stdin: fakeStream, stdout: fakeStream, logger: l => nonTtyLogs.push(l) });
+    assert.equal(nonInt.nonInteractive, true);
+    assert.ok(nonTtyLogs.some(l => l.includes("npx @foundry-ykims/foundry")));
+
+    const dryNonTty = await runWizard({
+      dryRun: true,
+      modules: ["glint"],
+      scope: "global",
+      cwd: tmp,
+      stdin: fakeStream,
+      stdout: fakeStream,
+      logger: () => {},
+    });
+    assert.equal(dryNonTty.dryRun, true);
+    assert.equal(dryNonTty.plan.scope, "global");
+
+    // Verify direct writeMcpConfig helper refuses invalid JSON rather than clobbering
+    const badDir = join(tmp, "bad-mcp");
+    mkdirSync(badDir, { recursive: true });
+    writeFileSync(join(badDir, ".mcp.json"), "{not-valid-json", "utf8");
+    assert.throws(() => writeMcpConfig(badDir), /invalid JSON/i);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("wizard.mjs interactive TTY flow handles Space/Arrows/Enter, empty-selection guard, cancel, and restores terminal state", async () => {
+  function createMockTty() {
+    const rawCalls = [];
+    const writes = [];
+    const stdin = new EventEmitter();
+    stdin.isTTY = true;
+    stdin.isRaw = false;
+    stdin.setRawMode = flag => {
+      stdin.isRaw = !!flag;
+      rawCalls.push(!!flag);
+    };
+    stdin.resume = () => {};
+    stdin.pause = () => {};
+    const stdout = {
+      isTTY: true,
+      columns: 100,
+      write: chunk => {
+        writes.push(String(chunk));
+        return true;
+      },
+    };
+    return { stdin, stdout, rawCalls, writes };
+  }
+
+  // Flow 1: uncheck glint, attempt Enter (blocked by guard), try Space on coming-soon courses, re-check glint, toggle mcp, confirm Step 1 & Step 2 in dry-run
+  const tty1 = createMockTty();
+  const logs1 = [];
+  const run1 = runWizard({
+    dryRun: true,
+    cwd: PKG_ROOT,
+    stdin: tty1.stdin,
+    stdout: tty1.stdout,
+    logger: l => logs1.push(l),
+  });
+  await new Promise(r => setImmediate(r));
+  tty1.stdin.emit("data", Buffer.from(" "));      // uncheck glint (cursor 0)
+  tty1.stdin.emit("data", Buffer.from("\r"));     // blocked by guard
+  tty1.stdin.emit("data", Buffer.from("\x1b[B")); // move to mcp (cursor 1)
+  tty1.stdin.emit("data", Buffer.from("\x1b[B")); // move to playtest (cursor 2)
+  tty1.stdin.emit("data", Buffer.from("\x1b[B")); // move to courses (cursor 3, disabled)
+  tty1.stdin.emit("data", Buffer.from(" "));      // disabled -> cannot toggle
+  tty1.stdin.emit("data", Buffer.from("\x1b[A")); // back to playtest (cursor 2)
+  tty1.stdin.emit("data", Buffer.from("\x1b[A")); // back to mcp (cursor 1)
+  tty1.stdin.emit("data", Buffer.from(" "));      // check mcp
+  tty1.stdin.emit("data", Buffer.from("\x1b[A")); // back to glint (cursor 0)
+  tty1.stdin.emit("data", Buffer.from(" "));      // re-check glint
+  tty1.stdin.emit("data", Buffer.from("\r"));     // confirm Step 1 -> enters Step 2
+  await new Promise(r => setImmediate(r));
+  tty1.stdin.emit("data", Buffer.from("\r"));     // confirm Step 2 ("This project (local)")
+  const res1 = await run1;
+
+  assert.equal(res1.ok, true);
+  assert.equal(res1.dryRun, true);
+  assert.deepEqual(res1.plan.modules, ["glint", "mcp"]);
+  assert.equal(res1.plan.scope, "local");
+  const out1 = tty1.writes.join("");
+  assert.match(out1, /Select at least one enabled module/i);
+  assert.match(out1, /coming soon/i);
+  assert.ok(out1.includes("\x1b[?25l"), "hides cursor during TUI");
+  assert.ok(out1.endsWith("\x1b[?25h") || out1.includes("\x1b[?25h"), "restores cursor on exit");
+  assert.equal(tty1.stdin.isRaw, false, "restores raw mode to false");
+
+  // Flow 2: cancel with 'q' restores cursor & raw mode cleanly
+  const tty2 = createMockTty();
+  const run2 = runWizard({
+    dryRun: true,
+    cwd: PKG_ROOT,
+    stdin: tty2.stdin,
+    stdout: tty2.stdout,
+    logger: () => {},
+  });
+  await new Promise(r => setImmediate(r));
+  tty2.stdin.emit("data", Buffer.from("q"));
+  const res2 = await run2;
+  assert.equal(res2.cancelled, true);
+  assert.equal(tty2.stdin.isRaw, false);
+  assert.ok(tty2.writes.join("").includes("\x1b[?25h"));
 });

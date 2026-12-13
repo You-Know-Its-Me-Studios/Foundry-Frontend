@@ -112,7 +112,7 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
           "No. Foundry charges a flat percentage (10% Free, 5% Pro, 3% Studio) with no $0.50 platform surcharge. Standard Stripe processing fees apply separately through Stripe Connect."
       }
     ],
-    primaryCta: { label: "Explore Glint Browser Arcade", to: glintUrl("/"), external: true },
+    primaryCta: { label: "Explore Glint Arcade", to: glintUrl("/") },
     secondaryCta: { label: "Open Package X-Ray", to: "/try/package-xray" }
   },
   gumroad: {

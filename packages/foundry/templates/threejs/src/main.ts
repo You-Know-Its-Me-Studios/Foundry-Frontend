@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { Glint } from "@joinfoundry/glint-sdk";
+import { Glint } from "@foundry-ykims/foundry/glint";
 
 async function start() {
   const sdk = await Glint.init();
@@ -11,18 +11,18 @@ async function start() {
   document.body.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x0b0a1a);
+  scene.background = new THREE.Color(0x141818);
   const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
   camera.position.z = 3.2;
 
   const cube = new THREE.Mesh(
     new THREE.BoxGeometry(1, 1, 1),
-    new THREE.MeshStandardMaterial({ color: 0xc6ff2e, roughness: 0.35 }),
+    new THREE.MeshStandardMaterial({ color: 0xfcc800, roughness: 0.35 }),
   );
   scene.add(cube);
   const light = new THREE.DirectionalLight(0xffffff, 2.2);
   light.position.set(2, 3, 4);
-  scene.add(light, new THREE.AmbientLight(0xb9a5f2, 0.8));
+  scene.add(light, new THREE.AmbientLight(0xece8e0, 0.7));
 
   const resize = () => {
     camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);

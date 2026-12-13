@@ -52,7 +52,7 @@ Open **Post Actions** on your own post and choose **Delete**. Its text, image an
 
 The Share menu on Foundry's Marketplace product, course, and project pages includes **Alloy**. Choosing it opens the Pulse composer pre-filled with the page's title and link. If you're signed out, you'll return to the draft after signing in.
 
-Other websites can open the same screen with a link like `https://alloy.joinfoundry.xyz/share?url=<link>&text=<text>`, with both values URL-encoded. Only `http` and `https` links are kept.
+Other websites can open the same screen with a link like `https://joinfoundry.xyz/alloy/share?url=<link>&text=<text>`, with both values URL-encoded. Only `http` and `https` links are kept.
 
 ## Limits
 

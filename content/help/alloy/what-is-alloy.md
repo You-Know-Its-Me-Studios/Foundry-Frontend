@@ -1,27 +1,25 @@
 ---
 title: "What Alloy Is"
-description: "Alloy is Foundry's messaging and community app. Learn how it shares your Foundry account, how to open it, and what each membership can use there."
-keywords: [alloy, messaging, chat, community, alloy.joinfoundry.xyz, free plan, pro, studio, alloy access, sign out]
+description: "Alloy is Foundry's messaging, team Hubs, and Pulse workspace. Learn how it fits into your Foundry account, how to open it, and what each membership includes."
+keywords: [alloy, messaging, chat, community, hubs, pulse, free plan, pro, studio, alloy access, sign out]
 ---
 
-Alloy is the messaging and community side of Foundry. You use it to post on Pulse, message people directly and work with others in Hubs. It lives at [alloy.joinfoundry.xyz](https://alloy.joinfoundry.xyz) and uses the same account you use on Foundry.
+Alloy is the messaging, Hubs, and Pulse space inside Foundry. You use it to post on Pulse, message people directly, and work with teammates in Hubs. It lives at [/alloy](/alloy) (`joinfoundry.xyz/alloy`) under your Foundry account.
 
-## One Account With Foundry
+## One Account Across Foundry
 
-Alloy has no separate sign-up. You sign in with your Foundry account, and Alloy shows the same profile: your name, handle and photo.
+Alloy has no separate sign-up or separate profile. Your Foundry name, handle, photo, files, and settings carry directly across Foundry, Alloy, and Glint.
 
-- Changing your display name or photo in Alloy's **Settings > Profile** changes it on Foundry too.
-- Your handle, email, sign-in methods and profile privacy are managed in Foundry. Alloy's Profile settings link to **Profile & Privacy** and **Account & Sign-In** there. See [Account and Sign-In](/help/foundry/account-and-sign-in) and [Profiles and Proofline](/help/foundry/profiles-and-proofline).
-- One-to-one conversations are shared between the two apps. A conversation you start with **Message** on someone's Foundry profile is the same conversation in Alloy's Direct Messages, so replies show up in both places.
-- Files you upload in Alloy are kept in your Foundry **My Files** and count toward the same storage. See [Memberships and Storage](/help/foundry/memberships-and-storage).
+- Changing your display name, handle, photo, email, sign-in methods, or privacy in **Settings** applies everywhere across Foundry, Alloy, and Glint. See [Account and Sign-In](/help/foundry/account-and-sign-in) and [Profiles and Proofline](/help/foundry/profiles-and-proofline).
+- One-to-one conversations started from **Message** on a Foundry profile are the same conversations in Alloy Direct Messages, so replies appear in both places.
+- Files you upload in Alloy are stored in Foundry **My Files** and count toward the same shared storage. See [Memberships and Storage](/help/foundry/memberships-and-storage).
 
-## Getting to Alloy
+## Opening Alloy
 
-- Go to [alloy.joinfoundry.xyz](https://alloy.joinfoundry.xyz). Signed out, you see Pulse. Choose **Sign In** at the top, sign in with your Foundry account, and you return to Alloy.
-- The bar at the top of Foundry and Glint shows **Foundry**, **Alloy** and **Glint**. Choose **Alloy** to switch to Alloy. While you're signed in, it shows how many messages are unread.
-- Inside Alloy, choose **Foundry** or **Glint** in the same bar to switch apps.
+- Choose **Hubs**, **Pulse**, or **Explore Hubs** under **Alloy** in the Foundry sidebar, or open [joinfoundry.xyz/alloy](https://joinfoundry.xyz/alloy) directly.
+- Signed out, you can browse public Pulse posts. Sign in with your Foundry account to post, message, or open private Hubs.
 
-Your account menu, the photo at the right end of the top bar, has **Alloy Settings** and **Sign Out**. One sign-in covers Alloy, Foundry and Glint, so Sign Out signs this browser out of all three.
+Your account menu at the top right opens **Settings** and **Sign Out**. One sign-in covers all of Foundry, including Alloy and Glint.
 
 ## What's in Alloy
 

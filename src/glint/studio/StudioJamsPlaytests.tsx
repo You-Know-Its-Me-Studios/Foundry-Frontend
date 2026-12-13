@@ -7,12 +7,12 @@ import { StudioSignedOut } from "./shared";
 import "../../styles/toolkit-primitives.css";
 
 const JAM_ACCENTS = [
-  { hex: "#a3e635", label: "Lime" },
-  { hex: "#6366f1", label: "Indigo" },
+  { hex: "#fcc800", label: "Signal Yellow" },
   { hex: "#0ea5e9", label: "Sky" },
   { hex: "#f59e0b", label: "Amber" },
   { hex: "#ec4899", label: "Pink" },
-  { hex: "#10b981", label: "Emerald" }
+  { hex: "#10b981", label: "Emerald" },
+  { hex: "#6366f1", label: "Indigo" }
 ] as const;
 
 function slugify(value: string) {
@@ -59,7 +59,7 @@ export function StudioJamsPage() {
     rules: "",
     startsAt: "",
     badgeTitle: "",
-    accentColor: "#a3e635"
+    accentColor: "#fcc800"
   });
   const [existingJams, setExistingJams] = useState<
     {

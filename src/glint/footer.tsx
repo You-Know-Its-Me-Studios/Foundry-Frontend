@@ -8,7 +8,7 @@ export const GLINT_SITE_LINKS = [
   ["/rooms", "Rooms"],
   ["/jams", "Game Jams"],
   ["/glint-pass", "Glint Pass"],
-  ["/studio", "Publish your browser game free on Glint Studio"],
+  ["/studio", "Glint Studio"],
   ["/help", "Help"],
 ] as const;
 
@@ -19,8 +19,7 @@ export function GlintFooter() {
         <div className="glint-footer-brand">
           <GlintWordmark decorative />
           <span className="glint-footer-parent">
-            Browser games that start in seconds. Nothing to install. · Part of{" "}
-            <Link to={foundryUrl("/")}>Foundry</Link> by You Know Its Me Studios.
+            <Link to={foundryUrl("/")}>Foundry</Link> · You Know Its Me Studios
           </span>
         </div>
         <nav aria-label="About Glint">

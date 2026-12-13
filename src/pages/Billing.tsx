@@ -67,7 +67,7 @@ function GlintActionLink({
     );
   }
   return (
-    <a className={className} href={href} target="_blank" rel="noopener noreferrer">
+    <a className={className} href={href}>
       {children}
     </a>
   );
@@ -1232,7 +1232,7 @@ function GlintPassSummary() {
           className="button subtle small"
           path={status?.active ? "/account" : "/glint-pass"}
         >
-          {status?.active ? "Manage on Glint" : "View Glint Pass"}{" "}
+          {status?.active ? "Manage Glint Pass" : "View Glint Pass"}{" "}
           <ArrowUpRight size={15} aria-hidden="true" />
         </GlintActionLink>
       }
@@ -1265,7 +1265,7 @@ function GlintOrdersSection() {
       <div className="section-heading">
         <h3 id="glint-orders-heading">Glint Game Orders</h3>
         <GlintActionLink className="text-link" path="/account">
-          Manage on Glint <ArrowUpRight size={15} aria-hidden="true" />
+          View in Glint <ArrowUpRight size={15} aria-hidden="true" />
         </GlintActionLink>
       </div>
       <div className="order-list">

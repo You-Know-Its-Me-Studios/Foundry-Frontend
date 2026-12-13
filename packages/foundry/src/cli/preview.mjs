@@ -340,33 +340,33 @@ function renderEmulatorHtml({ gamesOrigin, gamePath, initialPlayers, advanced })
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Glint Local Emulator &amp; Room Lab</title>
+  <title>Foundry · Glint Local Emulator &amp; Room Lab</title>
   <style>
-    :root { --bg: #0b0a1a; --raised: #16142e; --lime: #c6ff2e; --lav: #b9a5f2; --text: #f3f2ff; --muted: #9893b8; --red: #ff5a5f; }
+    :root { --bg: #141818; --raised: #1c1c24; --surface-2: #242830; --accent: #fcc800; --accent-text: #fcc800; --text: #ece8e0; --muted: #b2b6bc; --line: rgba(236, 232, 224, 0.14); --red: #f87171; }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); display: grid; grid-template-rows: auto 1fr; height: 100vh; }
-    header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 16px; background: var(--raised); border-bottom: 1px solid #2b2752; }
-    header h1 { margin: 0; font-size: 1rem; color: var(--lime); letter-spacing: 0.02em; }
-    button, select { background: #232046; color: var(--text); border: 1px solid #3c3770; border-radius: 6px; padding: 6px 10px; font: inherit; font-size: 0.85rem; cursor: pointer; }
-    button:hover { border-color: var(--lime); }
-    button.accent { background: var(--lime); color: #0b0a1a; border-color: var(--lime); font-weight: 700; }
+    body { margin: 0; font-family: "IBM Plex Sans", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); display: grid; grid-template-rows: auto 1fr; height: 100vh; }
+    header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 16px; background: var(--raised); border-bottom: 1px solid var(--line); }
+    header h1 { margin: 0; font-size: 1rem; color: var(--accent); letter-spacing: 0.02em; }
+    button, select { background: var(--surface-2); color: var(--text); border: 1px solid var(--line); border-radius: 0; padding: 6px 10px; font: inherit; font-size: 0.85rem; cursor: pointer; }
+    button:hover { border-color: var(--accent); }
+    button.accent { background: var(--accent); color: #141418; border-color: var(--accent); font-weight: 700; }
     button.danger { border-color: var(--red); color: var(--red); }
-    label { font-size: 0.82rem; color: var(--lav); display: inline-flex; align-items: center; gap: 6px; }
+    label { font-size: 0.82rem; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
     main { display: grid; grid-template-columns: 1fr 300px; min-height: 0; }
-    #panes { display: grid; gap: 8px; padding: 8px; background: #070612; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); min-height: 0; }
-    .pane { position: relative; display: flex; flex-direction: column; border: 1px solid #2d2855; border-radius: 8px; overflow: hidden; background: #000; min-height: 280px; }
-    .pane-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 10px; background: #14122a; font-size: 0.78rem; color: var(--lav); }
+    #panes { display: grid; gap: 8px; padding: 8px; background: #0e1111; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); min-height: 0; }
+    .pane { position: relative; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 0; overflow: hidden; background: #000; min-height: 280px; }
+    .pane-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 10px; background: var(--raised); font-size: 0.78rem; color: var(--muted); border-bottom: 1px solid var(--line); }
     .pane iframe { flex: 1; width: 100%; border: 0; background: #000; }
-    aside { display: flex; flex-direction: column; gap: 12px; padding: 12px; background: var(--raised); border-left: 1px solid #2b2752; overflow-y: auto; font-size: 0.82rem; }
-    aside h2 { margin: 0 0 4px; font-size: 0.86rem; color: var(--lime); text-transform: uppercase; letter-spacing: 0.05em; }
-    .box { background: var(--bg); padding: 8px 10px; border-radius: 6px; border: 1px solid #26224a; }
-    .log { max-height: 220px; overflow-y: auto; font-family: ui-monospace, monospace; font-size: 0.74rem; line-height: 1.45; white-space: pre-wrap; }
-    .toast { position: fixed; left: 16px; bottom: 16px; z-index: 20; padding: 10px 14px; border-radius: 8px; background: #14122a; border-left: 3px solid var(--lime); box-shadow: 0 12px 30px rgb(0 0 0 / 60%); }
+    aside { display: flex; flex-direction: column; gap: 12px; padding: 12px; background: var(--raised); border-left: 1px solid var(--line); overflow-y: auto; font-size: 0.82rem; }
+    aside h2 { margin: 0 0 4px; font-size: 0.82rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em; }
+    .box { background: var(--bg); padding: 8px 10px; border-radius: 0; border: 1px solid var(--line); }
+    .log { max-height: 220px; overflow-y: auto; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 0.74rem; line-height: 1.45; white-space: pre-wrap; }
+    .toast { position: fixed; left: 16px; bottom: 16px; z-index: 20; padding: 10px 14px; border-radius: 0; background: var(--raised); border: 1px solid var(--line); border-left: 3px solid var(--accent); }
   </style>
 </head>
 <body>
   <header>
-    <h1>Glint Emulator</h1>
+    <h1>Foundry · Glint Emulator</h1>
     <button id="btn-mute">Mute: OFF</button>
     <button id="btn-pause">Pause</button>
     <button id="btn-spawn" class="accent">+ Spawn Player</button>

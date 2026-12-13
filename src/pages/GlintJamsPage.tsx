@@ -307,7 +307,7 @@ export function GlintJamsPage() {
                 <strong style={{ fontSize: 15 }}>Submissions Open Soon</strong>
                 <p className="muted" style={{ margin: "4px 0 0", fontSize: 14 }}>
                   Prepare your browser build in{" "}
-                  <a href={glintUrl("/studio")}>Glint Studio</a> before kickoff.
+                  <Link to={glintUrl("/studio")}>Glint Studio</Link> before kickoff.
                 </p>
               </div>
             ) : status.phase === "voting" || status.phase === "ended" ? (
@@ -330,9 +330,9 @@ export function GlintJamsPage() {
                       Publish a browser build in Glint Studio to enter this jam and earn the{" "}
                       <strong>{detail.jam.badgeTitle}</strong> badge.
                     </p>
-                    <a className="button subtle small" href={glintUrl("/studio")}>
+                    <Link className="button subtle small" to={glintUrl("/studio")}>
                       Open Glint Studio
-                    </a>
+                    </Link>
                   </div>
                 ) : (
                   <form
@@ -414,12 +414,12 @@ export function GlintJamsPage() {
                     by {entry.authorName} · {entry.averageScore.toFixed(2)} / 5 ({entry.voteCount}{" "}
                     {entry.voteCount === 1 ? "vote" : "votes"})
                   </span>
-                  <a
+                  <Link
                     className="button subtle small"
-                    href={glintUrl(`/games/${encodeURIComponent(entry.gameSlug)}`)}
+                    to={glintUrl(`/games/${encodeURIComponent(entry.gameSlug)}`)}
                   >
                     Play in Browser
-                  </a>
+                  </Link>
                 </article>
               ))}
             </section>
@@ -452,12 +452,12 @@ export function GlintJamsPage() {
                     Top Ranked
                   </button>
                   {nextUnrated && (status.phase === "submitting" || status.phase === "voting") && (
-                    <a
+                    <Link
                       className="button small"
-                      href={glintUrl(`/games/${encodeURIComponent(nextUnrated.gameSlug)}`)}
+                      to={glintUrl(`/games/${encodeURIComponent(nextUnrated.gameSlug)}`)}
                     >
                       Play Next Unrated
-                    </a>
+                    </Link>
                   )}
                 </div>
               )}
@@ -554,12 +554,12 @@ export function GlintJamsPage() {
                     )}
                   </div>
                   <div className="toolkit-row-actions">
-                    <a
+                    <Link
                       className="button subtle small"
-                      href={glintUrl(`/games/${encodeURIComponent(sub.gameSlug)}`)}
+                      to={glintUrl(`/games/${encodeURIComponent(sub.gameSlug)}`)}
                     >
                       Play in Browser
-                    </a>
+                    </Link>
                     {person && !isOwn && status.phase !== "ended" && status.phase !== "upcoming" ? (
                       <>
                         <div style={{ display: "flex", gap: 4 }}>
@@ -632,9 +632,9 @@ export function GlintJamsPage() {
                   Create a free account to submit or vote
                 </Link>
               )}
-              <a className={person ? "button small" : "button subtle small"} href={glintUrl("/studio/jams")}>
+              <Link className={person ? "button small" : "button subtle small"} to={glintUrl("/studio/jams")}>
                 Host a Game Jam
-              </a>
+              </Link>
             </>
           }
         />
@@ -669,12 +669,12 @@ export function GlintJamsPage() {
             <section className="toolkit-card">
               <h2 style={{ margin: 0 }}>No Active Game Jams Right Now</h2>
               <div className="toolkit-actions">
-                <a className="button small" href={glintUrl("/studio/jams")}>
+                <Link className="button small" to={glintUrl("/studio/jams")}>
                   Host a Game Jam
-                </a>
-                <a className="button subtle small" href={glintUrl("/")}>
+                </Link>
+                <Link className="button subtle small" to={glintUrl("/")}>
                   Browse Glint Games
-                </a>
+                </Link>
               </div>
             </section>
           )}

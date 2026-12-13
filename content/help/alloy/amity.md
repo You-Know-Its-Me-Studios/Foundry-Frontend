@@ -57,8 +57,7 @@ If a source it relied on is deleted, or you lose access to it, while an answer i
 | Membership | Amity AI |
 | --- | --- |
 | Free | 25 credits/month once your account email is verified, Fast mode only |
-| Solo ($15/mo) | 300 credits/month, Fast and Deep modes, plus Amity Studio Memory & saved prompts |
-| Creator ($24/mo) | 400 credits/month, Fast and Deep modes, plus Amity Studio Memory & saved prompts |
+| Pro ($19/mo) | 400 credits/month, Fast and Deep modes, plus Amity Studio Memory & saved prompts |
 | Studio ($39/mo) | 1,000 credits/month, Fast and Deep modes, plus Amity Studio Memory & saved prompts |
 
 If more than one Foundry account uses the same email inbox, only the oldest one gets the Free allowance. Some earlier accounts have full access, which includes Amity AI without needing credits. [Pricing](/pricing) shows each membership's current monthly credits. For everything else a membership includes, see [Memberships and Storage](/help/foundry/memberships-and-storage).

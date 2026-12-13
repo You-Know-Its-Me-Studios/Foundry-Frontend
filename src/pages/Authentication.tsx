@@ -180,7 +180,7 @@ export function Authentication({ register = false }: { register?: boolean }) {
     task = useTask();
   const { application, refresh, mfaChallenge, providers, appLoading, loadError, turnstileSiteKey } = app;
   const glint = useGlintSurface(),
-    appName = glint ? "Glint" : application === "alloy" ? "Alloy" : "Foundry",
+    appName = "Foundry",
     next = safeApplicationDestination(params.get("next"), application),
     requestedNext =
       params.get("next") &&
