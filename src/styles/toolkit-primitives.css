@@ -677,55 +677,14 @@
   font-size: 13px;
 }
 
-.glint-jam-lifecycle {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  border: 1px solid var(--line);
-  border-radius: 0;
-  background: var(--surface-1);
-}
-
-.glint-jam-lifecycle-cell {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-  padding: 16px 18px;
-  border-left: 1px solid var(--line);
-}
-
-.glint-jam-lifecycle-cell:first-child {
-  border-left: 0;
-}
-
-.glint-jam-lifecycle-num {
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 11.5px;
-  font-weight: 700;
-  color: var(--accent);
-}
-
-.glint-jam-lifecycle-cell strong {
-  font-size: 14.5px;
-  color: var(--ink);
-}
-
-.glint-jam-lifecycle-cell span:last-child {
-  font-size: 13px;
-  line-height: 1.45;
-}
-
 @media (max-width: 900px) {
-  .glint-jam-stepper,
-  .glint-jam-lifecycle {
+  .glint-jam-stepper {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .glint-jam-stepper li:nth-child(3),
-  .glint-jam-lifecycle-cell:nth-child(3) {
+  .glint-jam-stepper li:nth-child(3) {
     border-left: 0;
   }
-  .glint-jam-stepper li:nth-child(n + 3),
-  .glint-jam-lifecycle-cell:nth-child(n + 3) {
+  .glint-jam-stepper li:nth-child(n + 3) {
     border-top: 1px solid var(--line);
   }
   .glint-jam-podium {
@@ -741,17 +700,14 @@
 }
 
 @media (max-width: 560px) {
-  .glint-jam-stepper,
-  .glint-jam-lifecycle {
+  .glint-jam-stepper {
     grid-template-columns: minmax(0, 1fr);
   }
-  .glint-jam-stepper li,
-  .glint-jam-lifecycle-cell {
+  .glint-jam-stepper li {
     border-left: 0;
     border-top: 1px solid var(--line);
   }
-  .glint-jam-stepper li:first-child,
-  .glint-jam-lifecycle-cell:first-child {
+  .glint-jam-stepper li:first-child {
     border-top: 0;
   }
 }

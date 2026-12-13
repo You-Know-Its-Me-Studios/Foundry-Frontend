@@ -568,31 +568,12 @@ function EmptyArcade({ passBand, desktopOnlyCount = 0 }: { passBand: ReactNode; 
               : "Upload an HTML5 or WebGL ZIP in Glint Studio to ship the first playable build with Brotli-11 delivery, cloud saves, and multiplayer rooms."}
           </p>
           <div className="glint-actions">
-            {desktopGamesLive ? (
-              <>
-                <a className="glint-button glint-button-accent glint-button-large" href={foundryUrl("/testing?target=glint")}>
-                  Test Unreleased Games
-                </a>
-                <Link className="glint-button" to={glintPath("/studio")}>
-                  Open Glint Studio
-                </Link>
-                <Link className="glint-button" to={glintPath("/help")}>
-                  How Glint works
-                </Link>
-              </>
-            ) : (
-              <>
-                <Link className="glint-button glint-button-accent glint-button-large" to={glintPath("/studio")}>
-                  Open Glint Studio
-                </Link>
-                <a className="glint-button" href={foundryUrl("/testing?target=glint")}>
-                  Test Unreleased Games
-                </a>
-                <Link className="glint-button" to={glintPath("/help")}>
-                  How Glint works
-                </Link>
-              </>
-            )}
+            <Link className="glint-button glint-button-accent glint-button-large" to={glintPath("/studio")}>
+              Open Glint Studio
+            </Link>
+            <Link className="glint-button" to={glintPath("/help")}>
+              How Glint works
+            </Link>
           </div>
         </div>
         <div className="glint-terms">
@@ -680,28 +661,6 @@ export function GlintHomeView({
       <GameWall title="New on Glint" items={newest} more={glintPath("/search")} genres={genres} />
       <GameRow title="Multiplayer" items={multiplayer} more={glintPath("/rooms")} genres={genres} />
       <GameRow title="On Sale" items={onSale} more={`${glintPath("/search")}?price=sale`} genres={genres} />
-      <section className="glint-arcade-strip" aria-label="Arcade activities">
-        <Link className="glint-arcade-strip-cell" to={glintPath("/rooms")}>
-          <span className="glint-arcade-strip-kicker">MULTIPLAYER</span>
-          <strong>Open Rooms</strong>
-          <span>Join by room code or host a lobby.</span>
-        </Link>
-        <Link className="glint-arcade-strip-cell" to={glintPath("/jams")}>
-          <span className="glint-arcade-strip-kicker">EVENTS</span>
-          <strong>Game Jams</strong>
-          <span>Timed browser build sprints and voting.</span>
-        </Link>
-        <a className="glint-arcade-strip-cell" href={foundryUrl("/testing?target=glint")}>
-          <span className="glint-arcade-strip-kicker">PLAYTESTS</span>
-          <strong>Test Unreleased Builds</strong>
-          <span>Play draft builds and file bug reports.</span>
-        </a>
-        <Link className="glint-arcade-strip-cell" to={glintPath("/studio")}>
-          <span className="glint-arcade-strip-kicker">DEVELOPERS</span>
-          <strong>Studio &amp; SDK</strong>
-          <span>Upload HTML5/WebGL builds, leaderboards, and rooms.</span>
-        </Link>
-      </section>
       {passBand}
       {rows.map(row => (
         <GameRow

@@ -7,7 +7,7 @@ import { Badge, DateLabel, ErrorBox, Field } from "../components/ui";
 import { usePerson, useTask } from "../app/state";
 import { request } from "../services/api";
 import { authenticationPath } from "../domain/application";
-import { foundryUrl, glintPath, glintUrl, isGlintPage } from "../domain/origins";
+import { glintPath, glintUrl, isGlintPage } from "../domain/origins";
 import "../styles/toolkit-primitives.css";
 
 type JamCriteria = {
@@ -256,11 +256,6 @@ export function GlintJamsPage() {
             body={`Theme: ${detail.jam.theme} · ${formatLabel(detail.jam.format)} · Badge: ${detail.jam.badgeTitle}`}
             actions={
               <div className="toolkit-actions">
-                {(status.phase === "upcoming" || status.phase === "submitting") && (
-                  <a className="button subtle small" href={foundryUrl("/projects")}>
-                    Find Teammates
-                  </a>
-                )}
                 <Link className="button subtle small" to={glintPath("/jams")}>
                   All Game Jams
                 </Link>
@@ -312,8 +307,7 @@ export function GlintJamsPage() {
                 <strong style={{ fontSize: 15 }}>Submissions Open Soon</strong>
                 <p className="muted" style={{ margin: "4px 0 0", fontSize: 14 }}>
                   Prepare your browser build in{" "}
-                  <a href={glintUrl("/studio")}>Glint Studio</a> or recruit collaborators on{" "}
-                  <a href={foundryUrl("/projects")}>Projects</a> before kickoff.
+                  <a href={glintUrl("/studio")}>Glint Studio</a> before kickoff.
                 </p>
               </div>
             ) : status.phase === "voting" || status.phase === "ended" ? (
@@ -630,7 +624,7 @@ export function GlintJamsPage() {
       <div className="studio-toolkit-root">
         <BrowseHeader
           title="Glint Game Jams"
-          body="Timed browser game sprints with kickoff countdowns, team finding, peer rating queues, and playable archives."
+          body="Timed browser game jams with countdowns, peer rating queues, and playable archives."
           actions={
             <>
               {!person && (
@@ -638,9 +632,6 @@ export function GlintJamsPage() {
                   Create a free account to submit or vote
                 </Link>
               )}
-              <a className="button subtle small" href={foundryUrl("/projects")}>
-                Find Teammates
-              </a>
               <a className={person ? "button small" : "button subtle small"} href={glintUrl("/studio/jams")}>
                 Host a Game Jam
               </a>
@@ -675,48 +666,17 @@ export function GlintJamsPage() {
 
         <div className="toolkit-stack" style={{ gap: 14 }}>
           {!loading && list.length === 0 && (
-            <>
-              <section className="toolkit-card">
-                <h2 style={{ margin: 0 }}>No Active Game Jams Right Now</h2>
-                <p className="muted" style={{ margin: 0 }}>
-                  Host a 48-hour weekend compo or 7-day community jam for free in Glint Studio.
-                </p>
-                <div className="toolkit-actions">
-                  <a className="button small" href={glintUrl("/studio/jams")}>
-                    Host a Game Jam
-                  </a>
-                  <a className="button subtle small" href={glintUrl("/")}>
-                    Browse Glint Games
-                  </a>
-                  <a className="button subtle small" href={glintUrl("/studio")}>
-                    Publish a Game in Glint Studio
-                  </a>
-                </div>
-              </section>
-
-              <section className="glint-jam-lifecycle" aria-label="How Glint Game Jams run">
-                <div className="glint-jam-lifecycle-cell">
-                  <span className="glint-jam-lifecycle-num">01</span>
-                  <strong>Kickoff &amp; Secret Theme</strong>
-                  <p>Schedule a start time with local countdowns and optional theme reveal at kickoff.</p>
-                </div>
-                <div className="glint-jam-lifecycle-cell">
-                  <span className="glint-jam-lifecycle-num">02</span>
-                  <strong>Browser Build Sprint</strong>
-                  <p>Form teams on Projects and ship one-click playable HTML5/WebGL builds via Glint Studio.</p>
-                </div>
-                <div className="glint-jam-lifecycle-cell">
-                  <span className="glint-jam-lifecycle-num">03</span>
-                  <strong>Peer Rating Queue</strong>
-                  <p>Score Fun, Theme, Innovation, and Visuals &amp; Audio with randomized unrated queues.</p>
-                </div>
-                <div className="glint-jam-lifecycle-cell">
-                  <span className="glint-jam-lifecycle-num">04</span>
-                  <strong>Playable Archive</strong>
-                  <p>Finished entries stay permanently playable in-browser and award profile finisher badges.</p>
-                </div>
-              </section>
-            </>
+            <section className="toolkit-card">
+              <h2 style={{ margin: 0 }}>No Active Game Jams Right Now</h2>
+              <div className="toolkit-actions">
+                <a className="button small" href={glintUrl("/studio/jams")}>
+                  Host a Game Jam
+                </a>
+                <a className="button subtle small" href={glintUrl("/")}>
+                  Browse Glint Games
+                </a>
+              </div>
+            </section>
           )}
 
           {!loading && list.length > 0 && visibleJams.length === 0 && (

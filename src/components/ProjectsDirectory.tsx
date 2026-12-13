@@ -1,16 +1,14 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { useLocation } from "react-router-dom";
 import {
   ArrowRight,
   CheckCircle,
   Cube,
   Eye,
-  GameController,
   Play,
   Pulse,
   ShieldCheck
 } from "@/components/icons";
-import { Link } from "./ApplicationNavigation";
 import { BrowseLink } from "./BrowseReturn";
 import { ResponsiveMedia } from "./ResponsiveMedia";
 import { ProjectPulsePill, SaveButton } from "./ui/cards";
@@ -281,8 +279,7 @@ function ProjectTableRow({
   );
 }
 
-/** Pinned 340px right-hand Project Preview card: 16:9 dark cover/monogram, project summary,
- * project overview links to Glint/Alloy/Pulse/Live, open roles, and CTAs. */
+/** Pinned 340px right-hand Project Preview card: cover/monogram, summary, stage, stack, open roles, and CTAs. */
 function ProjectPreviewPane({ project }: { project: Project }) {
   const recruitment = useRecruitment(project);
   const owner = useProfile(project.ownerId);
@@ -300,10 +297,6 @@ function ProjectPreviewPane({ project }: { project: Project }) {
   const pulseText = pulseLabel(project.pulse);
   const aiSummary = aiUsageSummary(project);
   const evidence = project.evidence || [];
-  const isGameProject =
-    project.category === "game" ||
-    categories.includes("games") ||
-    categories.includes("game-assets");
 
   const coverArtFallback = (
     <div className="project-preview-cover-art" aria-hidden="true">
@@ -363,41 +356,17 @@ function ProjectPreviewPane({ project }: { project: Project }) {
                 : enumLabel(project.stage)}
             </span>
           </li>
-          <li>
-            <span className="project-exists-label">
-              <Pulse size={13} aria-hidden="true" />
-              Alloy Pulse
-            </span>
-            <span className="project-exists-value">
-              {pulseText ? (
-                <ProjectPulsePill pulse={project.pulse} />
-              ) : (
-                <Link className="project-preview-mini-link" to="/alloy/pulse">
-                  Pulse feed
-                </Link>
-              )}
-            </span>
-          </li>
-          {isGameProject && (
+          {pulseText && (
             <li>
               <span className="project-exists-label">
-                <GameController size={13} aria-hidden="true" />
-                Glint Arcade
+                <Pulse size={13} aria-hidden="true" />
+                Activity
               </span>
-              <Link className="project-preview-mini-link" to="/glint">
-                Arcade
-              </Link>
+              <span className="project-exists-value">
+                <ProjectPulsePill pulse={project.pulse} />
+              </span>
             </li>
           )}
-          <li>
-            <span className="project-exists-label">
-              <Play size={13} aria-hidden="true" />
-              Live Streams
-            </span>
-            <Link className="project-preview-mini-link" to="/live">
-              Live rooms
-            </Link>
-          </li>
           {aiSummary && (
             <li>
               <span className="project-exists-label">
@@ -488,16 +457,8 @@ function ProjectPreviewPane({ project }: { project: Project }) {
   );
 }
 
-/** Projects & Recruiting structured Concept 6 master-detail view: dense studio table
- * (`PROJECT | OPEN ROLES | TERMS | STAGE | PROOF`) paired with a sticky 340px right preview pane
- * and an optional embedded Testing Suite summary below the table. */
-export function ProjectsDirectory({
-  projects,
-  belowTable
-}: {
-  projects: Project[];
-  belowTable?: ReactNode;
-}) {
+/** Projects & Recruiting master-detail view: dense studio table paired with a sticky right preview pane. */
+export function ProjectsDirectory({ projects }: { projects: Project[] }) {
   const [selectedId, setSelectedId] = useState<string>(() => projects[0]?.id || "");
   const selected = projects.find(project => project.id === selectedId) || projects[0];
 
@@ -535,7 +496,6 @@ export function ProjectsDirectory({
             </tbody>
           </table>
         </div>
-        {belowTable}
       </div>
       {selected && <ProjectPreviewPane project={selected} />}
     </div>

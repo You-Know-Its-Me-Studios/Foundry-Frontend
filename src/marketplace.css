@@ -776,10 +776,6 @@ article.market-order > .text-link {
 .project-master-detail .project-preview-actions .button {
   border-radius: 0;
 }
-.project-master-detail .project-embedded-testing,
-.project-master-detail .project-ladder-step {
-  border-radius: 0;
-}
 
 /* ---------- Project Detail Architectural Hairline Polish ---------- */
 .foundry-page.project-detail-page .sidebar-box,

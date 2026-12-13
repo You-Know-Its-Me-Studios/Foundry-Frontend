@@ -165,9 +165,7 @@ describe("Glint 4 Pillars Upgrade", () => {
     expect(cabinet?.textContent).toContain("(14)");
     expect(cabinet?.textContent).toContain("Play now");
     expect(cabinet?.textContent).toContain("Open Room");
-
-    const stripCells = host.querySelectorAll(".glint-arcade-strip-cell");
-    expect(stripCells.length).toBe(4);
+    expect(host.querySelector(".glint-arcade-strip")).toBeNull();
   });
 
   it("renders Rooms join-by-code lookup, instant Host Room flow, and live lobby server browser", async () => {

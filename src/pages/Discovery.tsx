@@ -36,11 +36,10 @@ import {
 } from "../components/LiveControls";
 import { utcWindow } from "../domain/working-time";
 import { useSearchParams } from "react-router-dom";
-import { ArrowRight, Flask, MagnifyingGlass, Play, SlidersHorizontal, X } from "@/components/icons";
+import { MagnifyingGlass, Play, SlidersHorizontal, X } from "@/components/icons";
 import { useApp } from "../app/state";
 import { useExpansion } from "../app/expansion";
 import { request } from "../services/api";
-import { formatCents, formatTargetBadge, testingApi, type PublicTestRequestCard } from "../services/testing";
 import { usePublicApiBase } from "../app/publicPresentation";
 import type { Page, Profile, Project } from "../domain/models";
 import { authenticationPath } from "../domain/application";
@@ -62,13 +61,6 @@ const ENGINE_OPTIONS = [
   "Python"
 ] as const;
 
-function minTierShort(tier: string): string {
-  if (tier === "proven") return "Proven+";
-  if (tier === "trusted") return "Trusted+";
-  if (tier === "top_tier") return "Top-Tier";
-  return "Open";
-}
-
 function projectMatchesEngine(project: Project, engine: string): boolean {
   const needle = engine.trim().toLowerCase();
   if (!needle) return true;
@@ -87,88 +79,6 @@ function projectHasPlayableBuild(project: Project): boolean {
       item.kind === "implemented interface" ||
       item.kind === "walkthrough" ||
       Boolean(item.url)
-  );
-}
-
-/** Compact Testing Suite summary panel nested below the Projects table. */
-function EmbeddedTestingSuitePanel({ items }: { items: PublicTestRequestCard[] }) {
-  return (
-    <section className="project-embedded-testing" aria-labelledby="projects-testing-suite-heading">
-      <header className="project-embedded-head">
-        <div className="project-embedded-title">
-          <Flask size={15} aria-hidden="true" />
-          <h2 id="projects-testing-suite-heading">Testing Suite</h2>
-        </div>
-        <div className="project-embedded-links">
-          <Link className="text-link small" to="/testing/new">
-            Post a Build
-          </Link>
-          <Link className="text-link small" to="/testing">
-            All Open Runs <ArrowRight size={13} aria-hidden="true" />
-          </Link>
-        </div>
-      </header>
-
-      {items.length > 0 ? (
-        <div className="project-embedded-table-wrap">
-          <table className="project-embedded-table" aria-label="Open testing runs">
-            <thead>
-              <tr>
-                <th>Build</th>
-                <th>Target</th>
-                <th>Rank</th>
-                <th>Payout</th>
-                <th>Seats</th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map(card => {
-                const filled = Math.max(0, card.totalSlots - card.openSlots);
-                const isPaid = card.bountyPerTesterCents > 0;
-                return (
-                  <tr key={card.id}>
-                    <td>
-                      <Link className="project-embedded-build" to={`/testing/${encodeURIComponent(card.id)}`}>
-                        <strong>{card.title}</strong>
-                        <span>v{card.versionLabel.replace(/^v+/i, "")}</span>
-                      </Link>
-                    </td>
-                    <td className="project-embedded-mono">{formatTargetBadge(card)}</td>
-                    <td className="project-embedded-mono">{minTierShort(card.minTesterTier)}</td>
-                    <td>
-                      <span className={`project-bounty-chip${isPaid ? " is-paid" : ""}`}>
-                        {isPaid ? `${formatCents(card.bountyPerTesterCents, true)} · 0%` : "Free"}
-                      </span>
-                    </td>
-                    <td className="project-embedded-mono">
-                      {filled}/{card.totalSlots}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      ) : (
-        <div className="project-embedded-ladder">
-          <div className="project-ladder-step">
-            <span className="project-ladder-code">TIER 01</span>
-            <strong>Free Starter Runs (3)</strong>
-            <span>Earn 3.80+ quality and 80%+ completion on open builds.</span>
-          </div>
-          <div className="project-ladder-step">
-            <span className="project-ladder-code">TIER 02</span>
-            <strong>Proven Rank</strong>
-            <span>Claim paid playtests with direct Stripe payouts.</span>
-          </div>
-          <div className="project-ladder-step">
-            <span className="project-ladder-code">TIER 03</span>
-            <strong>Trusted &amp; Top-Tier</strong>
-            <span>Early access to high-bounty passes and creator saved benches.</span>
-          </div>
-        </div>
-      )}
-    </section>
   );
 }
 
@@ -246,12 +156,6 @@ export function Discovery({ people = false }: { people?: boolean }) {
     error,
     refresh: retrySearch
   } = useExpansion<Page<Project | Profile>>(catalog.key, catalog.load, catalog.options);
-
-  const testingPreview = useExpansion(
-    "projects:testing:preview",
-    () => testingApi.list({ filter: "all", sort: "bounty", limit: 4 }),
-    { enabled: !people && !publicPresentation }
-  );
 
   const set = (name: string, value: string) => {
     setParams(
@@ -364,10 +268,6 @@ export function Discovery({ people = false }: { people?: boolean }) {
     : [];
   const displayedProjectCount =
     engineFilter || playableOnly ? filteredProjects.length : (result?.total ?? 0);
-
-  const embeddedTesting = !people ? (
-    <EmbeddedTestingSuitePanel items={testingPreview.data?.items || []} />
-  ) : null;
 
   const projectFiltersContent = (
     <div className="project-filters-grid">
@@ -562,7 +462,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
             title={
               people
                 ? !filterCount && !params.get("search")
-                  ? "No Public Profiles Yet"
+                  ? "No Profiles Yet"
                   : "No People Match These Filters"
                 : !filterCount && !params.get("search")
                   ? "No Projects Yet"
@@ -571,7 +471,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
             body={
               people
                 ? !filterCount && !params.get("search")
-                  ? "Public profiles appear here once published."
+                  ? ""
                   : "Try another skill or a wider weekly commitment."
                 : !filterCount && !params.get("search")
                   ? ""
@@ -580,16 +480,11 @@ export function Discovery({ people = false }: { people?: boolean }) {
             action={
               !filterCount && !params.get("search") ? (
                 people ? (
-                  <div className="actions">
-                    {!signedIn && (
-                      <Link className="button" to={profileCtaTo}>
-                        Create Your Profile
-                      </Link>
-                    )}
-                    <Link className={signedIn ? "button" : "button subtle"} to="/projects">
-                      Explore Projects
+                  !signedIn ? (
+                    <Link className="button" to={profileCtaTo}>
+                      Create Your Profile
                     </Link>
-                  </div>
+                  ) : undefined
                 ) : (
                   <Link className="button" to="/projects/new">
                     + Post a project
@@ -602,14 +497,13 @@ export function Discovery({ people = false }: { people?: boolean }) {
               )
             }
           />
-          {!people && embeddedTesting}
         </>
       ) : (
         <>
           {people ? (
             <PeopleDirectory people={result!.items as Profile[]} />
           ) : (
-            <ProjectsDirectory projects={filteredProjects} belowTable={embeddedTesting} />
+            <ProjectsDirectory projects={filteredProjects} />
           )}
           <PageNavigation
             {...result!}
@@ -679,10 +573,6 @@ export function Discovery({ people = false }: { people?: boolean }) {
               <h1>Projects &amp; Recruiting</h1>
             </div>
             <div className="project-header-actions">
-              <Link className="button subtle small" to="/testing">
-                <Flask size={14} aria-hidden="true" />
-                Testing Suite
-              </Link>
               <Link className="button small" to="/projects/new">
                 + Post a project
               </Link>
