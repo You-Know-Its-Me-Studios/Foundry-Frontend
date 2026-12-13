@@ -449,52 +449,67 @@ export function PassBandView({ pass }: { pass?: GlintPassState }) {
   );
 }
 
-/** The marquee: the featured game's cover across the full width of its card, then the copy beside
- * the Play button. */
+/** The marquee: compact 2-column arcade cabinet stage with art left and play specs/launch right. */
 function Marquee({ game, genres }: { game: GlintCard; genres?: GlintGenre[] }) {
   const summary = oneLine(game.description);
   const ctaLabel =
     game.price === 0
-      ? "Play game"
+      ? "Play now"
       : game.demo
         ? "Try 15-minute demo"
         : `View game · ${priceLabel(game.sale ? game.sale.price : game.price)}`;
 
   return (
-    <section className="glint-marquee" aria-label={`Featured game: ${game.title}`}>
+    <section className="glint-marquee glint-cabinet-stage" aria-label={`Featured game: ${game.title}`}>
       <Link className="glint-marquee-art" to={glintPath(`/games/${game.slug}`)} tabIndex={-1} aria-hidden="true">
-        <Cover game={game} priority sizes="(max-width: 1099px) 100vw, 900px" />
+        <Cover game={game} priority sizes="(max-width: 1099px) 100vw, 720px" />
       </Link>
-      <div className="glint-marquee-plate">
-        <p className="glint-eyebrow">Featured</p>
-        <h1 className="glint-marquee-title">
-          <Link to={glintPath(`/games/${game.slug}`)}>{game.title}</Link>
-        </h1>
-        <p className="glint-marquee-by">
-          by {game.creator.name} · <span className="glint-num">{gameMeta(game, genres)}</span>
-        </p>
-        {summary && <p className="glint-marquee-summary">{summary}</p>}
-        <div className="glint-marquee-flags">
-          {game.contentRating?.rating && (
-            <RatingBadge rating={game.contentRating.rating} tags={game.contentRating.tags} size="small" />
+      <div className="glint-cabinet-panel">
+        <div className="glint-marquee-plate">
+          <div className="glint-cabinet-eyebrow-row">
+            <p className="glint-eyebrow">Featured</p>
+            <PresenceBadge
+              playingNow={game.playingNow}
+              waitingPlayers={game.waitingPlayers}
+              openRooms={game.openRooms}
+            />
+          </div>
+          <h1 className="glint-marquee-title">
+            <Link to={glintPath(`/games/${game.slug}`)}>{game.title}</Link>
+          </h1>
+          <p className="glint-marquee-by">
+            by {game.creator.name} · <span className="glint-num">{gameMeta(game, genres)}</span>
+          </p>
+          {summary && <p className="glint-marquee-summary">{summary}</p>}
+          <div className="glint-marquee-flags">
+            {game.contentRating?.rating && (
+              <RatingBadge rating={game.contentRating.rating} tags={game.contentRating.tags} size="small" />
+            )}
+            {game.build?.loadsFast && <span className="glint-spec-tag">Loads Fast</span>}
+            {game.onlineMultiplayer && <span className="glint-spec-tag">Online Rooms</span>}
+            {!game.onlineMultiplayer && game.multiplayer && <span className="glint-spec-tag">Multiplayer</span>}
+            {game.controls?.includes("gamepad") && <span className="glint-spec-tag">Controller</span>}
+            {game.controls?.includes("touch") && <span className="glint-spec-tag">Touch</span>}
+            {game.mobileOptimized && <span className="glint-mobile-badge">{mobileLabel(game)}</span>}
+            <SaleBadge sale={game.sale} />
+            {game.rating.count > 0 && <Rating rating={game.rating} />}
+          </div>
+        </div>
+        <div className="glint-cabinet-actions">
+          <Link
+            className="glint-button glint-button-accent glint-button-play glint-marquee-play"
+            to={glintPath(`/games/${game.slug}`)}
+          >
+            <Play size={18} weight="fill" aria-hidden="true" />
+            {ctaLabel}
+          </Link>
+          {game.onlineMultiplayer && (
+            <Link className="glint-button" to={`${glintPath("/rooms")}?host=${encodeURIComponent(game.slug)}`}>
+              Open Room
+            </Link>
           )}
-          {game.mobileOptimized && <span className="glint-mobile-badge">{mobileLabel(game)}</span>}
-          <PresenceBadge
-            playingNow={game.playingNow}
-            waitingPlayers={game.waitingPlayers}
-            openRooms={game.openRooms}
-          />
-          <SaleBadge sale={game.sale} />
-          {game.rating.count > 0 && <Rating rating={game.rating} />}
         </div>
       </div>
-      <Link
-        className="glint-button glint-button-accent glint-button-play glint-marquee-play"
-        to={glintPath(`/games/${game.slug}`)}
-      >
-        <Play size={22} weight="fill" aria-hidden="true" />
-        {ctaLabel}
-      </Link>
     </section>
   );
 }
@@ -597,8 +612,17 @@ function EmptyArcade({ passBand, desktopOnlyCount = 0 }: { passBand: ReactNode; 
   );
 }
 
-/** The arcade home from /glint/home. `passBand` is the Glint Pass band (PassBandView). */
-export function GlintHomeView({ home, passBand }: { home: GlintHomeData; passBand: ReactNode }) {
+/** The arcade home from /glint/home. `passBand` is the Glint Pass band; `arcadeBoard` carries
+ * live leaderboards/medals for the featured game when configured. */
+export function GlintHomeView({
+  home,
+  passBand,
+  arcadeBoard,
+}: {
+  home: GlintHomeData;
+  passBand: ReactNode;
+  arcadeBoard?: ReactNode;
+}) {
   const {
     featured,
     activeNow = [],
@@ -617,7 +641,33 @@ export function GlintHomeView({ home, passBand }: { home: GlintHomeData; passBan
   if (!featured && !newest.length) return <EmptyArcade passBand={passBand} desktopOnlyCount={desktopOnlyCount} />;
   return (
     <div className="glint-page glint-home">
+      <nav className="glint-arcade-bar" aria-label="Arcade filters and genres">
+        <Link className="glint-chip is-active" to={glintPath("/search")}>
+          All Games
+        </Link>
+        <Link className="glint-chip" to={`${glintPath("/search")}?multiplayer=1`}>
+          Multiplayer
+        </Link>
+        <Link className="glint-chip" to={`${glintPath("/search")}?loadsFast=1`}>
+          Loads Fast
+        </Link>
+        <Link className="glint-chip" to={`${glintPath("/search")}?control=gamepad`}>
+          Controller
+        </Link>
+        <Link className="glint-chip" to={`${glintPath("/search")}?control=touch`}>
+          Touch
+        </Link>
+        <Link className="glint-chip" to={`${glintPath("/search")}?price=free`}>
+          Free
+        </Link>
+        {genres.slice(0, 8).map(genre => (
+          <Link key={genre.value} className="glint-chip" to={glintPath(`/genres/${genre.value}`)}>
+            {genre.label}
+          </Link>
+        ))}
+      </nav>
       {featured && <Marquee game={featured} genres={genres} />}
+      {arcadeBoard}
       <ContinueStrip items={continuing} genres={genres} />
       <GameRow title="Live Right Now" items={activeNow} more={`${glintPath("/search")}?sort=playing`} genres={genres} />
       <GameChart
@@ -630,24 +680,29 @@ export function GlintHomeView({ home, passBand }: { home: GlintHomeData; passBan
       <GameWall title="New on Glint" items={newest} more={glintPath("/search")} genres={genres} />
       <GameRow title="Multiplayer" items={multiplayer} more={glintPath("/rooms")} genres={genres} />
       <GameRow title="On Sale" items={onSale} more={`${glintPath("/search")}?price=sale`} genres={genres} />
-      <section className="glint-band" aria-label="Test Unreleased Games">
-        <div className="glint-band-copy">
-          <h2>Test unreleased Glint builds</h2>
-          <p>
-            Play draft builds before launch and submit bug reports on Foundry.
-          </p>
-        </div>
-        <a className="glint-button" href={foundryUrl("/testing?target=glint")}>
-          Test Unreleased Games
+      <section className="glint-arcade-strip" aria-label="Arcade activities">
+        <Link className="glint-arcade-strip-cell" to={glintPath("/rooms")}>
+          <span className="glint-arcade-strip-kicker">MULTIPLAYER</span>
+          <strong>Open Rooms</strong>
+          <span>Join by room code or host a lobby.</span>
+        </Link>
+        <Link className="glint-arcade-strip-cell" to={glintPath("/jams")}>
+          <span className="glint-arcade-strip-kicker">EVENTS</span>
+          <strong>Game Jams</strong>
+          <span>Timed browser build sprints and voting.</span>
+        </Link>
+        <a className="glint-arcade-strip-cell" href={foundryUrl("/testing?target=glint")}>
+          <span className="glint-arcade-strip-kicker">PLAYTESTS</span>
+          <strong>Test Unreleased Builds</strong>
+          <span>Play draft builds and file bug reports.</span>
         </a>
+        <Link className="glint-arcade-strip-cell" to={glintPath("/studio")}>
+          <span className="glint-arcade-strip-kicker">DEVELOPERS</span>
+          <strong>Studio &amp; SDK</strong>
+          <span>Upload HTML5/WebGL builds, leaderboards, and rooms.</span>
+        </Link>
       </section>
       {passBand}
-      {genres.length > 0 && (
-        <section className="glint-genre-index" aria-label="Genres">
-          <SectionHead title="Pick a genre" />
-          <GenreChips genres={genres} />
-        </section>
-      )}
       {rows.map(row => (
         <GameRow
           key={row.genre}

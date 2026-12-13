@@ -53,6 +53,8 @@ export function StudioJamsPage() {
     title: "",
     slug: "",
     theme: "",
+    format: "open" as "open" | "solo" | "team",
+    hideThemeUntilStart: false,
     description: "",
     rules: "",
     startsAt: "",
@@ -134,9 +136,42 @@ export function StudioJamsPage() {
                   placeholder="One Room, Endless Loops"
                 />
                 <small className="glint-muted">Leave blank for an open theme.</small>
+                <label className="glint-check" style={{ marginTop: 6 }}>
+                  <input
+                    type="checkbox"
+                    checked={jamForm.hideThemeUntilStart}
+                    onChange={e =>
+                      setJamForm(f => ({ ...f, hideThemeUntilStart: e.target.checked }))
+                    }
+                  />
+                  <span>Hide theme until scheduled kickoff</span>
+                </label>
               </label>
               <div className="glint-field">
-                <span>Submission window</span>
+                <span>Format &amp; submission window</span>
+                <div className="glint-actions" style={{ marginBottom: 6 }}>
+                  {(
+                    [
+                      ["open", "Solo or Teams"],
+                      ["solo", "Solo Compo"],
+                      ["team", "Teams Only"],
+                    ] as const
+                  ).map(([fmt, label]) => (
+                    <button
+                      key={fmt}
+                      type="button"
+                      className={
+                        jamForm.format === fmt
+                          ? "glint-button glint-button-accent glint-button-small"
+                          : "glint-button glint-button-small"
+                      }
+                      aria-pressed={jamForm.format === fmt}
+                      onClick={() => setJamForm(f => ({ ...f, format: fmt }))}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
                 <div className="glint-actions">
                   {([2, 7, 14] as const).map(days => (
                     <button
@@ -312,6 +347,8 @@ export function StudioJamsPage() {
                       title,
                       slug,
                       theme: jamForm.theme.trim() || "Open Theme",
+                      ...(jamForm.format !== "open" ? { format: jamForm.format } : {}),
+                      ...(jamForm.hideThemeUntilStart ? { hideThemeUntilStart: true } : {}),
                       description:
                         jamForm.description.trim() ||
                         "Build and publish a browser-playable game on Glint.",
@@ -331,6 +368,8 @@ export function StudioJamsPage() {
                       title: "",
                       slug: "",
                       theme: "",
+                      format: "open",
+                      hideThemeUntilStart: false,
                       description: "",
                       rules: "",
                       startsAt: "",

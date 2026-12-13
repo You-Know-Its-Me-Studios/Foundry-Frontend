@@ -577,6 +577,40 @@ export type GlintPublicRoom = {
   spectatorCount: number;
   createdAt: number;
 };
+export type GlintDirectoryRoom = {
+  code: string;
+  gameId: string;
+  gameSlug: string;
+  gameTitle: string;
+  hostName: string;
+  mode: string;
+  playerCount: number;
+  maxPlayers: number;
+  spectatorCount: number;
+  allowSpectators: boolean;
+  locked: boolean;
+  status: "open" | "full" | "locked";
+  createdAt: number;
+};
+export type GlintRoomLookupResult =
+  | {
+      found: true;
+      code: string;
+      gameId: string;
+      gameSlug: string;
+      gameTitle: string;
+      hostName: string;
+      mode: string;
+      playerCount: number;
+      maxPlayers: number;
+      spectatorCount: number;
+      allowSpectators: boolean;
+      allowJoinInProgress: boolean;
+      locked: boolean;
+      status: "open" | "full" | "locked";
+      createdAt: number;
+    }
+  | { found: false; code: string; reason: "invalid" | "expired" };
 export type GlintSaveMeta = { slot: string; bytes: number; updatedAt: number };
 export type GlintSaveRecord = { slot: string; data: unknown; bytes: number; updatedAt: number };
 export type GlintLeaderboardEntry = {
@@ -650,6 +684,18 @@ export const glintSdkApi = {
     request<{ entries: GlintLeaderboardEntry[] }>(`/glint/games/${id(slug)}/sdk/leaderboards/${id(boardKey)}?scope=${encodeURIComponent(scope)}&limit=${limit}`),
   myRank: (slug: string, boardKey: string, scope: "all" | "weekly" | "daily" = "all") =>
     request<{ entry: GlintLeaderboardEntry | null }>(`/glint/games/${id(slug)}/sdk/leaderboards/${id(boardKey)}/me?scope=${encodeURIComponent(scope)}`),
+  listAllRooms: (opts?: { hideFull?: boolean; hideInProgress?: boolean; gameSlug?: string }) => {
+    const params = new URLSearchParams();
+    if (opts?.hideFull) params.set("hideFull", "1");
+    if (opts?.hideInProgress) params.set("hideInProgress", "1");
+    if (opts?.gameSlug) params.set("gameSlug", opts.gameSlug);
+    const qs = params.toString();
+    return request<{ rooms: GlintDirectoryRoom[]; totalRooms: number; totalPlayers: number }>(
+      `/glint/rooms${qs ? `?${qs}` : ""}`,
+    );
+  },
+  lookupRoom: (code: string) =>
+    request<GlintRoomLookupResult>(`/glint/rooms/lookup/${id(code)}`),
   listRooms: (slug: string, mode?: string) =>
     request<{ rooms: GlintPublicRoom[]; waitingPlayers: number }>(
       `/glint/games/${id(slug)}/rooms${mode ? `?mode=${encodeURIComponent(mode)}` : ""}`,

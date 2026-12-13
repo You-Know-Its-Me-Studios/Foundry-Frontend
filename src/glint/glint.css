@@ -4686,7 +4686,7 @@
   text-transform: uppercase;
 }
 .studio-register-head > span:last-child {
-  min-width: 150px;
+  min-width: 240px;
 }
 .studio-register-rows {
   margin: 0;
@@ -4750,8 +4750,9 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 14px;
-  min-width: 150px;
+  gap: 12px;
+  min-width: 240px;
+  white-space: nowrap;
 }
 .studio-row-expand {
   min-height: var(--control-36);
@@ -5409,5 +5410,1127 @@
   .studio-pipeline-bar > .is-current::after {
     forced-color-adjust: none;
     background-image: linear-gradient(-45deg, Highlight 25%, transparent 25% 50%, Highlight 50% 75%, transparent 75%);
+  }
+}
+
+/* ---------- Glint Arcade Floor, High Scores & Medals (0px sharp industrial layout) ---------- */
+.glint-arcade-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.glint-marquee.glint-cabinet-stage {
+  display: grid;
+  grid-template-areas: none;
+  grid-template-columns: minmax(0, 1fr);
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--surface-1);
+}
+
+.glint-arcade-site .glint-cabinet-stage a.glint-marquee-art {
+  grid-area: auto;
+  aspect-ratio: 16 / 10;
+  max-height: 360px;
+  border-bottom: 1px solid var(--line);
+  border-right: 0;
+}
+
+.glint-cabinet-stage .glint-cabinet-panel {
+  grid-area: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 20px 22px;
+}
+
+.glint-cabinet-eyebrow-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  width: 100%;
+}
+
+.glint-cabinet-eyebrow-row .glint-eyebrow {
+  margin-bottom: 0;
+}
+
+.glint-arcade-site .glint-cabinet-stage .glint-marquee-title {
+  margin-top: 6px;
+  font-size: clamp(24px, 2.5vw, 34px);
+  line-height: 1.08;
+}
+
+.glint-cabinet-stage .glint-marquee-summary {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+.glint-spec-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font: 500 12px/1.2 var(--font-mono);
+  letter-spacing: 0.02em;
+}
+
+.glint-cabinet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 6px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.glint-cabinet-stage .glint-marquee-play {
+  grid-area: auto;
+  align-self: auto;
+  margin: 0;
+}
+
+@media (min-width: 860px) {
+  .glint-marquee.glint-cabinet-stage {
+    grid-template-areas: none;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+  .glint-arcade-site .glint-cabinet-stage a.glint-marquee-art {
+    height: 100%;
+    max-height: none;
+    border-bottom: 0;
+    border-right: 1px solid var(--line);
+  }
+}
+
+/* Live Featured High Scores + Medals board on Arcade home */
+.glint-arcade-pulse {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--surface-1);
+}
+
+.glint-arcade-pulse.is-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.glint-arcade-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px 18px;
+}
+
+.glint-arcade-panel + .glint-arcade-panel {
+  border-left: 1px solid var(--line);
+}
+
+.glint-arcade-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.glint-arcade-panel-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font: 600 13px/1.2 var(--font-sans);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.glint-score-board,
+.glint-medal-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.glint-score-board li {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13.5px;
+}
+
+.glint-score-board li:last-child,
+.glint-medal-list li:last-child {
+  border-bottom: 0;
+}
+
+.glint-score-rank {
+  color: var(--ink-2);
+  font: 600 12px/1 var(--font-mono);
+}
+
+.glint-score-player {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.glint-score-val {
+  color: var(--accent-text);
+  font: 600 13px/1 var(--font-mono);
+}
+
+.glint-medal-list li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13.5px;
+}
+
+.glint-medal-state {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  color: var(--ink-2);
+  font-size: 11px;
+}
+
+.glint-medal-list li.is-unlocked .glint-medal-state {
+  border-color: var(--accent-text);
+  background: var(--accent-tint);
+  color: var(--accent-text);
+}
+
+.glint-medal-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.glint-medal-copy strong {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.glint-medal-copy span {
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.glint-medal-rate {
+  color: var(--ink-2);
+  font: 500 12px/1.2 var(--font-mono);
+  white-space: nowrap;
+}
+
+.glint-arcade-empty {
+  margin: 0;
+  padding: 6px 0;
+  color: var(--ink-2);
+  font-size: 13.5px;
+}
+
+/* Bottom 4-column Arcade activity strip */
+.glint-arcade-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--surface-1);
+}
+
+.glint-arcade-strip-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 16px 18px;
+  border-left: 1px solid var(--line);
+  text-decoration: none;
+  color: var(--ink);
+  transition: background 120ms ease;
+}
+
+.glint-arcade-strip-cell:first-child {
+  border-left: 0;
+}
+
+.glint-arcade-strip-cell:hover {
+  background: var(--surface-2);
+}
+
+.glint-arcade-strip-kicker {
+  color: var(--accent-text);
+  font: 600 11px/1.2 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.glint-arcade-strip-cell strong {
+  font: 600 15px/1.25 var(--font-display);
+  color: var(--ink);
+}
+
+.glint-arcade-strip-cell span:last-child {
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+@media (max-width: 900px) {
+  .glint-arcade-pulse {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .glint-arcade-panel + .glint-arcade-panel {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .glint-arcade-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .glint-arcade-strip-cell:nth-child(3) {
+    border-left: 0;
+  }
+  .glint-arcade-strip-cell:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+}
+
+@media (max-width: 560px) {
+  .glint-arcade-strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .glint-arcade-strip-cell {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .glint-arcade-strip-cell:first-child {
+    border-top: 0;
+  }
+}
+
+/* ---------- Glint Rooms: Command Deck, Live Lobby Browser & Quick Match ---------- */
+.glint-rooms-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.glint-rooms-header h1 {
+  margin: 0;
+}
+
+.glint-rooms-header p {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+
+.glint-rooms-stats {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--surface-1);
+  color: var(--ink-2);
+  font: 600 12.5px/1.2 var(--font-mono);
+}
+
+.glint-rooms-command {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--surface-1);
+}
+
+.glint-rooms-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 18px 20px;
+}
+
+.glint-rooms-panel + .glint-rooms-panel {
+  border-left: 1px solid var(--line);
+}
+
+.glint-rooms-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+
+.glint-rooms-panel-head h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.glint-rooms-panel-head span {
+  font-size: 12.5px;
+}
+
+.glint-code-join-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.glint-code-input {
+  min-height: var(--control-40);
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.glint-code-input:focus {
+  outline: none;
+  border-color: var(--accent-text);
+}
+
+.glint-room-lookup-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--surface-2);
+  font-size: 13.5px;
+}
+
+.glint-room-lookup-state p {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+}
+
+.glint-host-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr) auto;
+  gap: 10px;
+  align-items: end;
+}
+
+.glint-host-controls .glint-field {
+  margin: 0;
+}
+
+.glint-hosted-ready {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--accent-text);
+  border-radius: 0;
+  background: var(--accent-tint);
+}
+
+.glint-hosted-ready-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13.5px;
+}
+
+.glint-rooms-browser {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--surface-1);
+}
+
+.glint-browser-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.glint-browser-bar-left {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.glint-browser-bar-left h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.glint-browser-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.glint-rooms-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.glint-rooms-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.glint-rooms-table th {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-2);
+  font: 600 11.5px/1.2 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.glint-rooms-table td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.glint-rooms-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.glint-rooms-table tbody tr:hover {
+  background: var(--surface-2);
+}
+
+.glint-rooms-table .is-right {
+  text-align: right;
+}
+
+.glint-room-game-link {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.glint-room-game-link:hover {
+  color: var(--accent-text);
+  text-decoration: underline;
+}
+
+.glint-mono-chip {
+  display: inline-block;
+  padding: 2px 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: var(--surface-2);
+  color: var(--ink);
+  font: 600 12px/1.3 var(--font-mono);
+  letter-spacing: 0.06em;
+}
+
+.glint-seat-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.glint-seat-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.glint-seat-pip {
+  width: 8px;
+  height: 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: transparent;
+}
+
+.glint-seat-pip.is-filled {
+  border-color: var(--accent-text);
+  background: var(--accent-text);
+}
+
+.glint-room-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  font: 600 11.5px/1.2 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.glint-room-status.is-open {
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.glint-room-status.is-full {
+  border-color: var(--warning);
+  color: var(--warning);
+}
+
+.glint-room-status.is-locked {
+  border-color: var(--line-strong);
+  color: var(--ink-2);
+}
+
+.glint-rooms-empty-bar {
+  padding: 18px 16px;
+}
+
+.glint-rooms-empty-bar p {
+  margin: 0;
+  font-size: 13.5px;
+}
+
+.glint-online-game-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--surface-1);
+  list-style: none;
+}
+
+.glint-online-game-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 12px 16px;
+}
+
+.glint-online-game-row + .glint-online-game-row {
+  border-top: 1px solid var(--line);
+}
+
+.glint-online-game-main {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  flex: 1 1 260px;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.glint-online-game-thumb {
+  flex: none;
+  width: 96px;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--surface-2);
+}
+
+.glint-online-game-thumb > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.glint-online-game-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.glint-online-game-copy strong {
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.glint-online-game-copy span {
+  font-size: 13px;
+}
+
+@media (max-width: 860px) {
+  .glint-rooms-command {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .glint-rooms-panel + .glint-rooms-panel {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .glint-host-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- Glint Studio Cockpit: KPI Strip & Live SDK Inspector ---------- */
+.studio-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 24px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--surface-1);
+}
+
+.studio-kpi-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 14px 16px;
+  border-left: 1px solid var(--line);
+}
+
+.studio-kpi-cell:first-child {
+  border-left: 0;
+}
+
+.studio-kpi-label {
+  color: var(--ink-2);
+  font: 600 11px/1.2 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.studio-kpi-value {
+  color: var(--ink);
+  font: 700 22px/1.15 var(--font-display);
+}
+
+.studio-kpi-sub {
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+.studio-kpi-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.studio-kpi-links a {
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--accent-text);
+  text-underline-offset: 3px;
+}
+
+.studio-build-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.studio-build-cell .glint-muted {
+  font-size: 12px;
+}
+
+.studio-sdk-inspector {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.studio-sdk-inspector.is-compact {
+  margin-top: 0;
+  padding-top: 0;
+  padding-bottom: 28px;
+  border-top: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.studio-sdk-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+
+.studio-sdk-head h2 {
+  margin: 4px 0 0;
+  font-size: 22px;
+}
+
+.studio-sdk-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.studio-sdk-picker select {
+  min-height: var(--control-36);
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: var(--surface-1);
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.studio-sdk-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.studio-sdk-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.studio-sdk-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--surface-1);
+}
+
+.studio-sdk-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.studio-sdk-panel-head h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font: 600 14px/1.2 var(--font-sans);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.studio-sdk-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 12.5px;
+}
+
+.studio-sdk-links a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-text);
+  text-underline-offset: 3px;
+}
+
+.studio-qa-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.studio-qa-item {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.studio-qa-item:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.studio-qa-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  color: var(--ink-2);
+}
+
+.studio-qa-item.is-pass .studio-qa-icon {
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.studio-qa-item.is-warn .studio-qa-icon {
+  border-color: var(--warning);
+  color: var(--warning);
+}
+
+.studio-qa-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.studio-qa-copy strong {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.studio-qa-copy span {
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.studio-probe-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.studio-event-console {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--surface-2);
+}
+
+.studio-console-empty {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+
+.studio-console-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.studio-console-entry:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.studio-console-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.studio-console-entry.is-probe-ok .studio-console-meta strong {
+  color: var(--success);
+}
+
+.studio-console-entry.is-probe-err .studio-console-meta strong {
+  color: var(--error);
+}
+
+.studio-console-entry pre {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: 400 12px/1.45 var(--font-mono);
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.studio-cli-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.studio-cli-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.studio-cli-label {
+  color: var(--ink-2);
+  font: 600 11.5px/1.2 var(--font-mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.studio-cli-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--surface-2);
+}
+
+.studio-cli-box code {
+  min-width: 0;
+  overflow-x: auto;
+  color: var(--ink);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.studio-snippet-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+}
+
+.studio-snippet-tab {
+  padding: 7px 12px;
+  border: 1px solid transparent;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font: 500 12.5px/1.2 var(--font-sans);
+  cursor: pointer;
+}
+
+.studio-snippet-tab:hover {
+  color: var(--ink);
+}
+
+.studio-snippet-tab.is-active {
+  border-bottom-color: var(--accent-text);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.studio-code-block {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 12.5px;
+  line-height: 1.5;
+  overflow-x: auto;
+}
+
+@media (max-width: 960px) {
+  .studio-kpi-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .studio-kpi-cell:nth-child(3) {
+    border-left: 0;
+  }
+  .studio-kpi-cell:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+  .studio-sdk-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .studio-kpi-strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .studio-kpi-cell {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .studio-kpi-cell:first-child {
+    border-top: 0;
   }
 }

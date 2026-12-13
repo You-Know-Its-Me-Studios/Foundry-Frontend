@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useParams } from "react-router-dom";
 import { PageFrame } from "../components/PageFrame";
 import { BrowseHeader } from "../components/browse/BrowseLayout";
@@ -7,14 +7,23 @@ import { Badge, DateLabel, ErrorBox, Field } from "../components/ui";
 import { usePerson, useTask } from "../app/state";
 import { request } from "../services/api";
 import { authenticationPath } from "../domain/application";
-import { glintPath, glintUrl, isGlintPage } from "../domain/origins";
+import { foundryUrl, glintPath, glintUrl, isGlintPage } from "../domain/origins";
 import "../styles/toolkit-primitives.css";
+
+type JamCriteria = {
+  fun?: number;
+  theme?: number;
+  innovation?: number;
+  presentation?: number;
+};
 
 type JamSummary = {
   id: string;
   slug: string;
   title: string;
   theme: string;
+  themeHidden?: boolean;
+  format?: "open" | "solo" | "team";
   description: string;
   rules?: string;
   accentColor: string;
@@ -24,6 +33,43 @@ type JamSummary = {
   badgeTitle: string;
   submissionCount?: number;
 };
+
+type JamSubmission = {
+  id: string;
+  gameId: string;
+  gameTitle: string;
+  gameSlug: string;
+  authorId?: string;
+  authorName: string;
+  pitch: string;
+  voteCount: number;
+  averageScore: number;
+  criteriaAverages?: JamCriteria;
+};
+
+type JamDetail = {
+  jam: JamSummary;
+  host: { id: string; name: string; handle: string } | null;
+  submissions: JamSubmission[];
+  viewerVotes?: Record<string, { score: number; criteria?: JamCriteria }>;
+  viewerKarma?: number;
+};
+
+type OwnedGlintGame = {
+  id: string;
+  title: string;
+  slug: string;
+  state: string;
+};
+
+type JamFilter = "all" | "submitting" | "upcoming" | "voting" | "ended";
+
+const CRITERIA_KEYS: Array<{ key: keyof JamCriteria; label: string }> = [
+  { key: "fun", label: "Fun" },
+  { key: "theme", label: "Theme" },
+  { key: "innovation", label: "Innovation" },
+  { key: "presentation", label: "Visuals & Audio" },
+];
 
 function formatCountdown(ms: number) {
   const totalSeconds = Math.max(0, Math.floor(ms / 1000));
@@ -36,6 +82,12 @@ function formatCountdown(ms: number) {
   return `${minutes}m ${seconds}s`;
 }
 
+function formatLabel(format?: JamSummary["format"]) {
+  if (format === "solo") return "Solo Compo";
+  if (format === "team") return "Teams";
+  return "Solo or Teams";
+}
+
 function jamPhase(jam: Pick<JamSummary, "startsAt" | "submissionsCloseAt" | "votingClosesAt">, nowMs: number) {
   const startMs = Date.parse(jam.startsAt);
   const closeMs = Date.parse(jam.submissionsCloseAt);
@@ -43,6 +95,7 @@ function jamPhase(jam: Pick<JamSummary, "startsAt" | "submissionsCloseAt" | "vot
   if (Number.isFinite(startMs) && nowMs < startMs) {
     return {
       phase: "upcoming" as const,
+      step: 0,
       tone: "neutral" as const,
       label: `Starts in ${formatCountdown(startMs - nowMs)}`
     };
@@ -50,6 +103,7 @@ function jamPhase(jam: Pick<JamSummary, "startsAt" | "submissionsCloseAt" | "vot
   if (Number.isFinite(closeMs) && nowMs < closeMs) {
     return {
       phase: "submitting" as const,
+      step: 1,
       tone: "active" as const,
       label: `Submissions open · ${formatCountdown(closeMs - nowMs)} left`
     };
@@ -57,12 +111,14 @@ function jamPhase(jam: Pick<JamSummary, "startsAt" | "submissionsCloseAt" | "vot
   if (Number.isFinite(voteCloseMs) && nowMs < voteCloseMs) {
     return {
       phase: "voting" as const,
+      step: 2,
       tone: "active" as const,
       label: `Voting open · ${formatCountdown(voteCloseMs - nowMs)} left`
     };
   }
   return {
     phase: "ended" as const,
+    step: 3,
     tone: "neutral" as const,
     label: "Jam ended"
   };
@@ -77,27 +133,17 @@ function useLiveNowMs() {
   return nowMs;
 }
 
-type JamDetail = {
-  jam: JamSummary;
-  host: { id: string; name: string; handle: string } | null;
-  submissions: {
-    id: string;
-    gameId: string;
-    gameTitle: string;
-    gameSlug: string;
-    authorName: string;
-    pitch: string;
-    voteCount: number;
-    averageScore: number;
-  }[];
-};
-
-type OwnedGlintGame = {
-  id: string;
-  title: string;
-  slug: string;
-  state: string;
-};
+function deterministicShuffle<T extends { id: string }>(items: T[], seed: string): T[] {
+  const hash = (value: string) => {
+    let h = 2166136261;
+    for (let i = 0; i < value.length; i++) {
+      h ^= value.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  };
+  return items.slice().sort((a, b) => hash(`${seed}:${a.id}`) - hash(`${seed}:${b.id}`));
+}
 
 export function GlintJamsPage() {
   const { slug } = useParams();
@@ -110,6 +156,7 @@ export function GlintJamsPage() {
     location.pathname + location.search
   );
   const [list, setList] = useState<JamSummary[]>([]);
+  const [filter, setFilter] = useState<JamFilter>("all");
   const [detail, setDetail] = useState<JamDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
@@ -117,6 +164,9 @@ export function GlintJamsPage() {
   const [gameId, setGameId] = useState("");
   const [pitch, setPitch] = useState("");
   const [notice, setNotice] = useState("");
+  const [sortOrder, setSortOrder] = useState<"ranked" | "queue">("ranked");
+  const [expandedVoteId, setExpandedVoteId] = useState<string | null>(null);
+  const [criteriaDraft, setCriteriaDraft] = useState<Record<string, JamCriteria>>({});
   const nowMs = useLiveNowMs();
 
   const load = useCallback(async () => {
@@ -153,6 +203,18 @@ export function GlintJamsPage() {
       .catch(() => undefined);
   }, [person, slug]);
 
+  const orderedSubmissions = useMemo(() => {
+    if (!detail) return [];
+    if (sortOrder === "ranked") return detail.submissions;
+    const voted = detail.viewerVotes || {};
+    const unrated = detail.submissions.filter(sub => !voted[sub.id] && sub.authorId !== person?.id);
+    const rated = detail.submissions.filter(sub => voted[sub.id] || sub.authorId === person?.id);
+    return [
+      ...deterministicShuffle(unrated, `${detail.jam.id}:${person?.id || "guest"}`),
+      ...rated,
+    ];
+  }, [detail, sortOrder, person?.id]);
+
   if (slug && notFound) {
     return (
       <PageFrame>
@@ -173,65 +235,96 @@ export function GlintJamsPage() {
 
   if (slug && detail) {
     const status = jamPhase(detail.jam, nowMs);
+    const viewerVotes = detail.viewerVotes || {};
+    const viewerKarma = detail.viewerKarma ?? Object.keys(viewerVotes).length;
+    const rateableCount = detail.submissions.filter(sub => sub.authorId !== person?.id).length;
+    const nextUnrated = orderedSubmissions.find(sub => !viewerVotes[sub.id] && sub.authorId !== person?.id);
+    const showPodium = status.phase === "ended" && detail.submissions.some(s => s.voteCount > 0);
+    const podium = showPodium ? detail.submissions.slice(0, 3) : [];
+    const lifecycleSteps = [
+      { label: "Kickoff", date: detail.jam.startsAt },
+      { label: "Submissions Close", date: detail.jam.submissionsCloseAt },
+      { label: "Voting Closes", date: detail.jam.votingClosesAt },
+      { label: "Archive", date: detail.jam.votingClosesAt },
+    ];
+
     return (
       <PageFrame>
         <div className="studio-toolkit-root">
           <BrowseHeader
             title={detail.jam.title}
-            body={`Theme: ${detail.jam.theme} · Participant Badge: ${detail.jam.badgeTitle}`}
+            body={`Theme: ${detail.jam.theme} · ${formatLabel(detail.jam.format)} · Badge: ${detail.jam.badgeTitle}`}
             actions={
-              <Link className="button subtle small" to={glintPath("/jams")}>
-                All Game Jams
-              </Link>
+              <div className="toolkit-actions">
+                {(status.phase === "upcoming" || status.phase === "submitting") && (
+                  <a className="button subtle small" href={foundryUrl("/projects")}>
+                    Find Teammates
+                  </a>
+                )}
+                <Link className="button subtle small" to={glintPath("/jams")}>
+                  All Game Jams
+                </Link>
+              </div>
             }
           />
+
+          <ol className="glint-jam-stepper" aria-label="Game jam schedule">
+            {lifecycleSteps.map((step, index) => (
+              <li
+                key={step.label}
+                className={
+                  index < status.step ? "is-done" : index === status.step ? "is-current" : undefined
+                }
+              >
+                <span className="glint-jam-step-num">{index + 1}</span>
+                <div className="glint-jam-step-copy">
+                  <strong>{step.label}</strong>
+                  <span>
+                    <DateLabel value={step.date} />
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ol>
+
           <section className="toolkit-card">
             <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-                <Badge tone={status.tone}>{status.label}</Badge>
-                <Badge>
-                  {detail.submissions.length}{" "}
-                  {detail.submissions.length === 1 ? "entry" : "entries"}
-                </Badge>
+              <Badge tone={status.tone}>{status.label}</Badge>
+              <Badge>{formatLabel(detail.jam.format)}</Badge>
+              <Badge>
+                {detail.submissions.length}{" "}
+                {detail.submissions.length === 1 ? "entry" : "entries"}
+              </Badge>
+              {detail.host && <span className="muted" style={{ fontSize: 13 }}>Hosted by {detail.host.name}</span>}
+            </div>
+            <p style={{ margin: 0, lineHeight: 1.55 }}>{detail.jam.description}</p>
+            {detail.jam.rules?.trim() && (
+              <div className="toolkit-divider">
+                <strong style={{ fontSize: 15 }}>Rules &amp; Guidelines</strong>
+                <p style={{ margin: "6px 0 0", lineHeight: 1.55, whiteSpace: "pre-wrap" }}>
+                  {detail.jam.rules.trim()}
+                </p>
               </div>
-              <p style={{ margin: 0, lineHeight: 1.55 }}>{detail.jam.description}</p>
-              {detail.jam.rules?.trim() && (
-                <div className="toolkit-divider">
-                  <strong style={{ fontSize: 15 }}>Rules &amp; Guidelines</strong>
-                  <p style={{ margin: "6px 0 0", lineHeight: 1.55, whiteSpace: "pre-wrap" }}>
-                    {detail.jam.rules.trim()}
-                  </p>
-                </div>
-              )}
-              <div style={{ display: "flex", gap: 18, flexWrap: "wrap", fontSize: 13.5 }} className="muted">
-                <span>
-                  Starts: <DateLabel value={detail.jam.startsAt} />
-                </span>
-                <span>
-                  Submissions close: <DateLabel value={detail.jam.submissionsCloseAt} />
-                </span>
-                <span>
-                  Voting closes: <DateLabel value={detail.jam.votingClosesAt} />
-                </span>
-                {detail.host && <span>Hosted by {detail.host.name}</span>}
-              </div>
+            )}
 
             {status.phase === "upcoming" ? (
               <div className="toolkit-divider">
                 <strong style={{ fontSize: 15 }}>Submissions Open Soon</strong>
                 <p className="muted" style={{ margin: "4px 0 0", fontSize: 14 }}>
-                  Submissions open when the jam starts. Prepare your build in{" "}
-                  <a href={glintUrl("/studio")}>Glint Studio</a>.
+                  Prepare your browser build in{" "}
+                  <a href={glintUrl("/studio")}>Glint Studio</a> or recruit collaborators on{" "}
+                  <a href={foundryUrl("/projects")}>Projects</a> before kickoff.
                 </p>
               </div>
             ) : status.phase === "voting" || status.phase === "ended" ? (
               <div className="toolkit-divider">
                 <strong style={{ fontSize: 15 }}>
-                  {status.phase === "voting" ? "Submissions Closed · Voting Open" : "Jam Finished"}
+                  {status.phase === "voting" ? "Submissions Closed · Peer Voting Open" : "Jam Finished · Playable Archive"}
                 </strong>
                 <p className="muted" style={{ margin: "4px 0 0", fontSize: 14 }}>
                   {status.phase === "voting"
-                    ? "Play submitted entries below and rate them before voting closes."
-                    : "Submissions and voting are closed. Entries remain playable below."}
+                    ? "Play submitted browser builds below and score Fun, Theme, Innovation, and Visuals & Audio."
+                    : "Submissions and voting are closed. All entries remain playable in the browser below."}
                 </p>
               </div>
             ) : person ? (
@@ -240,9 +333,8 @@ export function GlintJamsPage() {
                 {ownedGames.length === 0 ? (
                   <div className="toolkit-empty">
                     <p>
-                      You don&apos;t have a published Glint browser game yet. Publish one in Glint
-                      Studio to enter this jam and earn the <strong>{detail.jam.badgeTitle}</strong>{" "}
-                      badge.
+                      Publish a browser build in Glint Studio to enter this jam and earn the{" "}
+                      <strong>{detail.jam.badgeTitle}</strong> badge.
                     </p>
                     <a className="button subtle small" href={glintUrl("/studio")}>
                       Open Glint Studio
@@ -318,73 +410,227 @@ export function GlintJamsPage() {
             <ErrorBox error={task.error} />
           </section>
 
+          {podium.length > 0 && (
+            <section className="glint-jam-podium" aria-label="Top ranked entries">
+              {podium.map((entry, idx) => (
+                <article key={entry.id} className="glint-jam-podium-cell">
+                  <span className="glint-jam-podium-rank">#{idx + 1}</span>
+                  <strong>{entry.gameTitle}</strong>
+                  <span className="muted">
+                    by {entry.authorName} · {entry.averageScore.toFixed(2)} / 5 ({entry.voteCount}{" "}
+                    {entry.voteCount === 1 ? "vote" : "votes"})
+                  </span>
+                  <a
+                    className="button subtle small"
+                    href={glintUrl(`/games/${encodeURIComponent(entry.gameSlug)}`)}
+                  >
+                    Play in Browser
+                  </a>
+                </article>
+              ))}
+            </section>
+          )}
+
           <section className="toolkit-stack" style={{ gap: 12 }}>
-            <h2 style={{ margin: 0 }}>Submitted Browser Games ({detail.submissions.length})</h2>
+            <div className="glint-jam-entries-head">
+              <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                <h2 style={{ margin: 0 }}>Submitted Browser Games ({detail.submissions.length})</h2>
+                {person && detail.submissions.length > 0 && (
+                  <Badge>
+                    Rating karma: {viewerKarma} / {rateableCount} rated
+                  </Badge>
+                )}
+              </div>
+              {detail.submissions.length > 1 && (
+                <div className="toolkit-actions">
+                  <button
+                    type="button"
+                    className={sortOrder === "queue" ? "button small" : "button subtle small"}
+                    onClick={() => setSortOrder("queue")}
+                  >
+                    Rating Queue
+                  </button>
+                  <button
+                    type="button"
+                    className={sortOrder === "ranked" ? "button small" : "button subtle small"}
+                    onClick={() => setSortOrder("ranked")}
+                  >
+                    Top Ranked
+                  </button>
+                  {nextUnrated && (status.phase === "submitting" || status.phase === "voting") && (
+                    <a
+                      className="button small"
+                      href={glintUrl(`/games/${encodeURIComponent(nextUnrated.gameSlug)}`)}
+                    >
+                      Play Next Unrated
+                    </a>
+                  )}
+                </div>
+              )}
+            </div>
+
             {detail.submissions.length === 0 && (
               <div className="toolkit-empty">
                 <p>No games submitted yet.</p>
               </div>
             )}
-            {detail.submissions.map(sub => (
-              <article key={sub.id} className="toolkit-row">
-                <div className="toolkit-row-main">
-                  <strong>{sub.gameTitle}</strong> <span className="muted">by {sub.authorName}</span>
-                  {sub.pitch && <p style={{ margin: "4px 0 0", fontSize: 14 }}>{sub.pitch}</p>}
-                  <div className="muted" style={{ fontSize: 13, marginTop: 4 }}>
-                    Score: {sub.averageScore.toFixed(2)} / 5 ({sub.voteCount}{" "}
-                    {sub.voteCount === 1 ? "vote" : "votes"})
+
+            {orderedSubmissions.map(sub => {
+              const myVote = viewerVotes[sub.id];
+              const draft = criteriaDraft[sub.id] || myVote?.criteria || {};
+              const isExpanded = expandedVoteId === sub.id;
+              const isOwn = sub.authorId === person?.id;
+              return (
+                <article key={sub.id} className="toolkit-row">
+                  <div className="toolkit-row-main">
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                      <strong>{sub.gameTitle}</strong>{" "}
+                      <span className="muted">by {sub.authorName}</span>
+                      {myVote && <Badge tone="active">Rated {myVote.score}/5</Badge>}
+                    </div>
+                    {sub.pitch && <p style={{ margin: "4px 0 0", fontSize: 14 }}>{sub.pitch}</p>}
+                    <div className="muted" style={{ fontSize: 13, marginTop: 4, display: "flex", gap: 12, flexWrap: "wrap" }}>
+                      <span>
+                        Score: {sub.averageScore.toFixed(2)} / 5 ({sub.voteCount}{" "}
+                        {sub.voteCount === 1 ? "vote" : "votes"})
+                      </span>
+                      {sub.criteriaAverages &&
+                        CRITERIA_KEYS.map(c =>
+                          sub.criteriaAverages?.[c.key] !== undefined ? (
+                            <span key={c.key}>
+                              {c.label}: {sub.criteriaAverages[c.key]!.toFixed(1)}
+                            </span>
+                          ) : null,
+                        )}
+                    </div>
+                    {person && !isOwn && isExpanded && status.phase !== "ended" && status.phase !== "upcoming" && (
+                      <div className="glint-jam-criteria-box">
+                        {CRITERIA_KEYS.map(c => (
+                          <div key={c.key} className="glint-jam-criteria-row">
+                            <span>{c.label}</span>
+                            <div style={{ display: "flex", gap: 4 }}>
+                              {[1, 2, 3, 4, 5].map(val => (
+                                <button
+                                  key={val}
+                                  type="button"
+                                  className={
+                                    draft[c.key] === val ? "button small" : "button subtle small"
+                                  }
+                                  onClick={() =>
+                                    setCriteriaDraft(prev => ({
+                                      ...prev,
+                                      [sub.id]: { ...draft, [c.key]: val },
+                                    }))
+                                  }
+                                >
+                                  {val}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                        <div className="toolkit-actions" style={{ marginTop: 8 }}>
+                          <button
+                            type="button"
+                            className="button small"
+                            disabled={task.pending || Object.keys(draft).length === 0}
+                            onClick={() =>
+                              void task.run(async () => {
+                                await request(`/glint/jams/${encodeURIComponent(slug)}/vote`, "POST", {
+                                  submissionId: sub.id,
+                                  criteria: draft,
+                                });
+                                setExpandedVoteId(null);
+                                setNotice(`Saved detailed rating for ${sub.gameTitle}.`);
+                                await load();
+                              })
+                            }
+                          >
+                            Save Detailed Rating
+                          </button>
+                          <button
+                            type="button"
+                            className="button subtle small"
+                            onClick={() => setExpandedVoteId(null)}
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
-                </div>
-                <div className="toolkit-row-actions">
-                  <a
-                    className="button subtle small"
-                    href={glintUrl(`/games/${encodeURIComponent(sub.gameSlug)}`)}
-                  >
-                    Play in Browser
-                  </a>
-                  {person ? (
-                    <div style={{ display: "flex", gap: 4 }}>
-                      {[1, 2, 3, 4, 5].map(score => (
+                  <div className="toolkit-row-actions">
+                    <a
+                      className="button subtle small"
+                      href={glintUrl(`/games/${encodeURIComponent(sub.gameSlug)}`)}
+                    >
+                      Play in Browser
+                    </a>
+                    {person && !isOwn && status.phase !== "ended" && status.phase !== "upcoming" ? (
+                      <>
+                        <div style={{ display: "flex", gap: 4 }}>
+                          {[1, 2, 3, 4, 5].map(score => (
+                            <button
+                              key={score}
+                              type="button"
+                              className={myVote?.score === score ? "button small" : "button subtle small"}
+                              disabled={task.pending}
+                              onClick={() =>
+                                void task.run(async () => {
+                                  await request(`/glint/jams/${encodeURIComponent(slug)}/vote`, "POST", {
+                                    submissionId: sub.id,
+                                    score
+                                  });
+                                  setNotice(`Voted ${score}/5 for ${sub.gameTitle}.`);
+                                  await load();
+                                })
+                              }
+                            >
+                              {score}★
+                            </button>
+                          ))}
+                        </div>
                         <button
-                          key={score}
                           type="button"
                           className="button subtle small"
-                          disabled={task.pending}
-                          onClick={() =>
-                            void task.run(async () => {
-                              await request(`/glint/jams/${encodeURIComponent(slug)}/vote`, "POST", {
-                                submissionId: sub.id,
-                                score
-                              });
-                              setNotice(`Voted ${score}/5 for ${sub.gameTitle}.`);
-                              await load();
-                            })
-                          }
+                          onClick={() => setExpandedVoteId(isExpanded ? null : sub.id)}
                         >
-                          {score}★
+                          {isExpanded ? "Hide Criteria" : "Rate Criteria"}
                         </button>
-                      ))}
-                    </div>
-                  ) : (
-                    <Link className="button subtle small" to={registerUrl}>
-                      Create a free account to vote
-                    </Link>
-                  )}
-                </div>
-              </article>
-            ))}
+                      </>
+                    ) : !person && status.phase !== "ended" ? (
+                      <Link className="button subtle small" to={registerUrl}>
+                        Create a free account to vote
+                      </Link>
+                    ) : null}
+                  </div>
+                </article>
+              );
+            })}
           </section>
         </div>
       </PageFrame>
     );
   }
 
+  const phaseCounts = list.reduce(
+    (acc, jam) => {
+      const p = jamPhase(jam, nowMs).phase;
+      acc[p] += 1;
+      return acc;
+    },
+    { submitting: 0, upcoming: 0, voting: 0, ended: 0 },
+  );
+
+  const visibleJams =
+    filter === "all" ? list : list.filter(jam => jamPhase(jam, nowMs).phase === filter);
+
   return (
     <PageFrame>
       <div className="studio-toolkit-root">
         <BrowseHeader
           title="Glint Game Jams"
-          body="Browser-playable game jams with galleries, voting, and participant profile badges."
+          body="Timed browser game sprints with kickoff countdowns, team finding, peer rating queues, and playable archives."
           actions={
             <>
               {!person && (
@@ -392,31 +638,101 @@ export function GlintJamsPage() {
                   Create a free account to submit or vote
                 </Link>
               )}
+              <a className="button subtle small" href={foundryUrl("/projects")}>
+                Find Teammates
+              </a>
               <a className={person ? "button small" : "button subtle small"} href={glintUrl("/studio/jams")}>
                 Host a Game Jam
               </a>
             </>
           }
         />
+
+        {list.length > 0 && (
+          <nav className="glint-jam-tabs" aria-label="Filter game jams by phase">
+            {(
+              [
+                ["all", "All Jams", list.length],
+                ["submitting", "Live Now", phaseCounts.submitting],
+                ["upcoming", "Upcoming", phaseCounts.upcoming],
+                ["voting", "Voting", phaseCounts.voting],
+                ["ended", "Past Archive", phaseCounts.ended],
+              ] as const
+            ).map(([key, label, count]) => (
+              <button
+                key={key}
+                type="button"
+                className={`glint-jam-tab${filter === key ? " is-active" : ""}`}
+                aria-pressed={filter === key}
+                onClick={() => setFilter(key)}
+              >
+                {label}
+                <span className="glint-jam-tab-count">{count}</span>
+              </button>
+            ))}
+          </nav>
+        )}
+
         <div className="toolkit-stack" style={{ gap: 14 }}>
           {!loading && list.length === 0 && (
+            <>
+              <section className="toolkit-card">
+                <h2 style={{ margin: 0 }}>No Active Game Jams Right Now</h2>
+                <p className="muted" style={{ margin: 0 }}>
+                  Host a 48-hour weekend compo or 7-day community jam for free in Glint Studio.
+                </p>
+                <div className="toolkit-actions">
+                  <a className="button small" href={glintUrl("/studio/jams")}>
+                    Host a Game Jam
+                  </a>
+                  <a className="button subtle small" href={glintUrl("/")}>
+                    Browse Glint Games
+                  </a>
+                  <a className="button subtle small" href={glintUrl("/studio")}>
+                    Publish a Game in Glint Studio
+                  </a>
+                </div>
+              </section>
+
+              <section className="glint-jam-lifecycle" aria-label="How Glint Game Jams run">
+                <div className="glint-jam-lifecycle-cell">
+                  <span className="glint-jam-lifecycle-num">01</span>
+                  <strong>Kickoff &amp; Secret Theme</strong>
+                  <p>Schedule a start time with local countdowns and optional theme reveal at kickoff.</p>
+                </div>
+                <div className="glint-jam-lifecycle-cell">
+                  <span className="glint-jam-lifecycle-num">02</span>
+                  <strong>Browser Build Sprint</strong>
+                  <p>Form teams on Projects and ship one-click playable HTML5/WebGL builds via Glint Studio.</p>
+                </div>
+                <div className="glint-jam-lifecycle-cell">
+                  <span className="glint-jam-lifecycle-num">03</span>
+                  <strong>Peer Rating Queue</strong>
+                  <p>Score Fun, Theme, Innovation, and Visuals &amp; Audio with randomized unrated queues.</p>
+                </div>
+                <div className="glint-jam-lifecycle-cell">
+                  <span className="glint-jam-lifecycle-num">04</span>
+                  <strong>Playable Archive</strong>
+                  <p>Finished entries stay permanently playable in-browser and award profile finisher badges.</p>
+                </div>
+              </section>
+            </>
+          )}
+
+          {!loading && list.length > 0 && visibleJams.length === 0 && (
             <section className="toolkit-card">
-              <h2 style={{ margin: 0 }}>No Active Game Jams Right Now</h2>
               <p className="muted" style={{ margin: 0 }}>
-                Upcoming and active game jams appear here with countdowns, playable browser
-                entries, and voting.
+                No jams in this phase right now.
               </p>
               <div className="toolkit-actions">
-                <a className="button small" href={glintUrl("/")}>
-                  Browse Glint Games
-                </a>
-                <a className="button subtle small" href={glintUrl("/studio")}>
-                  Publish a Game in Glint Studio
-                </a>
+                <button type="button" className="button subtle small" onClick={() => setFilter("all")}>
+                  Show All Jams
+                </button>
               </div>
             </section>
           )}
-          {list.map(jam => {
+
+          {visibleJams.map(jam => {
             const status = jamPhase(jam, nowMs);
             return (
               <article
@@ -446,6 +762,7 @@ export function GlintJamsPage() {
                       <strong>Theme:</strong> {jam.theme}
                     </span>
                     <Badge tone={status.tone}>{status.label}</Badge>
+                    <Badge>{formatLabel(jam.format)}</Badge>
                     <Badge>
                       {jam.submissionCount ?? 0} {(jam.submissionCount ?? 0) === 1 ? "entry" : "entries"}
                     </Badge>

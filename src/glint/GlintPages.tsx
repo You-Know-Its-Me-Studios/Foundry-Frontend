@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
-import { ArrowRight, Check } from "@/components/icons";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { ArrowRight, ArrowsClockwise, Check, Copy, Play, Trophy } from "@/components/icons";
 import { useApp } from "../app/state";
 import { ServiceError } from "../domain/models";
-import { foundryUrl, glintPath } from "../domain/origins";
+import { foundryUrl, glintPath, glintUrl } from "../domain/origins";
 import {
   clockLabel,
   dollars,
@@ -11,10 +11,14 @@ import {
   glintApi,
   glintSdkApi,
   type GlintCard,
+  type GlintDirectoryRoom,
   type GlintFreeMeter,
-  type GlintGenre,
+  type GlintLeaderboardEntry,
   type GlintLibraryItem,
   type GlintNotification,
+  type GlintPublicAchievement,
+  type GlintPublicLeaderboardDef,
+  type GlintRoomLookupResult,
 } from "./api";
 import { useGlintMobileScreen, useGlintTouchDevice } from "./surface";
 import { useGenres, useGlintMe } from "./GlintApp";
@@ -36,7 +40,6 @@ import {
   PassReviewButton,
   GlintCreatorView,
   GlintHomeView,
-  PresenceBadge,
   browseLabel,
   gameMeta,
   hasBrowseFilters,
@@ -93,12 +96,141 @@ function PassBand() {
   return <PassBandView pass={pass.value} />;
 }
 
+function ArcadePulseBoard({ game }: { game: GlintCard }) {
+  const [board, setBoard] = useState<GlintPublicLeaderboardDef | null>(null);
+  const [entries, setEntries] = useState<GlintLeaderboardEntry[]>([]);
+  const [scope, setScope] = useState<"weekly" | "all">("weekly");
+  const [achievements, setAchievements] = useState<GlintPublicAchievement[]>([]);
+  const [unlockedCount, setUnlockedCount] = useState(0);
+  const [totalAchievements, setTotalAchievements] = useState(0);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    let live = true;
+    setLoaded(false);
+    Promise.all([
+      glintApi.leaderboards(game.slug).catch(() => ({ items: [] as GlintPublicLeaderboardDef[] })),
+      glintApi
+        .achievements(game.slug)
+        .catch(() => ({ total: 0, unlockedCount: 0, items: [] as GlintPublicAchievement[] })),
+    ]).then(async ([lbs, achs]) => {
+      if (!live) return;
+      setAchievements(achs.items || []);
+      setUnlockedCount(achs.unlockedCount || 0);
+      setTotalAchievements(achs.total || 0);
+      const firstBoard = lbs.items?.[0] || null;
+      setBoard(firstBoard);
+      if (firstBoard) {
+        const weekly = await glintSdkApi
+          .topScores(game.slug, firstBoard.key, "weekly", 5)
+          .catch(() => ({ entries: [] as GlintLeaderboardEntry[] }));
+        if (!live) return;
+        if (weekly.entries.length > 0) {
+          setScope("weekly");
+          setEntries(weekly.entries);
+        } else {
+          const allTime = await glintSdkApi
+            .topScores(game.slug, firstBoard.key, "all", 5)
+            .catch(() => ({ entries: [] as GlintLeaderboardEntry[] }));
+          if (!live) return;
+          setScope("all");
+          setEntries(allTime.entries);
+        }
+      } else {
+        setEntries([]);
+      }
+      setLoaded(true);
+    });
+    return () => {
+      live = false;
+    };
+  }, [game.slug]);
+
+  if (!loaded || (!board && totalAchievements === 0)) return null;
+
+  return (
+    <section
+      className={`glint-arcade-pulse${board && totalAchievements > 0 ? "" : " is-single"}`}
+      aria-label={`${game.title} leaderboards and medals`}
+    >
+      {board && (
+        <div className="glint-arcade-panel">
+          <header className="glint-arcade-panel-head">
+            <div className="glint-arcade-panel-title">
+              <Trophy size={15} aria-hidden="true" />
+              <h2>
+                {board.name} · {scope === "weekly" ? "This week" : "All-time"}
+              </h2>
+            </div>
+            <Link className="glint-head-link" to={glintPath(`/games/${game.slug}`)}>
+              Play to rank
+              <ArrowRight size={13} aria-hidden="true" />
+            </Link>
+          </header>
+          {entries.length > 0 ? (
+            <ol className="glint-score-board">
+              {entries.map(row => (
+                <li key={`${row.playerId}-${row.rank}`}>
+                  <span className="glint-score-rank glint-num">#{row.rank}</span>
+                  <span className="glint-score-player">{row.displayName}</span>
+                  <strong className="glint-score-val glint-num">{row.score.toLocaleString("en-US")}</strong>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className="glint-arcade-empty">No scores submitted yet. Launch {game.title} to set #1.</p>
+          )}
+        </div>
+      )}
+
+      {totalAchievements > 0 && (
+        <div className="glint-arcade-panel">
+          <header className="glint-arcade-panel-head">
+            <div className="glint-arcade-panel-title">
+              <h2>Medals</h2>
+              <span className="glint-mono-chip glint-num">
+                {unlockedCount}/{totalAchievements}
+              </span>
+            </div>
+            <Link className="glint-head-link" to={glintPath(`/games/${game.slug}`)}>
+              All medals
+              <ArrowRight size={13} aria-hidden="true" />
+            </Link>
+          </header>
+          <ul className="glint-medal-list">
+            {achievements.slice(0, 5).map(ach => (
+              <li key={ach.key} className={ach.unlocked ? "is-unlocked" : undefined}>
+                <span className="glint-medal-state" aria-hidden="true">
+                  {ach.unlocked ? <Check size={12} /> : null}
+                </span>
+                <span className="glint-medal-copy">
+                  <strong>{ach.hidden && !ach.unlocked ? "Hidden medal" : ach.name}</strong>
+                  <span>{ach.hidden && !ach.unlocked ? "Unlock in-game to reveal." : ach.description}</span>
+                </span>
+                {ach.unlockRate !== null && (
+                  <span className="glint-medal-rate glint-num">{Math.round(ach.unlockRate * 100)}%</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+  );
+}
+
 export function GlintHome() {
   const mobileScreen = useGlintMobileScreen();
   const home = useGlintResource(() => glintApi.home(mobileScreen), [mobileScreen]);
   if (home.loading && !home.value) return <GlintLoader label="Loading games…" />;
   if (home.error || !home.value) return <GlintError message={home.error || "Games couldn't load."} retry={home.retry} />;
-  return <GlintHomeView home={home.value} passBand={<PassBand />} />;
+  return (
+    <GlintHomeView
+      home={home.value}
+      passBand={<PassBand />}
+      arcadeBoard={home.value.featured ? <ArcadePulseBoard game={home.value.featured} /> : undefined}
+    />
+  );
 }
 
 /** Search results and genre catalog pages with price, multiplayer, controls, startup speed and sorting. */
@@ -258,125 +390,511 @@ export function GlintBrowse() {
   );
 }
 
-/** One online game and the public rooms in it that have a seat open. */
-function RoomBoard({ game, genres }: { game: GlintCard; genres?: GlintGenre[] }) {
-  const rooms = useGlintResource(() => glintSdkApi.listRooms(game.slug), [game.slug]);
-  const open = rooms.value?.rooms || [];
-  const gamePath = glintPath(`/games/${game.slug}`);
+function roomStatusLabel(status: GlintDirectoryRoom["status"]) {
+  if (status === "full") return "Full";
+  if (status === "locked") return "In progress";
+  return "Waiting";
+}
+
+function SeatPips({ count, max }: { count: number; max: number }) {
+  const visible = Math.min(max, 8);
   return (
-    <article className="glint-room-board">
-      <Link className="glint-room-board-game" to={gamePath}>
-        <span className="glint-room-board-art">
-          <Cover game={game} sizes="(max-width: 639px) 92vw, 300px" />
-        </span>
-        <span className="glint-room-board-copy">
-          <strong>{game.title}</strong>
-          <span className="glint-num">{gameMeta(game, genres)}</span>
-        </span>
-      </Link>
-      <div className="glint-room-board-rooms">
-        <PresenceBadge
-          playingNow={game.playingNow}
-          waitingPlayers={rooms.value?.waitingPlayers ?? game.waitingPlayers}
-          openRooms={rooms.value ? open.length : game.openRooms}
-        />
-        {rooms.loading && !rooms.value ? (
-          <p className="glint-muted" role="status">
-            Checking rooms…
-          </p>
-        ) : open.length ? (
-          <ul className="glint-room-seats">
-            {open.slice(0, 6).map(room => (
-              <li key={room.code}>
-                <span className="glint-room-seat-count glint-num">
-                  {room.playerCount}/{room.maxPlayers}
-                </span>
-                <span className="glint-room-seat-copy">
-                  <strong>Room {room.code}</strong>
-                  <span>
-                    {room.maxPlayers - room.playerCount === 1
-                      ? "1 seat open"
-                      : `${Math.max(0, room.maxPlayers - room.playerCount)} seats open`}
-                    {room.mode && room.mode !== "default" ? ` · ${room.mode}` : ""}
-                  </span>
-                </span>
-                <Link
-                  className="glint-button glint-button-small"
-                  to={`${gamePath}?room=${encodeURIComponent(room.code)}`}
-                  aria-label={`Join room ${room.code} in ${game.title}`}
-                >
-                  Join
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="glint-muted">
-            {rooms.error
-              ? "Could not load rooms for this game. Open the game to join or start one."
-              : "No public rooms open right now. Open the game to start one."}
-          </p>
-        )}
-      </div>
-    </article>
+    <span className="glint-seat-meter" aria-hidden="true">
+      {Array.from({ length: visible }, (_, i) => {
+        const pipClass = i < count ? "glint-seat-pip is-filled" : "glint-seat-pip";
+        return <span key={i} className={pipClass} />;
+      })}
+    </span>
   );
 }
 
-/** Rooms: online games with seats open right now, then every other game you can play with people. */
+/** Rooms: join-by-code, instant room hosting with invite link copy, live server browser, and online/local games. */
 export function GlintRooms() {
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const { toast } = useApp();
   const genres = useGenres();
   const screen = useGlintMobileScreen() ? ("mobile" as const) : undefined;
+  const [hideFull, setHideFull] = useState(false);
+  const [hideInProgress, setHideInProgress] = useState(false);
+
+  const directory = useGlintResource(
+    () => glintSdkApi.listAllRooms({ hideFull, hideInProgress }),
+    [hideFull, hideInProgress],
+  );
   const online = useGlintResource(() => glintApi.list({ multiplayer: "online", sort: "playing", screen }), [screen]);
   const local = useGlintResource(() => glintApi.list({ multiplayer: "local", sort: "playing", screen }), [screen]);
 
-  if (online.loading && !online.value) return <GlintLoader label="Finding rooms…" />;
-  if (online.error || !online.value)
-    return <GlintError message={online.error || "Rooms couldn't load."} retry={online.retry} />;
-
-  const games = online.value.items;
-  const live = games
-    .filter(game => (game.openRooms || 0) > 0 || (game.waitingPlayers || 0) > 0)
-    .slice(0, 8);
-  const quiet = games.filter(game => !live.includes(game));
-  const onlineIds = new Set(games.map(game => game.id));
+  const games = useMemo(() => online.value?.items || [], [online.value?.items]);
+  const onlineIds = useMemo(() => new Set(games.map(game => game.id)), [games]);
   const sameScreen = (local.value?.items || []).filter(game => !onlineIds.has(game.id));
+
+  // Join-by-code state
+  const [joinCode, setJoinCode] = useState("");
+  const [lookupBusy, setLookupBusy] = useState(false);
+  const [lookupResult, setLookupResult] = useState<GlintRoomLookupResult | null>(null);
+  const [lookupError, setLookupError] = useState("");
+
+  // Host-room state
+  const requestedHostSlug = params.get("host") || "";
+  const [hostSlug, setHostSlug] = useState(requestedHostSlug);
+  const [hostVisibility, setHostVisibility] = useState<"public" | "invite_only">("public");
+  const [hostMaxPlayers, setHostMaxPlayers] = useState(4);
+  const [hostBusy, setHostBusy] = useState(false);
+  const [hostError, setHostError] = useState("");
+  const [hostedRoom, setHostedRoom] = useState<{
+    code: string;
+    slug: string;
+    title: string;
+    inviteUrl: string;
+    copied: boolean;
+  } | null>(null);
+  const [quickBusySlug, setQuickBusySlug] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!games.length) return;
+    if (requestedHostSlug && games.some(g => g.slug === requestedHostSlug)) {
+      setHostSlug(requestedHostSlug);
+    } else if (!hostSlug || !games.some(g => g.slug === hostSlug)) {
+      setHostSlug(games[0].slug);
+    }
+  }, [games, requestedHostSlug, hostSlug]);
+
+  const handleCodeJoin = async (event: FormEvent) => {
+    event.preventDefault();
+    const cleaned = joinCode.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (cleaned.length < 4) {
+      setLookupError("Enter a 4 to 8 character room code.");
+      setLookupResult(null);
+      return;
+    }
+    setLookupBusy(true);
+    setLookupError("");
+    setLookupResult(null);
+    try {
+      const res = await glintSdkApi.lookupRoom(cleaned);
+      if (res.found && res.status === "open") {
+        navigate(`${glintPath(`/games/${encodeURIComponent(res.gameSlug)}`)}?room=${encodeURIComponent(res.code)}`);
+        return;
+      }
+      setLookupResult(res);
+    } catch (err) {
+      setLookupError(err instanceof Error ? err.message : "Could not look up that room code.");
+    } finally {
+      setLookupBusy(false);
+    }
+  };
+
+  const handleHostRoom = async (event: FormEvent) => {
+    event.preventDefault();
+    const chosen = games.find(g => g.slug === hostSlug) || games[0];
+    if (!chosen) return;
+    setHostBusy(true);
+    setHostError("");
+    try {
+      const created = await glintSdkApi.createRoom(chosen.slug, {
+        visibility: hostVisibility,
+        maxPlayers: hostMaxPlayers,
+      });
+      const inviteUrl = glintUrl(`/games/${encodeURIComponent(chosen.slug)}?room=${encodeURIComponent(created.code)}`);
+      let copied = false;
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(inviteUrl);
+          copied = true;
+        }
+      } catch {
+        copied = false;
+      }
+      setHostedRoom({
+        code: created.code,
+        slug: chosen.slug,
+        title: chosen.title,
+        inviteUrl,
+        copied,
+      });
+      toast(copied ? `Room ${created.code} ready. Invite link copied.` : `Room ${created.code} created.`);
+      directory.retry();
+    } catch (err) {
+      setHostError(err instanceof Error ? err.message : "Could not create a room.");
+    } finally {
+      setHostBusy(false);
+    }
+  };
+
+  const handleQuickJoin = async (game: GlintCard) => {
+    setQuickBusySlug(game.slug);
+    try {
+      const joined = await glintSdkApi.quickJoin(game.slug, { createIfNone: true });
+      navigate(`${glintPath(`/games/${encodeURIComponent(game.slug)}`)}?room=${encodeURIComponent(joined.code)}`);
+    } catch (err) {
+      toast(err instanceof Error ? err.message : "Could not join a room right now.");
+    } finally {
+      setQuickBusySlug(null);
+    }
+  };
+
+  if (online.loading && !online.value && directory.loading && !directory.value) {
+    return <GlintLoader label="Loading rooms…" />;
+  }
+  if (online.error && !online.value) {
+    return <GlintError message={online.error || "Rooms couldn't load."} retry={online.retry} />;
+  }
+
+  const publicRooms = directory.value?.rooms || [];
+  const totalRooms = directory.value?.totalRooms ?? publicRooms.length;
+  const totalPlayers = directory.value?.totalPlayers ?? 0;
 
   return (
     <div className="glint-page glint-rooms">
-      <header className="glint-page-head">
-        <h1>Rooms</h1>
+      <header className="glint-rooms-header">
+        <div>
+          <h1>Rooms</h1>
+        </div>
+        <div className="glint-rooms-stats glint-num">
+          <span>
+            <strong>{totalRooms}</strong> {totalRooms === 1 ? "public room" : "public rooms"}
+          </span>
+          <span>
+            <strong>{totalPlayers}</strong> {totalPlayers === 1 ? "player" : "players"} in lobbies
+          </span>
+        </div>
       </header>
 
-      <section className="glint-rooms-live" aria-label="Open rooms">
-        <SectionHead title="Open now" />
-        {live.length ? (
-          <div className="glint-room-boards">
-            {live.map(game => (
-              <RoomBoard key={game.id} game={game} genres={genres} />
-            ))}
+      <section className="glint-rooms-command" aria-label="Join or host a multiplayer room">
+        <form className="glint-rooms-panel" onSubmit={handleCodeJoin}>
+          <div className="glint-rooms-panel-head">
+            <h2>Join by code</h2>
+            <span className="glint-mono-chip">INSTANT ENTRY</span>
+          </div>
+          <div className="glint-code-join-row">
+            <input
+              type="text"
+              className="glint-code-input glint-mono"
+              aria-label="Room code"
+              placeholder="ENTER CODE (E.G. K7M4P2)"
+              maxLength={12}
+              value={joinCode}
+              onChange={e => {
+                setJoinCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""));
+                if (lookupError) setLookupError("");
+                if (lookupResult) setLookupResult(null);
+              }}
+            />
+            <button
+              type="submit"
+              className="glint-button glint-button-accent"
+              disabled={lookupBusy || joinCode.trim().length < 4}
+            >
+              {lookupBusy ? "Checking…" : "Join Room"}
+            </button>
+          </div>
+          {lookupError && (
+            <p className="glint-form-error" role="alert">
+              {lookupError}
+            </p>
+          )}
+          {lookupResult && !lookupResult.found && (
+            <p className="glint-form-error" role="alert">
+              Room {lookupResult.code || joinCode} has expired or was closed. Host a new room beside this panel.
+            </p>
+          )}
+          {lookupResult && lookupResult.found && (
+            <div className="glint-room-lookup-state" role="status">
+              <p>
+                <strong>
+                  Room {lookupResult.code} ({lookupResult.gameTitle})
+                </strong>{" "}
+                is {lookupResult.status === "full" ? `full (${lookupResult.playerCount}/${lookupResult.maxPlayers})` : "already in progress"}.
+              </p>
+              <div className="glint-actions">
+                {lookupResult.allowSpectators && (
+                  <Link
+                    className="glint-button glint-button-small glint-button-accent"
+                    to={`${glintPath(`/games/${encodeURIComponent(lookupResult.gameSlug)}`)}?room=${encodeURIComponent(lookupResult.code)}&spectate=1`}
+                  >
+                    Watch as Spectator
+                  </Link>
+                )}
+                <Link
+                  className="glint-button glint-button-small"
+                  to={glintPath(`/games/${encodeURIComponent(lookupResult.gameSlug)}`)}
+                >
+                  Open {lookupResult.gameTitle}
+                </Link>
+              </div>
+            </div>
+          )}
+        </form>
+
+        <form className="glint-rooms-panel" onSubmit={handleHostRoom}>
+          <div className="glint-rooms-panel-head">
+            <h2>Host a room</h2>
+            <span className="glint-mono-chip">INVITE LINK</span>
+          </div>
+          {games.length > 0 ? (
+            <>
+              <div className="glint-host-controls">
+                <label className="glint-field">
+                  <span>Game</span>
+                  <select value={hostSlug} onChange={e => setHostSlug(e.target.value)}>
+                    {games.map(g => (
+                      <option key={g.id} value={g.slug}>
+                        {g.title}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="glint-field">
+                  <span>Access</span>
+                  <select
+                    value={hostVisibility}
+                    onChange={e => setHostVisibility(e.target.value as "public" | "invite_only")}
+                  >
+                    <option value="public">Public browser</option>
+                    <option value="invite_only">Invite link only</option>
+                  </select>
+                </label>
+                <label className="glint-field">
+                  <span>Seats</span>
+                  <select
+                    value={hostMaxPlayers}
+                    onChange={e => setHostMaxPlayers(Number(e.target.value))}
+                  >
+                    {[2, 4, 6, 8].map(n => (
+                      <option key={n} value={n}>
+                        {n} players
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <div className="glint-actions">
+                <button type="submit" className="glint-button glint-button-accent" disabled={hostBusy}>
+                  {hostBusy ? "Creating…" : "Create Room & Copy Link"}
+                </button>
+              </div>
+              {hostError && (
+                <p className="glint-form-error" role="alert">
+                  {hostError}
+                </p>
+              )}
+              {hostedRoom && (
+                <div className="glint-hosted-ready" role="status">
+                  <div className="glint-hosted-ready-copy">
+                    <span className="glint-mono-chip">{hostedRoom.code}</span>
+                    <strong>{hostedRoom.title}</strong>
+                    <span className="glint-muted">
+                      {hostedRoom.copied ? "Invite link copied to clipboard." : "Room ready to share."}
+                    </span>
+                  </div>
+                  <div className="glint-actions">
+                    <button
+                      type="button"
+                      className="glint-button glint-button-small"
+                      onClick={() => {
+                        navigator.clipboard?.writeText(hostedRoom.inviteUrl).then(
+                          () => {
+                            setHostedRoom(prev => (prev ? { ...prev, copied: true } : prev));
+                            toast("Invite link copied.");
+                          },
+                          () => {},
+                        );
+                      }}
+                    >
+                      <Copy size={13} aria-hidden="true" />
+                      {hostedRoom.copied ? "Copied" : "Copy Link"}
+                    </button>
+                    <Link
+                      className="glint-button glint-button-small glint-button-accent"
+                      to={`${glintPath(`/games/${encodeURIComponent(hostedRoom.slug)}`)}?room=${encodeURIComponent(hostedRoom.code)}`}
+                    >
+                      <Play size={12} weight="fill" aria-hidden="true" />
+                      Enter Room
+                    </Link>
+                  </div>
+                </div>
+              )}
+            </>
+          ) : (
+            <p className="glint-muted">No online multiplayer games published yet.</p>
+          )}
+        </form>
+      </section>
+
+      <section className="glint-rooms-browser" aria-label="Public room browser">
+        <div className="glint-browser-bar">
+          <div className="glint-browser-bar-left">
+            <h2>Live Lobby Browser</h2>
+          </div>
+          <div className="glint-browser-controls">
+            <button
+              type="button"
+              className={`glint-chip${hideFull ? " is-active" : ""}`}
+              aria-pressed={hideFull}
+              onClick={() => setHideFull(v => !v)}
+            >
+              Hide full
+            </button>
+            <button
+              type="button"
+              className={`glint-chip${hideInProgress ? " is-active" : ""}`}
+              aria-pressed={hideInProgress}
+              onClick={() => setHideInProgress(v => !v)}
+            >
+              Waiting only
+            </button>
+            <button
+              type="button"
+              className="glint-button glint-button-small"
+              onClick={() => directory.retry()}
+            >
+              <ArrowsClockwise size={13} aria-hidden="true" />
+              Refresh
+            </button>
+          </div>
+        </div>
+
+        {publicRooms.length > 0 ? (
+          <div className="glint-rooms-table-wrap">
+            <table className="glint-rooms-table">
+              <thead>
+                <tr>
+                  <th scope="col">Code</th>
+                  <th scope="col">Game &amp; Mode</th>
+                  <th scope="col">Host</th>
+                  <th scope="col">Seats</th>
+                  <th scope="col">Status</th>
+                  <th scope="col" className="is-right">
+                    Action
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {publicRooms.map(room => {
+                  const gameHref = glintPath(`/games/${encodeURIComponent(room.gameSlug)}`);
+                  const canJoin = room.status === "open";
+                  const canSpectate = !canJoin && room.allowSpectators;
+                  return (
+                    <tr key={room.code}>
+                      <td className="glint-mono">
+                        <strong>{room.code}</strong>
+                      </td>
+                      <td>
+                        <Link className="glint-room-game-link" to={gameHref}>
+                          {room.gameTitle}
+                        </Link>
+                        {room.mode && room.mode !== "default" && (
+                          <span className="glint-mono-chip" style={{ marginLeft: 8 }}>
+                            {room.mode}
+                          </span>
+                        )}
+                      </td>
+                      <td>{room.hostName}</td>
+                      <td>
+                        <div className="glint-seat-cell glint-num">
+                          <SeatPips count={room.playerCount} max={room.maxPlayers} />
+                          <span>
+                            {room.playerCount}/{room.maxPlayers}
+                          </span>
+                        </div>
+                      </td>
+                      <td>
+                        <span className={`glint-room-status is-${room.status}`}>
+                          {roomStatusLabel(room.status)}
+                        </span>
+                      </td>
+                      <td className="is-right">
+                        {canJoin ? (
+                          <Link
+                            className="glint-button glint-button-small glint-button-accent"
+                            to={`${gameHref}?room=${encodeURIComponent(room.code)}`}
+                          >
+                            Join
+                          </Link>
+                        ) : canSpectate ? (
+                          <Link
+                            className="glint-button glint-button-small"
+                            to={`${gameHref}?room=${encodeURIComponent(room.code)}&spectate=1`}
+                          >
+                            Spectate
+                          </Link>
+                        ) : (
+                          <span className="glint-muted">Closed</span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         ) : (
-          <GlintEmpty title="No open rooms right now">
-            <p>
-              {games.length
-                ? "No open rooms at the moment. Pick an online game below to start one."
-                : "No online multiplayer games published yet."}
-            </p>
-          </GlintEmpty>
+          <div className="glint-rooms-empty-bar">
+            <div>
+              <strong>No public rooms open right now</strong>
+              <p className="glint-muted">
+                {games.length
+                  ? "Start a room above to get an invite link, or use Quick Match on any online game below."
+                  : "No online multiplayer games published yet."}
+              </p>
+            </div>
+            {games.length > 0 && (
+              <button
+                type="button"
+                className="glint-button glint-button-accent glint-button-small"
+                disabled={quickBusySlug === games[0].slug}
+                onClick={() => void handleQuickJoin(games[0])}
+              >
+                <Play size={12} weight="fill" aria-hidden="true" />
+                Quick Match: {games[0].title}
+              </button>
+            )}
+          </div>
         )}
       </section>
 
-      {quiet.length > 0 && (
-        <section className="glint-rooms-start" aria-label="Start a room">
+      {games.length > 0 && (
+        <section className="glint-rooms-start" aria-label="Online multiplayer games">
           <SectionHead
-            title="Start a room"
+            title="Online multiplayer games"
             action={{ to: `${glintPath("/search")}?multiplayer=online`, label: "View all", ariaLabel: "View all online multiplayer games" }}
           />
-          <div className="glint-grid" data-single={quiet.length === 1 ? "true" : undefined}>
-            {quiet.slice(0, 12).map(game => (
-              <GameTile key={game.id} game={game} genres={genres} />
+          <ul className="glint-online-game-list">
+            {games.slice(0, 12).map(game => (
+              <li key={game.id} className="glint-online-game-row">
+                <Link className="glint-online-game-main" to={glintPath(`/games/${game.slug}`)}>
+                  <span className="glint-online-game-thumb">
+                    <Cover game={game} sizes="180px" />
+                  </span>
+                  <span className="glint-online-game-copy">
+                    <strong>{game.title}</strong>
+                    <span className="glint-muted glint-num">{gameMeta(game, genres)}</span>
+                  </span>
+                </Link>
+                <div className="glint-actions">
+                  <button
+                    type="button"
+                    className="glint-button glint-button-small glint-button-accent"
+                    disabled={quickBusySlug === game.slug}
+                    onClick={() => void handleQuickJoin(game)}
+                  >
+                    {quickBusySlug === game.slug ? "Matching…" : "Quick Match"}
+                  </button>
+                  <button
+                    type="button"
+                    className="glint-button glint-button-small"
+                    onClick={() => {
+                      setHostSlug(game.slug);
+                      window.scrollTo?.({ top: 0, behavior: "smooth" });
+                    }}
+                  >
+                    Host Room
+                  </button>
+                </div>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
       )}
 

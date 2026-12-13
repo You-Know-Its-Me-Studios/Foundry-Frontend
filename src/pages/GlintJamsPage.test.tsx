@@ -124,3 +124,92 @@ it("renders jam list cards without decorative top accent stripes", async () => {
   expect(card?.querySelector('[aria-hidden="true"]')).toBeNull();
   expect((card as HTMLElement | null)?.style.borderTop).toBe("");
 });
+
+it("renders phase filter tabs, 4-stage schedule stepper, and archive podium", async () => {
+  const now = Date.now();
+  apiRequest.mockResolvedValue({
+    items: [
+      {
+        id: "jam-live",
+        slug: "live-jam",
+        title: "Live Jam",
+        theme: "Zero Gravity",
+        description: "Active jam.",
+        accentColor: "#a3e635",
+        startsAt: new Date(now - 3600_000).toISOString(),
+        submissionsCloseAt: new Date(now + 24 * 3600_000).toISOString(),
+        votingClosesAt: new Date(now + 72 * 3600_000).toISOString(),
+        badgeTitle: "Live Finisher",
+        submissionCount: 2,
+      },
+      {
+        id: "jam-past",
+        slug: "past-jam",
+        title: "Past Archive Jam",
+        theme: "Clockwork",
+        description: "Finished jam.",
+        accentColor: "#a3e635",
+        startsAt: new Date(now - 200 * 3600_000).toISOString(),
+        submissionsCloseAt: new Date(now - 150 * 3600_000).toISOString(),
+        votingClosesAt: new Date(now - 100 * 3600_000).toISOString(),
+        badgeTitle: "Archive Finisher",
+        submissionCount: 5,
+      },
+    ],
+  });
+  await renderAt("/jams");
+  expect(host.querySelectorAll(".glint-jam-tab").length).toBe(5);
+  expect(host.textContent).toContain("Live Jam");
+  expect(host.textContent).toContain("Past Archive Jam");
+
+  // Filter to Past Archive -> only Past Archive Jam visible
+  const archiveTab = [...host.querySelectorAll(".glint-jam-tab")].find(b => b.textContent?.includes("Past Archive"));
+  await act(async () => {
+    archiveTab?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  });
+  expect(host.textContent).toContain("Past Archive Jam");
+  expect(host.textContent).not.toContain("Live Jam");
+});
+
+it("renders 4-stage schedule stepper, format badge, and archive top-3 podium on jam detail", async () => {
+  const now = Date.now();
+  apiRequest.mockResolvedValue({
+    jam: {
+      id: "jam-past",
+      slug: "past-jam",
+      title: "Past Archive Jam",
+      theme: "Clockwork",
+      description: "Finished jam.",
+      rules: "",
+      accentColor: "#a3e635",
+      format: "solo",
+      startsAt: new Date(now - 200 * 3600_000).toISOString(),
+      submissionsCloseAt: new Date(now - 150 * 3600_000).toISOString(),
+      votingClosesAt: new Date(now - 100 * 3600_000).toISOString(),
+      badgeTitle: "Archive Finisher",
+    },
+    host: { id: "host-1", name: "Foundry Team", handle: "foundry" },
+    submissions: [
+      {
+        id: "s-1",
+        gameId: "g-1",
+        gameTitle: "GearShift",
+        gameSlug: "gearshift",
+        authorId: "a-1",
+        authorName: "Maker One",
+        pitch: "Tight clockwork puzzle.",
+        voteCount: 9,
+        averageScore: 4.9,
+        criteriaAverages: { fun: 5, theme: 4.8, innovation: 4.9, presentation: 4.9 },
+        submittedAt: new Date(now - 160 * 3600_000).toISOString(),
+      },
+    ],
+    viewerVotes: {},
+    viewerKarma: 0,
+  });
+  await renderAt("/jams/past-jam");
+  expect(host.querySelectorAll(".glint-jam-stepper li").length).toBe(4);
+  expect(host.querySelector(".glint-jam-podium")?.textContent).toContain("#1");
+  expect(host.querySelector(".glint-jam-podium")?.textContent).toContain("GearShift");
+  expect(host.textContent).toContain("Solo Compo");
+});

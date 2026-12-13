@@ -502,3 +502,256 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ---------- Glint Game Jams: Phase Tabs, Schedule Stepper, Podium, Criteria & Lifecycle ---------- */
+.glint-jam-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--surface-1);
+}
+
+.glint-jam-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-right: 1px solid var(--line);
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.glint-jam-tab:hover {
+  color: var(--ink);
+  background: var(--surface-2);
+}
+
+.glint-jam-tab.is-active {
+  border-bottom-color: var(--accent);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.glint-jam-tab-count {
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.glint-jam-stepper {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--surface-2);
+  list-style: none;
+}
+
+.glint-jam-stepper li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px 14px;
+  border-left: 1px solid var(--line);
+  border-bottom: 2px solid transparent;
+}
+
+.glint-jam-stepper li:first-child {
+  border-left: 0;
+}
+
+.glint-jam-stepper li.is-done {
+  color: var(--ink);
+}
+
+.glint-jam-stepper li.is-current {
+  border-bottom-color: var(--accent);
+  background: var(--surface-1);
+}
+
+.glint-jam-step-num {
+  flex: none;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.glint-jam-stepper li.is-done .glint-jam-step-num,
+.glint-jam-stepper li.is-current .glint-jam-step-num {
+  color: var(--accent);
+}
+
+.glint-jam-step-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.glint-jam-step-copy strong {
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.glint-jam-step-copy span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.glint-jam-podium {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--surface-2);
+}
+
+.glint-jam-podium-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 14px 16px;
+  border-left: 1px solid var(--line);
+}
+
+.glint-jam-podium-cell:first-child {
+  border-left: 0;
+}
+
+.glint-jam-podium-rank {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.glint-jam-entries-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+}
+
+.glint-jam-entries-head h2 {
+  margin: 0;
+}
+
+.glint-jam-criteria-box {
+  width: 100%;
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--surface-1);
+}
+
+.glint-jam-criteria-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  font-size: 13px;
+}
+
+.glint-jam-lifecycle {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--surface-1);
+}
+
+.glint-jam-lifecycle-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 16px 18px;
+  border-left: 1px solid var(--line);
+}
+
+.glint-jam-lifecycle-cell:first-child {
+  border-left: 0;
+}
+
+.glint-jam-lifecycle-num {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.glint-jam-lifecycle-cell strong {
+  font-size: 14.5px;
+  color: var(--ink);
+}
+
+.glint-jam-lifecycle-cell span:last-child {
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+@media (max-width: 900px) {
+  .glint-jam-stepper,
+  .glint-jam-lifecycle {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .glint-jam-stepper li:nth-child(3),
+  .glint-jam-lifecycle-cell:nth-child(3) {
+    border-left: 0;
+  }
+  .glint-jam-stepper li:nth-child(n + 3),
+  .glint-jam-lifecycle-cell:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+  .glint-jam-podium {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .glint-jam-podium-cell {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .glint-jam-podium-cell:first-child {
+    border-top: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .glint-jam-stepper,
+  .glint-jam-lifecycle {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .glint-jam-stepper li,
+  .glint-jam-lifecycle-cell {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .glint-jam-stepper li:first-child,
+  .glint-jam-lifecycle-cell:first-child {
+    border-top: 0;
+  }
+}

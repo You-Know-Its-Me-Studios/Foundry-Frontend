@@ -33,6 +33,7 @@ import {
   useStudioGameDraft,
 } from "./studio/StudioGameEditor";
 import { StudioPromoteBanner } from "./studio/StudioPromoteBanner";
+import { StudioSdkInspector } from "./studio/StudioSdkInspector";
 
 export { StudioDocsPage, StudioOrdersPage, StudioPayoutsPage, StudioStoragePage } from "./studio/StudioCommerce";
 export { StudioJamsPage } from "./studio/StudioJamsPlaytests";
@@ -62,6 +63,13 @@ export function StudioHome() {
     () => (account ? studioApi.games() : Promise.resolve({ items: [] as GlintGame[] })),
     [account?.email],
   );
+  const storage = useGlintResource(
+    () =>
+      account && typeof studioApi.storage === "function"
+        ? studioApi.storage().catch(() => null)
+        : Promise.resolve(null),
+    [account?.email],
+  );
   const [title, setTitle] = useState(""),
     [busy, setBusy] = useState(false),
     [error, setError] = useState<unknown>();
@@ -87,6 +95,11 @@ export function StudioHome() {
   };
 
   const items = list.value?.items || [];
+  const publishedCount = items.filter(item => item.state === "published").length;
+  const draftCount = items.filter(item => item.state === "draft").length;
+  const builtCount = items.filter(item => Boolean(item.build)).length;
+  const fastCount = items.filter(item => Boolean(item.build?.loadsFast)).length;
+  const totalBuildBytes = items.reduce((sum, item) => sum + (item.build?.size || 0), 0);
 
   const renderRegisterRow = (game: GlintGame) => {
     const expanded = expandedId === game.id;
@@ -114,7 +127,17 @@ export function StudioHome() {
             {game.price ? dollars(game.price) : "Free"}
           </div>
           <div className="studio-register-cell glint-num" data-label="Build">
-            {hasBuild ? `Build ${game.revision}` : "No build"}
+            {game.build ? (
+              <div className="studio-build-cell">
+                <span>Build {game.revision}</span>
+                <span className="glint-muted">
+                  {sizeLabel(game.build.size)}
+                  {game.build.loadsFast ? " · Fast" : ""}
+                </span>
+              </div>
+            ) : (
+              "No build"
+            )}
           </div>
           <div className="studio-register-cell" data-label="Checks">
             <span className={`studio-status-badge ${hasBuild ? "is-ready" : "is-checking"}`}>
@@ -127,6 +150,19 @@ export function StudioHome() {
             <VisibilityPill state={game.state} />
           </div>
           <div className="studio-register-actions">
+            {game.build && (
+              <Link
+                className="studio-row-expand"
+                to={glintPath(
+                  `/games/${game.slug}?preview=1&studio=${encodeURIComponent(game.id)}&build=${game.revision}`,
+                )}
+              >
+                Preview
+              </Link>
+            )}
+            <Link className="studio-row-expand" to={glintPath(`/studio/games/${game.id}?tab=sdk`)}>
+              SDK
+            </Link>
             <button
               type="button"
               className="studio-row-expand"
@@ -151,6 +187,24 @@ export function StudioHome() {
                     : "No ZIP uploaded yet"}
                 </dd>
               </div>
+              {game.build && (game.build.savedBytes || typeof game.build.performanceScore === "number") && (
+                <div>
+                  <dt>Optimization</dt>
+                  <dd className="glint-num">
+                    {[
+                      game.build.savedBytes
+                        ? `${sizeLabel(game.build.savedBytes)} saved (${game.build.brotliFiles ?? 0} Brotli files)`
+                        : null,
+                      typeof game.build.performanceScore === "number"
+                        ? `Score ${game.build.performanceScore}/100`
+                        : null,
+                      game.build.loadsFast ? "Loads Fast" : null,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </dd>
+                </div>
+              )}
               <div>
                 <dt>Visibility</dt>
                 <dd>{STATE_LABELS[game.state]}</dd>
@@ -219,6 +273,49 @@ export function StudioHome() {
           )}
         </form>
       </header>
+
+      <section className="studio-kpi-strip" aria-label="Studio summary">
+        <div className="studio-kpi-cell">
+          <span className="studio-kpi-label">Releases</span>
+          <strong className="studio-kpi-value glint-num">{items.length}</strong>
+          <span className="studio-kpi-sub glint-num">
+            {publishedCount} public · {draftCount} draft
+          </span>
+        </div>
+        <div className="studio-kpi-cell">
+          <span className="studio-kpi-label">Active Builds</span>
+          <strong className="studio-kpi-value glint-num">
+            {builtCount}/{items.length}
+          </strong>
+          <span className="studio-kpi-sub glint-num">
+            {totalBuildBytes > 0 ? `${sizeLabel(totalBuildBytes)} total` : "No ZIPs uploaded"}
+            {fastCount > 0 ? ` · ${fastCount} Loads Fast` : ""}
+          </span>
+        </div>
+        <div className="studio-kpi-cell">
+          <span className="studio-kpi-label">Storage</span>
+          <strong className="studio-kpi-value glint-num">
+            {storage.value ? sizeLabel(storage.value.usedBytes) : "--"}
+          </strong>
+          <span className="studio-kpi-sub">
+            {storage.value?.limitBytes
+              ? `of ${sizeLabel(storage.value.limitBytes)} quota`
+              : storage.value?.designation || (
+                  <Link to={glintPath("/studio/storage")}>View storage</Link>
+                )}
+          </span>
+        </div>
+        <div className="studio-kpi-cell">
+          <span className="studio-kpi-label">SDK &amp; CLI</span>
+          <strong className="studio-kpi-value glint-mono">glint upload</strong>
+          <span className="studio-kpi-sub studio-kpi-links">
+            <a href={foundryUrl("/workspace/agents")}>Tokens</a>
+            <a href={foundryUrl("/help/developers/glint-sdk-cli")}>CLI Docs</a>
+            <Link to={glintPath("/studio/jams")}>Host Jam</Link>
+          </span>
+        </div>
+      </section>
+
       {promoteArtifact && promoteVersion && (
         <StudioPromoteBanner
           artifactId={promoteArtifact}
@@ -255,6 +352,8 @@ export function StudioHome() {
           build from <a href={alloyPath("/alloy")}>Alloy Workbench</a>.
         </p>
       )}
+
+      {!list.loading && !list.error && <StudioSdkInspector games={items} />}
     </div>
   );
 }
@@ -756,6 +855,7 @@ function StudioGameWorkspace({
 
         {activeTab === "sdk" && (
           <div className="studio-entries">
+            <StudioSdkInspector games={[game]} initialGameId={game.id} compact />
             <Analytics gameId={game.id} />
             <StudioTelemetry gameId={game.id} />
             <StudioAchievements gameId={game.id} />
