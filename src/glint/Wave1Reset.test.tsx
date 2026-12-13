@@ -145,7 +145,8 @@ describe("Glint Wave 1 Reset", () => {
     expect(host.textContent).toContain("Proofline");
     const badge = host.querySelector(".glint-creator-verified");
     expect(badge).not.toBeNull();
-    expect(badge?.getAttribute("title")).toContain("Verified Creator");
+    expect(badge?.getAttribute("title")).toBe("Proofline Approved");
+    expect(badge?.getAttribute("title")).not.toContain("Verified Creator");
   });
 
   it("reduces free-play countdown nags to ONE top-bar meter while keeping Glint Pass copy honest and GLINT_PASS_CREATOR_NOTE verbatim", async () => {

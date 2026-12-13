@@ -3,14 +3,13 @@ import { Link } from "../components/ApplicationNavigation";
 import {
   ArrowRight,
   ArrowUpRight,
+  CloudArrowUp,
   File as FileIcon,
   Flask,
   Folder,
-  GameController,
   Plus,
   ShoppingBag,
-  Storefront,
-  UsersThree
+  Storefront
 } from "@/components/icons";
 import { expansionServices, useExpansion } from "../app/expansion";
 import { AppContext, useWorkspaceSummary, type AppState } from "../app/state";
@@ -77,6 +76,15 @@ type ActivityFlags = {
   hasAny: boolean;
 };
 
+type KpiEntry = {
+  key: string;
+  label: string;
+  figure: ReactNode;
+  meta: ReactNode;
+  to: string;
+  action: string;
+};
+
 function isBasicSummary(value: unknown): value is BasicSummaryPayload {
   return Boolean(
     value &&
@@ -111,7 +119,7 @@ function isGlintGamesPayload(value: unknown): value is { items: GlintGame[] } {
       typeof value === "object" &&
       Array.isArray((value as { items?: unknown }).items) &&
       ((value as { items: unknown[] }).items.length === 0 ||
-        typeof ((value as { items: Record<string, unknown>[] }).items[0]?.slug) === "string")
+        typeof (value as { items: Record<string, unknown>[] }).items[0]?.slug === "string")
   );
 }
 
@@ -156,10 +164,7 @@ function detectWorkspaceActivity(workspace?: WorkspaceSummary): ActivityFlags {
     areas.includes("storefront") ||
     areas.includes("content");
   const library = workspace.counts.orders > 0 || areas.includes("library");
-  const learning =
-    workspace.counts.sessions > 0 ||
-    workspace.counts.submissions > 0 ||
-    areas.includes("learning");
+  const learning = workspace.counts.sessions > 0 || workspace.counts.submissions > 0;
   const recruitment =
     areas.includes("recruitment") ||
     workspace.attention.some(item => item.href.startsWith("/workspace/recruitment"));
@@ -201,7 +206,12 @@ function fileScanStatus(row: FileRow): { label: string; tone?: "active" | "warni
   if (state === "pending" || state === "inspecting" || state === "uploading") {
     return { label: "Scanning", tone: "warning" };
   }
-  if (state === "failed" || state === "threat_detected" || state === "quarantined" || state === "blocked") {
+  if (
+    state === "failed" ||
+    state === "threat_detected" ||
+    state === "quarantined" ||
+    state === "blocked"
+  ) {
     return { label: "Action needed", tone: "error" };
   }
   return { label: state.replace(/[_-]+/g, " ") };
@@ -283,16 +293,16 @@ function NeedsAction({ workspace }: { workspace?: WorkspaceSummary }) {
   }
   const now = Date.now();
   return (
-    <section className="workspace-overview-section ws-bento-card ws-needs-action" aria-labelledby="overview-needs-action">
-      <header className="workspace-overview-section-head">
-        <div className="ws-card-title-group">
+    <section className="ws-panel ws-needs-action" aria-labelledby="overview-needs-action">
+      <header className="ws-panel-head">
+        <div className="ws-panel-title">
           <span className="ws-signal-dot" aria-hidden="true" />
           <h2 id="overview-needs-action">Needs Action</h2>
         </div>
         {!!state.data && state.data.unread > items.length && (
-          <Link className="text-link small" to="/workspace/notifications?filter=unread">
-            All {state.data.unread} Unread
-            <ArrowRight size={15} aria-hidden="true" />
+          <Link className="ws-head-link" to="/workspace/notifications?filter=unread">
+            All {state.data.unread} unread
+            <ArrowRight size={13} aria-hidden="true" />
           </Link>
         )}
       </header>
@@ -307,7 +317,7 @@ function NeedsAction({ workspace }: { workspace?: WorkspaceSummary }) {
                 <strong>
                   {item.label}: {item.count}
                 </strong>
-                <p className="workspace-overview-meta">Recruiting item waiting for your response.</p>
+                <p className="workspace-overview-meta">Recruiting item waiting for review.</p>
               </div>
               <Link className="button subtle small" to={item.href}>
                 Review
@@ -373,205 +383,29 @@ function NeedsAction({ workspace }: { workspace?: WorkspaceSummary }) {
   );
 }
 
-function KpiCard({
-  label,
-  figure,
-  badge,
-  meta,
-  to,
-  action
+function StudioApps({
+  hubCount,
+  glintCount
 }: {
-  label: string;
-  figure: ReactNode;
-  badge?: ReactNode;
-  meta: ReactNode;
-  to: string;
-  action: string;
+  hubCount?: number;
+  glintCount?: number;
 }) {
-  return (
-    <Link className="ws-kpi-card" to={to} prefetch="intent" aria-label={`${label}: ${action}`}>
-      <div className="ws-kpi-head">
-        <span className="eyebrow">{label}</span>
-        <span className="ws-kpi-head-right">
-          {badge}
-          <ArrowRight size={13} className="ws-kpi-arrow" aria-hidden="true" />
-        </span>
-      </div>
-      <p className="ws-kpi-figure">{figure}</p>
-      <p className="workspace-overview-meta ws-kpi-meta">{meta}</p>
-    </Link>
-  );
-}
-
-function AlloyHubSnapshotCard({ hubs }: { hubs: AlloyHubOption[] }) {
   const unread = useAlloyUnread();
   const unreadError = useAlloyUnreadError();
   const unreadLabel =
     unread > 0 && !unreadError ? `${unread} unread ${unread === 1 ? "message" : "messages"}` : "";
-
   return (
-    <section className="ws-bento-card ws-alloy-card" aria-labelledby="ws-alloy-heading">
-      <header className="ws-bento-card-head">
-        <div className="ws-card-title-group">
-          <AlloyMark />
-          <h2 id="ws-alloy-heading">Alloy Hubs</h2>
-          {unreadLabel ? (
-            <span className="ws-live-pill">{unreadLabel}</span>
-          ) : hubs.length > 0 ? (
-            <span className="ws-count-pill">{hubs.length}</span>
-          ) : null}
+    <section className="ws-panel" aria-labelledby="overview-continue">
+      <header className="ws-panel-head">
+        <div className="ws-panel-title">
+          <h2 id="overview-continue">Alloy &amp; Glint</h2>
         </div>
-        <Link className="text-link small" to="/alloy" prefetch="intent">
-          Open Alloy
-          <ArrowRight size={14} aria-hidden="true" />
-        </Link>
-      </header>
-
-      {hubs.length > 0 ? (
-        <ul className="ws-hub-list" aria-label="Your Alloy hubs">
-          {hubs.slice(0, 4).map(hub => (
-            <li key={hub.id}>
-              <Link
-                className="ws-hub-row"
-                to={`/alloy/communities/${encodeURIComponent(hub.id)}`}
-                prefetch="intent"
-              >
-                <span className="ws-hub-name">{hub.name}</span>
-                <span className="ws-hub-jump">
-                  Open hub
-                  <ArrowRight size={13} aria-hidden="true" />
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <div className="ws-compact-empty ws-compact-empty--stacked">
-          <p className="workspace-overview-meta">
-            Rooms, Kanban boards, Workbench diffs, and Pulse devlogs.
-          </p>
-          <div className="actions">
-            <Link className="button subtle small" to="/alloy" prefetch="intent">
-              Open Alloy
-            </Link>
-            <Link className="text-link small" to="/alloy/communities" prefetch="intent">
-              Explore Hubs
-            </Link>
-          </div>
-        </div>
-      )}
-
-      <div className="ws-card-actions ws-card-actions--tight">
-        <Link className="text-link small" to="/alloy/pulse" prefetch="intent">
-          Pulse Devlogs
-        </Link>
-        <Link className="text-link small" to="/workspace/agents" prefetch="intent">
-          MCP Agents
-        </Link>
-        <Link className="text-link small" to="/workspace/profile" prefetch="intent">
-          Profile &amp; Links
-        </Link>
-      </div>
-    </section>
-  );
-}
-
-function GlintStudioCard({ games }: { games: GlintGame[] }) {
-  const liveCount = games.filter(game => game.state === "published").length;
-  return (
-    <section className="ws-bento-card ws-glint-card" aria-labelledby="ws-glint-heading">
-      <header className="ws-bento-card-head">
-        <div className="ws-card-title-group">
-          <GlintMark />
-          <h2 id="ws-glint-heading">Glint Studio</h2>
-          {liveCount > 0 ? (
-            <Badge tone="active">{liveCount} published</Badge>
-          ) : games.length > 0 ? (
-            <span className="ws-count-pill">
-              {games.length} {games.length === 1 ? "game" : "games"}
-            </span>
-          ) : null}
-        </div>
-        <Link className="text-link small" to="/glint/studio" prefetch="intent">
-          Open Studio
-          <ArrowRight size={14} aria-hidden="true" />
-        </Link>
-      </header>
-
-      {games.length > 0 ? (
-        <ul className="ws-hub-list" aria-label="Your Glint builds">
-          {games.slice(0, 4).map(game => (
-            <li key={game.id}>
-              <Link className="ws-hub-row" to="/glint/studio" prefetch="intent">
-                <span className="ws-hub-name">{game.title}</span>
-                <Badge tone={game.state === "published" ? "active" : undefined}>
-                  {game.state === "published"
-                    ? "Published"
-                    : game.build
-                      ? "Build ready"
-                      : "Draft"}
-                </Badge>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <div className="ws-compact-empty ws-compact-empty--stacked">
-          <p className="workspace-overview-meta">
-            Upload HTML5 builds, join game jams, and ship with the Glint SDK.
-          </p>
-          <div className="actions">
-            <Link className="button subtle small" to="/glint/studio" prefetch="intent">
-              Open Glint Studio
-            </Link>
-            <Link className="text-link small" to="/glint" prefetch="intent">
-              Browse Arcade
-            </Link>
-          </div>
-        </div>
-      )}
-
-      <div className="ws-card-actions ws-card-actions--tight">
-        <Link className="text-link small" to="/glint" prefetch="intent">
-          Arcade
-        </Link>
-        <Link className="text-link small" to="/glint/jams" prefetch="intent">
-          Game Jams
-        </Link>
-        <Link className="text-link small" to="/glint/rooms" prefetch="intent">
-          Rooms
-        </Link>
-      </div>
-    </section>
-  );
-}
-
-function StudioApps({
-  compact = false,
-  hubCount,
-  glintCount
-}: {
-  compact?: boolean;
-  hubCount?: number;
-  glintCount?: number;
-}) {
-  const unread = useAlloyUnread(),
-    unreadError = useAlloyUnreadError();
-  const unreadLabel =
-    unread > 0 && !unreadError ? `${unread} unread ${unread === 1 ? "message" : "messages"}` : "";
-  return (
-    <section
-      className={`workspace-overview-section workspace-overview-continue ws-bento-card${compact ? " is-compact" : ""}`}
-      aria-labelledby="overview-continue"
-    >
-      <header className="workspace-overview-section-head">
-        <h2 id="overview-continue">Alloy &amp; Glint</h2>
-        <div className="actions">
-          <Link className="text-link small" to="/workspace/profile">
+        <div className="ws-head-links">
+          <Link className="ws-head-link" to="/workspace/profile">
             Profile &amp; Links
           </Link>
-          <Link className="text-link small" to="/workspace/agents">
-            Coding Agents (MCP)
+          <Link className="ws-head-link" to="/workspace/agents">
+            MCP Agents
           </Link>
         </div>
       </header>
@@ -596,7 +430,7 @@ function StudioApps({
               {unreadLabel}
             </span>
           )}
-          <ArrowUpRight size={16} aria-hidden="true" />
+          <ArrowUpRight size={15} aria-hidden="true" />
         </Link>
         <Link className="workspace-overview-app is-glint" to="/glint/studio" prefetch="intent">
           <GlintMark />
@@ -608,22 +442,22 @@ function StudioApps({
                 : "Browser arcade builds, Jams & SDK"}
             </span>
           </span>
-          <ArrowUpRight size={16} aria-hidden="true" />
+          <ArrowUpRight size={15} aria-hidden="true" />
         </Link>
       </div>
     </section>
   );
 }
 
-function ActiveWork({
-  workspace,
-  activity
-}: {
-  workspace: WorkspaceSummary;
-  activity: ActivityFlags;
-}) {
+function ActiveWork({ workspace }: { workspace: WorkspaceSummary }) {
   const app = useContext(AppContext ?? FALLBACK_APP_CONTEXT);
   const profileId = app?.data.session.profileId || workspace.profileId;
+  const alloyUnread = useAlloyUnread();
+  const alloyUnreadError = useAlloyUnreadError();
+  const unreadLabel =
+    alloyUnread > 0 && !alloyUnreadError
+      ? `${alloyUnread} unread ${alloyUnread === 1 ? "message" : "messages"}`
+      : "";
 
   const basicSummaryState = useExpansion("workspace-overview:basic-summary", () =>
     tool<BasicSummaryPayload>("/basic-summary")
@@ -686,190 +520,183 @@ function ActiveWork({
 
   const totalViews = basicSummary?.totals.totalViews;
   const liveGamesCount = glintGames.filter(game => game.state === "published").length;
+  const filesCount = files ? files.total : workspace.counts.orders;
 
   const alloyHubByName = new Map(alloyHubs.map(hub => [normalizeName(hub.name), hub]));
   const glintGameByName = new Map(glintGames.map(game => [normalizeName(game.title), game]));
 
-  const startNewDoors: Array<{ key: string; title: string; body: string; to: string }> = [];
-  if (!activity.projects) {
-    startNewDoors.push({
-      key: "project",
-      title: "Start a Project",
-      body: "Create a project page, import from GitHub, or open collaborator roles.",
-      to: "/projects/new"
-    });
-  }
-  if (!activity.testing) {
-    startNewDoors.push({
-      key: "testing",
-      title: "Playtest or Post a Build",
-      body: "Test builds or collect playtest reports.",
-      to: "/testing"
-    });
-  }
-  if (!activity.store) {
-    startNewDoors.push({
-      key: "store",
-      title: "Open My Store",
-      body: "Sell tools, assets, or courses.",
-      to: "/workspace/store"
-    });
-  }
-  if (!activity.publishing) {
-    startNewDoors.push({
-      key: "profile",
-      title: "Set Up Profile & Links",
-      body: "Portfolio, 3D card, resume, and links.",
-      to: "/workspace/profile"
-    });
-  }
-  if (!activity.library && startNewDoors.length < 4) {
-    startNewDoors.push({
-      key: "library",
-      title: "Browse Marketplace",
-      body: "Dev tools, asset packs, and templates.",
-      to: "/marketplace"
-    });
-  }
+  const hasProjects = myProjects.length > 0 || projectCount > 0;
+  const hasStore = Boolean(store || publishedProductsCount > 0);
+  const hasTests =
+    hostedTests.length > 0 || activeClaims.length > 0 || pendingTestReviews > 0 || totalTestsFigure > 0;
+  const hasFilesOrLibrary = Boolean((files && files.items.length > 0) || workspace.counts.orders > 0);
+  const hasGlint = glintGames.length > 0;
+  const hasAlloy = alloyHubs.length > 0;
+  const hasLearning = workspace.counts.sessions > 0 || workspace.counts.submissions > 0;
 
-  const secondaryAreas: Array<{
-    key: string;
-    label: string;
-    detail: string;
-    to: string;
-    action: string;
-  }> = [];
-  if (activity.recruitment) {
-    const recruitingAttentionCount = workspace.attention
-      .filter(item => item.href.startsWith("/workspace/recruitment"))
-      .reduce((sum, item) => sum + item.count, 0);
-    secondaryAreas.push({
-      key: "recruitment",
-      label: "Recruiting",
-      detail:
-        recruitingAttentionCount > 0
-          ? `${recruitingAttentionCount} item${recruitingAttentionCount === 1 ? "" : "s"} waiting for review.`
-          : "Applications, invitations, and role offers.",
-      to: "/workspace/recruitment",
-      action: "Open Recruiting"
-    });
-  }
-  if (activity.learning) {
-    secondaryAreas.push({
-      key: "learning",
-      label: "Courses & Learning",
-      detail: `${workspace.counts.sessions} sessions · ${workspace.counts.submissions} submissions`,
-      to: "/workspace/learning",
-      action: "Open Learning"
-    });
-  }
-  if (activity.publishing) {
-    secondaryAreas.push({
-      key: "publishing",
-      label: "Profile & Links",
-      detail: "Profile, resume, portfolio, 3D card, and Link-in-Bio.",
-      to: "/workspace/profile",
-      action: "Manage Profile & Links"
-    });
-  }
+  const recruitingAttentionCount = workspace.attention
+    .filter(item => item.href.startsWith("/workspace/recruitment"))
+    .reduce((sum, item) => sum + item.count, 0);
+
+  // Build 4-column KPI ledger prioritizing areas with live activity over empty zero counts.
+  const activeKpis: KpiEntry[] = [];
+  const fallbackKpis: KpiEntry[] = [];
+
+  const projectsKpi: KpiEntry = {
+    key: "projects",
+    label: "Projects",
+    figure: projectCount.toLocaleString(),
+    meta:
+      projectCount > 0
+        ? `${ownedCount} owned${projectCount > ownedCount ? ` · ${projectCount - ownedCount} joined` : ""}`
+        : "No active projects",
+    to: "/workspace/projects",
+    action: "Open Projects"
+  };
+  const storeKpi: KpiEntry = {
+    key: "store",
+    label: "Store",
+    figure: publishedProductsCount.toLocaleString(),
+    meta: store
+      ? `${store.name} · ${store.published ? "Public" : "Draft"}`
+      : "No storefront opened",
+    to: "/workspace/store",
+    action: "Open Store"
+  };
+  const testsKpi: KpiEntry = {
+    key: "tests",
+    label: "Tests",
+    figure: totalTestsFigure.toLocaleString(),
+    meta:
+      hostedTests.length > 0 || activeClaims.length > 0
+        ? `${hostedTests.length} hosted · ${activeClaims.length} active${pendingTestReviews > 0 ? ` · ${pendingTestReviews} to review` : ""}`
+        : "No open test runs",
+    to: "/workspace/testing",
+    action: "Open Tests"
+  };
+  const viewsKpi: KpiEntry | null =
+    totalViews !== undefined
+      ? {
+          key: "views",
+          label: "Views & Plays",
+          figure: totalViews.toLocaleString(),
+          meta: `${basicSummary!.totals.downloads.toLocaleString()} downloads · ${glintGames.length} Glint ${glintGames.length === 1 ? "build" : "builds"}`,
+          to: "/workspace/analytics",
+          action: "Open Analytics"
+        }
+      : null;
+  const alloyKpi: KpiEntry | null = hasAlloy
+    ? {
+        key: "alloy",
+        label: "Alloy Hubs",
+        figure: alloyHubs.length.toLocaleString(),
+        meta: unreadLabel || alloyHubs[0].name,
+        to: "/alloy",
+        action: "Open Alloy"
+      }
+    : null;
+  const filesKpi: KpiEntry = {
+    key: "files",
+    label: files && files.total > 0 ? "Files" : "Library",
+    figure: filesCount.toLocaleString(),
+    meta:
+      files && files.total > 0
+        ? `${files.total} uploaded ${files.total === 1 ? "file" : "files"}`
+        : `${workspace.counts.orders} purchased ${workspace.counts.orders === 1 ? "item" : "items"}`,
+    to: files && files.total > 0 ? "/workspace/files" : "/workspace/library",
+    action: "Open Library & Files"
+  };
+  const glintKpi: KpiEntry | null = hasGlint
+    ? {
+        key: "glint",
+        label: "Glint Studio",
+        figure: glintGames.length.toLocaleString(),
+        meta:
+          liveGamesCount > 0
+            ? `${liveGamesCount} published on Glint`
+            : glintGames[0].title,
+        to: "/glint/studio",
+        action: "Open Glint Studio"
+      }
+    : null;
+
+  if (projectCount > 0) activeKpis.push(projectsKpi);
+  else fallbackKpis.push(projectsKpi);
+
+  if (hasStore) activeKpis.push(storeKpi);
+  else fallbackKpis.push(storeKpi);
+
+  if (hasTests) activeKpis.push(testsKpi);
+  else fallbackKpis.push(testsKpi);
+
+  if (viewsKpi) activeKpis.push(viewsKpi);
+  if (alloyKpi) activeKpis.push(alloyKpi);
+  if (hasFilesOrLibrary) activeKpis.push(filesKpi);
+  else fallbackKpis.push(filesKpi);
+  if (glintKpi) activeKpis.push(glintKpi);
+
+  const kpis = [...activeKpis, ...fallbackKpis].slice(0, 4);
+
+  const hasLeftSplit = hasStore || hasTests;
+  const hasRightSplit = hasGlint || hasAlloy;
 
   return (
-    <div className="ws-bento">
-      <section className="workspace-overview-section" aria-labelledby="overview-active-work">
-        <header className="workspace-overview-section-head">
-          <h2 id="overview-active-work">Active Work</h2>
-          <Link className="text-link small" to="/workspace/analytics">
-            Trends &amp; Analytics
-            <ArrowRight size={14} aria-hidden="true" />
-          </Link>
-        </header>
+    <div className="ws-layout">
+      <nav className="ws-subnav" aria-label="Workspace sections">
+        <span className="ws-subnav-tab is-active" aria-current="page">
+          Overview
+        </span>
+        <Link className="ws-subnav-tab" to="/workspace/projects" prefetch="intent">
+          Projects
+          {projectCount > 0 && <span className="ws-subnav-count">{projectCount}</span>}
+        </Link>
+        <Link className="ws-subnav-tab" to="/workspace/store" prefetch="intent">
+          Store
+          {publishedProductsCount > 0 && (
+            <span className="ws-subnav-count">{publishedProductsCount}</span>
+          )}
+        </Link>
+        <Link className="ws-subnav-tab" to="/workspace/testing" prefetch="intent">
+          Tests
+          {totalTestsFigure > 0 && <span className="ws-subnav-count">{totalTestsFigure}</span>}
+        </Link>
+        <Link className="ws-subnav-tab" to="/workspace/files" prefetch="intent">
+          Library &amp; Files
+          {filesCount > 0 && <span className="ws-subnav-count">{filesCount}</span>}
+        </Link>
+        <Link className="ws-subnav-tab" to="/workspace/analytics" prefetch="intent">
+          Analytics
+        </Link>
+      </nav>
 
-        <div className="ws-kpi-strip" role="region" aria-label="Workspace key metrics">
-          <KpiCard
-            label="Projects"
-            figure={projectCount.toLocaleString()}
-            meta={
-              projectCount > 0
-                ? `${ownedCount} owned${projectCount > ownedCount ? ` · ${projectCount - ownedCount} joined` : ""}`
-                : "Start or join a studio project"
-            }
-            to="/workspace/projects"
-            action="Open Projects"
-          />
-          <KpiCard
-            label="Tests"
-            figure={totalTestsFigure.toLocaleString()}
-            meta={
-              testing
-                ? `${hostedTests.length} hosted · ${activeClaims.length} active${pendingTestReviews > 0 ? ` · ${pendingTestReviews} to review` : ""}`
-                : "Claims and posted builds"
-            }
-            to="/workspace/testing"
-            action="Open My Tests"
-          />
-          <KpiCard
-            label="Store"
-            figure={publishedProductsCount.toLocaleString()}
-            badge={
-              creatorKeepPct !== undefined && platformFeePct !== undefined ? (
-                <Badge>{creatorKeepPct}/{platformFeePct} split</Badge>
-              ) : store ? (
-                <Badge tone={store.published ? "active" : undefined}>
-                  {store.published ? "Public" : "Draft"}
-                </Badge>
-              ) : undefined
-            }
-            meta={
-              store
-                ? `${store.name} · ${store.published ? "Public" : "Draft"}`
-                : "Marketplace products, courses & payouts"
-            }
-            to="/workspace/store"
-            action="Open My Store"
-          />
-          <KpiCard
-            label={totalViews !== undefined ? "Views & Plays" : glintGames.length > 0 ? "Glint Builds" : "Library & Orders"}
-            figure={
-              totalViews !== undefined
-                ? totalViews.toLocaleString()
-                : glintGames.length > 0
-                  ? glintGames.length.toLocaleString()
-                  : workspace.counts.orders.toLocaleString()
-            }
-            badge={
-              liveGamesCount > 0 ? (
-                <Badge tone="active">{liveGamesCount} published</Badge>
-              ) : undefined
-            }
-            meta={
-              totalViews !== undefined
-                ? `${basicSummary!.totals.downloads.toLocaleString()} downloads · ${glintGames.length} Glint ${glintGames.length === 1 ? "build" : "builds"}`
-                : glintGames.length > 0
-                  ? `${liveGamesCount} published on Glint Arcade`
-                  : "Purchased products, downloads & files"
-            }
-            to={totalViews !== undefined ? "/workspace/analytics" : "/workspace/library"}
-            action={totalViews !== undefined ? "Open Analytics" : "Open Library"}
-          />
-        </div>
+      <section className="ws-kpi-ledger" aria-label="Workspace key metrics">
+        {kpis.map(item => (
+          <Link
+            key={item.key}
+            className="ws-kpi-cell"
+            to={item.to}
+            prefetch="intent"
+            aria-label={`${item.label}: ${item.action}`}
+          >
+            <span className="ws-kpi-label">{item.label}</span>
+            <strong className="ws-kpi-figure">{item.figure}</strong>
+            <span className="ws-kpi-meta">{item.meta}</span>
+          </Link>
+        ))}
       </section>
 
-      <div className="ws-middle-band">
-        <section className="ws-bento-card" aria-labelledby="ws-projects-heading">
-          <header className="ws-bento-card-head">
-            <div className="ws-card-title-group">
+      {hasProjects && (
+        <section className="ws-panel" aria-labelledby="ws-projects-heading">
+          <header className="ws-panel-head">
+            <div className="ws-panel-title">
               <Folder size={16} aria-hidden="true" />
               <h2 id="ws-projects-heading">Projects</h2>
               <span className="ws-count-pill">{projectCount}</span>
             </div>
-            <div className="actions">
-              <Link className="button subtle small" to="/projects/new">
-                <Plus size={14} aria-hidden="true" />
-                New Project
-              </Link>
-              <Link className="text-link small" to="/workspace/projects">
-                All Projects
-                <ArrowRight size={14} aria-hidden="true" />
+            <div className="ws-head-links">
+              <Link className="ws-head-link" to="/workspace/projects" prefetch="intent">
+                All projects
+                <ArrowRight size={13} aria-hidden="true" />
               </Link>
             </div>
           </header>
@@ -883,8 +710,12 @@ function ActiveWork({
                     <th scope="col">Stage</th>
                     <th scope="col">Alloy Hub</th>
                     <th scope="col">Glint Build</th>
-                    <th scope="col" className="is-num">Tests</th>
-                    <th scope="col" className="is-num">Updated</th>
+                    <th scope="col" className="is-num">
+                      Tests
+                    </th>
+                    <th scope="col" className="is-num">
+                      Updated
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -948,7 +779,7 @@ function ActiveWork({
                               to={`/alloy/communities/${encodeURIComponent(matchedHub.id)}`}
                               prefetch="intent"
                             >
-                              <span>{pulse || "Open Hub"}</span>
+                              <span>{pulse || "Open hub"}</span>
                               <ArrowUpRight size={13} aria-hidden="true" />
                             </Link>
                           ) : pulse ? (
@@ -961,7 +792,11 @@ function ActiveWork({
                         </td>
                         <td data-label="Glint Build">
                           {matchedGame ? (
-                            <Link className="ws-inline-status-link" to="/glint/studio" prefetch="intent">
+                            <Link
+                              className="ws-inline-status-link"
+                              to="/glint/studio"
+                              prefetch="intent"
+                            >
                               <Badge tone={matchedGame.state === "published" ? "active" : undefined}>
                                 {matchedGame.state === "published"
                                   ? "Published"
@@ -989,156 +824,295 @@ function ActiveWork({
               </table>
             </div>
           ) : (
-            <div className="ws-compact-empty">
-              <p className="workspace-overview-meta">
-                {projectCount > 0
-                  ? `${projectCount} ${projectCount === 1 ? "project" : "projects"} you own or joined.`
-                  : "Start a project from scratch or GitHub and open written-terms collaborator roles."}
-              </p>
-              <Link
-                className="button subtle small"
-                to={projectCount > 0 ? "/workspace/projects" : "/projects/new"}
-              >
-                {projectCount > 0 ? "Open Projects" : "Create Project"}
-                <ArrowRight size={14} aria-hidden="true" />
+            <div className="ws-inline-note-row">
+              <span className="workspace-overview-meta">
+                {projectCount} {projectCount === 1 ? "project" : "projects"} owned or joined.
+              </span>
+              <Link className="ws-head-link" to="/workspace/projects">
+                Open projects
+                <ArrowRight size={13} aria-hidden="true" />
               </Link>
             </div>
           )}
         </section>
+      )}
 
-        <AlloyHubSnapshotCard hubs={alloyHubs} />
-      </div>
+      {(hasLeftSplit || hasRightSplit) && (
+        <div
+          className={`ws-studio-split${hasLeftSplit && hasRightSplit ? "" : " is-single"}`}
+        >
+          {hasLeftSplit && (
+            <div className="ws-studio-main">
+              {hasStore && (
+                <section className="ws-panel" aria-labelledby="ws-store-heading">
+                  <header className="ws-panel-head">
+                    <div className="ws-panel-title">
+                      <Storefront size={16} aria-hidden="true" />
+                      <h2 id="ws-store-heading">Store</h2>
+                      <span className="ws-count-pill">{publishedProductsCount}</span>
+                    </div>
+                    <div className="ws-head-links">
+                      <Link className="ws-head-link" to="/workspace/store" prefetch="intent">
+                        Manage listings
+                        <ArrowRight size={13} aria-hidden="true" />
+                      </Link>
+                    </div>
+                  </header>
 
-      <div className="ws-bento-pair">
-        <section className="ws-bento-card" aria-labelledby="ws-store-heading">
-          <header className="ws-bento-card-head">
-            <div className="ws-card-title-group">
-              <Storefront size={16} aria-hidden="true" />
-              <h2 id="ws-store-heading">Store</h2>
-            </div>
-            <Link className="text-link small" to="/workspace/store">
-              Open My Store
-              <ArrowRight size={14} aria-hidden="true" />
-            </Link>
-          </header>
+                  <dl className="ws-ledger">
+                    <div className="ws-ledger-row">
+                      <dt>Storefront</dt>
+                      <dd>
+                        <strong>{store ? store.name : "Not opened"}</strong>
+                        {store && (
+                          <Badge tone={store.published ? "active" : undefined}>
+                            {store.published ? "Public" : "Draft"}
+                          </Badge>
+                        )}
+                      </dd>
+                    </div>
+                    <div className="ws-ledger-row">
+                      <dt>Listings</dt>
+                      <dd className="ws-tabular">
+                        <strong>{publishedProductsCount.toLocaleString()}</strong>
+                        {basicSummary && (
+                          <span className="ws-muted-cell">
+                            {basicSummary.totals.storefrontViews.toLocaleString()} store views
+                          </span>
+                        )}
+                      </dd>
+                    </div>
+                    {creatorKeepPct !== undefined && platformFeePct !== undefined && (
+                      <div className="ws-ledger-row">
+                        <dt>Creator share</dt>
+                        <dd className="ws-tabular">
+                          <strong>{creatorKeepPct}%</strong>
+                          <span className="ws-muted-cell">
+                            Foundry fee {platformFeePct}% ·{" "}
+                            {pricing?.membership?.name || "Current plan"}
+                          </span>
+                        </dd>
+                      </div>
+                    )}
+                  </dl>
 
-          <div className="ws-card-metrics">
-            <div className="ws-mini-metric">
-              <span className="eyebrow">Storefront</span>
-              <strong>{store ? store.name : "Not opened"}</strong>
-              <span className="workspace-overview-meta">
-                {store ? (store.published ? "Public catalog" : "Draft store") : "Zero upfront fees"}
-              </span>
-            </div>
-            <div className="ws-mini-metric">
-              <span className="eyebrow">Listings</span>
-              <strong className="ws-tabular">{publishedProductsCount.toLocaleString()}</strong>
-              <span className="workspace-overview-meta">
-                {basicSummary
-                  ? `${basicSummary.totals.storefrontViews.toLocaleString()} store views`
-                  : "Products, assets & courses"}
-              </span>
-            </div>
-          </div>
+                  <footer className="ws-panel-foot">
+                    <Link className="ws-foot-link" to="/workspace/store" prefetch="intent">
+                      Open store
+                    </Link>
+                    <Link
+                      className="ws-foot-link"
+                      to="/workspace/billing?tab=creator"
+                      prefetch="intent"
+                    >
+                      Creator payouts
+                    </Link>
+                  </footer>
+                </section>
+              )}
 
-          {creatorKeepPct !== undefined && platformFeePct !== undefined ? (
-            <div className="ws-payout-split" aria-label="Creator payout split">
-              <div className="ws-payout-split-head">
-                <span>
-                  Creator keeps <strong>{creatorKeepPct}%</strong>
-                </span>
-                <span className="workspace-overview-meta">
-                  Foundry fee {platformFeePct}% · {pricing?.membership?.name || "Current plan"}
-                </span>
-              </div>
-              <div className="ws-payout-bar" role="presentation">
-                <div className="ws-payout-bar-fill" style={{ width: `${creatorKeepPct}%` }} />
-              </div>
+              {hasTests && (
+                <section className="ws-panel" aria-labelledby="ws-tests-heading">
+                  <header className="ws-panel-head">
+                    <div className="ws-panel-title">
+                      <Flask size={16} aria-hidden="true" />
+                      <h2 id="ws-tests-heading">Tests</h2>
+                      <span className="ws-count-pill">{totalTestsFigure}</span>
+                    </div>
+                    <div className="ws-head-links">
+                      <Link className="ws-head-link" to="/workspace/testing" prefetch="intent">
+                        Open my tests
+                        <ArrowRight size={13} aria-hidden="true" />
+                      </Link>
+                    </div>
+                  </header>
+
+                  <dl className="ws-ledger">
+                    <div className="ws-ledger-row">
+                      <dt>Hosted builds</dt>
+                      <dd className="ws-tabular">
+                        <strong>{hostedTests.length.toLocaleString()}</strong>
+                        {pendingTestReviews > 0 && (
+                          <span className="ws-signal-text">
+                            {pendingTestReviews} to review
+                          </span>
+                        )}
+                      </dd>
+                    </div>
+                    <div className="ws-ledger-row">
+                      <dt>Active claims</dt>
+                      <dd className="ws-tabular">
+                        <strong>{activeClaims.length.toLocaleString()}</strong>
+                        {testing?.reputation && (
+                          <Badge>{TESTER_TIER_LABELS[testing.reputation.tier]}</Badge>
+                        )}
+                      </dd>
+                    </div>
+                  </dl>
+
+                  {hostedTests.length > 0 && (
+                    <ul className="ws-hub-list" aria-label="Hosted playtest requests">
+                      {hostedTests.slice(0, 4).map(req => (
+                        <li key={req.id}>
+                          <Link
+                            className="ws-hub-row"
+                            to={`/testing/${encodeURIComponent(req.id)}`}
+                            prefetch="intent"
+                          >
+                            <span className="ws-hub-name">{req.title}</span>
+                            {(req.pendingSubmissionsCount ?? 0) > 0 ? (
+                              <span className="ws-live-pill">
+                                {req.pendingSubmissionsCount} pending
+                              </span>
+                            ) : (
+                              <span className="ws-hub-jump">Open</span>
+                            )}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+
+                  <footer className="ws-panel-foot">
+                    <Link className="ws-foot-link" to="/testing/new" prefetch="intent">
+                      Post a build
+                    </Link>
+                    <Link className="ws-foot-link" to="/testing" prefetch="intent">
+                      Browse open tests
+                    </Link>
+                  </footer>
+                </section>
+              )}
             </div>
-          ) : (
-            <p className="workspace-overview-meta">
-              Direct Stripe payouts. Active fee tier is listed in Billing.
-            </p>
           )}
 
-          <div className="ws-card-actions">
-            <Link className="button subtle small" to="/workspace/store">
-              Manage Listings
-            </Link>
-            <Link className="text-link small" to="/workspace/billing?tab=creator">
-              Creator Payouts
-            </Link>
-          </div>
-        </section>
+          {hasRightSplit && (
+            <div className="ws-studio-rail">
+              {hasGlint && (
+                <section
+                  className="ws-panel ws-glint-panel"
+                  data-surface="glint"
+                  aria-labelledby="ws-glint-heading"
+                >
+                  <header className="ws-panel-head">
+                    <div className="ws-panel-title">
+                      <GlintMark />
+                      <h2 id="ws-glint-heading">Glint Studio</h2>
+                      {liveGamesCount > 0 ? (
+                        <Badge tone="active">{liveGamesCount} published</Badge>
+                      ) : (
+                        <span className="ws-count-pill">{glintGames.length}</span>
+                      )}
+                    </div>
+                    <Link className="ws-head-link" to="/glint/studio" prefetch="intent">
+                      Open Studio
+                      <ArrowRight size={13} aria-hidden="true" />
+                    </Link>
+                  </header>
 
-        <section className="ws-bento-card" aria-labelledby="ws-tests-heading">
-          <header className="ws-bento-card-head">
-            <div className="ws-card-title-group">
-              <Flask size={16} aria-hidden="true" />
-              <h2 id="ws-tests-heading">Tests</h2>
+                  <ul className="ws-hub-list" aria-label="Your Glint builds">
+                    {glintGames.slice(0, 4).map(game => (
+                      <li key={game.id}>
+                        <Link className="ws-hub-row" to="/glint/studio" prefetch="intent">
+                          <span className="ws-hub-name">{game.title}</span>
+                          <Badge tone={game.state === "published" ? "active" : undefined}>
+                            {game.state === "published"
+                              ? "Published"
+                              : game.build
+                                ? "Build ready"
+                                : "Draft"}
+                          </Badge>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <footer className="ws-panel-foot">
+                    <Link className="ws-foot-link" to="/glint" prefetch="intent">
+                      Arcade
+                    </Link>
+                    <Link className="ws-foot-link" to="/glint/jams" prefetch="intent">
+                      Game Jams
+                    </Link>
+                    <Link className="ws-foot-link" to="/glint/rooms" prefetch="intent">
+                      Rooms
+                    </Link>
+                  </footer>
+                </section>
+              )}
+
+              {hasAlloy && (
+                <section
+                  className="ws-panel ws-alloy-panel"
+                  data-surface="alloy"
+                  aria-labelledby="ws-alloy-heading"
+                >
+                  <header className="ws-panel-head">
+                    <div className="ws-panel-title">
+                      <AlloyMark />
+                      <h2 id="ws-alloy-heading">Alloy Hubs</h2>
+                      {unreadLabel ? (
+                        <span className="ws-live-pill">{unreadLabel}</span>
+                      ) : (
+                        <span className="ws-count-pill">{alloyHubs.length}</span>
+                      )}
+                    </div>
+                    <Link className="ws-head-link" to="/alloy" prefetch="intent">
+                      Open Alloy
+                      <ArrowRight size={13} aria-hidden="true" />
+                    </Link>
+                  </header>
+
+                  <ul className="ws-hub-list" aria-label="Your Alloy hubs">
+                    {alloyHubs.slice(0, 4).map(hub => (
+                      <li key={hub.id}>
+                        <Link
+                          className="ws-hub-row"
+                          to={`/alloy/communities/${encodeURIComponent(hub.id)}`}
+                          prefetch="intent"
+                        >
+                          <span className="ws-hub-name">{hub.name}</span>
+                          <span className="ws-hub-jump">
+                            Open hub
+                            <ArrowRight size={12} aria-hidden="true" />
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <footer className="ws-panel-foot">
+                    <Link className="ws-foot-link" to="/alloy/pulse" prefetch="intent">
+                      Pulse
+                    </Link>
+                    <Link className="ws-foot-link" to="/alloy/communities" prefetch="intent">
+                      Explore hubs
+                    </Link>
+                  </footer>
+                </section>
+              )}
             </div>
-            <Link className="text-link small" to="/workspace/testing">
-              Open My Tests
-              <ArrowRight size={14} aria-hidden="true" />
-            </Link>
-          </header>
+          )}
+        </div>
+      )}
 
-          <div className="ws-card-metrics ws-card-metrics--3">
-            <div className="ws-mini-metric">
-              <span className="eyebrow">Hosted</span>
-              <strong className="ws-tabular">{hostedTests.length.toLocaleString()}</strong>
-              <span className="workspace-overview-meta">Build requests</span>
-            </div>
-            <div className="ws-mini-metric">
-              <span className="eyebrow">Active Claims</span>
-              <strong className="ws-tabular">{activeClaims.length.toLocaleString()}</strong>
-              <span className="workspace-overview-meta">
-                {testing?.reputation
-                  ? TESTER_TIER_LABELS[testing.reputation.tier]
-                  : "Tester claims"}
-              </span>
-            </div>
-            <div className="ws-mini-metric">
-              <span className="eyebrow">To Review</span>
-              <strong className={`ws-tabular${pendingTestReviews > 0 ? " ws-signal-text" : ""}`}>
-                {pendingTestReviews.toLocaleString()}
-              </strong>
-              <span className="workspace-overview-meta">Submissions</span>
-            </div>
-          </div>
-
-          <p className="workspace-overview-meta">
-            Post builds for playtests or review submitted reports.
-          </p>
-
-          <div className="ws-card-actions">
-            <Link className="button subtle small" to="/testing/new">
-              + Post a Build
-            </Link>
-            <Link className="text-link small" to="/testing">
-              Browse Open Tests
-            </Link>
-          </div>
-        </section>
-      </div>
-
-      <div className="ws-bento-pair ws-bento-pair--wide-left">
-        <section className="ws-bento-card" aria-labelledby="ws-library-files-heading">
-          <header className="ws-bento-card-head">
-            <div className="ws-card-title-group">
+      {hasFilesOrLibrary && (
+        <section className="ws-panel" aria-labelledby="ws-library-files-heading">
+          <header className="ws-panel-head">
+            <div className="ws-panel-title">
               <ShoppingBag size={16} aria-hidden="true" />
               <h2 id="ws-library-files-heading">Library &amp; Files</h2>
               <span className="ws-count-pill">
                 {files ? `${files.total} files` : `${workspace.counts.orders} orders`}
               </span>
             </div>
-            <div className="actions">
-              <Link className="text-link small" to="/workspace/library">
-                Open Library
+            <div className="ws-head-links">
+              <Link className="ws-head-link" to="/workspace/library" prefetch="intent">
+                Open library
               </Link>
-              <Link className="text-link small" to="/workspace/files">
-                My Files
-                <ArrowRight size={14} aria-hidden="true" />
+              <Link className="ws-head-link" to="/workspace/files" prefetch="intent">
+                My files
+                <ArrowRight size={13} aria-hidden="true" />
               </Link>
             </div>
           </header>
@@ -1151,7 +1125,9 @@ function ActiveWork({
                     <th scope="col">File</th>
                     <th scope="col">Area</th>
                     <th scope="col">Scan</th>
-                    <th scope="col" className="is-num">Size</th>
+                    <th scope="col" className="is-num">
+                      Size
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1185,81 +1161,71 @@ function ActiveWork({
               </table>
             </div>
           ) : (
-            <div className="ws-compact-empty">
-              <p className="workspace-overview-meta">
-                {workspace.counts.orders > 0
-                  ? `${workspace.counts.orders.toLocaleString()} purchased ${workspace.counts.orders === 1 ? "item" : "items"} in your Library. Upload or organize builds and packages in My Files.`
-                  : "Purchased products, inspected downloads, and uploaded studio files appear here."}
-              </p>
-              <div className="actions">
-                <Link className="button subtle small" to="/workspace/files">
-                  Upload or Manage Files
-                </Link>
-                <Link className="text-link small" to="/workspace/library">
-                  Open Library
-                </Link>
-              </div>
+            <div className="ws-inline-note-row">
+              <span className="workspace-overview-meta">
+                {workspace.counts.orders.toLocaleString()} purchased{" "}
+                {workspace.counts.orders === 1 ? "item" : "items"} in your Library.
+              </span>
+              <Link className="ws-head-link" to="/workspace/files">
+                Upload files
+                <ArrowRight size={13} aria-hidden="true" />
+              </Link>
             </div>
           )}
         </section>
-
-        <GlintStudioCard games={glintGames} />
-      </div>
-
-      {secondaryAreas.length > 0 && (
-        <section className="ws-secondary-areas" aria-label="Additional active workspace areas">
-          {secondaryAreas.map(area => (
-            <article className="ws-secondary-tile" key={area.key}>
-              <div className="ws-secondary-tile-copy">
-                <span className="ws-secondary-icon" aria-hidden="true">
-                  {area.key === "recruitment" ? (
-                    <UsersThree size={16} />
-                  ) : area.key === "learning" ? (
-                    <GameController size={16} />
-                  ) : (
-                    <Folder size={16} />
-                  )}
-                </span>
-                <div>
-                  <h3>{area.label}</h3>
-                  <p className="workspace-overview-meta">{area.detail}</p>
-                </div>
-              </div>
-              <Link className="text-link small" to={area.to}>
-                {area.action}
-                <ArrowRight size={14} aria-hidden="true" />
-              </Link>
-            </article>
-          ))}
-        </section>
       )}
 
-      {startNewDoors.length > 0 && (
-        <section className="workspace-quick-start" aria-labelledby="overview-start-new">
-          <h2 id="overview-start-new" className="workspace-quick-start-label">
-            + Start Something New
-          </h2>
-          <div className="workspace-quick-start-grid">
-            {startNewDoors.slice(0, 4).map(door => (
-              <Link className="workspace-quick-start-door" to={door.to} key={door.key}>
-                <span className="workspace-quick-start-title">
-                  {door.title}
-                  <ArrowRight size={15} aria-hidden="true" />
-                </span>
-                <span className="workspace-overview-meta">{door.body}</span>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
+      <nav className="ws-utility-strip" aria-label="More workspace tools">
+        <span className="ws-utility-label">More</span>
+        <div className="ws-utility-links">
+          <Link className="ws-utility-link" to="/workspace/recruitment" prefetch="intent">
+            Recruiting
+            {recruitingAttentionCount > 0 && (
+              <span className="ws-count-pill">{recruitingAttentionCount}</span>
+            )}
+          </Link>
+          {hasLearning && (
+            <Link className="ws-utility-link" to="/workspace/learning" prefetch="intent">
+              Courses &amp; Learning
+              <span className="ws-count-pill">
+                {workspace.counts.sessions + workspace.counts.submissions}
+              </span>
+            </Link>
+          )}
+          <Link className="ws-utility-link" to="/workspace/profile" prefetch="intent">
+            Profile &amp; Links
+          </Link>
+          <Link className="ws-utility-link" to="/workspace/agents" prefetch="intent">
+            MCP Agents
+          </Link>
+          {!hasTests && (
+            <Link className="ws-utility-link" to="/testing/new" prefetch="intent">
+              Post a Build
+            </Link>
+          )}
+          {!hasGlint && (
+            <Link className="ws-utility-link" to="/glint/studio" prefetch="intent">
+              Glint Studio
+            </Link>
+          )}
+          {!hasAlloy && (
+            <Link className="ws-utility-link" to="/alloy" prefetch="intent">
+              Alloy Hubs
+            </Link>
+          )}
+          <Link className="ws-utility-link" to="/workspace/billing" prefetch="intent">
+            Billing &amp; Payouts
+          </Link>
+        </div>
+      </nav>
     </div>
   );
 }
 
-function WorkspaceAreas({ activity }: { activity: ActivityFlags }) {
+function WorkspaceAreas() {
   const { workspace, workspaceLoading } = useWorkspaceSummary();
   const summary = useExpansion("workspace-navigation", () => workspaceServices.summary());
-  if (workspace) return <ActiveWork workspace={workspace} activity={activity} />;
+  if (workspace) return <ActiveWork workspace={workspace} />;
   if (summary.error)
     return <ErrorBox error={summary.error} retry={() => void summary.refresh()} />;
   return workspaceLoading || summary.loading ? (
@@ -1267,8 +1233,8 @@ function WorkspaceAreas({ activity }: { activity: ActivityFlags }) {
   ) : null;
 }
 
-/** Adaptive Workspace Overview: Day-1 accounts get a balanced 4-goal starter launcher without
- * empty noise; active members see a single-screen Concept 6 studio bento backed by real APIs. */
+/** Adaptive Workspace Overview: Day-1 accounts get a 4-goal starter launcher;
+ * active members see a clean Concept 9 / Concept 7 architectural overview backed by live data. */
 export function WorkspaceOverview() {
   const { workspace } = useWorkspaceSummary();
   const activity = detectWorkspaceActivity(workspace);
@@ -1281,11 +1247,13 @@ export function WorkspaceOverview() {
         actions={
           workspace && !isNewcomer ? (
             <div className="actions">
-              <Link className="button" to="/projects/new" prefetch="intent">
-                + New Project
+              <Link className="button subtle small" to="/workspace/files" prefetch="intent">
+                <CloudArrowUp size={15} aria-hidden="true" />
+                Upload files
               </Link>
-              <Link className="button subtle" to="/testing/new" prefetch="intent">
-                + New Test Request
+              <Link className="button small" to="/projects/new" prefetch="intent">
+                <Plus size={15} aria-hidden="true" />
+                New project
               </Link>
             </div>
           ) : undefined
@@ -1300,7 +1268,7 @@ export function WorkspaceOverview() {
       ) : (
         <>
           <NeedsAction workspace={workspace} />
-          <WorkspaceAreas activity={activity} />
+          <WorkspaceAreas />
         </>
       )}
     </div>

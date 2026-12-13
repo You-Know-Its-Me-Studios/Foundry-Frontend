@@ -102,8 +102,8 @@ describe("WorkspaceOverview", () => {
     expect(text).toContain("Testing");
     expect(text).toContain("Store & Games");
     expect(text).toContain("Marketplace & Profile");
-    expect(text).not.toContain("+ New Project");
-    expect(text).not.toContain("+ New Test Request");
+    expect(text).not.toContain("New project");
+    expect(text).not.toContain("Upload files");
     expect(text).not.toContain("Needs Action");
     expect(text).not.toContain("Nothing waiting on you");
     expect(text).not.toContain("Amity AI");
@@ -112,7 +112,7 @@ describe("WorkspaceOverview", () => {
     expect(text).toContain("Profile & Links");
   });
 
-  it("shows only active area cards and + Start Something New launcher once the member has active work", async () => {
+  it("shows only populated active sections, flat KPI ledger, and top subnav without empty 0-item cards or Start Something New boxes", async () => {
     mocks.workspace = baseSummary({
       counts: {
         ...baseSummary().counts,
@@ -125,20 +125,23 @@ describe("WorkspaceOverview", () => {
     await render(<WorkspaceOverview />);
     const text = host.textContent || "";
     expect(text).not.toContain("Pick a starting point");
-    expect(text).toContain("+ New Project");
-    expect(text).toContain("+ New Test Request");
+    expect(text).toContain("New project");
+    expect(text).toContain("Upload files");
     expect(text).not.toContain("Needs Action");
-    expect(text).toContain("Active Work");
     expect(text).toContain("Projects");
     expect(text).toContain("Store");
     expect(text).not.toContain("Presence");
-    expect(text).toContain("+ Start Something New");
-    expect(text).toContain("Playtest or Post a Build");
-    expect(text).toContain("Set Up Profile & Links");
-    expect(text).toContain("Alloy Hubs");
-    expect(text).toContain("Glint Studio");
-    expect(host.querySelector(".ws-middle-band")).not.toBeNull();
-    expect(host.querySelector(".ws-kpi-foot")).toBeNull();
+    expect(text).not.toContain("+ Start Something New");
+    expect(text).not.toContain("Courses & Learning");
+    expect(host.querySelector(".ws-subnav")).not.toBeNull();
+    expect(host.querySelectorAll(".ws-kpi-cell")).toHaveLength(4);
+    expect(host.querySelector("#ws-projects-heading")).not.toBeNull();
+    expect(host.querySelector("#ws-store-heading")).not.toBeNull();
+    // Empty 0-count Tests, Glint Studio, and Alloy Hubs panels stay hidden instead of rendering empty cards.
+    expect(host.querySelector("#ws-tests-heading")).toBeNull();
+    expect(host.querySelector("#ws-glint-heading")).toBeNull();
+    expect(host.querySelector("#ws-alloy-heading")).toBeNull();
+    expect(host.querySelector(".ws-utility-strip")).not.toBeNull();
   });
 
   it("recognizes active playtesters, buyers, and pending recruiting items without trapping them in Day 1", async () => {
@@ -161,13 +164,14 @@ describe("WorkspaceOverview", () => {
     expect(text).not.toContain("Pick a starting point");
     expect(text).toContain("Needs Action");
     expect(text).toContain("Applicants to My Projects: 2");
-    expect(text).toContain("Active Work");
     expect(text).toContain("Tests");
     expect(text).toContain("Library & Files");
     expect(text).toContain("Recruiting");
+    expect(host.querySelector("#ws-library-files-heading")).not.toBeNull();
+    expect(host.querySelector("#ws-projects-heading")).toBeNull();
   });
 
-  it("renders the Concept 6 bento overview with real KPI metrics, projects table, payout split, 0%-fee tests, and files table", async () => {
+  it("renders the flat Concept 9 / Concept 7 architectural overview with KPI ledger, tables, creator share, tests, Glint Studio, Alloy Hubs, and files", async () => {
     mocks.workspace = baseSummary({
       areas: ["projects", "storefront", "library"],
       counts: {
@@ -291,10 +295,11 @@ describe("WorkspaceOverview", () => {
     expect(text).toContain("3 unread messages");
     expect(text).toContain("Alloy Hubs");
     expect(text).toContain("Glint Studio");
-    expect(host.querySelectorAll(".ws-kpi-card")).toHaveLength(4);
-    expect(host.querySelector(".ws-kpi-foot")).toBeNull();
-    expect(host.querySelector(".ws-middle-band")).not.toBeNull();
+    expect(host.querySelectorAll(".ws-kpi-cell")).toHaveLength(4);
+    expect(host.querySelector(".ws-payout-bar")).toBeNull();
+    expect(host.querySelector(".ws-studio-split")).not.toBeNull();
     expect(host.querySelector(".ws-studio-table")).not.toBeNull();
+    expect(host.querySelector(".ws-ledger")).not.toBeNull();
     const hrefs = [...host.querySelectorAll<HTMLAnchorElement>("a")].map(a => a.getAttribute("href") || "");
     expect(hrefs).toContain("/alloy");
     expect(hrefs).toContain("/alloy/communities/hub-1");

@@ -1,9 +1,9 @@
 import { Link } from "../components/ApplicationNavigation";
-import { ArrowRight, Play } from "@/components/icons";
+import { ArrowRight, Plus } from "@/components/icons";
 import { homeCopy } from "./content";
 import "./home-flow.css";
 
-/** Compact Discover header: direct heading and primary actions, no pitch paragraph. */
+/** Editorial Discover header: direct heading and primary actions, no pitch paragraph. */
 export function HomeHeroView({
   start,
   resumeDraft
@@ -39,9 +39,15 @@ export function HomeHeroView({
             <ArrowRight size={14} aria-hidden="true" />
           </Link>
         )}
-        <Link className="front-hero-secondary" to="/glint">
-          <Play size={13} weight="fill" aria-hidden="true" />
-          Glint Arcade
+        <Link className="front-hero-secondary" to={signedOut ? "/glint" : "/projects/new"}>
+          {signedOut ? (
+            "Glint Arcade"
+          ) : (
+            <>
+              <Plus size={13} aria-hidden="true" />
+              New Project
+            </>
+          )}
         </Link>
       </div>
     </section>

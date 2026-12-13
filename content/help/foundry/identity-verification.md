@@ -68,4 +68,4 @@ Your accepted and signed agreements are listed on the [Agreements](/workspace/ag
 
 ## Verification and Your Profile
 
-Once you're verified, your public profile's Proofline strip shows **ID-Verified**, and your Marketplace Package X-Ray cards show **Verified Creator**. See [Security & Trust](/help/foundry/security-and-trust#privacy-first-identity-verification) for more on how Foundry handles verification and privacy.
+Once you're verified, your public profile's Proofline strip shows **ID-Verified**. Once all Proofline milestones are met, **Proofline Approved** appears across your profile and Package X-Ray cards. See [Security & Trust](/help/foundry/security-and-trust#privacy-first-identity-verification) for more on how Foundry handles verification and privacy.

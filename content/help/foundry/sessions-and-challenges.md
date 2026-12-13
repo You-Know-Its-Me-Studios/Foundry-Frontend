@@ -79,4 +79,4 @@ A project owner can list up to three published Challenges as Suggested Prep on a
 
 ## Sprints and Game Jams
 
-Weekend game jams and build events are now unified on [Glint Game Jams](https://glint.joinfoundry.xyz/jams), free for verified creators in good standing. See [What Alloy Is](/help/alloy/what-is-alloy) for team Hubs.
+Weekend game jams and build events are now unified on [Glint Game Jams](https://glint.joinfoundry.xyz/jams), free for creators in good standing. See [What Alloy Is](/help/alloy/what-is-alloy) for team Hubs.

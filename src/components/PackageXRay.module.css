@@ -449,14 +449,6 @@
 .proofline {
   gap: var(--xray-icon-gap);
 }
-.verified {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--xray-icon-gap);
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--success);
-}
 
 @media (max-width: 600px) {
   .card {
@@ -468,8 +460,7 @@
   .pillarValue {
     padding-inline-start: var(--xray-text);
   }
-  .proofline,
-  .verified {
+  .proofline {
     margin-inline-start: calc(-1 * var(--xray-text));
   }
   .notice {

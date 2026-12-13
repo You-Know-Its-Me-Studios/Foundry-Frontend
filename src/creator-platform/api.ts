@@ -468,7 +468,7 @@ export interface CreatorKitDetail {
   creator: CreatorActor;
   isCreator: boolean;
   provenance: {
-    verifiedCreatorOwned: boolean;
+    creatorConfirmed: boolean;
     identityConfirmed: boolean;
     payoutAccountConfirmed: boolean;
     verifiedYear: number;

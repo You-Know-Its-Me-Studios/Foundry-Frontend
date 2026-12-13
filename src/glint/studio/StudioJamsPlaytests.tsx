@@ -99,7 +99,7 @@ export function StudioJamsPage() {
               <div>
                 <h2>Host a Glint Game Jam</h2>
                 <p className="toolkit-card-sub">
-                  Free for verified creators in good standing. Includes playable browser galleries,
+                  Free for creators in good standing. Includes playable browser galleries,
                   community voting, and entrant profile badges.
                 </p>
               </div>

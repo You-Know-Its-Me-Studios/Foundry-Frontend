@@ -11,10 +11,10 @@ import { BrowseReturn } from "../components/BrowseReturn";
 import { ScopedData, useRouteData } from "../app/data";
 import { CourseCompletions } from "../courses/CourseCompletions";
 import { ConfirmedContributions } from "../components/ConfirmedContributions";
+import { ProoflineBadge } from "../components/BrandMarks";
 import {
   ProofStrip,
   ShippedOnFoundry,
-  VerifiedCreatorBadge,
   useProfileProof
 } from "../components/MarketTrust";
 import { API_ROOT } from "../services/connection";
@@ -480,10 +480,7 @@ export function PersonDetail() {
         <div className="profile-heading">
           <span className="inline-badges">
             <span className="muted">@{profile.handle}</span>
-            <VerifiedCreatorBadge
-              verified={proof?.identityVerified}
-              prooflineEarned={proof?.proofline?.earned}
-            />
+            {proof?.proofline?.earned && <ProoflineBadge size="small" iconSize={18} />}
             {profile.demo && <Badge>Sample</Badge>}
             {/* Unset availability and hours are left out rather than shown as "Not Set". */}
             {(profile.availability !== "unset" || !!weeklySummary(profile)) && (

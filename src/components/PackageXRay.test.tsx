@@ -106,7 +106,7 @@ it("summarizes a release file's readability, hosts and touchpoints, never its co
   expect(host.textContent).toContain("Automated static summary of package files (no code executed).");
   expect(host.querySelector("code")?.textContent).toBe("a".repeat(64));
   expect(host.textContent).toContain("Proofline Approved");
-  expect(host.textContent).toContain("Verified Creator");
+  expect(host.textContent).not.toContain("Verified Creator");
   expect(host.textContent).toContain("3 shipped on Foundry");
   expect(host.querySelector('a[href="/people/maya"]')?.textContent).toBe("Maya Rivera");
   expect(host.querySelector('a[href="/help/foundry/security-and-trust#package-xray"]')?.textContent).toBe("How Package X-Ray works");

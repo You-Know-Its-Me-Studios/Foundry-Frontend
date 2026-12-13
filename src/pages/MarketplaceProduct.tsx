@@ -54,7 +54,6 @@ import {
   QuickStart,
   RelatedCourses,
   UsedInProjects,
-  VerifiedCreatorBadge,
   usePackagePreviews,
   useProductRelated,
   useProfileProof,
@@ -64,7 +63,7 @@ import { TeamPurchaseChoice } from "../components/TeamLicense";
 import { PackageXRay, useProductXRay } from "../components/PackageXRay";
 import { PayoutSplitBar, usePublicMarketSplitTerms } from "../components/SellerNetPreview";
 import { LightboxImage } from "../components/ImageLightbox";
-import { PackageXRayBadge } from "../components/BrandMarks";
+import { PackageXRayBadge, ProoflineBadge } from "../components/BrandMarks";
 import { InteractiveAssetPreview } from "../components/InteractiveAssetPreview";
 import { marketProductResource } from "../app/pageResources";
 import { ShareToAlloyAfterPublish } from "../components/ShareToAlloyModal";
@@ -337,10 +336,9 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                   <span>
                     by <Link to={profilePath(d.owner || { id: p.ownerId })}>{d.owner?.name || d.store.name}</Link>
                   </span>
-                  <VerifiedCreatorBadge
-                    verified={ownerProof.data?.identityVerified}
-                    prooflineEarned={ownerProof.data?.proofline?.earned}
-                  />
+                  {ownerProof.data?.proofline?.earned && (
+                    <ProoflineBadge size="small" iconSize={18} />
+                  )}
                 </p>
                 <p className="commerce-product-summary">{p.summary}</p>
                 <MarketRatingSummary rating={p.rating} />

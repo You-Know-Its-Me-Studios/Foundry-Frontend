@@ -566,7 +566,8 @@ it("omits duplicate FamilyBar, AppRail, and PhoneNav when mounted inside Foundry
   expect(hubHeader?.textContent).toContain("Board");
   expect(hubHeader?.textContent).toContain("Workbench");
   expect(hubHeader?.textContent).toContain("Pulse");
-  expect(hubHeader?.textContent).toContain("Amity AI");
+  expect(hubHeader?.textContent).not.toContain("Amity AI");
+  expect(container.querySelector(".alloy-embedded-bar")?.textContent ?? "").not.toContain("Amity AI");
   expect(container.querySelector('[data-testid="shell-crumb"]')?.textContent).toBe(
     "Alloy / Hubs / Orbit Crew / Board"
   );

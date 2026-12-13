@@ -27,7 +27,6 @@ import {
   Plus,
   UsersThree,
   GearSix,
-  Sparkle,
   Stack,
   LinkBreak,
   SignIn,
@@ -222,14 +221,6 @@ function AlloyEmbeddedBar({
         >
           <Pulse size={15} aria-hidden="true" />
           <span>Pulse</span>
-        </Link>
-        <Link
-          className={`alloy-embedded-tab${amityRoute ? " is-active" : ""}`}
-          aria-current={amityRoute ? "page" : undefined}
-          to={alloyPath("/alloy/amity")}
-        >
-          <Sparkle size={15} aria-hidden="true" />
-          <span>Amity AI</span>
         </Link>
         <Link
           className={`alloy-embedded-tab${mode === "explore" || mode === "create" ? " is-active" : ""}`}

@@ -177,16 +177,15 @@ it("renders the unified Discover bands without legacy Four tools or aurora clutt
     "/projects/fifth/roles/fifth-role"
   ]);
   expect(
-    container.querySelector('.front-rooms-strip [data-surface="foundry"] a[href="/projects"]')
-      ?.textContent
-  ).toBe("Projects");
-  expect(
     container.querySelector('.front-cat-links a[href="/marketplace?categories=tools-utilities"]')
       ?.textContent
   ).toBe("Tools");
   expect(container.querySelector('.front-cat-links a[href="/learning/courses"]')?.textContent).toBe(
     "Courses"
   );
+  expect(container.querySelector(".front-rooms-strip")).toBeNull();
+  expect(container.querySelector(".front-tools-grid")).toBeNull();
+  expect(container.querySelector(".front-show-me")).not.toBeNull();
 });
 
 it("renders unified Discover directly at / for signed-in accounts without forcing a redirect", async () => {
@@ -222,25 +221,20 @@ it("shows live project and marketplace totals only at 25 or more items", async (
   expect(metricText).not.toContain("1 project");
 });
 
-it("renders the 2x2 Free Tools ledger, Three-Room strip, flat economics bar, and clean Marketplace cards", async () => {
+it("renders the compact utilities bar, SHOW ME controls, and clean Marketplace cards without legacy marketing boxes", async () => {
   mocks.marketplace.data = { items: [], total: 0, page: 1, pageSize: 8 };
   await render();
-  expect(container.querySelector("#front-wedges-title")?.textContent).toBe("Free Tools");
-  expect(container.querySelectorAll(".front-tools-grid li")).toHaveLength(4);
-  expect(container.querySelector('.front-tools-grid a[href="/try/package-xray"]')).not.toBeNull();
-  expect(container.querySelector('.front-tools-grid a[href="/business-card"]')).not.toBeNull();
-  expect(container.querySelector('.front-tools-grid a[href="/try/github-import"]')).not.toBeNull();
-  expect(container.querySelector('.front-tools-grid a[href="/try/resume"]')).not.toBeNull();
-  expect(container.querySelector('a.front-tools-mcp[href="/mcp"]')?.textContent).toContain(
+  expect(container.querySelector(".front-rooms-strip")).toBeNull();
+  expect(container.querySelector(".front-tools-grid")).toBeNull();
+  expect(container.querySelector(".front-economics")).toBeNull();
+  expect(container.querySelectorAll(".front-utility-bar a")).toHaveLength(5);
+  expect(container.querySelector('.front-utility-bar a[href="/try/package-xray"]')).not.toBeNull();
+  expect(container.querySelector('.front-utility-bar a[href="/business-card"]')).not.toBeNull();
+  expect(container.querySelector('.front-utility-bar a[href="/try/github-import"]')).not.toBeNull();
+  expect(container.querySelector('.front-utility-bar a[href="/try/resume"]')).not.toBeNull();
+  expect(container.querySelector('.front-utility-bar a[href="/mcp"]')?.textContent).toContain(
     "Claude Code"
   );
-  expect(container.querySelectorAll(".front-rooms-strip .front-room-col")).toHaveLength(3);
-  expect(container.querySelector('.front-rooms-strip [data-surface="foundry"]')).not.toBeNull();
-  expect(container.querySelector('.front-rooms-strip [data-surface="alloy"]')).not.toBeNull();
-  expect(container.querySelector('.front-rooms-strip [data-surface="glint"]')).not.toBeNull();
-  expect(container.querySelector(".front-economics")).toBeNull();
-  expect(container.querySelector('a[href="/glint"]')).not.toBeNull();
-  expect(container.querySelector('a[href="/alloy/pulse"]')).not.toBeNull();
   const allHrefs = [...container.querySelectorAll("a")].map(a => a.getAttribute("href") || "");
   expect(
     allHrefs.some(h => h.includes("alloy.joinfoundry.xyz") || h.includes("glint.joinfoundry.xyz"))
@@ -339,17 +333,17 @@ it("keeps Discover usable while the project request loads or fails", async () =>
   expect(container.querySelector('a[href="/projects/public-project"]')).not.toBeNull();
 });
 
-it("navigates via the Three-Room strip without a duplicate inline project search form", async () => {
+it("navigates via the compact utilities bar without a duplicate inline project search form", async () => {
   await render();
   expect(container.querySelector("#foundry-project-search")).toBeNull();
-  const glintLink = container.querySelector<HTMLAnchorElement>(
-    '.front-rooms-strip [data-surface="glint"] a[href="/glint"]'
+  const xrayLink = container.querySelector<HTMLAnchorElement>(
+    '.front-utility-bar a[href="/try/package-xray"]'
   );
-  expect(glintLink?.textContent).toBe("Arcade");
+  expect(xrayLink?.textContent).toContain("Package X-Ray");
   await act(() => {
-    glintLink!.click();
+    xrayLink!.click();
   });
-  expect(container.querySelector("[data-location]")?.textContent).toBe("/glint");
+  expect(container.querySelector("[data-location]")?.textContent).toBe("/try/package-xray");
 });
 
 it("does not confuse profile state with the homepage people request", async () => {

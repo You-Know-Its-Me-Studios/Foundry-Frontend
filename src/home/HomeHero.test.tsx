@@ -113,7 +113,10 @@ it("hides inactive Live & Play, Projects, Testing, Glint, Alloy Pulse, and Peopl
     expect(host.querySelector(".front-pulse-band")).toBeNull();
     expect(host.querySelector(".front-people")).toBeNull();
     expect(host.querySelector(".front-room-panel")).toBeNull();
-    expect(host.querySelectorAll(".front-rooms-strip .front-room-col")).toHaveLength(3);
+    expect(host.querySelector(".front-rooms-strip")).toBeNull();
+    expect(host.querySelector(".front-tools-grid")).toBeNull();
+    expect(host.querySelectorAll(".front-utility-bar a")).toHaveLength(5);
+    expect(host.querySelectorAll(".front-show-me .front-filter-pill").length).toBeGreaterThanOrEqual(2);
     expect(text).not.toContain("Iron Chef");
     expect(text).not.toContain("Watch it get built");
     expect(text).not.toContain("Free tools, no account required");
@@ -269,6 +272,7 @@ it("renders clean Marketplace cards and an unboxed Glint Arcade band with valid 
     const glintBand = host.querySelector(".front-glint-band");
     expect(glintBand?.getAttribute("data-surface")).toBe("glint");
     expect(host.querySelector(".front-room-panel")).toBeNull();
+    expect(glintBand?.querySelector(".front-glint-feature")).not.toBeNull();
     const glintImg = host.querySelector(".front-glint-thumb img");
     expect(glintImg?.getAttribute("src")).toBe(
       "/presentation-images/media-game-1/abcdef0123456789abcdef0123456789/512.webp"
@@ -279,6 +283,58 @@ it("renders clean Marketplace cards and an unboxed Glint Arcade band with valid 
     expect(host.textContent).toContain("v0.4.0");
     expect(host.textContent).not.toContain("vv0.4.0");
     expect(host.querySelectorAll(".front-live-card")).toHaveLength(1);
+  } finally {
+    await act(async () => root.unmount());
+    host.remove();
+  }
+});
+
+it("promotes a lone Glint game into the hero spotlight without duplicating a sparse 1-card row underneath", async () => {
+  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+  const host = document.createElement("div"),
+    root = createRoot(host);
+  document.body.append(host);
+  try {
+    await act(async () =>
+      root.render(
+        createElement(
+          MemoryRouter,
+          {},
+          createElement(HomeView, {
+            start: "/workspace",
+            liveState: { status: "empty" },
+            glintState: {
+              status: "populated",
+              items: [
+                {
+                  id: "game-1",
+                  slug: "voltbreach",
+                  title: "VoltBreach",
+                  genreLabel: "Arcade",
+                  priceLabel: "Free"
+                }
+              ]
+            },
+            marketplaceState: { status: "empty" }
+          })
+        )
+      )
+    );
+    const stage = host.querySelector('.front-hero-stage[data-surface="glint"]');
+    expect(stage).not.toBeNull();
+    expect(stage?.textContent).toContain("VoltBreach");
+    expect(stage?.textContent).toContain("Play");
+    // Under Everything, avoid duplicating the single featured game in an awkward 1-of-4 row right underneath.
+    expect(host.querySelector(".front-glint-band")).toBeNull();
+
+    // Selecting Glint Arcade in SHOW ME focuses directly on the horizontal Glint feature view.
+    const arcadeBtn = [...host.querySelectorAll<HTMLButtonElement>(".front-filter-pill")].find(
+      btn => btn.textContent === "Glint Arcade"
+    );
+    expect(arcadeBtn).toBeDefined();
+    await act(async () => arcadeBtn!.click());
+    expect(host.querySelector(".front-glint-band .front-glint-feature")).not.toBeNull();
+    expect(host.querySelector(".front-market-band")).toBeNull();
   } finally {
     await act(async () => root.unmount());
     host.remove();

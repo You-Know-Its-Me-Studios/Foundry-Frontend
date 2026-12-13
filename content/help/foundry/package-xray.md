@@ -45,7 +45,7 @@ On any product page, open the **Deliverables** tab or click the **Package X-Ray*
 | Network Footprint | Public hostnames extracted across source files and compiled binary strings. |
 | System Touchpoints | Shell execution, filesystem writes, system or registry config, and environment or credential paths. |
 | Cryptographic Integrity | File SHA-256 checksum plus 1-click PowerShell (`Get-FileHash`), macOS (`shasum -a 256`), and Linux (`sha256sum`) verification commands. |
-| Publisher Trust | Verified Creator identity, [Proofline](/help/foundry/security-and-trust#proofline) status, and shipped Foundry product count. |
+| Publisher Trust | [Proofline](/help/foundry/security-and-trust#proofline) status and shipped Foundry product count. |
 
 The card reports counts, flags, certificates, and public hostnames only. It never exposes a seller's source code, file contents, or internal paths unless the seller explicitly enables **Files & README Preview**.
 

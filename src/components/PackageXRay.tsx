@@ -485,14 +485,6 @@ function FileXRay({
             {publisher.prooflineEarned && (
               <ProoflineBadge size="hero" iconSize={18} className={styles.proofline} />
             )}
-            {publisher.verified && (
-              <span className={styles.verified}>
-                <IconSlot>
-                  <SealCheck weight="fill" aria-hidden="true" />
-                </IconSlot>
-                Verified Creator
-              </span>
-            )}
             {publisher.shippedCount > 0 && <span className="small muted">{publisher.shippedCount} shipped on Foundry</span>}
             <Link className="text-link" to={creator.href}>
               {creator.name}

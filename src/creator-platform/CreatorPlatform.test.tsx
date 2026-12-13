@@ -642,7 +642,7 @@ describe("Creator Platform frontend surfaces", () => {
       creator: { id: "p_other", handle: "ada", name: "Ada" },
       isCreator: false,
       provenance: {
-        verifiedCreatorOwned: true,
+        creatorConfirmed: true,
         identityConfirmed: true,
         payoutAccountConfirmed: true,
         verifiedYear: 2026,

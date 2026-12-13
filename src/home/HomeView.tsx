@@ -1,4 +1,4 @@
-import type { ChangeEventHandler, FormEventHandler, ReactNode } from "react";
+import { useState, type ChangeEventHandler, type FormEventHandler, type ReactNode } from "react";
 import { FoundryFooter } from "../components/FoundryFooter";
 import { Link } from "../components/ApplicationNavigation";
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
@@ -16,6 +16,8 @@ export { HomeHeroView };
 /** Only display live catalog totals once a category reaches 25 items. */
 export const PUBLIC_METRIC_THRESHOLD = 25;
 
+type DiscoverFilter = "all" | "marketplace" | "glint" | "projects" | "testing" | "live";
+
 const marketQuickLinks = [
   { label: "All", to: "/marketplace" },
   { label: "Tools", to: "/marketplace?categories=tools-utilities" },
@@ -25,62 +27,12 @@ const marketQuickLinks = [
   { label: "Courses", to: "/learning/courses" }
 ] as const;
 
-const roomStripItems = [
-  {
-    index: "01",
-    surface: "foundry" as const,
-    name: "Foundry",
-    summary: "Projects, marketplace, and testing.",
-    links: [
-      { label: "Marketplace", to: "/marketplace" },
-      { label: "Projects", to: "/projects" },
-      { label: "Testing", to: "/testing" },
-      { label: "Workspace", to: "/workspace" }
-    ]
-  },
-  {
-    index: "02",
-    surface: "alloy" as const,
-    name: "Alloy",
-    summary: "Team chat, boards, and devlogs.",
-    links: [
-      { label: "Hubs", to: "/alloy" },
-      { label: "Pulse", to: "/alloy/pulse" }
-    ]
-  },
-  {
-    index: "03",
-    surface: "glint" as const,
-    name: "Glint",
-    summary: "Browser games, jams, and SDK.",
-    links: [
-      { label: "Arcade", to: "/glint" },
-      { label: "Studio", to: "/glint/studio" }
-    ]
-  }
-] as const;
-
-const instantTools = [
-  {
-    title: "Package X-Ray",
-    summary: "Inspect a .zip archive.",
-    to: "/try/package-xray"
-  },
-  {
-    title: "3D Business Card",
-    summary: "QR card and printable PDF.",
-    to: "/business-card"
-  },
-  {
-    title: "GitHub Importer",
-    summary: "Import a public repo.",
-    to: "/try/github-import"
-  },
-  {
-    title: "Resume Builder",
-    summary: "Export a developer resume.",
-    to: "/try/resume"
-  }
+const utilityTools = [
+  { label: "Package X-Ray", to: "/try/package-xray" },
+  { label: "3D Business Card", to: "/business-card" },
+  { label: "GitHub Importer", to: "/try/github-import" },
+  { label: "Resume Builder", to: "/try/resume" },
+  { label: "MCP for Claude Code, Codex & Cursor", to: "/mcp" }
 ] as const;
 
 export type HomeMarketplaceItem = {
@@ -217,8 +169,9 @@ function shortMonogram(title: string): string {
   return title.trim().slice(0, 2).toUpperCase() || "FD";
 }
 
-/** Editorial hairline Discover view inside Foundry's unified siderail.
- * Inactive features stay hidden when their live API returns empty. */
+/** Concept 9 / Concept 10 Discover view inside Foundry's unified siderail.
+ * Splits top stage into editorial controls + live featured spotlight, renders only
+ * populated real sections, and eliminates redundant marketing brochure strips. */
 export function HomeView({
   start,
   hero,
@@ -252,6 +205,7 @@ export function HomeView({
   onQueryChange?: ChangeEventHandler<HTMLInputElement>;
   onSearch?: FormEventHandler<HTMLFormElement>;
 }) {
+  const [activeFilter, setActiveFilter] = useState<DiscoverFilter>("all");
   const { data: metrics } = usePublicMetrics();
   const projectCount = metrics?.projects ?? 0;
   const productCount = metrics?.products ?? 0;
@@ -272,23 +226,84 @@ export function HomeView({
   const liveSessions = liveState.status === "populated" ? liveState.items : [];
   const hasActiveBroadcast = liveSessions.some(item => item.status === "live");
   const activeLiveSession = liveSessions.find(item => item.status === "live") || liveSessions[0];
+  const marketItems = marketplaceState.status === "populated" ? marketplaceState.items : [];
+  const glintItems = glintState.status === "populated" ? glintState.items : [];
 
   const hasProjectsContent = Boolean(
     projectsLoading || projectsError || (projectRows && projectRows.length > 0) || roles
   );
   const hasTestingContent = testingState.status === "populated";
-  const hasGlintContent = glintState.status === "populated";
+  const hasGlintContent = glintItems.length > 0;
   const hasPulseContent = pulseState.status === "populated";
   const effectiveHero = hero || <HomeHeroView start={start} />;
+
+  // Right hero spotlight priority: active live broadcast -> featured Glint game -> latest Marketplace item.
+  const heroStageKind: "live" | "glint" | "market" | null = activeLiveSession
+    ? "live"
+    : glintItems.length > 0
+      ? "glint"
+      : marketItems.length > 0
+        ? "market"
+        : null;
+
+  const filterOptions: Array<{ key: DiscoverFilter; label: string }> = [
+    { key: "all", label: "Everything" },
+    { key: "marketplace", label: "Marketplace" }
+  ];
+  if (hasGlintContent) filterOptions.push({ key: "glint", label: "Glint Arcade" });
+  if (hasProjectsContent) filterOptions.push({ key: "projects", label: "Projects" });
+  if (hasTestingContent) filterOptions.push({ key: "testing", label: "Testing" });
+  if (liveSessions.length > 0) filterOptions.push({ key: "live", label: "Live & Play" });
+
+  const resolvedFilter: DiscoverFilter = filterOptions.some(opt => opt.key === activeFilter)
+    ? activeFilter
+    : "all";
+
+  const showLive =
+    liveSessions.length > 0 && (resolvedFilter === "all" || resolvedFilter === "live");
+  const showProjects =
+    hasProjectsContent && (resolvedFilter === "all" || resolvedFilter === "projects");
+  const showTesting =
+    hasTestingContent && (resolvedFilter === "all" || resolvedFilter === "testing");
+  const showMarketplace = resolvedFilter === "all" || resolvedFilter === "marketplace";
+  // Avoid duplicating a lone Glint game directly beneath the hero when it already anchors the hero stage.
+  const showGlintBand =
+    hasGlintContent &&
+    (resolvedFilter === "glint" ||
+      (resolvedFilter === "all" && !(heroStageKind === "glint" && glintItems.length === 1)));
+  const showPulse = hasPulseContent && resolvedFilter === "all";
+  const showPeople = peopleState.status !== "empty" && resolvedFilter === "all";
+
+  const featuredGame = glintItems[0];
+  const featuredMarket = marketItems[0];
 
   return (
     <div className="foundry-home-page">
       <div className="front-sheet">
-        <div className={`front-lead${activeLiveSession ? "" : " is-single"}`}>
-          <div className="front-lead-primary">{effectiveHero}</div>
+        <div className={`front-lead${heroStageKind ? "" : " is-single"}`}>
+          <div className="front-lead-primary">
+            {effectiveHero}
 
-          {activeLiveSession && (
-            <aside className="front-hero-stage" aria-label="Active live session">
+            <div className="front-show-me" role="group" aria-label="Filter Discover sections">
+              <span className="front-show-me-label">Show me</span>
+              <div className="front-show-me-pills">
+                {filterOptions.map(option => (
+                  <button
+                    key={option.key}
+                    type="button"
+                    className={`front-filter-pill${resolvedFilter === option.key ? " is-active" : ""}`}
+                    aria-pressed={resolvedFilter === option.key}
+                    onClick={() => setActiveFilter(option.key)}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {heroStageKind === "live" && activeLiveSession && (
+            <aside className="front-hero-stage" aria-label="Featured live session">
               <Link
                 className="front-stage-card"
                 to={
@@ -331,9 +346,114 @@ export function HomeView({
               </Link>
             </aside>
           )}
+
+          {heroStageKind === "glint" && featuredGame && (
+            <aside
+              className="front-hero-stage"
+              data-surface="glint"
+              aria-label="Featured game on Glint Arcade"
+            >
+              <Link
+                className="front-stage-card front-stage-media-card"
+                to={`/glint/games/${encodeURIComponent(featuredGame.slug)}`}
+              >
+                <div className="front-stage-thumb">
+                  {featuredGame.coverMediaId || featuredGame.coverMedia ? (
+                    <ResponsiveMedia
+                      mediaId={featuredGame.coverMediaId || featuredGame.coverMedia?.id}
+                      media={featuredGame.coverMedia}
+                      alt={featuredGame.title}
+                      imageWidth={512}
+                      sizes="(max-width: 960px) 100vw, 42vw"
+                      retryable={false}
+                      fallback={
+                        <span className="front-card-monogram">
+                          {shortMonogram(featuredGame.title)}
+                        </span>
+                      }
+                    />
+                  ) : (
+                    <span className="front-card-monogram">
+                      {shortMonogram(featuredGame.title)}
+                    </span>
+                  )}
+                  <span className="front-stage-corner-tag">
+                    <span className="front-surface-mark" aria-hidden="true" />
+                    Glint Arcade
+                  </span>
+                </div>
+                <div className="front-stage-media-foot">
+                  <div className="front-stage-media-copy">
+                    <strong className="front-stage-title">{featuredGame.title}</strong>
+                    <span className="front-stage-sub">
+                      {featuredGame.genreLabel} · {featuredGame.priceLabel}
+                      {featuredGame.creatorName ? ` · ${featuredGame.creatorName}` : ""}
+                    </span>
+                  </div>
+                  <span className="front-glint-play">
+                    <Play size={10} weight="fill" aria-hidden="true" />
+                    Play
+                  </span>
+                </div>
+              </Link>
+            </aside>
+          )}
+
+          {heroStageKind === "market" && featuredMarket && (
+            <aside className="front-hero-stage" aria-label="Featured Marketplace release">
+              <Link
+                className="front-stage-card front-stage-media-card"
+                to={`/marketplace/products/${encodeURIComponent(featuredMarket.id)}`}
+              >
+                <div className="front-stage-thumb">
+                  {featuredMarket.coverMediaId || featuredMarket.coverUrl ? (
+                    <ResponsiveMedia
+                      mediaId={featuredMarket.coverMediaId}
+                      media={featuredMarket.coverMedia}
+                      src={featuredMarket.coverUrl}
+                      alt={featuredMarket.coverAlt || featuredMarket.title}
+                      imageWidth={512}
+                      sizes="(max-width: 960px) 100vw, 42vw"
+                      retryable={false}
+                      fallback={
+                        <div className="front-market-cover-art" aria-hidden="true">
+                          <span className="front-cover-code">
+                            {featuredMarket.categoryCode || featuredMarket.categoryLabel}
+                          </span>
+                          <span className="front-card-monogram">
+                            {shortMonogram(featuredMarket.title)}
+                          </span>
+                        </div>
+                      }
+                    />
+                  ) : (
+                    <div className="front-market-cover-art" aria-hidden="true">
+                      <span className="front-cover-code">
+                        {featuredMarket.categoryCode || featuredMarket.categoryLabel}
+                      </span>
+                      <span className="front-card-monogram">
+                        {shortMonogram(featuredMarket.title)}
+                      </span>
+                    </div>
+                  )}
+                  <span className="front-stage-corner-tag">{featuredMarket.categoryLabel}</span>
+                </div>
+                <div className="front-stage-media-foot">
+                  <div className="front-stage-media-copy">
+                    <strong className="front-stage-title">{featuredMarket.title}</strong>
+                    <span className="front-stage-sub">
+                      {featuredMarket.priceLabel}
+                      {featuredMarket.summary ? ` · ${featuredMarket.summary}` : ""}
+                    </span>
+                  </div>
+                  <span className="front-market-view-btn">View</span>
+                </div>
+              </Link>
+            </aside>
+          )}
         </div>
 
-        {liveSessions.length > 0 && (
+        {showLive && (
           <section className="front-band" aria-labelledby="front-live-play-heading">
             <header className="front-band-head">
               <div className="front-band-title-wrap">
@@ -397,172 +517,12 @@ export function HomeView({
           </section>
         )}
 
-        <section className="front-band front-market-band" aria-labelledby="front-market-heading">
-          <header className="front-band-head">
-            <div className="front-band-title-wrap">
-              <h2 id="front-market-heading">Marketplace</h2>
-              <nav className="front-cat-links" aria-label="Marketplace categories">
-                {marketQuickLinks.map(link => (
-                  <Link key={link.to} to={link.to} className="front-cat-link">
-                    {link.label}
-                  </Link>
-                ))}
-              </nav>
-              {!hasProjectsContent && foundryCountNote && (
-                <span className="front-live-metrics">{foundryCountNote}</span>
-              )}
-            </div>
-            <div className="front-band-links">
-              <Link className="front-quiet-link" to="/marketplace/sell">
-                Sell
-              </Link>
-              <Link className="front-quiet-link" to="/marketplace">
-                All listings <ArrowRight size={13} aria-hidden="true" />
-              </Link>
-            </div>
-          </header>
-
-          {marketplaceState.status === "populated" ? (
-            <ul
-              className="front-market-grid front-live-rows"
-              aria-label="Latest Marketplace listings"
-            >
-              {marketplaceState.items.slice(0, 4).map(item => (
-                <li key={item.id}>
-                  <Link
-                    className="front-market-card"
-                    to={`/marketplace/products/${encodeURIComponent(item.id)}`}
-                  >
-                    <div className="front-market-cover">
-                      {item.coverMediaId || item.coverUrl ? (
-                        <ResponsiveMedia
-                          mediaId={item.coverMediaId}
-                          media={item.coverMedia}
-                          src={item.coverUrl}
-                          alt={item.coverAlt || item.title}
-                          imageWidth={512}
-                          sizes="(max-width: 720px) 100vw, 25vw"
-                          retryable={false}
-                          fallback={
-                            <div className="front-market-cover-art" aria-hidden="true">
-                              <span className="front-cover-code">
-                                {item.categoryCode || item.categoryLabel}
-                              </span>
-                              <span className="front-card-monogram">
-                                {shortMonogram(item.title)}
-                              </span>
-                            </div>
-                          }
-                        />
-                      ) : (
-                        <div className="front-market-cover-art" aria-hidden="true">
-                          <span className="front-cover-code">
-                            {item.categoryCode || item.categoryLabel}
-                          </span>
-                          <span className="front-card-monogram">{shortMonogram(item.title)}</span>
-                        </div>
-                      )}
-                    </div>
-                    <div className="front-market-card-body">
-                      <div className="front-card-eyebrow">
-                        <span className="front-market-cat">{item.categoryLabel}</span>
-                        {item.hasXRay !== false && (
-                          <PackageXRayBadge size="small" iconSize={16} />
-                        )}
-                      </div>
-                      <strong className="front-market-card-title">{item.title}</strong>
-                      <div className="front-market-card-foot">
-                        <span className="front-market-card-price">{item.priceLabel}</span>
-                        <span className="front-market-action">
-                          View <ArrowRight size={12} aria-hidden="true" />
-                        </span>
-                      </div>
-                    </div>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div className="front-market-honest-bar">
-              <p className="front-live-honest">No listings published yet.</p>
-              <Link className="front-quiet-link" to="/marketplace/sell">
-                Sell <ArrowRight size={13} aria-hidden="true" />
-              </Link>
-            </div>
-          )}
-        </section>
-
-        {hasGlintContent && (
+        {(showProjects || showTesting) && (
           <section
-            className="front-band front-glint-band"
-            data-surface="glint"
-            aria-labelledby="front-glint-heading"
-          >
-            <header className="front-band-head">
-              <div className="front-band-title-wrap">
-                <span className="front-surface-mark" aria-hidden="true" />
-                <h2 id="front-glint-heading">Glint Arcade</h2>
-                <span className="front-mono-label">HTML5 / WebGL</span>
-              </div>
-              <div className="front-band-links">
-                <Link className="front-quiet-link" to="/glint/studio">
-                  Studio
-                </Link>
-                <Link className="front-quiet-link" to="/glint">
-                  All games <ArrowRight size={13} aria-hidden="true" />
-                </Link>
-              </div>
-            </header>
-
-            <ul className="front-glint-grid" aria-label="Browser games on Glint Arcade">
-              {glintState.items.slice(0, 4).map(game => (
-                <li key={game.id}>
-                  <Link
-                    className="front-glint-card"
-                    to={`/glint/games/${encodeURIComponent(game.slug)}`}
-                  >
-                    <div className="front-glint-thumb">
-                      {game.coverMediaId || game.coverMedia ? (
-                        <ResponsiveMedia
-                          mediaId={game.coverMediaId || game.coverMedia?.id}
-                          media={game.coverMedia}
-                          alt={game.title}
-                          imageWidth={512}
-                          sizes="(max-width: 720px) 50vw, 25vw"
-                          retryable={false}
-                          fallback={
-                            <span className="front-card-monogram">{shortMonogram(game.title)}</span>
-                          }
-                        />
-                      ) : (
-                        <span className="front-card-monogram">{shortMonogram(game.title)}</span>
-                      )}
-                    </div>
-                    <div className="front-glint-body">
-                      <strong className="front-glint-title">{game.title}</strong>
-                      <div className="front-glint-foot">
-                        <span className="front-glint-meta">
-                          {game.genreLabel} · {game.priceLabel}
-                        </span>
-                        <span className="front-glint-play">
-                          <Play size={10} weight="fill" aria-hidden="true" />
-                          Play
-                        </span>
-                      </div>
-                    </div>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        {(hasProjectsContent || hasTestingContent) && (
-          <section
-            className={`front-dual-band${hasProjectsContent && hasTestingContent ? "" : " is-single"}`}
+            className={`front-dual-band${showProjects && showTesting ? "" : " is-single"}`}
             aria-label="Projects and Testing Suite"
           >
-            {hasProjectsContent && (
+            {showProjects && (
               <div className="front-dual-col">
                 <header className="front-band-head">
                   <div className="front-band-title-wrap">
@@ -658,7 +618,7 @@ export function HomeView({
               </div>
             )}
 
-            {hasTestingContent && (
+            {showTesting && testingState.status === "populated" && (
               <div className="front-dual-col">
                 <header className="front-band-head">
                   <div className="front-band-title-wrap">
@@ -731,7 +691,220 @@ export function HomeView({
           </section>
         )}
 
-        {hasPulseContent && (
+        {showMarketplace && (
+          <section className="front-band front-market-band" aria-labelledby="front-market-heading">
+            <header className="front-band-head">
+              <div className="front-band-title-wrap">
+                <h2 id="front-market-heading">Marketplace</h2>
+                {!showProjects && foundryCountNote && (
+                  <span className="front-live-metrics">{foundryCountNote}</span>
+                )}
+              </div>
+              <div className="front-band-links">
+                <Link className="front-quiet-link" to="/marketplace/sell">
+                  Sell
+                </Link>
+                <Link className="front-quiet-link" to="/marketplace">
+                  All listings <ArrowRight size={13} aria-hidden="true" />
+                </Link>
+              </div>
+            </header>
+
+            <nav className="front-cat-links" aria-label="Marketplace categories">
+              {marketQuickLinks.map(link => (
+                <Link key={link.to} to={link.to} className="front-cat-link">
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+
+            {marketplaceState.status === "populated" ? (
+              <ul
+                className="front-market-grid front-live-rows"
+                aria-label="Latest Marketplace listings"
+              >
+                {marketplaceState.items.slice(0, 4).map(item => (
+                  <li key={item.id}>
+                    <Link
+                      className="front-market-card"
+                      to={`/marketplace/products/${encodeURIComponent(item.id)}`}
+                    >
+                      <div className="front-market-cover">
+                        {item.coverMediaId || item.coverUrl ? (
+                          <ResponsiveMedia
+                            mediaId={item.coverMediaId}
+                            media={item.coverMedia}
+                            src={item.coverUrl}
+                            alt={item.coverAlt || item.title}
+                            imageWidth={512}
+                            sizes="(max-width: 720px) 100vw, 25vw"
+                            retryable={false}
+                            fallback={
+                              <div className="front-market-cover-art" aria-hidden="true">
+                                <span className="front-cover-code">
+                                  {item.categoryCode || item.categoryLabel}
+                                </span>
+                                <span className="front-card-monogram">
+                                  {shortMonogram(item.title)}
+                                </span>
+                              </div>
+                            }
+                          />
+                        ) : (
+                          <div className="front-market-cover-art" aria-hidden="true">
+                            <span className="front-cover-code">
+                              {item.categoryCode || item.categoryLabel}
+                            </span>
+                            <span className="front-card-monogram">{shortMonogram(item.title)}</span>
+                          </div>
+                        )}
+                      </div>
+                      <div className="front-market-card-body">
+                        <div className="front-card-eyebrow">
+                          <span className="front-market-cat">{item.categoryLabel}</span>
+                          {item.hasXRay !== false && (
+                            <PackageXRayBadge size="small" iconSize={16} />
+                          )}
+                        </div>
+                        <strong className="front-market-card-title">{item.title}</strong>
+                        {item.summary && (
+                          <p className="front-market-card-summary">{item.summary}</p>
+                        )}
+                        <div className="front-market-card-foot">
+                          <span className="front-market-card-price">{item.priceLabel}</span>
+                          <span className="front-market-view-btn">View</span>
+                        </div>
+                      </div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="front-market-honest-bar">
+                <p className="front-live-honest">No listings published yet.</p>
+                <Link className="front-quiet-link" to="/marketplace/sell">
+                  Sell <ArrowRight size={13} aria-hidden="true" />
+                </Link>
+              </div>
+            )}
+          </section>
+        )}
+
+        {showGlintBand && (
+          <section
+            className="front-band front-glint-band"
+            data-surface="glint"
+            aria-labelledby="front-glint-heading"
+          >
+            <header className="front-band-head">
+              <div className="front-band-title-wrap">
+                <span className="front-surface-mark" aria-hidden="true" />
+                <h2 id="front-glint-heading">Glint Arcade</h2>
+                <span className="front-mono-label">HTML5 / WebGL</span>
+              </div>
+              <div className="front-band-links">
+                <Link className="front-quiet-link" to="/glint/studio">
+                  Studio
+                </Link>
+                <Link className="front-quiet-link" to="/glint">
+                  All games <ArrowRight size={13} aria-hidden="true" />
+                </Link>
+              </div>
+            </header>
+
+            {glintItems.length === 1 ? (
+              <Link
+                className="front-glint-feature"
+                to={`/glint/games/${encodeURIComponent(glintItems[0].slug)}`}
+              >
+                <div className="front-glint-thumb">
+                  {glintItems[0].coverMediaId || glintItems[0].coverMedia ? (
+                    <ResponsiveMedia
+                      mediaId={glintItems[0].coverMediaId || glintItems[0].coverMedia?.id}
+                      media={glintItems[0].coverMedia}
+                      alt={glintItems[0].title}
+                      imageWidth={512}
+                      sizes="(max-width: 720px) 100vw, 40vw"
+                      retryable={false}
+                      fallback={
+                        <span className="front-card-monogram">
+                          {shortMonogram(glintItems[0].title)}
+                        </span>
+                      }
+                    />
+                  ) : (
+                    <span className="front-card-monogram">
+                      {shortMonogram(glintItems[0].title)}
+                    </span>
+                  )}
+                </div>
+                <div className="front-glint-feature-body">
+                  <span className="front-mono-label">{glintItems[0].genreLabel}</span>
+                  <strong className="front-glint-feature-title">{glintItems[0].title}</strong>
+                  <div className="front-glint-foot">
+                    <span className="front-glint-meta">
+                      {glintItems[0].priceLabel}
+                      {glintItems[0].creatorName ? ` · ${glintItems[0].creatorName}` : ""}
+                    </span>
+                    <span className="front-glint-play">
+                      <Play size={10} weight="fill" aria-hidden="true" />
+                      Play
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            ) : (
+              <ul
+                className="front-glint-grid"
+                data-count={Math.min(glintItems.length, 4)}
+                aria-label="Browser games on Glint Arcade"
+              >
+                {glintItems.slice(0, 4).map(game => (
+                  <li key={game.id}>
+                    <Link
+                      className="front-glint-card"
+                      to={`/glint/games/${encodeURIComponent(game.slug)}`}
+                    >
+                      <div className="front-glint-thumb">
+                        {game.coverMediaId || game.coverMedia ? (
+                          <ResponsiveMedia
+                            mediaId={game.coverMediaId || game.coverMedia?.id}
+                            media={game.coverMedia}
+                            alt={game.title}
+                            imageWidth={512}
+                            sizes="(max-width: 720px) 50vw, 25vw"
+                            retryable={false}
+                            fallback={
+                              <span className="front-card-monogram">
+                                {shortMonogram(game.title)}
+                              </span>
+                            }
+                          />
+                        ) : (
+                          <span className="front-card-monogram">{shortMonogram(game.title)}</span>
+                        )}
+                      </div>
+                      <div className="front-glint-body">
+                        <strong className="front-glint-title">{game.title}</strong>
+                        <div className="front-glint-foot">
+                          <span className="front-glint-meta">
+                            {game.genreLabel} · {game.priceLabel}
+                          </span>
+                          <span className="front-glint-play">
+                            <Play size={10} weight="fill" aria-hidden="true" />
+                            Play
+                          </span>
+                        </div>
+                      </div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )}
+
+        {showPulse && pulseState.status === "populated" && (
           <section
             className="front-band front-pulse-band"
             data-surface="alloy"
@@ -776,49 +949,7 @@ export function HomeView({
           </section>
         )}
 
-        <section className="front-rooms-strip" aria-label="Foundry, Alloy, and Glint">
-          {roomStripItems.map(room => (
-            <div key={room.surface} className="front-room-col" data-surface={room.surface}>
-              <div className="front-room-head">
-                <span className="front-room-index">{room.index}</span>
-                <h2>{room.name}</h2>
-              </div>
-              <p className="front-room-summary">{room.summary}</p>
-              <nav className="front-room-links" aria-label={`${room.name} links`}>
-                {room.links.map(link => (
-                  <Link key={link.to} to={link.to}>
-                    {link.label}
-                  </Link>
-                ))}
-              </nav>
-            </div>
-          ))}
-        </section>
-
-        <section className="front-band front-tools-band" aria-labelledby="front-wedges-title">
-          <header className="front-band-head">
-            <h2 id="front-wedges-title">Free Tools</h2>
-            <Link className="front-quiet-link front-tools-mcp" to="/mcp">
-              MCP for Claude Code, Codex &amp; Cursor <ArrowRight size={13} aria-hidden="true" />
-            </Link>
-          </header>
-
-          <ul className="front-tools-grid" aria-labelledby="front-wedges-title">
-            {instantTools.map(({ title, summary, to }) => (
-              <li key={to}>
-                <Link className="front-tool-cell" to={to}>
-                  <span className="front-tool-copy">
-                    <span className="front-tool-title">{title}</span>
-                    <span className="front-tool-summary">{summary}</span>
-                  </span>
-                  <ArrowRight className="front-tool-arrow" size={14} aria-hidden="true" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        {peopleState.status !== "empty" && (
+        {showPeople && (
           <section className="front-band front-people" aria-labelledby="home-people">
             <header className="front-band-head">
               <h2 id="home-people">People on Foundry</h2>
@@ -831,6 +962,18 @@ export function HomeView({
             </div>
           </section>
         )}
+
+        <nav className="front-utility-bar" aria-label="Free Foundry tools">
+          <span className="front-utility-label">Tools</span>
+          <div className="front-utility-links">
+            {utilityTools.map(item => (
+              <Link key={item.to} className="front-utility-link" to={item.to}>
+                {item.label}
+                <ArrowRight size={12} aria-hidden="true" />
+              </Link>
+            ))}
+          </div>
+        </nav>
       </div>
 
       <FoundryFooter compact />

@@ -76,7 +76,7 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
       },
       {
         capability: "Team workspace, testing & game jams",
-        foundry: "Free Alloy Hubs (Rooms, Kanban, visual Workbench diffs), 0%-fee merit-ranked Tester Suite, and free Glint Game Jams for verified creators.",
+        foundry: "Free Alloy Hubs (Rooms, Kanban, visual Workbench diffs), Testing Suite, and free Glint Game Jams.",
         alternative: "Massive established community game jam calendar and huge existing player catalog."
       },
       {

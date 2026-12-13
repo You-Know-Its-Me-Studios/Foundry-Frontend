@@ -819,18 +819,10 @@ export function GlintCreatorView({
         <div className="glint-channel-copy">
           <h1>
             {creator.name}
-            {(creator.proofline.earned || creator.proofline.identityVerified) && (
+            {creator.proofline.earned && (
               <>
                 {" "}
-                <ProoflineBadge
-                  size="small"
-                  earned
-                  label={
-                    creator.proofline.earned
-                      ? "Proofline Approved"
-                      : "Verified Creator (Didit)"
-                  }
-                />
+                <ProoflineBadge size="small" earned label="Proofline Approved" />
               </>
             )}
           </h1>
@@ -1071,21 +1063,17 @@ export function GameHeadCopy({ data, genres }: { data: GamePageData; genres?: Gl
 }
 
 export function GameCreator({ creator, onFollowChange }: { creator: GamePageData["creator"]; onFollowChange: (on: boolean) => void }) {
-  const verified = Boolean(creator.proofline?.earned || creator.proofline?.identityVerified);
-  const badgeLabel = creator.proofline?.earned
-    ? "Proofline Approved (Verified Creator)"
-    : "Verified Identity (Didit)";
+  const prooflineEarned = Boolean(creator.proofline?.earned);
+  const badgeLabel = "Proofline Approved";
   return (
     <div className="glint-creator">
       <Link to={glintPath(`/creators/${creator.handle}`)} className="glint-creator-link">
         <Avatar person={creator} size="small" />
         <span>{creator.name}</span>
-        {verified && (
+        {prooflineEarned && (
           <span className="glint-creator-verified" title={badgeLabel}>
             <ProoflineBadge size="small" earned label={badgeLabel} />
-            <span className="glint-verified-pill">
-              {creator.proofline?.earned ? "Proofline" : "Verified"}
-            </span>
+            <span className="glint-verified-pill">Proofline</span>
           </span>
         )}
       </Link>

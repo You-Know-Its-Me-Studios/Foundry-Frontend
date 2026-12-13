@@ -430,8 +430,8 @@ export function StyleKitDetailPage() {
                           {kit.creatorRole}
                         </div>
                       </div>
-                      <span className={`cp-pill ${detail.provenance.verifiedCreatorOwned ? "cp-pill-success" : ""}`}>
-                        {detail.provenance.verifiedCreatorOwned ? "Verified creator-owned" : "Creator authored"}
+                      <span className={`cp-pill ${detail.provenance.creatorConfirmed ? "cp-pill-success" : ""}`}>
+                        {detail.provenance.creatorConfirmed ? "Creator-owned" : "Creator authored"}
                       </span>
                     </div>
                   </div>
@@ -636,12 +636,12 @@ export function StyleKitDetailPage() {
               <aside className="cp-card-recessed">
                 <div className="cp-row-between" style={{ marginBottom: 8 }}>
                   <span className="cp-kicker">PROVENANCE RECORD</span>
-                  <span className={`cp-pill ${detail.provenance.verifiedCreatorOwned ? "cp-pill-success" : ""}`}>
-                    {detail.provenance.verifiedCreatorOwned ? "VERIFIED" : "RECORDED"}
+                  <span className={`cp-pill ${detail.provenance.creatorConfirmed ? "cp-pill-success" : ""}`}>
+                    {detail.provenance.creatorConfirmed ? "CONFIRMED" : "RECORDED"}
                   </span>
                 </div>
                 <h3 className="cp-display cp-display-md" style={{ margin: "0 0 12px" }}>
-                  {detail.provenance.verifiedCreatorOwned ? "Verified creator-owned" : "Creator provenance record"}
+                  {detail.provenance.creatorConfirmed ? "Creator-owned" : "Creator provenance record"}
                 </h3>
                 <div className="cp-fee-rows" style={{ borderTopColor: "var(--cp-border-strong)" }}>
                   <div className="cp-fee-row">
