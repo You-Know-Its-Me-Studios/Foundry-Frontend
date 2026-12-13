@@ -1,4 +1,4 @@
-import { homeCopy } from "../home/content";
+import { coldHomeCopy } from "../home/content";
 import { paths as startingGuides } from "./learning-start";
 import { listingMetadata } from "./listing-metadata";
 import { HELP_DESCRIPTION, HELP_TITLE } from "../domain/help";
@@ -8,7 +8,7 @@ export const HOME_TITLE = "Foundry | Build, Test, Ship & Play Software and Games
 export const informationMetadata: Record<string, { title: string; description: string }> = {
   "/": {
     title: HOME_TITLE,
-    description: homeCopy.description
+    description: coldHomeCopy.description
   },
   "/testing": {
     title: "Foundry Testing · 0% Platform Fee",

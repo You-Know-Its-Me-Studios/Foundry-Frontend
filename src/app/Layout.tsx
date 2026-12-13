@@ -151,6 +151,7 @@ function FoundryLayout() {
   const person = usePerson();
   const {
     data,
+    account,
     mfaChallenge,
     application,
     appLoading,
@@ -181,6 +182,14 @@ function FoundryLayout() {
     isGlintKidsLocked;
 
   const isAuthPath = isAuthenticationPath(location.pathname);
+  const isHome = location.pathname === "/";
+  const isDiscover = location.pathname === "/discover";
+  const isHomeCanvas = isHome || isDiscover;
+  const signedIn = !!person && !mfaChallenge;
+  const hasRailSession = (!!account || !!person) && !mfaChallenge;
+  const previewLanding =
+    isHome && new URLSearchParams(location.search).get("preview") === "landing";
+  const coldLanding = isHome && (!hasRailSession || previewLanding);
 
   const liveSummary = useExpansion(
     "shell:live-count",
@@ -206,14 +215,12 @@ function FoundryLayout() {
       }
     },
     {
-      enabled: !publicPresentation && !standalonePage && !isAuthPath,
+      enabled: !publicPresentation && !standalonePage && !isAuthPath && !coldLanding,
       maxAge: 60_000
     }
   );
   const liveCount = typeof liveSummary.data === "number" ? liveSummary.data : 0;
 
-  const isHome = location.pathname === "/";
-  const signedIn = !!person && !mfaChallenge;
   const publicSample =
     publicPresentation && /^\/learning\/courses\/[^/]+\/lessons\/[^/]+\/?$/.test(location.pathname);
   const initializing = appLoading && protectedEntry(location.pathname) && !publicSample;
@@ -309,7 +316,7 @@ function FoundryLayout() {
 
   const contentArea = (
     <div
-      className={`app-content${isHome ? " foundry-home-content" : ""}${isFullBleed ? " app-content-full-bleed" : ""}`}
+      className={`app-content${isHomeCanvas ? " foundry-home-content" : ""}${isFullBleed ? " app-content-full-bleed" : ""}`}
       data-application={activeApplication}
       data-layout={layoutFamily(location.pathname, location.search)}
       data-workspace={workspaceRoute || undefined}
@@ -322,7 +329,7 @@ function FoundryLayout() {
           <Suspense fallback={<ContentLoading variant="page" label={`Loading ${pageLabel}…`} />}>
             {isEmbeddedSurfaceRoute ? (
               <Outlet />
-            ) : isHome || isAuthPath ? (
+            ) : isHomeCanvas || isAuthPath ? (
               <Outlet />
             ) : initializing ? (
               <PageFrame className="operational-page app-initialization" aria-busy={!loadError}>
@@ -356,7 +363,7 @@ function FoundryLayout() {
           </Suspense>
         </PageLoadingScope>
       </main>
-      {!isHome && !standalonePage && !isEmbeddedSurfaceRoute && (
+      {!isHomeCanvas && !standalonePage && !isEmbeddedSurfaceRoute && (
         <FoundryFooter compact={workspaceRoute} />
       )}
     </div>
@@ -378,18 +385,19 @@ function FoundryLayout() {
         <FoundryHeader
           pathname={location.pathname}
           signedIn={signedIn}
+          coldLanding={coldLanding}
           home="/"
           studioName={signedIn ? person?.name : undefined}
           alloy={alloyEntry}
           unread={alloyUnread}
           unreadError={alloyUnreadError}
           liveCount={liveCount}
-          account={<HeaderAccount />}
+          account={coldLanding && !signedIn ? undefined : <HeaderAccount />}
           drawerAccount={<HeaderDrawerAccount />}
           notificationCount={notificationSummary?.unread}
           workspace={workspace}
-          desktopRail={!isAuthPath}
-          phoneNav={!isAuthPath}
+          desktopRail={!isAuthPath && !coldLanding}
+          phoneNav={!isAuthPath && !coldLanding}
         />
       )}
       {contentArea}

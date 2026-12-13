@@ -27,7 +27,7 @@ afterEach(() => {
   setRailCollapsed(false);
 });
 
-const foundryCore = ["/", "/projects", "/testing", "/marketplace", "/live", "/people"];
+const foundryCoreSignedOut = ["/discover", "/projects", "/testing", "/marketplace", "/live", "/people"];
 const alloyCore = ["/alloy", "/alloy/pulse", "/alloy/communities"];
 const glintCore = ["/glint", "/glint/jams", "/glint/rooms", "/glint/studio"];
 
@@ -43,28 +43,16 @@ function render(pathname: string, props: Partial<Parameters<typeof FoundryHeader
 
 const hrefs = (nodes: Iterable<Element>) => Array.from(nodes, node => node.getAttribute("href"));
 
-it("renders the unified collapsible left siderail and slim breadcrumb top bar on signed-out / without a cold marketing header", () => {
+it("renders the calm ColdMarketingBar without left rail or phone tabs on signed-out /", () => {
   const host = render("/", { signedIn: false });
 
-  // Zero legacy marketing bar and zero duplicated horizontal Foundry | Alloy | Glint app logo bar.
-  expect(host.querySelector(".family-bar-marketing")).toBeNull();
-  expect(host.querySelector(".family-apps")).toBeNull();
-  expect(host.querySelector(".family-bar")).not.toBeNull();
-  expect(host.querySelector(".family-bar")?.getAttribute("data-has-rail")).toBe("true");
-  expect(host.querySelector(".app-rail.foundry-rail")).not.toBeNull();
-  expect(host.querySelector(".phone-tabs")).not.toBeNull();
-
-  // Brand lockup at top of rail links to / Discover using the real split-blade Foundry mark directly (no yellow tile wrapper).
-  expect(host.querySelector(".app-rail-head .app-rail-brand")?.getAttribute("href")).toBe("/");
-  expect(host.querySelector(".app-rail-head .app-rail-brand-tile")).toBeNull();
-  expect(host.querySelector(".app-rail-head .app-rail-brand > svg.foundry-brand-mark.app-rail-brand-mark")).not.toBeNull();
-  expect(host.querySelector(".app-rail-head .app-rail-brand-name")?.textContent).toBe("Foundry");
-  expect(host.querySelector(".app-rail-head .app-rail-brand-sub")).toBeNull();
-
-  // Breadcrumb reads Foundry / Discover cleanly.
-  expect(host.querySelector(".family-bar-breadcrumb")?.textContent).toBe("Foundry/Discover");
-
-  // Signed-out top-bar actions: Sign in + Start free.
+  expect(host.querySelector("header.family-bar.family-bar-marketing")).not.toBeNull();
+  expect(host.querySelector(".app-rail.foundry-rail")).toBeNull();
+  expect(host.querySelector(".phone-tabs")).toBeNull();
+  expect(host.querySelector('a.family-app-is-foundry[href="/"]')).not.toBeNull();
+  expect(host.querySelector('a[href="/discover"]')?.textContent).toBe("Discover");
+  expect(host.querySelector('a[href="/glint"]')?.textContent).toBe("Games");
+  expect(host.querySelector('a[href="/pricing"]')?.textContent).toBe("Pricing");
   expect(host.querySelector('.family-bar-actions a[href="/sign-in?app=foundry"]')?.textContent).toBe(
     "Sign in"
   );
@@ -74,6 +62,20 @@ it("renders the unified collapsible left siderail and slim breadcrumb top bar on
   expect(host.querySelector(".family-bar-actions .appearance-menu button")?.getAttribute("aria-label")).toBe(
     "Switch to dark mode"
   );
+
+  // Signed-out /discover renders the unified collapsible left siderail and breadcrumb bar.
+  const discoverHost = render("/discover", { signedIn: false });
+  expect(discoverHost.querySelector(".family-bar-marketing")).toBeNull();
+  expect(discoverHost.querySelector(".app-rail.foundry-rail")).not.toBeNull();
+  expect(discoverHost.querySelector(".phone-tabs")).not.toBeNull();
+  expect(discoverHost.querySelector(".app-rail-head .app-rail-brand")?.getAttribute("href")).toBe("/");
+  expect(discoverHost.querySelector(".app-rail-head .app-rail-brand-tile")).toBeNull();
+  expect(
+    discoverHost.querySelector(".app-rail-head .app-rail-brand > svg.foundry-brand-mark.app-rail-brand-mark")
+  ).not.toBeNull();
+  expect(discoverHost.querySelector(".app-rail-head .app-rail-brand-name")?.textContent).toBe("Foundry");
+  expect(discoverHost.querySelector(".app-rail-head .app-rail-brand-sub")).toBeNull();
+  expect(discoverHost.querySelector(".family-bar-breadcrumb")?.textContent).toBe("Foundry/Discover");
 });
 
 it("organizes all 4 studio groups with single-domain in-app routes, unread count, zero fake LIVE badge when liveCount is 0, and zero external subdomain jumps", () => {
@@ -97,7 +99,7 @@ it("organizes all 4 studio groups with single-domain in-app routes, unread count
   );
 
   expect(hrefs(host.querySelectorAll(".app-rail .app-rail-scroll a"))).toEqual([
-    ...foundryCore,
+    ...foundryCoreSignedOut,
     ...alloyCore,
     ...glintCore,
     "/sign-in?app=foundry"
@@ -124,13 +126,13 @@ it("organizes all 4 studio groups with single-domain in-app routes, unread count
 });
 
 it("renders the Live & Play In Dev badge at 0 live and vermilion LIVE badge when liveCount > 0 across desktop rail and mobile drawer", () => {
-  const zeroHost = render("/", { signedIn: false, liveCount: 0 });
+  const zeroHost = render("/discover", { signedIn: false, liveCount: 0 });
   expect(zeroHost.querySelector('.app-rail a[href="/live"] .app-rail-badge[data-tone="live"]')).toBeNull();
   expect(zeroHost.querySelector('.app-rail a[href="/live"] .app-rail-badge[data-tone="dev"]')?.textContent).toBe("In Dev");
   expect(zeroHost.querySelector('dialog.phone-drawer a[href="/live"] .app-rail-badge[data-tone="live"]')).toBeNull();
   expect(zeroHost.querySelector('dialog.phone-drawer a[href="/live"] .app-rail-badge[data-tone="dev"]')?.textContent).toBe("In Dev");
 
-  const oneHost = render("/", { signedIn: false, liveCount: 1 });
+  const oneHost = render("/discover", { signedIn: false, liveCount: 1 });
   expect(
     oneHost.querySelector('.app-rail a[href="/live"] .app-rail-badge[data-tone="live"]')?.textContent
   ).toBe("LIVE");
@@ -138,7 +140,7 @@ it("renders the Live & Play In Dev badge at 0 live and vermilion LIVE badge when
     oneHost.querySelector('dialog.phone-drawer a[href="/live"] .app-rail-badge[data-tone="live"]')?.textContent
   ).toBe("LIVE");
 
-  const multiHost = render("/", { signedIn: false, liveCount: 2 });
+  const multiHost = render("/discover", { signedIn: false, liveCount: 2 });
   expect(
     multiHost.querySelector('.app-rail a[href="/live"] .app-rail-badge[data-tone="live"]')?.textContent
   ).toBe("2 LIVE");
@@ -262,7 +264,7 @@ it("allows Alloy and Glint pages to push deeper breadcrumbs via useShellBreadcru
 it("keeps compact PhoneNav tabs and single-domain mobile More drawer without AccountMenu duplicates", () => {
   const signedOutHost = render("/projects", { signedIn: false });
   expect(hrefs(signedOutHost.querySelectorAll(".phone-tabs a"))).toEqual([
-    "/",
+    "/discover",
     "/projects",
     "/testing",
     "/marketplace"

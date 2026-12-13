@@ -1,14 +1,20 @@
 import { useState } from "react";
+import { useLocation } from "react-router-dom";
+import { ArrowRight } from "@/components/icons";
+import { Link } from "../components/ApplicationNavigation";
 import { RelatedData, useRouteData } from "../app/data";
 import { useExpansion } from "../app/expansion";
 import { useApp, usePerson } from "../app/state";
-import { PersonCard } from "../components/ui";
+import { ErrorBox, PersonCard, ProjectCard } from "../components/ui";
+import { SectionLoader } from "../components/loading/Loaders";
 import { authenticationPath } from "../domain/application";
 import { isRecruitingRole, weeklySummary } from "../domain/collaboration";
 import { homeProjects } from "../domain/home";
 import { enumLabel } from "../domain/labels";
 import { MARKET_CATEGORIES, type MarketProduct } from "../domain/marketplace";
 import type { Project, Role } from "../domain/models";
+import { ColdHomeHero } from "../home/ColdHomeHero";
+import { ColdHomeView } from "../home/ColdHomeView";
 import {
   HomeView,
   type HomeCoursesState,
@@ -26,6 +32,7 @@ import { marketplaceServices } from "../services/marketplace";
 import { discoverApi } from "../services/discover";
 import "../home.css";
 import "../home/home-flow.css";
+import "../home/cold-home.css";
 
 const currencyFormat = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -108,13 +115,201 @@ function projectTermsLabel(project: Project, roles: Role[]): string {
   return enumLabel(project.recruitment);
 }
 
-/** Unified Discover hub rendered inside Foundry's collapsible left siderail for BOTH signed-out
- * visitors and signed-in members. */
-export function Home() {
-  return <HomeLanding />;
+function ColdRoleRow({ project, role }: { project: Project; role: Role }) {
+  const commitment = role.terms ? weeklySummary(role.terms) : "";
+  const compensation = role.compensation?.kinds?.length
+    ? role.compensation.kinds.map(enumLabel).join(" · ")
+    : "";
+  const to = `/projects/${project.id}/roles/${role.id}`;
+  return (
+    <li className="front-role">
+      <div className="front-role-copy">
+        <h3>
+          <Link to={to}>{role.title}</Link>
+        </h3>
+        <p>
+          <Link to={`/projects/${project.id}`}>{project.name}</Link>
+          {project.tagline ? ` · ${project.tagline}` : ""}
+        </p>
+      </div>
+      <dl className="front-role-facts">
+        {role.discipline && (
+          <div>
+            <dt>Discipline</dt>
+            <dd>{enumLabel(role.discipline)}</dd>
+          </div>
+        )}
+        {commitment && (
+          <div>
+            <dt>Commitment</dt>
+            <dd>{commitment}</dd>
+          </div>
+        )}
+        {compensation && (
+          <div>
+            <dt>Compensation</dt>
+            <dd>{compensation}</dd>
+          </div>
+        )}
+      </dl>
+      <Link className="text-link front-role-action" to={to}>
+        View role <ArrowRight size={16} aria-hidden="true" />
+      </Link>
+    </li>
+  );
 }
 
-function HomeLanding() {
+/** Root route `/`:
+ * - Signed-out visitors, View-As Signed Out, SSR snapshots, and `?preview=landing` get the calm
+ *   Cold Marketing Homepage (no left siderail, clear product overview).
+ * - Signed-in members get the personalized Discover hub inside the collapsible left siderail. */
+export function Home() {
+  const { account, mfaChallenge, publicPresentation } = useApp();
+  const person = usePerson();
+  const location = useLocation();
+  const previewLanding = new URLSearchParams(location.search).get("preview") === "landing";
+  const signedIn = (!!account || !!person) && !mfaChallenge && !publicPresentation;
+  if (!signedIn || previewLanding) {
+    return <ColdHomeLanding />;
+  }
+  return <DiscoverLanding />;
+}
+
+/** Dedicated `/discover` route: renders the Discover hub for both signed-out and signed-in visitors. */
+export function DiscoverPage() {
+  return <DiscoverLanding />;
+}
+
+function ColdHomeLanding() {
+  const { data, services, mfaChallenge } = useApp();
+  const person = usePerson();
+  const route = useRouteData();
+
+  const start =
+    person && !mfaChallenge
+      ? "/workspace"
+      : authenticationPath(mfaChallenge ? "/sign-in/mfa" : "/register", "foundry");
+
+  const blockedIds = data.blockedPeople.map(profile => profile.id);
+  const excludedProjectOwners = [
+    ...blockedIds,
+    ...(data.session.profileId ? [data.session.profileId] : [])
+  ];
+
+  const people = useExpansion("catalog:true:home", () =>
+    services.catalog.people({ page: 1, pageSize: 3, publicOnly: true })
+  );
+  const market = useExpansion("marketplace:home:preview", () =>
+    marketplaceServices.search({ page: 1, pageSize: 3, sort: "recent" })
+  );
+
+  const liveMarketItems = (market.data?.items || []).filter(
+    item => item.state === "published" && !item.demo
+  );
+  const marketplaceState: HomeMarketplaceState = !market.data
+    ? { status: "loading" }
+    : liveMarketItems.length
+      ? {
+          status: "populated",
+          items: liveMarketItems.slice(0, 3).map(item => ({
+            id: item.id,
+            title: item.title,
+            priceLabel: formatMarketplacePrice(item),
+            categoryLabel: marketplaceCategoryLabel(item.category)
+          }))
+        }
+      : { status: "empty" };
+
+  const publicPeople =
+    people.data?.items.filter(
+      profile => profile.visibility === "public" && !blockedIds.includes(profile.id)
+    ) || [];
+  const peopleState: HomePeopleState = people.error
+    ? { status: "error", retry: () => void people.refresh() }
+    : !people.data
+      ? { status: "empty" }
+      : publicPeople.length
+        ? {
+            status: "populated",
+            content: (
+              <RelatedData related={people.data.related}>
+                {publicPeople.map(profile => (
+                  <PersonCard key={profile.id} person={profile} variant="gallery" />
+                ))}
+              </RelatedData>
+            )
+          }
+        : { status: "empty" };
+
+  const featured = homeProjects(
+    data.projects,
+    data.roles,
+    excludedProjectOwners,
+    route.counts,
+    4
+  );
+  const lead = featured[0];
+  const openRoles: Array<{ project: Project; role: Role }> = [];
+  for (const { project } of featured) {
+    const projectRoles = data.roles.filter(
+      role =>
+        role.projectId === project.id &&
+        isRecruitingRole(project, role, route.counts?.[`role:${role.id}`] || 0)
+    );
+    for (const role of projectRoles) {
+      openRoles.push({ project, role });
+      if (openRoles.length >= 3) break;
+    }
+    if (openRoles.length >= 3) break;
+  }
+
+  const spotlight = lead ? (
+    <ProjectCard project={lead.project} variant="spotlight" />
+  ) : undefined;
+
+  const roles = route.error ? (
+    <div className="front-load-state" role="alert">
+      <ErrorBox error={route.error} />
+      <button className="button subtle" type="button" onClick={() => void route.refresh()}>
+        Retry
+      </button>
+    </div>
+  ) : route.loading && !featured.length ? (
+    <div className="front-loading">
+      <SectionLoader label="Loading open roles…" />
+    </div>
+  ) : openRoles.length ? (
+    <ul className="front-role-index" aria-label="Open project roles">
+      {openRoles.map(({ project, role }) => (
+        <ColdRoleRow key={role.id} project={project} role={role} />
+      ))}
+    </ul>
+  ) : undefined;
+
+  const resumeDraft =
+    person && !mfaChallenge
+      ? data.projects.find(project => project.ownerId === person.id && project.status === "draft") ||
+        null
+      : null;
+
+  return (
+    <ColdHomeView
+      start={start}
+      hero={
+        <ColdHomeHero
+          start={start}
+          resumeDraft={resumeDraft ? { id: resumeDraft.id, name: resumeDraft.name } : null}
+        />
+      }
+      spotlight={spotlight}
+      peopleState={peopleState}
+      marketplaceState={marketplaceState}
+      roles={roles}
+    />
+  );
+}
+
+function DiscoverLanding() {
   const { data, services, mfaChallenge, publicPresentation } = useApp();
   const person = usePerson();
   const route = useRouteData();

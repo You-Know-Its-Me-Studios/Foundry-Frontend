@@ -88,28 +88,39 @@ const current = (href: string) =>
     `<a(?=[^>]*class="app-rail-item")(?=[^>]*href="${href.replace(/\//g, "\\/")}")(?=[^>]*aria-current="(?:page|true)")[^>]*>`
   );
 
-it("mounts the unified collapsible left siderail and slim breadcrumb bar on / for both signed-out and signed-in users", () => {
-  const signedOutHome = render("/", "Discover Foundry");
-  expect(signedOutHome).not.toContain("family-bar-marketing");
-  expect(signedOutHome).not.toContain('class="family-apps"');
-  expect(signedOutHome).toContain('<nav class="app-rail foundry-rail" aria-label="Foundry">');
-  expect(signedOutHome).toContain('<nav class="phone-tabs" aria-label="Foundry tabs">');
-  expect(signedOutHome).toContain('class="family-bar-search"');
+it("renders the calm cold marketing bar without a left rail on signed-out /, and keeps the unified collapsible siderail on signed-in / and /discover", () => {
+  const signedOutHome = render("/", "Cold Homepage");
+  expect(signedOutHome).toContain("family-bar-marketing");
+  expect(signedOutHome).not.toContain('<nav class="app-rail foundry-rail"');
+  expect(signedOutHome).not.toContain('<nav class="phone-tabs"');
   expect(signedOutHome).toContain('href="/sign-in?app=foundry"');
   expect(signedOutHome).toContain('href="/register?app=foundry"');
   expect(signedOutHome).toContain("Start free");
-  expect(signedOutHome).toContain("Discover Foundry");
-  expect(signedOutHome).toMatch(current("/"));
+  expect(signedOutHome).toContain("Cold Homepage");
 
-  // Signed-in members keep the exact same unified siderail with their studio name and Workspace/Settings.
+  // Signed-out visitors visiting /discover still get the unified collapsible siderail.
+  const signedOutDiscover = render("/discover", "Discover Foundry");
+  expect(signedOutDiscover).not.toContain("family-bar-marketing");
+  expect(signedOutDiscover).toContain('<nav class="app-rail foundry-rail" aria-label="Foundry">');
+  expect(signedOutDiscover).toContain('<nav class="phone-tabs" aria-label="Foundry tabs">');
+  expect(signedOutDiscover).toMatch(current("/discover"));
+
+  // Signed-in members keep the unified siderail on / with their studio name and Workspace/Settings.
   state.person = { id: "member", name: "Member Studio", avatar: "" };
   state.account = { id: "acct-1", email: "member@example.com" };
   const signedInHome = render("/", "Discover Foundry");
+  expect(signedInHome).not.toContain("family-bar-marketing");
   expect(signedInHome).toContain('<nav class="app-rail foundry-rail" aria-label="Foundry">');
   expect(signedInHome).toContain("Member Studio");
   expect(signedInHome).toContain('href="/workspace"');
   expect(signedInHome).toContain('href="/workspace/settings"');
   expect(signedInHome).toContain('class="family-bar-account"');
+  expect(signedInHome).toMatch(current("/"));
+
+  // Signed-in members previewing /?preview=landing see the cold marketing bar without the rail.
+  const previewLanding = render("/?preview=landing", "Cold Homepage");
+  expect(previewLanding).toContain("family-bar-marketing");
+  expect(previewLanding).not.toContain('<nav class="app-rail foundry-rail"');
 });
 
 it("renders /links/, /portfolio/, /card/, /glint/games/*/play, and /glint/kids as standalone pages without Foundry chrome", () => {

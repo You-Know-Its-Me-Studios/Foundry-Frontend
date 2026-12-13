@@ -6,7 +6,7 @@ import { HomeDocument } from "../../worker/HomeDocument";
 import { loadAllPublicPages } from "../app/publicPages";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { homeCopy } from "../home/content";
+import { coldHomeCopy, homeCopy } from "../home/content";
 
 const mocks = vi.hoisted(() => ({
   app: {} as any,
@@ -51,7 +51,7 @@ vi.mock("../home/HomeHero", () => ({
       createElement("a", { href: start }, "Start Free")
     )
 }));
-import { Home } from "./Home";
+import { DiscoverPage, Home } from "./Home";
 
 let root: Root, container: HTMLDivElement;
 const project = {
@@ -68,9 +68,28 @@ function Location() {
   const location = useLocation();
   return createElement("output", { "data-location": true }, location.pathname + location.search);
 }
-async function render() {
+async function render(initialEntry = "/") {
   await act(() =>
-    root.render(createElement(MemoryRouter, {}, createElement(Home), createElement(Location)))
+    root.render(
+      createElement(
+        MemoryRouter,
+        { key: initialEntry, initialEntries: [initialEntry] },
+        createElement(Home),
+        createElement(Location)
+      )
+    )
+  );
+}
+async function renderDiscover() {
+  await act(() =>
+    root.render(
+      createElement(
+        MemoryRouter,
+        { initialEntries: ["/discover"] },
+        createElement(DiscoverPage),
+        createElement(Location)
+      )
+    )
   );
 }
 beforeEach(() => {
@@ -116,14 +135,31 @@ afterEach(async () => {
   container.remove();
 });
 
-it("shows only eligible public projects in the compact Projects table and retains demo Sample labeling", async () => {
+it("shows the calm Cold Marketing Homepage to signed-out visitors on / and on ?preview=landing", async () => {
+  await render("/");
+  expect(container.querySelector(".foundry-cold-home")).not.toBeNull();
+  expect(container.querySelector("h1")?.textContent).toBe(coldHomeCopy.headline);
+  expect(container.querySelectorAll('.front-pillars [role="tab"]')).toHaveLength(4);
+  expect(container.querySelector('.front-hero-actions a[href="/register?app=foundry"]')).not.toBeNull();
+  expect(container.querySelector('.front-hero-jumps a[href="/discover"]')).not.toBeNull();
+  expect(container.querySelector(".front-economics")).not.toBeNull();
+
+  // Signed-in members previewing /?preview=landing also see the cold homepage.
+  mocks.app.account = { id: "acct-1" };
+  mocks.app.person = { id: "member" };
+  await render("/?preview=landing");
+  expect(container.querySelector(".foundry-cold-home")).not.toBeNull();
+  expect(container.querySelector("h1")?.textContent).toBe(coldHomeCopy.headline);
+});
+
+it("shows only eligible public projects in the compact Projects table on Discover and retains demo Sample labeling", async () => {
   mocks.app.data.projects = [
     { ...project, id: "hidden", name: "Hidden", hidden: true },
     { ...project, id: "private", name: "Private", visibility: "private" },
     { ...project, id: "blocked", name: "Blocked", ownerId: "blocked" },
     { ...project, demo: true }
   ];
-  await render();
+  await renderDiscover();
   const table = container.querySelector(".front-compact-table")!;
   expect(table).not.toBeNull();
   expect(table.textContent).toContain("Public Project");
@@ -133,7 +169,7 @@ it("shows only eligible public projects in the compact Projects table and retain
   expect(container.textContent).not.toMatch(/Hidden|Private|Blocked/);
 });
 
-it("renders the unified Discover bands without legacy Four tools or aurora clutter, and links projects and roles cleanly", async () => {
+it("renders the unified Discover bands on /discover without legacy Four tools or aurora clutter, and links projects and roles cleanly", async () => {
   const ids = ["first", "second", "third", "fourth", "fifth"];
   mocks.app.data.projects = ids.map(id => ({ ...project, id, name: `Project ${id}` }));
   mocks.app.data.roles = ids.map(id => ({
@@ -146,7 +182,7 @@ it("renders the unified Discover bands without legacy Four tools or aurora clutt
     terms: { hours: 0 },
     compensation: { kinds: [] }
   }));
-  await render();
+  await renderDiscover();
   expect(container.querySelector(".front-aurora")).toBeNull();
   expect(container.querySelector(".alloy-showcase")).toBeNull();
   expect(container.querySelector(".front-pillars")).toBeNull();
@@ -225,7 +261,7 @@ it("renders the compact utilities bar, SHOW ME controls, and personalized Discov
     glintMeta: { openRoomCount: 0, activeJam: null },
     sections: { marketplace: [], glint: [], live: [], projects: [], testing: [], courses: [], creators: [] }
   };
-  await render();
+  await renderDiscover();
   expect(container.querySelector(".front-rooms-strip")).toBeNull();
   expect(container.querySelector(".front-tools-grid")).toBeNull();
   expect(container.querySelector(".front-economics")).toBeNull();
@@ -305,7 +341,7 @@ it("renders the compact utilities bar, SHOW ME controls, and personalized Discov
       ]
     }
   };
-  await render();
+  await renderDiscover();
   const marketLinks = [
     ...container.querySelectorAll('.front-live-rows a[href^="/marketplace/products/"]')
   ];
@@ -348,13 +384,13 @@ it("routes visitors to clean registration or MFA without forcing /projects/new",
 
 it("keeps Discover usable while the project request loads or fails", async () => {
   mocks.route.loading = true;
-  await render();
+  await renderDiscover();
   expect(container.querySelector('.front-roles [role="status"]')?.textContent).toContain(
     "Loading Open Roles"
   );
   mocks.route.loading = false;
   mocks.route.error = new Error("Projects unavailable.");
-  await render();
+  await renderDiscover();
   expect(container.querySelector("h1")?.textContent).toBe(homeCopy.headline);
   expect(container.querySelector('[role="alert"]')?.textContent).toContain(
     "Projects unavailable."
@@ -367,13 +403,13 @@ it("keeps Discover usable while the project request loads or fails", async () =>
   expect(mocks.route.refresh).toHaveBeenCalledOnce();
   mocks.route.error = undefined;
   mocks.app.data.projects = [project];
-  await render();
+  await renderDiscover();
   expect(container.querySelector('[role="alert"]')).toBeNull();
   expect(container.querySelector('a[href="/projects/public-project"]')).not.toBeNull();
 });
 
 it("navigates via the compact utilities bar without a duplicate inline project search form", async () => {
-  await render();
+  await renderDiscover();
   expect(container.querySelector("#foundry-project-search")).toBeNull();
   const xrayLink = container.querySelector<HTMLAnchorElement>(
     '.front-utility-bar a[href="/try/package-xray"]'
@@ -389,7 +425,7 @@ it("does not confuse profile state with Discover active creators", async () => {
   mocks.app.data.profiles = [
     { id: "spotlight-owner", name: "Spotlight Owner", visibility: "public" }
   ];
-  await render();
+  await renderDiscover();
   expect(container.querySelector(".front-people")).toBeNull();
   expect(container.textContent).not.toContain("Spotlight Owner");
 });
@@ -407,7 +443,8 @@ it("keeps SSR HomeDocument markup clean without flashing a blank people loader",
       })
     )
   );
-  await render();
+  expect(server.querySelector(".family-bar-marketing")).not.toBeNull();
+  expect(server.querySelector(".app-rail.foundry-rail")).toBeNull();
   expect(server.querySelector(".front-people")).toBeNull();
-  expect(container.querySelector(".front-people")).toBeNull();
+  expect(server.querySelectorAll('.front-pillars [role="tab"]')).toHaveLength(4);
 });

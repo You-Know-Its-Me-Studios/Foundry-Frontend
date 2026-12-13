@@ -21,7 +21,7 @@ import {
   UsersThree
 } from "@/components/icons";
 import { Link } from "../components/ApplicationNavigation";
-import { FamilyBar, FamilyBarSignedOut } from "../components/FamilyBar";
+import { ColdMarketingBar, FamilyBar, FamilyBarSignedOut } from "../components/FamilyBar";
 import { FoundryMark } from "../components/FoundryBrand";
 import { PlatformSearch } from "../components/search/PlatformSearch";
 import { DrawerAccount } from "../components/shell/AccountMenu";
@@ -81,6 +81,7 @@ function currentDestination(pathname: string, signedIn: boolean): string | undef
   }
 
   if (path === "/") return "/";
+  if (path === "/discover") return signedIn ? "/" : "/discover";
   if (/^\/(?:creator|watch|channel|live|showdowns|build-together|series|sprints|kits)(?:\/|$)/.test(path)) {
     return "/live";
   }
@@ -196,7 +197,9 @@ export function breadcrumbsForPath(
   }
 
   // Foundry public & community routes
-  if (path === "/") return [{ label: "Foundry", href: "/" }, { label: "Discover" }];
+  if (path === "/" || path === "/discover") {
+    return [{ label: "Foundry", href: "/" }, { label: "Discover" }];
+  }
   if (/^\/projects(?:\/|$)/.test(path) || path.startsWith("/manage/")) {
     return [{ label: "Foundry", href: "/" }, { label: "Projects & Recruiting" }];
   }
@@ -287,7 +290,7 @@ function unifiedDesktopRail({
       label: "Foundry",
       surface: "foundry",
       items: [
-        link("/", "Discover", icon(Compass)),
+        link(signedIn ? "/" : "/discover", "Discover", icon(Compass)),
         link("/projects", "Projects & Recruiting", icon(Briefcase)),
         link("/testing", "Testing Suite", icon(Flask)),
         link("/marketplace", "Marketplace", icon(ShoppingBag)),
@@ -385,7 +388,7 @@ function unifiedMobileNav({
         })
       ]
     : [
-        link("/", "Discover", icon(Compass), { surface: "foundry" }),
+        link("/discover", "Discover", icon(Compass), { surface: "foundry" }),
         link("/projects", "Projects", icon(Briefcase), { surface: "foundry" }),
         link("/testing", "Testing", icon(Flask), { surface: "foundry" }),
         link("/marketplace", "Market", icon(ShoppingBag), { surface: "foundry" })
@@ -447,7 +450,7 @@ export function FoundryHeader({
   signedIn = false,
   home = "/",
   studioName,
-  coldLanding: _coldLanding,
+  coldLanding,
   account,
   drawerAccount,
   alloy: _alloy,
@@ -467,7 +470,7 @@ export function FoundryHeader({
   home?: string;
   /** Optional signed-in member or studio name shown as a subtle subline under Foundry in the rail. */
   studioName?: string;
-  /** Kept for caller compatibility (e.g. CreatorShell); the unified siderail is always mounted. */
+  /** Minimal calm marketing top bar without left rail or bottom tabs. Defaults to true on signed-out `/`. */
   coldLanding?: boolean;
   /** The bar's member controls (HeaderAccount); a visitor gets Sign in and Start free. */
   account?: ReactNode;
@@ -492,11 +495,23 @@ export function FoundryHeader({
   /** Mobile bottom tab bar and slide-over drawer visibility (false on authentication pages). */
   phoneNav?: boolean;
 }) {
+  const isColdLanding = coldLanding ?? (pathname === "/" && !signedIn);
   const activeApp = activeAppForPath(pathname);
-  const showDesktopRail = desktopRail ?? rail;
-  const showPhoneNav = phoneNav ?? rail;
+  const showDesktopRail = desktopRail ?? (isColdLanding ? false : rail);
+  const showPhoneNav = phoneNav ?? (isColdLanding ? false : rail);
   const signIn = authenticationPath("/sign-in", "foundry"),
     signUp = authenticationPath("/register", "foundry");
+
+  if (isColdLanding) {
+    return (
+      <ColdMarketingBar
+        home={home}
+        signIn={signIn}
+        signUp={signUp}
+        actions={account}
+      />
+    );
+  }
 
   const desktop = unifiedDesktopRail({
     pathname,

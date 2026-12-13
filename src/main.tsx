@@ -348,6 +348,8 @@ function preloadable<P extends object>(load: () => Promise<React.ComponentType<P
 // The server-rendered home page hands over to this one; it is loaded before that handover.
 const home = preloadable(() => import("./pages/Home").then(module => module.Home));
 const Home = home.Component;
+const discoverPage = preloadable(() => import("./pages/Home").then(module => module.DiscoverPage));
+const DiscoverPage = discoverPage.Component;
 // Result cards load the detail pages ahead of a click so their shared-element transition has a
 // rendered page to morph into (src/app/sharedElements.ts).
 const projectDetail = preloadable(() => import("./pages/ProjectDetail").then(module => module.ProjectDetail));
@@ -620,6 +622,7 @@ const routes: RouteObject[] = [
         errorElement: <RouteError />,
         children: [
           { index: true, element: <Home /> },
+          { path: "discover", element: <DiscoverPage /> },
           { path: "alloy/*", element: <AlloyRoute embedded />, errorElement: <RouteError /> },
           { path: "glint/*", element: <GlintRoute embedded />, errorElement: <RouteError /> },
           { path: "news", element: <Navigate replace to="/blog" /> },
