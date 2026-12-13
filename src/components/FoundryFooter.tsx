@@ -58,6 +58,7 @@ export function FoundryFooter({
         <Link to="/testing">Testing Suite</Link>
         <Link to="/marketplace">Marketplace</Link>
         <Link to="/live">Live &amp; Play</Link>
+        <Link to="/blog">Blog</Link>
         <Link to="/pricing">Pricing</Link>
         <Link to="/mcp">Foundry MCP</Link>
       </nav>
@@ -79,7 +80,6 @@ export function FoundryFooter({
       <nav aria-label="Legal">
         <strong>Legal</strong>
         <Link to="/about">About</Link>
-        <Link to="/blog">Blog</Link>
         <Link to="/help">Help &amp; Docs</Link>
         <Link to="/terms">Terms</Link>
         <Link to="/privacy">Privacy</Link>
