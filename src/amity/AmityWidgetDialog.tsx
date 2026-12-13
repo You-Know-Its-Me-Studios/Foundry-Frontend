@@ -954,7 +954,7 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
                   title={
                     deepAllowed
                       ? "Deep reasoning mode"
-                      : "Deep mode requires Solo, Creator, Studio, or an Amity AI add-on"
+                      : "Deep mode requires Pro, Studio, or an Amity AI add-on"
                   }
                   onClick={() => deepAllowed && setMode("deep")}
                 >

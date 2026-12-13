@@ -69,6 +69,6 @@ If you want one concrete setup you can start with tonight without paying anythin
 1. **Code:** Plain HTML5 Canvas (or Godot 4) edited in VS Code.
 2. **Art:** Kenney CC0 tiles/UI + Krita or LibreSprite for cleanup.
 3. **Audio:** jsfxr for sound effects + one CC0 track from Freesound/OpenGameArt.
-4. **Testing and hosting:** Open it locally while building, then publish to GitHub Pages, itch.io, or [Glint Studio](https://glint.joinfoundry.xyz/studio).
+4. **Testing and hosting:** Open it locally while building, then publish to GitHub Pages, itch.io, or [Glint Studio](/glint/studio).
 
 If you go the plain HTML5 route and want a pre-wired starter with a local preview emulator and cloud saves out of the box, the [Glint SDK Quickstart](/help/developers/glint-sdk) scaffolds a zero-build template in one command. And whenever you download third-party asset packs or tools from around the web, you can check what is inside any ZIP before extracting it with [Package X-Ray](/try/package-xray) (no login required).

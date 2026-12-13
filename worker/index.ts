@@ -1,7 +1,7 @@
 import { applicationHostRedirect, applicationShell } from "./application-hosts";
 import { sitemapResource } from "./sitemaps";
 import { DEV_PREVIEW_HOST, isFoundryHost } from "../src/domain/site-hosts";
-import { ALLOY_ORIGIN, isAlloyHostname, isGlintHostname } from "../src/domain/origins";
+import { isAlloyHostname, isGlintHostname } from "../src/domain/origins";
 import { alloyRecentPosts } from "./alloy-public";
 import { runPaymentJobs } from "./payment-jobs";
 import { discoveryDocument, discoveryResource, siteOrigin } from "./discovery";
@@ -152,7 +152,7 @@ const worker = {
         controller.scheduledTime,
         (address: string): Promise<Response> => worker.fetch(new Request(address), env, context),
         fetch,
-        site => (site.origin === ALLOY_ORIGIN ? alloyRecentPosts(env) : Promise.resolve([])),
+        site => (!site.sitemap ? alloyRecentPosts(env) : Promise.resolve([])),
       );
     else throw new Error("Unexpected scheduled operation.");
   },

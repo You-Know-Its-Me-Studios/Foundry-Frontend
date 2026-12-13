@@ -55,4 +55,4 @@ Posting a 10-second muted clip online gets you guesswork. Watching one person wh
 
 Sit quietly (do not coach them!) and write down every moment they say "wait, why couldn't I play that?" or "what just hit me?" Those timestamps are your real UI backlog.
 
-You can run that test with a friend over a Discord screen share, in a local dev group, or with structured screen-and-mic recordings on [Foundry Testing](/testing). And if your game runs in the browser, hosting a private draft build on [Glint Studio](https://glint.joinfoundry.xyz/studio) makes it easy for testers to click straight in and test readability on their own monitor without downloading anything.
+You can run that test with a friend over a Discord screen share, in a local dev group, or with structured screen-and-mic recordings on [Foundry Testing](/testing). And if your game runs in the browser, hosting a private draft build on [Glint Studio](/glint/studio) makes it easy for testers to click straight in and test readability on their own monitor without downloading anything.

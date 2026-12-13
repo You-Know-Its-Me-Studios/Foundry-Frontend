@@ -45,6 +45,6 @@ Before you sell a game or spend weeks building an audience on a site, check whet
 
 ## Where Foundry and Glint fit
 
-We built [Glint](https://glint.joinfoundry.xyz) and [Foundry](https://joinfoundry.xyz) around that exact checklist: isolated browser playback with Brotli-11 packaging, static [Package X-Ray](/try/package-xray) inspection on uploads, explicit AI disclosure fields, transparent membership and sales fees on [Pricing](/pricing), and a [Glint SDK](/help/developers/glint-sdk) that falls back cleanly to standalone mode outside Glint so you are never locked in.
+We built [Glint](/glint) and [Foundry](/) around that exact checklist: isolated browser playback with Brotli-11 packaging, static [Package X-Ray](/try/package-xray) inspection on uploads, explicit AI disclosure fields, transparent membership and sales fees on [Pricing](/pricing), and a [Glint SDK](/help/developers/glint-sdk) that falls back cleanly to standalone mode outside Glint so you are never locked in.
 
 Whether you host on GitHub Pages, itch.io, Glint, or all three, hold every platform to the same standard: real security, real uptime, clear rules, and full ownership of your source files.

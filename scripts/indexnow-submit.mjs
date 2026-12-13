@@ -1,6 +1,6 @@
-// One-off IndexNow submission of every public URL on joinfoundry.xyz, glint.joinfoundry.xyz and
-// alloy.joinfoundry.xyz: each host's live sitemap (the index and every file it lists) plus the public
-// pages no sitemap lists. Run it after the deploy that serves the key files:
+// One-off IndexNow submission of every public URL on joinfoundry.xyz (Foundry, /glint, and /alloy):
+// each section's live sitemap (the index and every file it lists) plus the public pages no sitemap
+// lists. Run it after the deploy that serves the key file:
 //   node scripts/indexnow-submit.mjs
 // It checks each host's live key file first and submits nothing for a host whose key file is wrong.
 // After this, the worker's hourly job (worker/indexnow.ts) submits changed URLs on its own.

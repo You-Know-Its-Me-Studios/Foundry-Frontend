@@ -25,6 +25,7 @@ export function FoundryFooter({
         </small>
         <nav className="foundry-footer-compact-links" aria-label="Workspace utility links">
           <Link to="/pricing">Pricing</Link>
+          <Link to="/blog">Blog</Link>
           <Link to="/help">Help &amp; Docs</Link>
           <Link to="/terms">Terms</Link>
           <Link to="/privacy">Privacy</Link>
@@ -78,6 +79,7 @@ export function FoundryFooter({
       <nav aria-label="Legal">
         <strong>Legal</strong>
         <Link to="/about">About</Link>
+        <Link to="/blog">Blog</Link>
         <Link to="/help">Help &amp; Docs</Link>
         <Link to="/terms">Terms</Link>
         <Link to="/privacy">Privacy</Link>

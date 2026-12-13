@@ -60,7 +60,7 @@ Because your game is just HTML, CSS, JavaScript, and assets, hosting is free in 
 - **GitHub Pages (Free):** Push your folder to a GitHub repo, go to **Settings -> Pages**, pick your main branch, and you get a permanent `username.github.io/my-game/` URL. Great if you want full control and plan to push updates via Git.
 - **Cloudflare Pages or Netlify Drop (Free):** Drag and drop your `my-game/` folder straight onto the dashboard and get a live HTTPS link in under a minute. Fast global CDN and no Git required for quick drops.
 - **itch.io (Free):** Zip the *contents* of your folder (so `index.html` is at the top level of the ZIP, not buried inside an extra `my-game/` folder), create a project set to **HTML**, and tick "This file will be played in the browser." Good for discoverability alongside other indie web games.
-- **Glint Studio on Foundry (Free):** Upload your ZIP in [Glint Studio](https://glint.joinfoundry.xyz/studio) for a dedicated browser game page with automatic static file checks, mobile/desktop targeting, and optional cloud saves and leaderboards via the [Glint SDK](/help/developers/glint-sdk).
+- **Glint Studio on Foundry (Free):** Upload your ZIP in [Glint Studio](/glint/studio) for a dedicated browser game page with automatic static file checks, mobile/desktop targeting, and optional cloud saves and leaderboards via the [Glint SDK](/help/developers/glint-sdk).
 
 > **Common ZIP mistake:** Select the files *inside* your folder (`index.html`, `game.js`, `assets/`) and compress those. If you zip the outer folder itself, the host sees `my-game/index.html` instead of `index.html` and shows a 404 or blank page.
 

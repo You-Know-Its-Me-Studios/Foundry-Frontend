@@ -23,12 +23,12 @@ export interface IndexNowSite {
 }
 export const INDEXNOW_SITES: IndexNowSite[] = [
   { origin: "https://joinfoundry.xyz", sitemap: "https://joinfoundry.xyz/sitemap.xml", hourly: false },
-  { origin: "https://glint.joinfoundry.xyz", sitemap: "https://glint.joinfoundry.xyz/sitemap.xml", hourly: true },
+  { origin: "https://joinfoundry.xyz", sitemap: "https://joinfoundry.xyz/glint/sitemap.xml", hourly: true },
   // Alloy has no sitemap: no public API lists every public Pulse post or profile. The hourly job
   // reads its recent posts from the public feed instead (worker/alloy-public.ts).
-  { origin: "https://alloy.joinfoundry.xyz", pages: ["https://alloy.joinfoundry.xyz/pulse"], hourly: true },
+  { origin: "https://joinfoundry.xyz", pages: ["https://joinfoundry.xyz/alloy/pulse"], hourly: true },
 ];
-const HOSTS = new Set(INDEXNOW_SITES.map(site => new URL(site.origin).hostname));
+const HOSTS = new Set(["joinfoundry.xyz", "glint.joinfoundry.xyz", "alloy.joinfoundry.xyz"]);
 
 /** The key file, on the three hosts only. */
 export function indexNowKeyFile(request: Request): Response | undefined {

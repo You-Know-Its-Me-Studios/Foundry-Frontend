@@ -78,7 +78,7 @@ Follow this checklist at 30 to 60 minutes a day. Do not skip ahead to art on Day
 
 **Goal:** Find the blind spots you cannot see yourself.
 
-1. Upload your build to a private or unlisted link (GitHub Pages, Cloudflare Pages, an unlisted itch.io draft, or a private draft in [Glint Studio](https://glint.joinfoundry.xyz/studio)).
+1. Upload your build to a private or unlisted link (GitHub Pages, Cloudflare Pages, an unlisted itch.io draft, or a private draft in [Glint Studio](/glint/studio)).
 2. Ask 2 or 3 people who have never seen your game to play it while you watch (over a quick Discord screen share, sitting next to them, or via a free invite-only test on [Foundry Testing](/testing)).
 3. Give them two simple tasks ("Start the game without me explaining the controls" and "Play three rounds and tell me the moment that felt unfair or confusing") and stay completely quiet while they try.
 
@@ -91,6 +91,6 @@ Follow this checklist at 30 to 60 minutes a day. Do not skip ahead to art on Day
 1. Fix the top 3 bugs or clarity problems from Day 6. Do **not** add new levels, new enemies, or a redesigned menu today.
 2. Take 2 or 3 clear gameplay screenshots and a clean cover image (for example `16:10` at `640x400` or larger if publishing on Glint, or `630x500` for itch.io).
 3. Write an honest 2-paragraph description explaining what the game is, how to play, and what tools you used to make it.
-4. Flip the page from draft to **Public** (on GitHub Pages, itch.io, [Glint](https://glint.joinfoundry.xyz), or whichever host fits your goals) and share the direct playable link with a short clip of it running.
+4. Flip the page from draft to **Public** (on GitHub Pages, itch.io, [Glint](/glint), or whichever host fits your goals) and share the direct playable link with a short clip of it running.
 
 That is it. Once Day 7 is live, you are no longer someone thinking about making a game. You are someone who shipped one, and game two will be twice as fast.
