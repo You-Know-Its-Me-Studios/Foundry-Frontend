@@ -183,14 +183,21 @@ export function CreatorChannelPage() {
                     <span className="fv-pill fv-pill-live">LIVE NOW</span>
                     <h2 className="fv-h2">{ch.title} is streaming</h2>
                   </div>
-                  {ch.activeStreamSlug && (
+                  {ch.liveRouteKind === "showdown" && ch.activeShowdownSlug ? (
+                    <Link
+                      to={`/showdowns/${encodeURIComponent(ch.activeShowdownSlug)}`}
+                      className="fv-btn fv-btn-primary fv-btn-sm"
+                    >
+                      Open Showdown Arena
+                    </Link>
+                  ) : ch.activeStreamSlug ? (
                     <Link
                       to={`/live/${encodeURIComponent(ch.activeStreamSlug)}`}
                       className="fv-btn fv-btn-primary fv-btn-sm"
                     >
                       Join Code with Me chat &amp; pitch queue
                     </Link>
-                  )}
+                  ) : null}
                 </div>
                 <FoundryVideoPlayer src={ch.livePlaybackUrl} title={`${ch.title} live stream`} isLive />
               </section>

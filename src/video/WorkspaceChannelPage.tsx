@@ -1,7 +1,14 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
 import { PageHead } from "../components/ui";
+import { respondShowdownInvite } from "../creator-platform/api";
+import {
+  ENGINE_OPTIONS,
+  OTHER_OPTION_VALUE,
+  resolveSelectWithOther,
+} from "../creator-platform/CreatorToolOptions";
+import { FoundryVideoPlayer } from "./FoundryVideoPlayer";
 import {
   formatSupportDollars,
   getStudioMonetization,
@@ -18,6 +25,8 @@ import {
   provisionStudioLiveInput,
   revealStudioStreamKey,
   rotateStudioStreamKey,
+  routeStudioLiveStream,
+  subscribeStudioEvents,
   syncStudioUpload,
   updateStudioChannel,
   updateStudioVideo,
@@ -33,6 +42,7 @@ import "./video.css";
 type StudioTab = "videos" | "live" | "monetization" | "settings";
 
 export function WorkspaceChannelPage() {
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const initialTab = (() => {
     const raw = searchParams.get("tab");
@@ -87,9 +97,16 @@ export function WorkspaceChannelPage() {
     visibility: VideoVisibility;
   }>({ title: "", description: "", category: "devlog", visibility: "public" });
 
-  // Live stream key state
+  // Live stream key & routing state
   const [liveBusy, setLiveBusy] = useState(false);
+  const [routeBusy, setRouteBusy] = useState(false);
   const [revealedKey, setRevealedKey] = useState<string | null>(null);
+  const [routeStreamForm, setRouteStreamForm] = useState({
+    title: "",
+    projectTitle: "",
+    engine: "",
+    engineOther: "",
+  });
 
   // Channel settings state
   const [channelForm, setChannelForm] = useState<{
@@ -99,20 +116,24 @@ export function WorkspaceChannelPage() {
     pinnedId: string;
   }>({ title: "", description: "", pinnedKind: "", pinnedId: "" });
   const [savingChannel, setSavingChannel] = useState(false);
+  const hydratedFormsRef = useRef(false);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (opts?: { background?: boolean }) => {
     try {
       const [res, mon] = await Promise.all([
         getVideoStudioState(),
-        getStudioMonetization().catch(() => null),
+        opts?.background ? Promise.resolve(null) : getStudioMonetization().catch(() => null),
       ]);
       setState(res);
-      setChannelForm({
-        title: res.channel.title,
-        description: res.channel.description,
-        pinnedKind: res.channel.pinnedItem?.kind ?? "",
-        pinnedId: res.channel.pinnedItem?.id ?? "",
-      });
+      if (!opts?.background || !hydratedFormsRef.current) {
+        hydratedFormsRef.current = true;
+        setChannelForm({
+          title: res.channel.title,
+          description: res.channel.description,
+          pinnedKind: res.channel.pinnedItem?.kind ?? "",
+          pinnedId: res.channel.pinnedItem?.id ?? "",
+        });
+      }
       if (mon) {
         setMonetization(mon);
         setPlanForm({
@@ -123,9 +144,11 @@ export function WorkspaceChannelPage() {
           perksText: mon.membershipPlan.perks.join("\n"),
         });
       }
-      setError(null);
+      if (!opts?.background) setError(null);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Could not load channel studio.");
+      if (!opts?.background) {
+        setError(err instanceof Error ? err.message : "Could not load channel studio.");
+      }
     } finally {
       setLoading(false);
     }
@@ -134,6 +157,39 @@ export function WorkspaceChannelPage() {
   useEffect(() => {
     load();
   }, [load]);
+
+  // Real-time SSE updates: auto-refreshes immediately when OBS connects/disconnects,
+  // a VOD replay finishes processing, or a Showdown invite arrives.
+  // Also refreshes on window focus/visibility and periodically while Go Live is open
+  // so multi-instance deployments stay in sync without manual page refreshes.
+  useEffect(() => {
+    const refresh = () => {
+      void load({ background: true });
+    };
+    const unsub = subscribeStudioEvents(refresh);
+    const onFocus = () => refresh();
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") refresh();
+    };
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      unsub();
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [load]);
+
+  const hasLiveInput = Boolean(state?.channel.hasLiveInput);
+  useEffect(() => {
+    if (!hasLiveInput) return;
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        void load({ background: true });
+      }
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [hasLiveInput, load]);
 
   async function handleUpload(e: React.FormEvent) {
     e.preventDefault();
@@ -285,6 +341,100 @@ export function WorkspaceChannelPage() {
     }
   }
 
+  async function handleRouteToExistingStream(streamSlug: string) {
+    setRouteBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await routeStudioLiveStream({ kind: "code_with_me", streamSlug });
+      await load({ background: true });
+      if (res.href) navigate(res.href);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Could not route stream to Code with Me.");
+    } finally {
+      setRouteBusy(false);
+    }
+  }
+
+  async function handleRouteToNewCodeWithMe(e: React.FormEvent) {
+    e.preventDefault();
+    const engine = resolveSelectWithOther(routeStreamForm.engine, routeStreamForm.engineOther);
+    if (!routeStreamForm.title.trim() || !routeStreamForm.projectTitle.trim()) {
+      setError("Enter both a stream title and project name.");
+      return;
+    }
+    if (!engine) {
+      setError("Select or enter an engine.");
+      return;
+    }
+    setRouteBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await routeStudioLiveStream({
+        kind: "code_with_me",
+        title: routeStreamForm.title.trim(),
+        projectTitle: routeStreamForm.projectTitle.trim(),
+        engine,
+      });
+      await load({ background: true });
+      if (res.href) navigate(res.href);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Could not start Code with Me stream.");
+    } finally {
+      setRouteBusy(false);
+    }
+  }
+
+  async function handleRouteToShowdown(showdownSlug: string) {
+    setRouteBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await routeStudioLiveStream({ kind: "showdown", showdownSlug });
+      await load({ background: true });
+      if (res.href) navigate(res.href);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Could not route stream into this Showdown.");
+    } finally {
+      setRouteBusy(false);
+    }
+  }
+
+  async function handleUnrouteLive() {
+    setRouteBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      await routeStudioLiveStream({ kind: "unroute" });
+      setNotice("Broadcast returned to private preview. Your OBS signal is still connected.");
+      await load({ background: true });
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Could not unroute broadcast.");
+    } finally {
+      setRouteBusy(false);
+    }
+  }
+
+  async function handleRespondShowdownInvite(showdownSlug: string, decision: "accept" | "decline") {
+    setRouteBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      await respondShowdownInvite(showdownSlug, decision);
+      setNotice(
+        decision === "accept"
+          ? "Showdown invite accepted. You can route your live broadcast to your station."
+          : "Showdown invite declined.",
+      );
+      await load({ background: true });
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Could not respond to Showdown invite.");
+    } finally {
+      setRouteBusy(false);
+    }
+  }
+
   async function handleSaveChannel(e: React.FormEvent) {
     e.preventDefault();
     setSavingChannel(true);
@@ -367,6 +517,24 @@ export function WorkspaceChannelPage() {
 
   const ch = state?.channel;
   const quota = state?.quota;
+  const routingStreams = state?.routingOptions?.streams ?? [];
+  const routingShowdowns = state?.routingOptions?.showdowns ?? [];
+  const activeRouteKind =
+    ch?.liveRouteKind ??
+    (ch?.activeShowdownSlug ? "showdown" : ch?.activeStreamSlug ? "code_with_me" : null);
+  const isRoutedLive = ch?.liveStatus === "live" && Boolean(activeRouteKind);
+  const activeDestinationHref =
+    isRoutedLive && activeRouteKind === "showdown" && ch?.activeShowdownSlug
+      ? `/showdowns/${encodeURIComponent(ch.activeShowdownSlug)}`
+      : isRoutedLive && ch?.activeStreamSlug
+        ? `/live/${encodeURIComponent(ch.activeStreamSlug)}`
+        : "/live";
+  const activeDestinationLabel =
+    isRoutedLive && activeRouteKind === "showdown"
+      ? "Open Showdown Arena"
+      : isRoutedLive && activeRouteKind === "code_with_me"
+        ? "Open Live Room"
+        : "Open Code with Me";
 
   return (
     <div className="fv-studio-stack">
@@ -379,8 +547,8 @@ export function WorkspaceChannelPage() {
               <Link to={`/channel/${encodeURIComponent(ch.handle)}`} className="fv-btn fv-btn-sm">
                 View Public Channel
               </Link>
-              <Link to="/live" className="fv-btn fv-btn-primary fv-btn-sm">
-                Open Code with Me
+              <Link to={activeDestinationHref} className="fv-btn fv-btn-primary fv-btn-sm">
+                {activeDestinationLabel}
               </Link>
             </div>
           ) : undefined
@@ -406,7 +574,15 @@ export function WorkspaceChannelPage() {
             <div className="fv-stat-box">
               <span className="fv-stat-label">Broadcast Status</span>
               <span className="fv-stat-value">
-                {ch.liveStatus === "live" ? "LIVE" : ch.liveStatus === "reconnecting" ? "Reconnecting" : "Offline"}
+                {ch.liveStatus === "live"
+                  ? activeRouteKind === "showdown"
+                    ? "LIVE · Showdown"
+                    : activeRouteKind === "code_with_me"
+                      ? "LIVE · Code with Me"
+                      : "LIVE · Private Preview"
+                  : ch.liveStatus === "reconnecting"
+                    ? "Reconnecting"
+                    : "Offline"}
               </span>
             </div>
             <div className="fv-stat-box">
@@ -426,6 +602,239 @@ export function WorkspaceChannelPage() {
               </span>
             </div>
           </div>
+
+          {ch.liveStatus === "live" && (
+            <section className="fv-route-panel" aria-label="Live broadcast destination">
+              {isRoutedLive ? (
+                <div className="fv-studio-head">
+                  <div className="fv-stack-sm" style={{ gap: 4 }}>
+                    <div className="fv-row">
+                      <span className="fv-pill fv-pill-live">LIVE ON AIR</span>
+                      <h2 className="fv-h2">
+                        {activeRouteKind === "showdown"
+                          ? `Broadcasting in Showdown${ch.activeShowdownSlot ? ` (Station 0${ch.activeShowdownSlot})` : ""}`
+                          : "Broadcasting in Code with Me"}
+                      </h2>
+                    </div>
+                    <p className="fv-muted" style={{ margin: 0, fontSize: 13 }}>
+                      Your OBS stream is live to viewers now. You can return to private preview without disconnecting OBS.
+                    </p>
+                  </div>
+                  <div className="fv-row">
+                    <Link to={activeDestinationHref} className="fv-btn fv-btn-primary fv-btn-sm">
+                      {activeDestinationLabel}
+                    </Link>
+                    <button
+                      type="button"
+                      className="fv-btn fv-btn-sm"
+                      disabled={routeBusy}
+                      onClick={handleUnrouteLive}
+                    >
+                      {routeBusy ? "Updating..." : "Return to Private Preview"}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <div className="fv-studio-head">
+                    <div className="fv-stack-sm" style={{ gap: 4 }}>
+                      <div className="fv-row">
+                        <span className="fv-pill fv-pill-live">OBS CONNECTED</span>
+                        <span className="fv-pill fv-pill-accent">PRIVATE PREVIEW</span>
+                      </div>
+                      <h2 className="fv-h2">Choose Where to Route Your Live Stream</h2>
+                      <p className="fv-muted" style={{ margin: 0, fontSize: 13 }}>
+                        Your signal is live from OBS and stays private here until you pick Code with Me or an invited Showdown.
+                      </p>
+                    </div>
+                  </div>
+
+                  {ch.livePlaybackUrl && (
+                    <div className="fv-route-preview">
+                      <FoundryVideoPlayer
+                        src={ch.livePlaybackUrl}
+                        title="Private OBS preview"
+                        isLive
+                        muted
+                        autoPlay
+                      />
+                    </div>
+                  )}
+
+                  <div className="fv-route-grid">
+                    <div className="fv-route-card">
+                      <div>
+                        <span className="fv-kicker">DESTINATION 1</span>
+                        <h3 className="fv-h2" style={{ marginTop: 4 }}>Code with Me</h3>
+                      </div>
+
+                      {routingStreams.length > 0 && (
+                        <div className="fv-stack-sm">
+                          <span className="fv-label">Your scheduled rooms</span>
+                          {routingStreams.map((room) => (
+                            <div key={room.id} className="fv-route-list-row">
+                              <div className="fv-stack-sm" style={{ gap: 2 }}>
+                                <strong>{room.title}</strong>
+                                <span className="fv-muted" style={{ fontSize: 12 }}>
+                                  {room.projectTitle}
+                                </span>
+                              </div>
+                              <button
+                                type="button"
+                                className="fv-btn fv-btn-primary fv-btn-sm"
+                                disabled={routeBusy}
+                                onClick={() => handleRouteToExistingStream(room.slug)}
+                              >
+                                Go Live Here
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      <form className="fv-stack-sm" onSubmit={handleRouteToNewCodeWithMe}>
+                        <div className="fv-field">
+                          <label className="fv-label" htmlFor="fv-route-title">Stream title</label>
+                          <input
+                            id="fv-route-title"
+                            className="fv-input"
+                            required
+                            maxLength={120}
+                            placeholder="Enter stream title"
+                            value={routeStreamForm.title}
+                            onChange={(e) =>
+                              setRouteStreamForm((prev) => ({ ...prev, title: e.target.value }))
+                            }
+                          />
+                        </div>
+                        <div className="fv-field">
+                          <label className="fv-label" htmlFor="fv-route-project">Game or project</label>
+                          <input
+                            id="fv-route-project"
+                            className="fv-input"
+                            required
+                            maxLength={100}
+                            placeholder="Enter project or game name"
+                            value={routeStreamForm.projectTitle}
+                            onChange={(e) =>
+                              setRouteStreamForm((prev) => ({ ...prev, projectTitle: e.target.value }))
+                            }
+                          />
+                        </div>
+                        <div className="fv-field">
+                          <label className="fv-label" htmlFor="fv-route-engine">Engine</label>
+                          <select
+                            id="fv-route-engine"
+                            className="fv-select"
+                            required
+                            value={routeStreamForm.engine}
+                            onChange={(e) =>
+                              setRouteStreamForm((prev) => ({
+                                ...prev,
+                                engine: e.target.value,
+                                engineOther: e.target.value === OTHER_OPTION_VALUE ? prev.engineOther : "",
+                              }))
+                            }
+                          >
+                            <option value="">Select an engine</option>
+                            {ENGINE_OPTIONS.map((opt) => (
+                              <option key={opt} value={opt}>
+                                {opt}
+                              </option>
+                            ))}
+                            <option value={OTHER_OPTION_VALUE}>Other</option>
+                          </select>
+                          {routeStreamForm.engine === OTHER_OPTION_VALUE && (
+                            <input
+                              className="fv-input"
+                              required
+                              placeholder="Enter engine name"
+                              aria-label="Custom engine"
+                              value={routeStreamForm.engineOther}
+                              onChange={(e) =>
+                                setRouteStreamForm((prev) => ({ ...prev, engineOther: e.target.value }))
+                              }
+                            />
+                          )}
+                        </div>
+                        <button type="submit" className="fv-btn fv-btn-primary" disabled={routeBusy}>
+                          {routeBusy ? "Going live..." : "Go Live in Code with Me"}
+                        </button>
+                      </form>
+                    </div>
+
+                    <div className="fv-route-card">
+                      <div>
+                        <span className="fv-kicker">DESTINATION 2</span>
+                        <h3 className="fv-h2" style={{ marginTop: 4 }}>Join a Showdown</h3>
+                      </div>
+
+                      {routingShowdowns.length === 0 ? (
+                        <div className="fv-stack-sm">
+                          <p className="fv-muted" style={{ margin: 0, fontSize: 13 }}>
+                            You can join a Showdown once the host invites your handle or approves your application for an open station.
+                          </p>
+                          <Link to="/showdowns" className="fv-btn fv-btn-sm">
+                            Browse Showdowns
+                          </Link>
+                        </div>
+                      ) : (
+                        <div className="fv-stack-sm">
+                          {routingShowdowns.map((sd) => (
+                            <div key={sd.id} className="fv-route-list-row">
+                              <div className="fv-stack-sm" style={{ gap: 2 }}>
+                                <div className="fv-row">
+                                  <strong>{sd.theme}</strong>
+                                  <span className="fv-pill">Station 0{sd.slot}</span>
+                                  {sd.inviteStatus === "invited" && (
+                                    <span className="fv-pill fv-pill-accent">Pending Invite</span>
+                                  )}
+                                </div>
+                                <span className="fv-muted" style={{ fontSize: 12 }}>
+                                  {sd.gameTitle}
+                                </span>
+                              </div>
+                              <div className="fv-row">
+                                {sd.inviteStatus === "accepted" ? (
+                                  <button
+                                    type="button"
+                                    className="fv-btn fv-btn-primary fv-btn-sm"
+                                    disabled={routeBusy}
+                                    onClick={() => handleRouteToShowdown(sd.slug)}
+                                  >
+                                    Join Station 0{sd.slot}
+                                  </button>
+                                ) : (
+                                  <>
+                                    <button
+                                      type="button"
+                                      className="fv-btn fv-btn-primary fv-btn-sm"
+                                      disabled={routeBusy}
+                                      onClick={() => handleRespondShowdownInvite(sd.slug, "accept")}
+                                    >
+                                      Accept Invite
+                                    </button>
+                                    <button
+                                      type="button"
+                                      className="fv-btn fv-btn-sm fv-btn-danger"
+                                      disabled={routeBusy}
+                                      onClick={() => handleRespondShowdownInvite(sd.slug, "decline")}
+                                    >
+                                      Decline
+                                    </button>
+                                  </>
+                                )}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </>
+              )}
+            </section>
+          )}
 
           <div className="fv-tabs" role="tablist" aria-label="Channel studio sections">
             <button
@@ -745,7 +1154,7 @@ export function WorkspaceChannelPage() {
                 <div>
                   <h2 className="fv-h2">Native Livestreaming (OBS / RTMP)</h2>
                   <p className="fv-muted" style={{ margin: "4px 0 0", fontSize: 13 }}>
-                    Stream directly from OBS Studio into Foundry. Your Code with Me room flips live automatically when OBS connects and saves a VOD replay when you finish.
+                    Stream from OBS Studio into Foundry. Once OBS connects, this page updates automatically so you can route your feed to Code with Me or an invited Showdown.
                   </p>
                 </div>
                 <span className={`fv-pill ${ch.liveStatus === "live" ? "fv-pill-live" : ""}`}>
@@ -833,9 +1242,57 @@ export function WorkspaceChannelPage() {
                     <strong>Recommended OBS Settings:</strong> Service: Custom · Paste the RTMPS URL and Stream Key · Output Keyframe Interval: <code>2s</code> · Max session length: {quota.maxLiveMinutesPerSession} minutes.
                   </div>
 
+                  {ch.liveStatus !== "live" && routingShowdowns.length > 0 && (
+                    <div className="fv-route-card">
+                      <span className="fv-kicker">YOUR SHOWDOWN STATIONS</span>
+                      {routingShowdowns.map((sd) => (
+                        <div key={sd.id} className="fv-route-list-row">
+                          <div className="fv-stack-sm" style={{ gap: 2 }}>
+                            <div className="fv-row">
+                              <strong>{sd.theme}</strong>
+                              <span className="fv-pill">Station 0{sd.slot}</span>
+                              <span className="fv-pill fv-pill-accent">
+                                {sd.inviteStatus === "accepted" ? "Accepted" : "Invited"}
+                              </span>
+                            </div>
+                            <span className="fv-muted" style={{ fontSize: 12 }}>
+                              Start OBS to route your live feed into Station 0{sd.slot}.
+                            </span>
+                          </div>
+                          <div className="fv-row">
+                            {sd.inviteStatus === "invited" ? (
+                              <>
+                                <button
+                                  type="button"
+                                  className="fv-btn fv-btn-primary fv-btn-sm"
+                                  disabled={routeBusy}
+                                  onClick={() => handleRespondShowdownInvite(sd.slug, "accept")}
+                                >
+                                  Accept Invite
+                                </button>
+                                <button
+                                  type="button"
+                                  className="fv-btn fv-btn-sm fv-btn-danger"
+                                  disabled={routeBusy}
+                                  onClick={() => handleRespondShowdownInvite(sd.slug, "decline")}
+                                >
+                                  Decline
+                                </button>
+                              </>
+                            ) : (
+                              <Link to={`/showdowns/${encodeURIComponent(sd.slug)}`} className="fv-btn fv-btn-sm">
+                                Open Arena
+                              </Link>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
                   <div className="fv-row">
-                    <Link to="/live" className="fv-btn fv-btn-primary">
-                      Open Code with Me
+                    <Link to={activeDestinationHref} className="fv-btn fv-btn-primary">
+                      {activeDestinationLabel}
                     </Link>
                     <Link to={`/channel/${encodeURIComponent(ch.handle)}`} className="fv-btn">
                       Open Public Channel

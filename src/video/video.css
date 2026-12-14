@@ -879,3 +879,44 @@
   background: var(--surface-2);
   border: 1px solid var(--line);
 }
+
+/* Live Stream Destination Router (Workspace Channel Studio) */
+.fv-route-panel {
+  background: var(--surface-1);
+  border: 1px solid var(--accent);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.fv-route-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+
+.fv-route-card {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fv-route-list-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px;
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+}
+
+.fv-route-preview {
+  max-width: 680px;
+}

@@ -197,6 +197,8 @@ export interface BuildTogetherRoomDetail {
 // 3. Live Build Showdowns
 // ============================================================================
 
+export type ShowdownInviteStatus = "invited" | "accepted" | "declined";
+
 export interface ShowdownBuilder {
   slot: 1 | 2 | 3 | 4;
   profileId: string | null;
@@ -207,11 +209,29 @@ export interface ShowdownBuilder {
   engine: string;
   aiStack: string[];
   accentColor: string;
+  inviteStatus?: ShowdownInviteStatus;
+  invitedAt?: string | null;
+  respondedAt?: string | null;
   livePlaybackUrl?: string | null;
   liveStatus?: "offline" | "live" | "reconnecting" | "errored";
   replayVideoId?: string | null;
   replayPlaybackUrl?: string | null;
   replayThumbnailUrl?: string | null;
+}
+
+export interface ShowdownApplicant {
+  id: string;
+  profileId: string;
+  handle: string;
+  name: string;
+  gameTitle: string;
+  gamePitch: string;
+  engine: string;
+  aiStack: string[];
+  note: string;
+  status: "pending" | "approved" | "declined";
+  createdAt: string;
+  reviewedAt: string | null;
 }
 
 export interface ShowdownTwist {
@@ -239,6 +259,7 @@ export interface CreatorShowdown {
   endsAt: string | null;
   votingEndsAt: string | null;
   builders: ShowdownBuilder[];
+  applicants?: ShowdownApplicant[];
   twists: ShowdownTwist[];
   winnerSlot: number | null;
   viewerCount?: number;
@@ -261,6 +282,10 @@ export interface ShowdownDetail {
   showdown: CreatorShowdown;
   viewerCount?: number;
   isHost: boolean;
+  openSlots?: (1 | 2 | 3 | 4)[];
+  viewerBuilder?: ShowdownBuilder | null;
+  viewerApplicant?: ShowdownApplicant | null;
+  applicants?: ShowdownApplicant[];
   twistTallies: Record<string, { total: number; counts: Record<string, number>; viewerChoice: string | null }>;
   finalVote: {
     sealed: boolean;
@@ -564,6 +589,46 @@ export const postShowdownMessage = (slug: string, body: string) =>
     `/creator-platform/showdowns/${encodeURIComponent(slug)}/messages`,
     "POST",
     { body },
+  );
+export const respondShowdownInvite = (slug: string, decision: "accept" | "decline") =>
+  request<{ ok: true; inviteStatus: "accepted" | "declined"; slot: 1 | 2 | 3 | 4 }>(
+    `/creator-platform/showdowns/${encodeURIComponent(slug)}/respond`,
+    "POST",
+    { decision },
+  );
+export const applyToShowdown = (
+  slug: string,
+  payload: {
+    gameTitle: string;
+    gamePitch: string;
+    engine: string;
+    aiStack?: string[];
+    note?: string;
+  },
+) =>
+  request<{ applicant: ShowdownApplicant }>(
+    `/creator-platform/showdowns/${encodeURIComponent(slug)}/apply`,
+    "POST",
+    payload,
+  );
+export const inviteShowdownBuilder = (
+  slug: string,
+  payload: {
+    handle?: string;
+    applicantId?: string;
+    decision?: "approve" | "decline";
+    slot?: 1 | 2 | 3 | 4;
+    gameTitle?: string;
+    gamePitch?: string;
+    engine?: string;
+    aiStack?: string[];
+    accentColor?: string;
+  },
+) =>
+  request<{ builder?: ShowdownBuilder; ok?: true; decision?: string }>(
+    `/creator-platform/showdowns/${encodeURIComponent(slug)}/invite`,
+    "POST",
+    payload,
   );
 
 // Episodic Games

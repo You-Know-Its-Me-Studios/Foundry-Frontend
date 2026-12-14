@@ -55,6 +55,8 @@ const videoMocks = vi.hoisted(() => ({
   provisionStudioLiveInput: vi.fn(),
   revealStudioStreamKey: vi.fn(),
   rotateStudioStreamKey: vi.fn(),
+  routeStudioLiveStream: vi.fn(),
+  subscribeStudioEvents: vi.fn((_cb: () => void) => () => {}),
   createStudioDirectUpload: vi.fn(),
   syncStudioUpload: vi.fn(),
   updateStudioVideo: vi.fn(),
@@ -76,8 +78,13 @@ const monetizationMocks = vi.hoisted(() => ({
   confirmMonetizationCheckout: vi.fn(),
 }));
 
+const creatorPlatformMocks = vi.hoisted(() => ({
+  respondShowdownInvite: vi.fn(),
+}));
+
 vi.mock("./api", () => videoMocks);
 vi.mock("./monetizationApi", () => monetizationMocks);
+vi.mock("../creator-platform/api", () => creatorPlatformMocks);
 
 import { CreatorChannelPage } from "./CreatorChannelPage";
 import { WatchVideoPage } from "./WatchVideoPage";
@@ -497,5 +504,155 @@ describe("Native Foundry Video pages (Watch, Channel, Workspace Channel Studio)"
       tipBtn!.click();
     });
     expect(container.textContent).toContain("Send a direct tip to Mira Games");
+  });
+
+  it("auto-refreshes WorkspaceChannelPage via SSE when OBS goes live and renders Code with Me & Showdown router", async () => {
+    let sseCallback: (() => void) | null = null;
+    videoMocks.subscribeStudioEvents.mockImplementation((cb: () => void) => {
+      sseCallback = cb;
+      return () => {
+        sseCallback = null;
+      };
+    });
+
+    const baseQuota = {
+      tier: "pro",
+      usedStoredMinutes: 4,
+      maxStoredMinutes: 1200,
+      maxUploadMinutes: 120,
+      maxLiveMinutesPerSession: 480,
+      replayRetentionDays: 90,
+    };
+
+    videoMocks.getVideoStudioState
+      .mockResolvedValueOnce({
+        providerConfigured: true,
+        providerName: "mux",
+        channel: {
+          id: "chan_me",
+          ownerId: "p_owner",
+          handle: "josh",
+          name: "Josh",
+          title: "Josh Studio",
+          description: "Building Foundry.",
+          pinnedItem: null,
+          hasLiveInput: true,
+          ingestUrl: "rtmps://global-live.mux.com:443/app",
+          streamKeyLast4: "2ba8",
+          liveStatus: "offline",
+          liveRouteKind: null,
+          livePlaybackUrl: "https://stream.mux.com/live_me.m3u8",
+          activeStreamSlug: null,
+          activeShowdownSlug: null,
+          activeShowdownSlot: null,
+          liveStartedAt: null,
+          lastConnectedAt: null,
+        },
+        routingOptions: { streams: [], showdowns: [] },
+        quota: baseQuota,
+        videos: [],
+        linkable: { games: [], products: [], projects: [] },
+      })
+      .mockResolvedValueOnce({
+        providerConfigured: true,
+        providerName: "mux",
+        channel: {
+          id: "chan_me",
+          ownerId: "p_owner",
+          handle: "josh",
+          name: "Josh",
+          title: "Josh Studio",
+          description: "Building Foundry.",
+          pinnedItem: null,
+          hasLiveInput: true,
+          ingestUrl: "rtmps://global-live.mux.com:443/app",
+          streamKeyLast4: "2ba8",
+          liveStatus: "live",
+          liveRouteKind: null,
+          livePlaybackUrl: "https://stream.mux.com/live_me.m3u8",
+          activeStreamSlug: null,
+          activeShowdownSlug: null,
+          activeShowdownSlot: null,
+          liveStartedAt: "2026-12-13T18:00:00.000Z",
+          lastConnectedAt: "2026-12-13T18:00:00.000Z",
+        },
+        routingOptions: {
+          streams: [],
+          showdowns: [
+            {
+              id: "sd_1",
+              slug: "gravity-flip",
+              theme: "Gravity Flip",
+              status: "live",
+              slot: 1,
+              gameTitle: "Upfall",
+              inviteStatus: "accepted",
+              isHost: true,
+            },
+            {
+              id: "sd_2",
+              slug: "neon-jam",
+              theme: "Neon Boss Jam",
+              status: "live",
+              slot: 2,
+              gameTitle: "Laser Fox",
+              inviteStatus: "invited",
+              isHost: false,
+            },
+          ],
+        },
+        quota: baseQuota,
+        videos: [],
+        linkable: { games: [], products: [], projects: [] },
+      });
+
+    videoMocks.routeStudioLiveStream.mockResolvedValue({
+      routeKind: "showdown",
+      slug: "gravity-flip",
+      slot: 1,
+      href: "/showdowns/gravity-flip",
+    });
+
+    await act(async () => {
+      root.render(
+        createElement(
+          MemoryRouter,
+          { initialEntries: ["/workspace/channel?tab=live"] },
+          createElement(
+            Routes,
+            null,
+            createElement(Route, { path: "/workspace/channel", element: createElement(WorkspaceChannelPage) }),
+            createElement(Route, { path: "/showdowns/:slug", element: createElement("div", null, "Showdown Arena Page") }),
+          ),
+        ),
+      );
+    });
+
+    expect(container.textContent).toContain("Offline");
+    expect(sseCallback).toBeTruthy();
+
+    // Simulate Mux live_stream.active SSE push -> page auto-updates with Private Preview & destination chooser
+    await act(async () => {
+      sseCallback!();
+    });
+
+    expect(container.textContent).toContain("LIVE · Private Preview");
+    expect(container.textContent).toContain("Choose Where to Route Your Live Stream");
+    expect(container.textContent).toContain("Go Live in Code with Me");
+    expect(container.textContent).toContain("Gravity Flip");
+    expect(container.textContent).toContain("Neon Boss Jam");
+    expect(container.textContent).toContain("Pending Invite");
+
+    const joinSdBtn = Array.from(container.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Join Station 01"),
+    );
+    expect(joinSdBtn).toBeTruthy();
+    await act(async () => {
+      joinSdBtn!.click();
+    });
+    expect(videoMocks.routeStudioLiveStream).toHaveBeenCalledWith({
+      kind: "showdown",
+      showdownSlug: "gravity-flip",
+    });
   });
 });

@@ -1,4 +1,4 @@
-import { request } from "../services/api";
+import { API_BASE, request } from "../services/api";
 import type {
   BuildTogetherRoom,
   CreatorShowdown,
@@ -12,6 +12,7 @@ export type VideoCategory = "devlog" | "gameplay" | "tutorial" | "showcase" | "r
 export type VideoVisibility = "public" | "unlisted" | "private";
 export type VideoStatus = "uploading" | "processing" | "ready" | "errored" | "removed";
 export type LiveChannelStatus = "offline" | "live" | "reconnecting" | "errored";
+export type LiveRouteKind = "code_with_me" | "showdown";
 export type PinnedItemKind = "game" | "product" | "project";
 
 export const VIDEO_CATEGORY_OPTIONS: { value: VideoCategory; label: string }[] = [
@@ -48,6 +49,7 @@ export interface CreatorVideoItem {
   playbackUrl: string | null;
   thumbnailUrl: string | null;
   linkedStreamSlug: string | null;
+  linkedShowdownSlug?: string | null;
   linkedGameSlug: string | null;
   linkedProductId: string | null;
   linkedProjectId: string | null;
@@ -90,8 +92,10 @@ export interface VideoDetailResponse {
     title: string;
     description: string;
     liveStatus: LiveChannelStatus;
+    liveRouteKind?: LiveRouteKind | null;
     livePlaybackUrl: string | null;
     activeStreamSlug: string | null;
+    activeShowdownSlug?: string | null;
     followers: number;
     viewerFollows: boolean;
     pinnedItem: PinnedChannelItem | null;
@@ -99,6 +103,25 @@ export interface VideoDetailResponse {
   comments: VideoCommentItem[];
   related: CreatorVideoItem[];
   support?: PublicSupportSummary;
+}
+
+export interface StudioRoutingStreamOption {
+  id: string;
+  slug: string;
+  title: string;
+  projectTitle: string;
+  status: string;
+}
+
+export interface StudioRoutingShowdownOption {
+  id: string;
+  slug: string;
+  theme: string;
+  status: string;
+  slot: 1 | 2 | 3 | 4;
+  gameTitle: string;
+  inviteStatus: "invited" | "accepted" | "declined";
+  isHost: boolean;
 }
 
 export interface StudioStateResponse {
@@ -116,10 +139,17 @@ export interface StudioStateResponse {
     ingestUrl: string | null;
     streamKeyLast4: string | null;
     liveStatus: LiveChannelStatus;
+    liveRouteKind?: LiveRouteKind | null;
     livePlaybackUrl: string | null;
     activeStreamSlug: string | null;
+    activeShowdownSlug?: string | null;
+    activeShowdownSlot?: 1 | 2 | 3 | 4 | null;
     liveStartedAt: string | null;
     lastConnectedAt: string | null;
+  };
+  routingOptions?: {
+    streams: StudioRoutingStreamOption[];
+    showdowns: StudioRoutingShowdownOption[];
   };
   quota: {
     tier: string;
@@ -147,8 +177,11 @@ export interface PublicChannelResponse {
     title: string;
     description: string;
     liveStatus: LiveChannelStatus;
+    liveRouteKind?: LiveRouteKind | null;
     livePlaybackUrl: string | null;
     activeStreamSlug: string | null;
+    activeShowdownSlug?: string | null;
+    activeShowdownSlot?: 1 | 2 | 3 | 4 | null;
     liveStartedAt: string | null;
     followers: number;
     viewerFollows: boolean;
@@ -185,10 +218,12 @@ export interface WatchLiveItem {
   name: string;
   avatar?: string;
   channelTitle: string;
+  routeKind?: LiveRouteKind;
   title: string;
   projectTitle: string | null;
   engine: string | null;
   streamSlug: string | null;
+  showdownSlug?: string | null;
   playbackUrl: string | null;
   thumbnailUrl: string | null;
   startedAt: string | null;
@@ -306,6 +341,49 @@ export function rotateStudioStreamKey() {
     streamKey: string;
     streamKeyLast4: string;
   }>("/video/studio/stream-key/rotate", "POST", {});
+}
+
+export type RouteLiveStreamPayload =
+  | {
+      kind: "code_with_me";
+      streamSlug?: string;
+      title?: string;
+      projectTitle?: string;
+      description?: string;
+      engine?: string;
+      aiTool?: string;
+      artTool?: string;
+      dayDurationHours?: number;
+    }
+  | {
+      kind: "showdown";
+      showdownSlug: string;
+    }
+  | {
+      kind: "unroute";
+    };
+
+export function routeStudioLiveStream(payload: RouteLiveStreamPayload) {
+  return request<{
+    routeKind: LiveRouteKind | null;
+    slug: string | null;
+    slot?: 1 | 2 | 3 | 4;
+    href: string | null;
+  }>("/video/studio/route-live", "POST", payload);
+}
+
+export function subscribeStudioEvents(onUpdate: () => void): () => void {
+  if (typeof window === "undefined" || typeof EventSource === "undefined") return () => {};
+  let source: EventSource | null = null;
+  try {
+    source = new EventSource(`${API_BASE}/video/studio/events`, { withCredentials: true });
+    source.addEventListener("update", onUpdate);
+  } catch {
+    return () => {};
+  }
+  return () => {
+    source?.close();
+  };
 }
 
 export function createStudioDirectUpload(payload: {

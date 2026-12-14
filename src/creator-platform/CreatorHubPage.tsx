@@ -137,9 +137,11 @@ export function CreatorHubPage() {
                 <Link
                   key={item.channelId}
                   to={
-                    item.streamSlug
-                      ? `/live/${encodeURIComponent(item.streamSlug)}`
-                      : `/channel/${encodeURIComponent(item.handle)}`
+                    item.routeKind === "showdown" && item.showdownSlug
+                      ? `/showdowns/${encodeURIComponent(item.showdownSlug)}`
+                      : item.streamSlug
+                        ? `/live/${encodeURIComponent(item.streamSlug)}`
+                        : `/channel/${encodeURIComponent(item.handle)}`
                   }
                   className="fv-card"
                 >
@@ -149,7 +151,9 @@ export function CreatorHubPage() {
                     ) : (
                       <span className="fv-thumb-empty">LIVE</span>
                     )}
-                    <span className="fv-thumb-live">LIVE</span>
+                    <span className="fv-thumb-live">
+                      {item.routeKind === "showdown" ? "SHOWDOWN LIVE" : "LIVE"}
+                    </span>
                   </div>
                   <div className="fv-card-body">
                     <h3 className="fv-card-title">{item.projectTitle || item.title}</h3>
@@ -157,12 +161,17 @@ export function CreatorHubPage() {
                       <span>{item.channelTitle}</span>
                       <span>·</span>
                       <span className="fv-mono">@{item.handle}</span>
-                      {item.engine && (
+                      {item.routeKind === "showdown" ? (
+                        <>
+                          <span>·</span>
+                          <span>Showdown</span>
+                        </>
+                      ) : item.engine ? (
                         <>
                           <span>·</span>
                           <span>{item.engine}</span>
                         </>
-                      )}
+                      ) : null}
                     </div>
                   </div>
                 </Link>

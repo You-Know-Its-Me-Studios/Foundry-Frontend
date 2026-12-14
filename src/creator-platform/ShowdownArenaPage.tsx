@@ -11,11 +11,14 @@ import {
   SelectWithOtherField,
 } from "./CreatorToolSelect";
 import {
+  applyToShowdown,
   controlShowdown,
   createShowdown,
   getShowdown,
+  inviteShowdownBuilder,
   listShowdowns,
   postShowdownMessage,
+  respondShowdownInvite,
   subscribeCreatorEvents,
   voteShowdownFinal,
   voteShowdownTwist,
@@ -232,7 +235,7 @@ export function ShowdownDirectoryPage() {
                     <span className="cp-mono" style={{ fontSize: 12, fontWeight: 700 }}>
                       STATION 0{idx + 1}
                     </span>
-                    {stations.length > 2 && (
+                    {stations.length > 1 && (
                       <button
                         type="button"
                         className="cp-btn cp-btn-sm cp-btn-ghost"
@@ -254,7 +257,7 @@ export function ShowdownDirectoryPage() {
                       />
                     </div>
                     <div className="cp-field">
-                      <label className="cp-label">Foundry handle (links their live OBS feed)</label>
+                      <label className="cp-label">Foundry handle (sends Showdown invite)</label>
                       <input
                         className="cp-input"
                         placeholder="@handle (optional)"
@@ -357,6 +360,22 @@ export function ShowdownArenaDetailPage() {
   const [chatBody, setChatBody] = useState("");
   const [twistPitch, setTwistPitch] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [inviteBusy, setInviteBusy] = useState(false);
+  const [showApplyForm, setShowApplyForm] = useState(false);
+  const [applyForm, setApplyForm] = useState({
+    gameTitle: "",
+    gamePitch: "",
+    engine: "",
+    engineOther: "",
+    note: "",
+  });
+  const [inviteForm, setInviteForm] = useState({
+    handle: "",
+    gameTitle: "",
+    engine: "",
+    engineOther: "",
+  });
 
   const load = useCallback(() => {
     if (!slug) return;
@@ -447,7 +466,107 @@ export function ShowdownArenaDetailPage() {
     }
   }
 
+  async function handleRespondInvite(decision: "accept" | "decline") {
+    setInviteBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await respondShowdownInvite(slug, decision);
+      setNotice(
+        decision === "accept"
+          ? `Invite accepted for Station 0${res.slot}. Open Workspace Channel to route your OBS stream here.`
+          : `You declined Station 0${res.slot}.`,
+      );
+      load();
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Could not respond to Showdown invite.");
+    } finally {
+      setInviteBusy(false);
+    }
+  }
+
+  async function handleApplySlot(e: React.FormEvent) {
+    e.preventDefault();
+    const engine = resolveSelectWithOther(applyForm.engine, applyForm.engineOther);
+    if (!applyForm.gameTitle.trim() || !applyForm.gamePitch.trim() || !engine) {
+      setError("Enter your game title, pitch, and engine to apply.");
+      return;
+    }
+    setInviteBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      await applyToShowdown(slug, {
+        gameTitle: applyForm.gameTitle.trim(),
+        gamePitch: applyForm.gamePitch.trim(),
+        engine,
+        note: applyForm.note.trim(),
+      });
+      setShowApplyForm(false);
+      setApplyForm({ gameTitle: "", gamePitch: "", engine: "", engineOther: "", note: "" });
+      setNotice("Application sent. Waiting for the Showdown host to approve your station.");
+      load();
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Could not submit Showdown application.");
+    } finally {
+      setInviteBusy(false);
+    }
+  }
+
+  async function handleHostInvite(e: React.FormEvent) {
+    e.preventDefault();
+    if (!inviteForm.handle.trim()) {
+      setError("Enter a Foundry @handle to invite.");
+      return;
+    }
+    const engine = resolveSelectWithOther(inviteForm.engine, inviteForm.engineOther);
+    setInviteBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await inviteShowdownBuilder(slug, {
+        handle: inviteForm.handle.trim(),
+        ...(inviteForm.gameTitle.trim() ? { gameTitle: inviteForm.gameTitle.trim() } : {}),
+        ...(engine ? { engine } : {}),
+      });
+      setInviteForm({ handle: "", gameTitle: "", engine: "", engineOther: "" });
+      setNotice(
+        res.builder
+          ? `Invited @${res.builder.handle} to Station 0${res.builder.slot}.`
+          : "Showdown invite sent.",
+      );
+      load();
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Could not invite creator.");
+    } finally {
+      setInviteBusy(false);
+    }
+  }
+
+  async function handleReviewApplicant(applicantId: string, decision: "approve" | "decline") {
+    setInviteBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await inviteShowdownBuilder(slug, { applicantId, decision });
+      setNotice(
+        decision === "approve" && res.builder
+          ? `Approved @${res.builder.handle} for Station 0${res.builder.slot}.`
+          : "Application declined.",
+      );
+      load();
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Could not review application.");
+    } finally {
+      setInviteBusy(false);
+    }
+  }
+
   const sd = detail?.showdown;
+  const openSlots = detail?.openSlots ?? [];
+  const pendingApplicants = (detail?.applicants ?? []).filter((a) => a.status === "pending");
+  const viewerBuilder = detail?.viewerBuilder ?? null;
+  const viewerApplicant = detail?.viewerApplicant ?? null;
   const focusedBuilder = sd?.builders.find((b) => b.slot === focusedSlot) ?? sd?.builders[0] ?? null;
   const sideBuilders = sd?.builders.filter((b) => b.slot !== focusedBuilder?.slot) ?? [];
   const activeTwist = sd?.twists.find((t) => t.status === "voting") ?? null;
@@ -462,6 +581,8 @@ export function ShowdownArenaDetailPage() {
   }
 
   function stationStatusLabel(b: ShowdownDetail["showdown"]["builders"][number]) {
+    if (b.inviteStatus === "invited") return "INVITED";
+    if (b.inviteStatus === "declined") return "DECLINED";
     if (b.liveStatus === "live") return "LIVE";
     if (b.liveStatus === "reconnecting") return "RECONNECTING";
     if (b.replayPlaybackUrl) return "REPLAY";
@@ -472,6 +593,7 @@ export function ShowdownArenaDetailPage() {
     <CreatorShell surface="showdowns" register="theater">
       <div className="cp-container">
         {error && <div className="cp-error">{error}</div>}
+        {notice && <div className="cp-notice" role="status">{notice}</div>}
         {!detail || !sd ? (
           <p className="cp-muted">Loading arena…</p>
         ) : (
@@ -540,6 +662,160 @@ export function ShowdownArenaDetailPage() {
               </div>
             </div>
 
+            {viewerBuilder?.inviteStatus === "invited" && sd.status !== "completed" && (
+              <div className="cp-card cp-card-accent" style={{ marginBottom: 16 }}>
+                <div className="cp-row-between" style={{ flexWrap: "wrap", gap: 10 }}>
+                  <div>
+                    <span className="cp-kicker">SHOWDOWN INVITE</span>
+                    <div style={{ fontWeight: 700, marginTop: 2 }}>
+                      You are invited to Station 0{viewerBuilder.slot} ({viewerBuilder.gameTitle})
+                    </div>
+                    <p className="cp-muted" style={{ margin: "2px 0 0", fontSize: 12.5 }}>
+                      Accept to unlock live OBS routing into this Showdown arena.
+                    </p>
+                  </div>
+                  <div className="cp-row">
+                    <button
+                      type="button"
+                      className="cp-btn cp-btn-sm cp-btn-primary"
+                      disabled={inviteBusy}
+                      onClick={() => handleRespondInvite("accept")}
+                    >
+                      Accept Invite
+                    </button>
+                    <button
+                      type="button"
+                      className="cp-btn cp-btn-sm"
+                      disabled={inviteBusy}
+                      onClick={() => handleRespondInvite("decline")}
+                    >
+                      Decline
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {viewerBuilder?.inviteStatus === "accepted" &&
+              viewerBuilder.liveStatus !== "live" &&
+              sd.status !== "completed" && (
+                <div className="cp-card" style={{ marginBottom: 16 }}>
+                  <div className="cp-row-between" style={{ flexWrap: "wrap", gap: 10 }}>
+                    <div>
+                      <span className="cp-kicker">STATION 0{viewerBuilder.slot} CONFIRMED</span>
+                      <div className="cp-muted" style={{ fontSize: 13, marginTop: 2 }}>
+                        Start streaming in OBS, then route your live broadcast to Station 0{viewerBuilder.slot} from Channel Studio.
+                      </div>
+                    </div>
+                    <Link to="/workspace/channel?tab=live" className="cp-btn cp-btn-primary cp-btn-sm">
+                      Go to Channel Studio
+                    </Link>
+                  </div>
+                </div>
+              )}
+
+            {sd.status !== "completed" &&
+              openSlots.length > 0 &&
+              !detail.isHost &&
+              (!viewerBuilder || viewerBuilder.inviteStatus === "declined") && (
+                <div className="cp-card" style={{ marginBottom: 16 }}>
+                  {viewerApplicant?.status === "pending" ? (
+                    <div className="cp-row-between" style={{ flexWrap: "wrap", gap: 8 }}>
+                      <div>
+                        <span className="cp-kicker">OPEN STATION APPLICATION PENDING</span>
+                        <div className="cp-muted" style={{ fontSize: 13, marginTop: 2 }}>
+                          Waiting for the Showdown host to approve your entry ({viewerApplicant.gameTitle}).
+                        </div>
+                      </div>
+                      <span className="cp-pill cp-pill-accent">Pending Approval</span>
+                    </div>
+                  ) : viewerApplicant?.status === "declined" ? (
+                    <div className="cp-muted" style={{ fontSize: 13 }}>
+                      Your request for an open station in this Showdown was declined by the host.
+                    </div>
+                  ) : (
+                    <div className="cp-stack-sm">
+                      <div className="cp-row-between" style={{ flexWrap: "wrap", gap: 8 }}>
+                        <div>
+                          <span className="cp-kicker">OPEN STATIONS ({openSlots.length} OF 4 OPEN)</span>
+                          <div className="cp-muted" style={{ fontSize: 13, marginTop: 2 }}>
+                            Apply for an open station. If the Showdown host approves you, you can route your OBS stream live here.
+                          </div>
+                        </div>
+                        {data.session.profileId ? (
+                          <button
+                            type="button"
+                            className="cp-btn cp-btn-primary cp-btn-sm"
+                            onClick={() => setShowApplyForm((v) => !v)}
+                          >
+                            {showApplyForm ? "Close form" : "Apply for Open Slot"}
+                          </button>
+                        ) : (
+                          <Link to="/sign-in" className="cp-btn cp-btn-sm">
+                            Sign in to apply
+                          </Link>
+                        )}
+                      </div>
+
+                      {showApplyForm && data.session.profileId && (
+                        <form className="cp-stack-sm" style={{ marginTop: 8 }} onSubmit={handleApplySlot}>
+                          <div className="cp-form-grid">
+                            <div className="cp-field">
+                              <label className="cp-label">Game title</label>
+                              <input
+                                className="cp-input"
+                                required
+                                maxLength={80}
+                                placeholder="What are you building?"
+                                value={applyForm.gameTitle}
+                                onChange={(e) => setApplyForm({ ...applyForm, gameTitle: e.target.value })}
+                              />
+                            </div>
+                            <SelectWithOtherField
+                              label="Engine"
+                              required
+                              value={applyForm.engine}
+                              otherValue={applyForm.engineOther}
+                              options={ENGINE_OPTIONS}
+                              placeholder="Select an engine"
+                              otherPlaceholder="Enter engine name"
+                              onChange={(value) => setApplyForm((prev) => ({ ...prev, engine: value }))}
+                              onOtherChange={(value) => setApplyForm((prev) => ({ ...prev, engineOther: value }))}
+                            />
+                            <div className="cp-field">
+                              <label className="cp-label">Short pitch</label>
+                              <input
+                                className="cp-input"
+                                required
+                                maxLength={200}
+                                placeholder="One-sentence concept"
+                                value={applyForm.gamePitch}
+                                onChange={(e) => setApplyForm({ ...applyForm, gamePitch: e.target.value })}
+                              />
+                            </div>
+                            <div className="cp-field">
+                              <label className="cp-label">Note to host (optional)</label>
+                              <input
+                                className="cp-input"
+                                maxLength={240}
+                                placeholder="OBS ready, experience, etc."
+                                value={applyForm.note}
+                                onChange={(e) => setApplyForm({ ...applyForm, note: e.target.value })}
+                              />
+                            </div>
+                          </div>
+                          <div>
+                            <button type="submit" className="cp-btn cp-btn-primary cp-btn-sm" disabled={inviteBusy}>
+                              {inviteBusy ? "Submitting..." : "Submit Application"}
+                            </button>
+                          </div>
+                        </form>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+
             {detail.isHost && (
               <div className="cp-card cp-card-accent" style={{ marginBottom: 16 }}>
                 <div className="cp-row-between">
@@ -597,6 +873,112 @@ export function ShowdownArenaDetailPage() {
                     )}
                   </div>
                 </div>
+
+                {sd.status !== "completed" && (pendingApplicants.length > 0 || openSlots.length > 0) && (
+                  <div
+                    className="cp-stack-sm"
+                    style={{ marginTop: 14, paddingTop: 14, borderTop: "1px solid var(--cp-border)" }}
+                  >
+                    {pendingApplicants.length > 0 && (
+                      <div className="cp-stack-sm">
+                        <span className="cp-kicker">
+                          PENDING STATION APPLICATIONS ({pendingApplicants.length})
+                        </span>
+                        {pendingApplicants.map((app) => (
+                          <div
+                            key={app.id}
+                            className="cp-card-recessed cp-row-between"
+                            style={{ padding: 10, flexWrap: "wrap", gap: 8 }}
+                          >
+                            <div>
+                              <div className="cp-row">
+                                <strong>{app.name}</strong>
+                                <span className="cp-mono cp-muted" style={{ fontSize: 12 }}>
+                                  @{app.handle}
+                                </span>
+                                <span className="cp-tag">{app.engine}</span>
+                              </div>
+                              <div style={{ fontSize: 12.5, marginTop: 2 }}>
+                                <strong>{app.gameTitle}</strong> ·{" "}
+                                <span className="cp-muted">{app.gamePitch}</span>
+                              </div>
+                              {app.note && (
+                                <div className="cp-muted" style={{ fontSize: 12, marginTop: 2 }}>
+                                  {app.note}
+                                </div>
+                              )}
+                            </div>
+                            <div className="cp-row">
+                              {openSlots.length > 0 && (
+                                <button
+                                  type="button"
+                                  className="cp-btn cp-btn-primary cp-btn-sm"
+                                  disabled={inviteBusy}
+                                  onClick={() => handleReviewApplicant(app.id, "approve")}
+                                >
+                                  Approve (Station 0{openSlots[0]})
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                className="cp-btn cp-btn-sm"
+                                disabled={inviteBusy}
+                                onClick={() => handleReviewApplicant(app.id, "decline")}
+                              >
+                                Decline
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {openSlots.length > 0 && (
+                      <form className="cp-stack-sm" onSubmit={handleHostInvite}>
+                        <span className="cp-kicker">
+                          INVITE BUILDER BY @HANDLE ({openSlots.length} OPEN SLOT{openSlots.length === 1 ? "" : "S"})
+                        </span>
+                        <div className="cp-form-grid">
+                          <div className="cp-field">
+                            <label className="cp-label">Foundry @handle</label>
+                            <input
+                              className="cp-input"
+                              required
+                              placeholder="@creatorhandle"
+                              value={inviteForm.handle}
+                              onChange={(e) => setInviteForm({ ...inviteForm, handle: e.target.value })}
+                            />
+                          </div>
+                          <div className="cp-field">
+                            <label className="cp-label">Game title (optional)</label>
+                            <input
+                              className="cp-input"
+                              maxLength={80}
+                              placeholder="Entry title"
+                              value={inviteForm.gameTitle}
+                              onChange={(e) => setInviteForm({ ...inviteForm, gameTitle: e.target.value })}
+                            />
+                          </div>
+                          <SelectWithOtherField
+                            label="Engine (optional)"
+                            value={inviteForm.engine}
+                            otherValue={inviteForm.engineOther}
+                            options={ENGINE_OPTIONS}
+                            placeholder="Select an engine"
+                            otherPlaceholder="Enter engine name"
+                            onChange={(value) => setInviteForm((prev) => ({ ...prev, engine: value }))}
+                            onOtherChange={(value) => setInviteForm((prev) => ({ ...prev, engineOther: value }))}
+                          />
+                        </div>
+                        <div>
+                          <button type="submit" className="cp-btn cp-btn-primary cp-btn-sm" disabled={inviteBusy}>
+                            {inviteBusy ? "Sending..." : `Send Invite (Station 0${openSlots[0]})`}
+                          </button>
+                        </div>
+                      </form>
+                    )}
+                  </div>
+                )}
               </div>
             )}
 
@@ -682,7 +1064,11 @@ export function ShowdownArenaDetailPage() {
                                 {focusedBuilder.gamePitch}
                               </p>
                               <p className="cp-mono cp-subtle" style={{ margin: "10px 0 0", fontSize: 11.5 }}>
-                                Waiting for @{focusedBuilder.handle} to connect OBS via Workspace -&gt; Channel
+                                {focusedBuilder.inviteStatus === "invited"
+                                  ? `Waiting for @${focusedBuilder.handle} to accept their Showdown invite`
+                                  : focusedBuilder.inviteStatus === "declined"
+                                    ? `Invite declined by @${focusedBuilder.handle}`
+                                    : `Waiting for @${focusedBuilder.handle} to route OBS to this Showdown via Workspace -> Channel`}
                               </p>
                             </div>
                             <div className="cp-row">

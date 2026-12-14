@@ -58,6 +58,9 @@ const apiMocks = vi.hoisted(() => ({
   voteShowdownFinal: vi.fn(),
   controlShowdown: vi.fn(),
   postShowdownMessage: vi.fn(),
+  respondShowdownInvite: vi.fn(),
+  applyToShowdown: vi.fn(),
+  inviteShowdownBuilder: vi.fn(),
   backCreatorSprint: vi.fn(),
 }));
 
@@ -930,5 +933,143 @@ describe("Creator Platform frontend surfaces", () => {
     expect(container.textContent).toContain("PACKAGE X-RAY");
     expect(container.textContent).toContain("Core loop playable");
     expect(container.textContent).toContain("Milestones (1/2)");
+  });
+
+  it("renders Showdown invite accept controls for invited builder and host applicant approval queue", async () => {
+    apiMocks.respondShowdownInvite.mockResolvedValue({ ok: true, inviteStatus: "accepted", slot: 2 });
+    apiMocks.inviteShowdownBuilder.mockResolvedValue({
+      builder: {
+        slot: 3,
+        profileId: "p_app",
+        name: "Sora",
+        handle: "sora",
+        gameTitle: "Pulse Drift",
+        gamePitch: "Zero-G racer.",
+        engine: "Three.js",
+        aiStack: [],
+        accentColor: "#22c55e",
+        inviteStatus: "accepted",
+      },
+    });
+    apiMocks.getShowdown.mockResolvedValue({
+      showdown: {
+        id: "sd_inv",
+        slug: "gravity-flip",
+        number: 7,
+        hostId: "p_owner",
+        theme: "GRAVITY FLIP",
+        subtitle: "Invert gravity mid-air.",
+        durationMinutes: 60,
+        votingDurationSeconds: 150,
+        status: "live",
+        startedAt: new Date().toISOString(),
+        endsAt: new Date(Date.now() + 30 * 60_000).toISOString(),
+        votingEndsAt: null,
+        builders: [
+          {
+            slot: 1,
+            profileId: "p_owner",
+            name: "Josh",
+            handle: "josh",
+            gameTitle: "Upfall",
+            gamePitch: "Flip rooms.",
+            engine: "Godot 4",
+            aiStack: [],
+            accentColor: "#fcc800",
+            inviteStatus: "accepted",
+          },
+          {
+            slot: 2,
+            profileId: "p_guest",
+            name: "Mira",
+            handle: "mira",
+            gameTitle: "Orbit",
+            gamePitch: "Spin gravity.",
+            engine: "Phaser",
+            aiStack: [],
+            accentColor: "#fc5810",
+            inviteStatus: "invited",
+          },
+        ],
+        twists: [],
+        winnerSlot: null,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      },
+      isHost: true,
+      openSlots: [3, 4],
+      viewerBuilder: {
+        slot: 2,
+        profileId: "p_owner",
+        name: "Josh",
+        handle: "josh",
+        gameTitle: "Orbit",
+        gamePitch: "Spin gravity.",
+        engine: "Phaser",
+        aiStack: [],
+        accentColor: "#fc5810",
+        inviteStatus: "invited",
+      },
+      viewerApplicant: null,
+      applicants: [
+        {
+          id: "sdapp_1",
+          profileId: "p_app",
+          handle: "sora",
+          name: "Sora",
+          gameTitle: "Pulse Drift",
+          gamePitch: "Zero-G racer.",
+          engine: "Three.js",
+          aiStack: [],
+          note: "OBS connected.",
+          status: "pending",
+          createdAt: new Date().toISOString(),
+          reviewedAt: null,
+        },
+      ],
+      twistTallies: {},
+      finalVote: { sealed: true, total: 0, counts: null, viewerChoice: null },
+      messages: [],
+    });
+
+    await act(async () => {
+      root.render(
+        createElement(
+          MemoryRouter,
+          { initialEntries: ["/showdowns/gravity-flip"] },
+          createElement(
+            Routes,
+            null,
+            createElement(Route, { path: "/showdowns/:slug", element: createElement(ShowdownArenaDetailPage) }),
+          ),
+        ),
+      );
+    });
+
+    expect(container.textContent).toContain("You are invited to Station 02");
+    expect(container.textContent).toContain("PENDING STATION APPLICATIONS (1)");
+    expect(container.textContent).toContain("Pulse Drift");
+    expect(container.textContent).toContain("INVITE BUILDER BY @HANDLE (2 OPEN SLOTS)");
+
+    const acceptBtn = Array.from(container.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Accept Invite"),
+    );
+    expect(acceptBtn).toBeTruthy();
+    await act(async () => {
+      acceptBtn!.click();
+    });
+    expect(apiMocks.respondShowdownInvite).toHaveBeenCalledWith("gravity-flip", "accept");
+
+    const approveBtn = Array.from(container.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Approve (Station 03)"),
+    );
+    expect(approveBtn).toBeTruthy();
+    await act(async () => {
+      approveBtn!.click();
+    });
+    expect(apiMocks.inviteShowdownBuilder).toHaveBeenCalledWith("gravity-flip", {
+      applicantId: "sdapp_1",
+      decision: "approve",
+    });
   });
 });
