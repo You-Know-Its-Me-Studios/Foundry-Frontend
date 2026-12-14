@@ -64,6 +64,9 @@ export interface CreatorStreamSummary extends CreatorStream {
   queuedPitchCount: number;
   shippedCount: number;
   viewerCount?: number;
+  liveThumbnailUrl?: string | null;
+  activePitchBody?: string | null;
+  replayDurationSeconds?: number | null;
 }
 
 export interface CreatorStreamPitch {

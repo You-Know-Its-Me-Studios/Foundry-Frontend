@@ -713,7 +713,7 @@ describe("Creator Platform frontend surfaces", () => {
       );
     });
 
-    expect(container.textContent).toContain("+CP-01");
+    expect(container.textContent).toContain("#01");
     expect(container.textContent).toContain("Fog beam shader and buoy physics");
     expect(container.textContent).not.toContain("LINKED MICRO-SPRINT");
     expect(container.textContent).not.toContain("Lantern Rock 7-Day Sprint");
