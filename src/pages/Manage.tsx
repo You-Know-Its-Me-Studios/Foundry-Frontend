@@ -59,6 +59,7 @@ import { profilePath } from "../domain/profile-path";
 import { endOfLocalDay } from "../domain/working-time";
 import { ProjectHubLink } from "../components/ProjectHubLink";
 import { recordPath } from "../components/ExpansionUI";
+import { AssetActionRail, AssetEditorShell } from "../components/AssetActionRail";
 
 const TeamRadarPanel = lazy(() =>
   import("./ProjectStudioTools").then(module => ({ default: module.TeamRadarPanel }))
@@ -119,6 +120,65 @@ function ProjectManagement() {
   const roles = data.roles.filter(r => r.projectId === p.id);
   const applications = data.applications.filter(a => a.projectId === p.id);
   const team = data.memberships.filter(m => m.projectId === p.id);
+  const activeAppCount =
+    counts?.activeApplications ??
+    applications.filter(a => ["submitted", "shortlisted", "offered"].includes(a.status)).length;
+  const statusLabel =
+    p.status === "draft"
+      ? "Draft"
+      : p.status === "archived"
+        ? "Archived"
+        : enumLabel(p.recruitment);
+  const manageRail = (
+    <AssetActionRail
+      eyebrow={owner ? "Project" : "Team Workspace"}
+      ariaLabel="Project summary and actions"
+      status={
+        <Badge tone={p.recruitment === "active" ? "active" : "neutral"}>{statusLabel}</Badge>
+      }
+      summary={[
+        { label: "Roles", value: roles.length },
+        { label: "Team", value: counts?.memberships ?? team.length },
+        { label: "Active Apps", value: activeAppCount },
+        { label: "Next Milestone", value: p.nextMilestone || "Not set" }
+      ]}
+      actions={
+        <>
+          {owner && (
+            <Link className="button" to={`/projects/${p.id}/edit`}>
+              <PencilSimple size={16} aria-hidden="true" />
+              {controlLabel(p.status === "draft" ? "Resume draft" : "Edit project")}
+            </Link>
+          )}
+          <ProjectHubLink projectId={p.id} />
+          {owner && !projectHub.loading && projectHub.data !== undefined && !projectHub.data.hub && (
+            <Link
+              className="button subtle"
+              to={alloyPath(
+                `/alloy/communities/new?projectId=${encodeURIComponent(p.id)}&name=${encodeURIComponent(p.name)}`
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Launch Team Hub
+              <ArrowUpRight size={15} aria-hidden="true" />
+            </Link>
+          )}
+          {owner && p.status === "published" && (
+            <Link
+              className="button subtle"
+              to={`/workspace/editor/campaigns/new?targetKind=project&targetId=${p.id}&returnTo=${encodeURIComponent(`/manage/${p.id}`)}`}
+            >
+              Promote Project
+            </Link>
+          )}
+          <Link className="button subtle" to={`/projects/${p.id}`}>
+            View Public Project <ArrowRight size={15} aria-hidden="true" />
+          </Link>
+        </>
+      }
+    />
+  );
   return (
     <PageFrame className="foundry-page foundry-management">
       <Link className="back-link" to="/workspace/projects">
@@ -136,44 +196,9 @@ function ProjectManagement() {
           eyebrow={owner ? "Project Management" : "Team Workspace"}
           title={p.name}
           body={p.tagline}
-          actions={
-            <>
-              <Badge tone={p.recruitment === "active" ? "active" : "neutral"}>
-                {p.status === "draft"
-                  ? "Draft"
-                  : p.status === "archived"
-                    ? "Archived"
-                    : enumLabel(p.recruitment)}
-              </Badge>
-              <ProjectHubLink projectId={p.id} />
-              {owner && !projectHub.loading && projectHub.data !== undefined && !projectHub.data.hub && (
-                <Link
-                  className="button subtle small"
-                  to={alloyPath(
-                    `/alloy/communities/new?projectId=${encodeURIComponent(p.id)}&name=${encodeURIComponent(p.name)}`
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Launch Team Hub
-                  <ArrowUpRight size={15} aria-hidden="true" />
-                </Link>
-              )}
-              {owner && p.status === "published" && (
-                <Link
-                  className="button subtle small"
-                  to={`/workspace/editor/campaigns/new?targetKind=project&targetId=${p.id}&returnTo=${encodeURIComponent(`/manage/${p.id}`)}`}
-                >
-                  Promote Project
-                </Link>
-              )}
-              <Link className="text-link" to={`/projects/${p.id}`}>
-                View Public Project <ArrowRight size={16} />
-              </Link>
-            </>
-          }
         />
       </header>
+      <AssetEditorShell rail={manageRail}>
       <SectionNavigation
         label="Project Management"
         value={
@@ -212,14 +237,8 @@ function ProjectManagement() {
               <p className="eyebrow">Next Milestone</p>
               <h2>{p.nextMilestone || "Set Your Next Milestone"}</h2>
               <div className="actions">
-                {owner && (
-                  <Link className="button subtle small" to={`/projects/${p.id}/edit`}>
-                    <PencilSimple size={18} aria-hidden="true" />
-                    {controlLabel(p.status === "draft" ? "Resume draft" : "Edit project")}
-                  </Link>
-                )}
                 <Link className="text-link" to={`/manage/${p.id}/milestones`}>
-                  Milestones <ArrowRight size={16} />
+                  Manage Milestones <ArrowRight size={16} />
                 </Link>
               </div>
             </section>
@@ -665,6 +684,7 @@ function ProjectManagement() {
           body="Choose one of the project tabs above to continue."
         />
       )}
+      </AssetEditorShell>
       {confirm && (
         <Confirm
           title={

@@ -1330,7 +1330,6 @@ details[open]:where(
         .site-more,
         .lesson-formatting-more,
         .lesson-outline-menu,
-        .course-workspace-menu,
         .course-readiness,
         .charts-card-menu,
         .my-files-row-menu,
@@ -4238,7 +4237,7 @@ dialog > .actions {
   gap: 20px;
 }
 .expansion-editor {
-  max-width: 940px;
+  max-width: 1180px;
   margin: auto;
 }
 .expansion-editor .panel {

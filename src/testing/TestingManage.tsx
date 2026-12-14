@@ -17,6 +17,7 @@ import {
 import { useApp } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
 import { PageFrame } from "../components/PageFrame";
+import { AssetActionRail, AssetEditorShell } from "../components/AssetActionRail";
 import { ContentLoading, Empty, ErrorBox, Field, Modal, PageHead } from "../components/ui";
 import { isRequestCancelled } from "../services/connection";
 import { profilePath } from "../domain/profile-path";
@@ -576,51 +577,92 @@ export function TestingManage() {
     .filter(i => i.paymentStatus === "paid")
     .reduce((sum, i) => sum + (i.paidAmountCents ?? i.claim.bountyCents), 0);
 
+  const testingRail = (
+    <AssetActionRail
+      eyebrow={`Playtest · v${request.versionLabel}`}
+      ariaLabel="Playtest summary and actions"
+      status={<RequestStatusBadge status={request.status} />}
+      summary={[
+        { label: "Target", value: formatTargetBadge(request) },
+        {
+          label: "Bounty",
+          value: isPaid ? `${formatCents(request.bountyPerTesterCents, true)} / report` : "Free"
+        },
+        {
+          label: "Slots",
+          value: `${request.completedSlots}/${request.totalSlots} done · ${request.openSlots} open`
+        },
+        {
+          label: isPaid ? "Awaiting Payment" : "Awaiting Review",
+          value: String(awaitingCount)
+        },
+        ...(isPaid
+          ? [{ label: `Paid (${paidCount})`, value: formatCents(totalPaidCents) }]
+          : [])
+      ]}
+      actions={
+        <>
+          {request.status === "paused_broken_build" && (
+            <button
+              type="button"
+              className="button"
+              disabled={actionBusy === "resume"}
+              onClick={() => void handleResume()}
+            >
+              {actionBusy === "resume" ? "Resuming..." : "Resume Paused Build"}
+            </button>
+          )}
+          <Link className="button subtle" to={`/testing/new?clone=${encodeURIComponent(request.id)}`}>
+            <Copy size={14} aria-hidden="true" />
+            Clone for New Version
+          </Link>
+          <Link className="button subtle" to={`/testing/${request.id}`}>
+            Public Listing
+            <ArrowSquareOut size={14} aria-hidden="true" />
+          </Link>
+          {items.length > 0 && (
+            <div className="asset-rail-actions-row">
+              <button type="button" className="button subtle small" onClick={handleExportCsv}>
+                <DownloadSimple size={14} aria-hidden="true" />
+                Export CSV
+              </button>
+              <button type="button" className="button subtle small" onClick={handleExportMarkdown}>
+                <DownloadSimple size={14} aria-hidden="true" />
+                Export Markdown
+              </button>
+            </div>
+          )}
+        </>
+      }
+      footerActions={
+        canClose ? (
+          <button
+            type="button"
+            className="asset-rail-footer-link is-danger"
+            disabled={Boolean(actionBusy)}
+            onClick={() => setShowCloseModal(true)}
+          >
+            Close Request
+          </button>
+        ) : undefined
+      }
+    />
+  );
+
   return (
     <PageFrame>
       <div className="testing-root">
-        <div className="testing-row-between">
-          <Link className="text-link" to="/workspace/testing">
-            <ArrowLeft size={15} aria-hidden="true" />
-            Back to My Tests
-          </Link>
-          <div className="testing-row">
-            <Link className="button subtle small" to={`/testing/new?clone=${encodeURIComponent(request.id)}`}>
-              <Copy size={14} aria-hidden="true" />
-              Clone for New Version
-            </Link>
-            <Link className="button subtle small" to={`/testing/${request.id}`}>
-              Public Listing
-              <ArrowSquareOut size={14} aria-hidden="true" />
-            </Link>
-            {canClose && (
-              <button
-                type="button"
-                className="button subtle small"
-                disabled={Boolean(actionBusy)}
-                onClick={() => setShowCloseModal(true)}
-              >
-                Close Request
-              </button>
-            )}
-          </div>
-        </div>
+        <Link className="text-link" to="/workspace/testing">
+          <ArrowLeft size={15} aria-hidden="true" />
+          Back to My Tests
+        </Link>
 
         <PageHead
           eyebrow={`Creator Review Desk · v${request.versionLabel}`}
           title={request.title}
-          actions={
-            <div className="testing-row">
-              <span className={`testing-bounty-pill ${isPaid ? "is-paid" : "is-free"}`}>
-                {isPaid
-                  ? `${formatCents(request.bountyPerTesterCents, true)} / report`
-                  : "Free"}
-              </span>
-              <RequestStatusBadge status={request.status} />
-            </div>
-          }
         />
 
+        <AssetEditorShell rail={testingRail}>
         <ErrorBox error={error} />
 
         {checkoutNotice && (
@@ -645,24 +687,14 @@ export function TestingManage() {
         {/* Broken build auto-pause banner */}
         {request.status === "paused_broken_build" && (
           <section className="testing-banner is-error" role="alert">
-            <div className="testing-row-between">
-              <div>
-                <strong style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-                  <Warning size={16} aria-hidden="true" />
-                  Request Paused: Broken Build Circuit Breaker ({request.brokenFlagsCount} Flags)
-                </strong>
-                <p>
-                  Two or more independent testers flagged this build as broken. Fix the hosted build or upload a replacement binary, then resume to reopen claims.
-                </p>
-              </div>
-              <button
-                type="button"
-                className="button small"
-                disabled={actionBusy === "resume"}
-                onClick={() => void handleResume()}
-              >
-                {actionBusy === "resume" ? "Resuming..." : "Resume Paused Build"}
-              </button>
+            <div>
+              <strong style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                <Warning size={16} aria-hidden="true" />
+                Request Paused: Broken Build Circuit Breaker ({request.brokenFlagsCount} Flags)
+              </strong>
+              <p>
+                Two or more independent testers flagged this build as broken. Fix the hosted build or upload a replacement binary, then resume from the action panel to reopen claims.
+              </p>
             </div>
           </section>
         )}
@@ -814,33 +846,23 @@ export function TestingManage() {
           <div className="testing-row-between">
             <h2 id="manage-submissions-heading">Tester Submissions ({items.length})</h2>
             {items.length > 0 && (
-              <div className="testing-row">
-                <div className="testing-pills" role="group" aria-label="Submissions layout">
-                  <button
-                    type="button"
-                    className="testing-pill"
-                    aria-pressed={viewMode === "tester"}
-                    onClick={() => setViewMode("tester")}
-                  >
-                    By Tester
-                  </button>
-                  <button
-                    type="button"
-                    className="testing-pill"
-                    aria-pressed={viewMode === "matrix"}
-                    onClick={() => setViewMode("matrix")}
-                  >
-                    <SquaresFour size={13} aria-hidden="true" />
-                    By Task Matrix
-                  </button>
-                </div>
-                <button type="button" className="button subtle small" onClick={handleExportCsv}>
-                  <DownloadSimple size={14} aria-hidden="true" />
-                  Export CSV
+              <div className="testing-pills" role="group" aria-label="Submissions layout">
+                <button
+                  type="button"
+                  className="testing-pill"
+                  aria-pressed={viewMode === "tester"}
+                  onClick={() => setViewMode("tester")}
+                >
+                  By Tester
                 </button>
-                <button type="button" className="button subtle small" onClick={handleExportMarkdown}>
-                  <DownloadSimple size={14} aria-hidden="true" />
-                  Export Markdown
+                <button
+                  type="button"
+                  className="testing-pill"
+                  aria-pressed={viewMode === "matrix"}
+                  onClick={() => setViewMode("matrix")}
+                >
+                  <SquaresFour size={13} aria-hidden="true" />
+                  By Task Matrix
                 </button>
               </div>
             )}
@@ -1486,6 +1508,7 @@ export function TestingManage() {
             })
           )}
         </section>
+        </AssetEditorShell>
 
         {/* One-Strike Permanent Ban Warning Modal for Refuse to Pay */}
         {refuseTarget && (

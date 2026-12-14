@@ -4960,38 +4960,26 @@
     border-top: 0;
   }
 }
-/* The live build beside the private draft, on the page ground over one rule. */
-.glint-studio-compare {
-  display: flex;
-  align-items: flex-start;
-  flex-wrap: wrap;
-  gap: 24px 48px;
-  padding: 24px 0;
-  border-bottom: 1px solid var(--line);
+.studio-head--compact {
+  padding-bottom: 18px;
 }
-.glint-compare-card {
-  display: flex;
-  flex: 1 1 320px;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-  min-width: 0;
+.studio-rail-rights {
+  display: grid;
+  gap: 8px;
 }
-.glint-compare-card > p {
-  max-width: 66ch;
-  margin: 0;
-  line-height: 1.55;
+.studio-rail-rights .glint-check {
+  font-size: 12.5px;
+  line-height: 1.4;
 }
-.glint-compare-head {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 14px;
+.asset-rail-main .studio-sections {
+  position: static;
+  margin-bottom: 0;
 }
-.glint-site .glint-compare-head h2 {
-  font-size: 20px;
+.asset-rail-main .studio-entry-body > :is(p, ul, ol, form, fieldset, details, .glint-field, .glint-upload, .glint-shots, .glint-facts, .glint-table-wrap, .glint-sdk-list, .glint-meter-bar, .glint-note, .glint-form-error, .rating-questions, .glint-ai-disclosure-editor, .studio-preflight-card),
+.asset-rail-main .studio-preflight-card {
+  max-width: 100%;
 }
-/* The sheet's five tabs: text tabs that stay in reach under the bar while the sheet scrolls. */
+/* The sheet's tabs inside the left column. */
 .studio-sections {
   position: sticky;
   top: var(--glint-bar-height);
@@ -5049,28 +5037,7 @@
   background: var(--accent-text);
 }
 .studio-tab-panel {
-  padding-top: 32px;
-}
-.studio-save-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 20px;
-  margin-top: 24px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-}
-.studio-save-bar-copy {
-  display: grid;
-  gap: 8px;
-  min-width: 0;
-}
-.studio-save-bar-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
+  padding-top: 24px;
 }
 /* A build sent from Alloy, waiting to be promoted: a quiet block over the release log, each game
  * it could go to under its own rule. */

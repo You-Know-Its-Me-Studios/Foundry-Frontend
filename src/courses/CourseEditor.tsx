@@ -39,8 +39,8 @@ import { CourseAssessmentFields } from "./CourseAssessmentFields";
 import { CoursePublish, courseSellItems } from "./CoursePublish";
 import { CourseListingCard } from "./CourseListingCard";
 import { readyToSell, useSellingReadiness } from "../components/ReadyToSell";
-import { CourseWorkspaceMenu } from "./CourseWorkspaceMenu";
 import { CourseDeleteDialog } from "./CourseDeleteDialog";
+import { AssetActionRail, AssetEditorShell } from "../components/AssetActionRail";
 import { courseAuthoringTitle } from "./courseAuthoring";
 import { addLesson, removeDocumentNode } from "./courseOutline";
 import { coursePath } from "./coursePaths";
@@ -571,118 +571,121 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
         setChecking(false);
       }
     });
-  return (
-    <div
-      ref={form}
-      className="course-editor course-operational operational-page course-authoring-workspace"
-      data-area={area}
-    >
-      <header className="course-workspace-header">
-        <div className="course-workspace-identity">
-          <Link className="back-link" to="/workspace/store?tab=courses">
-            <ArrowLeft size={16} aria-hidden="true" />
-            Back to Courses
-          </Link>
-          <h1 className="course-workspace-title">{courseAuthoringTitle(data.title)}</h1>
-          <div className="course-workspace-status">
-            {course.demo && <Badge>Sample</Badge>}
-            <Badge>{publication}</Badge>
-            <span
-              role="status"
-              aria-live="polite"
-              className={editor.error ? "is-error" : undefined}
-            >
-              {status}
-            </span>
-            {editor.error && !editor.conflict && (
-              <button
-                type="button"
-                className="text-link"
-                disabled={pending || editor.saving}
-                onClick={() => void run(saveDraft)}
-              >
-                Retry
-              </button>
-            )}
-            {upToDate ? (
-              <span className="course-footer-status" data-ready="true">
-                ✓ Published
-              </span>
-            ) : checking && !checklist ? (
-              <span className="course-footer-status">Checking requirements…</span>
-            ) : checkError ? (
-              <span className="course-footer-status">
-                Requirements could not be checked.{" "}
-                <button type="button" className="text-link" onClick={retryChecklist}>
-                  Retry
-                </button>
-              </span>
-            ) : blockers.length ? (
-              <div className="course-readiness-group">
-                <details
-                  className="course-readiness"
-                  open={readinessOpen}
-                  onToggle={e => setReadinessOpen(e.currentTarget.open)}
-                >
-                  <summary>
-                    {blockers.length} Required {blockers.length === 1 ? "Item" : "Items"} Left
-                    {readinessOpen ? <CaretUp size={14} /> : <CaretDown size={14} />}
-                  </summary>
-                  <ul className="course-readiness-popover" aria-label="Publication Readiness">
-                    {readinessIssues.map(({ issue, text }) => (
-                      <li key={issue.path || text}>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setReadinessOpen(false);
-                            setIssues(checklist?.issues || [issue]);
-                            jump(issue.path);
-                          }}
-                        >
-                          {text}
-                        </button>
-                      </li>
-                    ))}
-                    {sellBlocked && (
-                      <li className="course-readiness-static">Complete the Paid Course Checklist</li>
-                    )}
-                  </ul>
-                </details>
-                <p className="course-missing">
-                  Missing: {blockerLabels.slice(0, 3).join(", ")}
-                  {blockerLabels.length > 3 && `, and ${blockerLabels.length - 3} more`}
-                </p>
-              </div>
-            ) : (
-              <span className="course-footer-status" data-ready="true">
-                ✓ Ready to Publish
-              </span>
-            )}
-            {blockedReason && <span className="small muted">{blockedReason}</span>}
-          </div>
-        </div>
-        <div className="course-workspace-header-actions">
-          {area === "lessons" && (
+  const coursePricingSummary =
+    data.pricing.mode === "paid"
+      ? `$${((data.pricing.amount || 0) / 100).toFixed(2)}`
+      : "Free";
+
+  const courseRail = (
+    <AssetActionRail
+      eyebrow="Course"
+      ariaLabel="Course summary and actions"
+      status={
+        <>
+          {course.demo && <Badge>Sample</Badge>}
+          <Badge tone={published ? "active" : "neutral"}>{publication}</Badge>
+        </>
+      }
+      statusNote={
+        <div className="course-workspace-status">
+          <span
+            role="status"
+            aria-live="polite"
+            className={editor.error ? "is-error" : undefined}
+          >
+            {status}
+          </span>
+          {editor.error && !editor.conflict && (
             <button
               type="button"
-              className="icon-button course-sidebar-toggle"
-              aria-controls="course-workspace-sidebar"
-              aria-expanded={!sidebarHidden}
-              aria-label={sidebarHidden ? "Show Course Sidebar" : "Hide Course Sidebar"}
-              title={sidebarHidden ? "Show Course Sidebar" : "Hide Course Sidebar"}
-              onClick={() => setSidebarHidden(!sidebarHidden)}
+              className="text-link"
+              disabled={pending || editor.saving}
+              onClick={() => void run(saveDraft)}
             >
-              <SidebarSimple size={18} aria-hidden="true" />
+              Retry
             </button>
           )}
-          <button
-            type="button"
-            className="button subtle"
-            disabled={pending || editor.saving || !!editor.conflict}
-            onClick={() => void run(saveDraft)}
-          >
-            Save Draft
-          </button>
+        </div>
+      }
+      summary={[
+        {
+          label: "Lessons",
+          value: `${data.lessons.length} ${data.lessons.length === 1 ? "lesson" : "lessons"}`
+        },
+        { label: "Pricing", value: coursePricingSummary },
+        {
+          label: "Difficulty",
+          value: data.difficulty
+            ? data.difficulty.charAt(0).toUpperCase() + data.difficulty.slice(1)
+            : "Not set"
+        },
+        {
+          label: "Version",
+          value: course.publishedVersion ? `v${course.publishedVersion}` : "Draft",
+          mono: Boolean(course.publishedVersion)
+        }
+      ]}
+      readiness={
+        <div className="course-rail-readiness">
+          {upToDate ? (
+            <span className="course-footer-status" data-ready="true">
+              ✓ Published
+            </span>
+          ) : checking && !checklist ? (
+            <span className="course-footer-status">Checking requirements…</span>
+          ) : checkError ? (
+            <span className="course-footer-status">
+              Requirements could not be checked.{" "}
+              <button type="button" className="text-link" onClick={retryChecklist}>
+                Retry
+              </button>
+            </span>
+          ) : blockers.length ? (
+            <div className="course-readiness-group">
+              <details
+                className="course-readiness"
+                open={readinessOpen}
+                onToggle={e => setReadinessOpen(e.currentTarget.open)}
+              >
+                <summary>
+                  {blockers.length} Required {blockers.length === 1 ? "Item" : "Items"} Left
+                  {readinessOpen ? <CaretUp size={14} /> : <CaretDown size={14} />}
+                </summary>
+                <ul className="course-readiness-popover" aria-label="Publication Readiness">
+                  {readinessIssues.map(({ issue, text }) => (
+                    <li key={issue.path || text}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setReadinessOpen(false);
+                          setIssues(checklist?.issues || [issue]);
+                          jump(issue.path);
+                        }}
+                      >
+                        {text}
+                      </button>
+                    </li>
+                  ))}
+                  {sellBlocked && (
+                    <li className="course-readiness-static">Complete the Paid Course Checklist</li>
+                  )}
+                </ul>
+              </details>
+              <p className="course-missing">
+                Missing: {blockerLabels.slice(0, 3).join(", ")}
+                {blockerLabels.length > 3 && `, and ${blockerLabels.length - 3} more`}
+              </p>
+            </div>
+          ) : (
+            <span className="course-footer-status" data-ready="true">
+              ✓ Ready to Publish
+            </span>
+          )}
+          {blockedReason && <span className="small muted">{blockedReason}</span>}
+        </div>
+      }
+      actions={
+        <>
           {area === "course-page" && blockers.length > 0 && !data.lessons.length ? (
             <button
               type="button"
@@ -734,68 +737,149 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
               )}
             </button>
           )}
-          <CourseWorkspaceMenu label="More">
-            <button
-              type="button"
-              disabled={pending || uploading || !!editor.conflict}
-              onClick={() => void run(preview)}
-            >
-              Preview Course
-            </button>
-            <Link to={`/workspace/courses/${encodeURIComponent(id)}/dashboard`}>Dashboard</Link>
-            {course.publishedVersion > 0 && (
-              <Link to={coursePath(id)}>View Published Course</Link>
-            )}
-            {published && (
-              <button
-                type="button"
-                disabled={unpublishPending}
-                onClick={() => {
-                  setUnpublishError(undefined);
-                  setUnpublishOpen(true);
-                }}
-              >
-                Unpublish Course
-              </button>
-            )}
-            {canDiscard && (
-              <button
-                type="button"
-                disabled={pending || editor.saving || uploading}
-                onClick={() => setDiscard(true)}
-              >
-                Discard Unpublished Changes
-              </button>
-            )}
-            <button
-              type="button"
-              className="danger-text"
-              disabled={pending || editor.saving || uploading}
-              onClick={() => setDeleteOpen(true)}
-            >
-              {course.publishedVersion ? "Delete Course" : "Delete Draft"}
-            </button>
-          </CourseWorkspaceMenu>
-        </div>
-      </header>
-      <nav className="tab-bar course-editor-tabs" aria-label="Course Editor">
-        {areas.map(({ id: areaId, label }) => (
           <button
-            key={areaId}
             type="button"
-            className={area === areaId ? "active" : undefined}
-            aria-current={area === areaId ? "page" : undefined}
-            onClick={() => setArea(areaId)}
+            className="button subtle"
+            disabled={pending || editor.saving || !!editor.conflict}
+            onClick={() => void run(saveDraft)}
           >
-            {label}
+            Save Draft
           </button>
-        ))}
-      </nav>
-      <div
-        className="course-workspace-layout"
-        data-area={area}
-        data-sidebar={sidebarHidden || area !== "lessons" ? "hidden" : undefined}
-      >
+          <button
+            type="button"
+            className="button subtle"
+            disabled={pending || uploading || !!editor.conflict}
+            onClick={() => void run(preview)}
+          >
+            Preview Course
+          </button>
+          <div className="asset-rail-actions-row">
+            <Link className="button subtle small" to={`/workspace/courses/${encodeURIComponent(id)}/dashboard`}>
+              Dashboard
+            </Link>
+            {course.publishedVersion > 0 ? (
+              <Link className="button subtle small" to={coursePath(id)}>
+                Live Course
+              </Link>
+            ) : (
+              <button
+                type="button"
+                className="button subtle small"
+                onClick={() => setArea(area === "lessons" ? "course-page" : "lessons")}
+              >
+                {area === "lessons" ? "Course Details" : "Edit Lessons"}
+              </button>
+            )}
+          </div>
+        </>
+      }
+      footerActions={
+        <>
+          {canDiscard && (
+            <button
+              type="button"
+              className="asset-rail-footer-link"
+              disabled={pending || editor.saving || uploading}
+              onClick={() => setDiscard(true)}
+            >
+              Discard Changes
+            </button>
+          )}
+          {published && (
+            <button
+              type="button"
+              className="asset-rail-footer-link"
+              disabled={unpublishPending}
+              onClick={() => {
+                setUnpublishError(undefined);
+                setUnpublishOpen(true);
+              }}
+            >
+              Unpublish Course
+            </button>
+          )}
+          <button
+            type="button"
+            className="asset-rail-footer-link is-danger"
+            disabled={pending || editor.saving || uploading}
+            onClick={() => setDeleteOpen(true)}
+          >
+            {course.publishedVersion ? "Delete Course" : "Delete Draft"}
+          </button>
+        </>
+      }
+      below={
+        area === "course-page" ? (
+          <details className="asset-rail-card course-preview-drawer">
+            <summary className="asset-rail-eyebrow">Catalog Card Preview</summary>
+            <CourseListingCard
+              preview
+              lessonCount={data.lessons.length}
+              course={{
+                ...course,
+                title: data.title,
+                summary: data.summary,
+                thumbnailId: data.imageIds?.[0] ?? data.thumbnailId,
+                difficulty: data.difficulty,
+                pricingMode: data.pricing.mode,
+                price: { amount: data.pricing.amount, currency: "usd" }
+              }}
+            />
+          </details>
+        ) : undefined
+      }
+    />
+  );
+
+  return (
+    <div
+      ref={form}
+      className="course-editor course-operational operational-page course-authoring-workspace"
+      data-area={area}
+    >
+      <header className="course-workspace-header">
+        <div className="course-workspace-identity">
+          <Link className="back-link" to="/workspace/store?tab=courses">
+            <ArrowLeft size={16} aria-hidden="true" />
+            Back to Courses
+          </Link>
+          <h1 className="course-workspace-title">{courseAuthoringTitle(data.title)}</h1>
+        </div>
+        {area === "lessons" && (
+          <div className="course-workspace-header-actions">
+            <button
+              type="button"
+              className="icon-button course-sidebar-toggle"
+              aria-controls="course-workspace-sidebar"
+              aria-expanded={!sidebarHidden}
+              aria-label={sidebarHidden ? "Show Course Sidebar" : "Hide Course Sidebar"}
+              title={sidebarHidden ? "Show Course Sidebar" : "Hide Course Sidebar"}
+              onClick={() => setSidebarHidden(!sidebarHidden)}
+            >
+              <SidebarSimple size={18} aria-hidden="true" />
+            </button>
+          </div>
+        )}
+      </header>
+      <AssetEditorShell rail={courseRail}>
+        <nav className="tab-bar course-editor-tabs" aria-label="Course Editor">
+          {areas.map(({ id: areaId, label }) => (
+            <button
+              key={areaId}
+              type="button"
+              className={area === areaId ? "active" : undefined}
+              aria-current={area === areaId ? "page" : undefined}
+              onClick={() => setArea(areaId)}
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+        <div
+          className="course-workspace-layout"
+          data-area={area}
+          data-sidebar={sidebarHidden || area !== "lessons" ? "hidden" : undefined}
+        >
         {/* The sidebar is the Lessons tab's; it stays mounted so a file upload carries on. */}
         <aside
           id="course-workspace-sidebar"
@@ -917,91 +1001,20 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
           <CourseEditorPendingContext.Provider value={editingLocked}>
             <fieldset disabled={editingLocked} className="course-workspace-fields">
               {area === "course-page" && (
-                <div className="course-details-layout">
-                  <div className="course-details-main">
-                    <CoursePageFields
-                      {...props}
-                      courseId={id}
-                      refresh={refresh}
-                      setBusy={setBusy}
-                      persist={editor.persist}
-                    />
-                    <CoursePublish
-                      {...props}
-                      course={course}
-                      setupSelling={() => setSellingOpen("setup")}
-                      onSaleSaved={() => void reloadCourse().catch(() => undefined)}
-                    />
-                    <div
-                      className="actions end"
-                      style={{
-                        paddingTop: 16,
-                        marginTop: 8,
-                        borderTop: "1px solid var(--line)"
-                      }}
-                    >
-                      <button
-                        type="button"
-                        className="button subtle"
-                        disabled={pending || editor.saving || !!editor.conflict}
-                        onClick={() => void run(saveDraft)}
-                      >
-                        Save Draft
-                      </button>
-                      {blockers.length > 0 && !data.lessons.length ? (
-                        <button
-                          type="button"
-                          className="button"
-                          onClick={() => {
-                            setArea("lessons");
-                            window.scrollTo({ top: 0, behavior: "smooth" });
-                          }}
-                        >
-                          Next: Lessons →
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          className="button primary"
-                          disabled={
-                            upToDate || publishing || pending || !!blockedReason || blockers.length > 0
-                          }
-                          onClick={() => void run(publishCourse)}
-                        >
-                          {upToDate ? (
-                            "Published"
-                          ) : publishing ? (
-                            <>
-                              <LoadingIcon size={16} />
-                              Publishing…
-                            </>
-                          ) : course.publishedVersion ? (
-                            "Publish Changes"
-                          ) : data.pricing.mode === "paid" ? (
-                            "Publish Paid Course"
-                          ) : (
-                            "Publish Free Course"
-                          )}
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                  <aside className="course-details-aside" aria-label="Live Catalog Card Preview">
-                    <p className="small muted">Live Catalog Card Preview</p>
-                    <CourseListingCard
-                      preview
-                      lessonCount={data.lessons.length}
-                      course={{
-                        ...course,
-                        title: data.title,
-                        summary: data.summary,
-                        thumbnailId: data.imageIds?.[0] ?? data.thumbnailId,
-                        difficulty: data.difficulty,
-                        pricingMode: data.pricing.mode,
-                        price: { amount: data.pricing.amount, currency: "usd" }
-                      }}
-                    />
-                  </aside>
+                <div className="course-details-main">
+                  <CoursePageFields
+                    {...props}
+                    courseId={id}
+                    refresh={refresh}
+                    setBusy={setBusy}
+                    persist={editor.persist}
+                  />
+                  <CoursePublish
+                    {...props}
+                    course={course}
+                    setupSelling={() => setSellingOpen("setup")}
+                    onSaleSaved={() => void reloadCourse().catch(() => undefined)}
+                  />
                 </div>
               )}
               {area === "lessons" &&
@@ -1043,6 +1056,7 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
           </CourseEditorPendingContext.Provider>
         </div>
       </div>
+      </AssetEditorShell>
       {unpublishOpen && (
         <Modal title="Unpublish Course" onClose={closeUnpublish} dismissible={!unpublishPending}>
           <p>

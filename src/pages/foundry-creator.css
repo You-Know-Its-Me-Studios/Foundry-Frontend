@@ -15,30 +15,15 @@
   text-decoration: none;
 }
 .project-editor-page > .page-head {
-  gap: 20px 32px;
-  margin-bottom: 24px;
-}
-.project-editor-page > .page-head .actions {
-  align-items: center;
-  gap: 12px;
-}
-/* The editor's head carries its full-size save and publish actions. */
-.project-editor-page > .page-head .actions > .button {
-  min-height: var(--control-44);
-  padding: 0 20px;
-  font-size: 16px;
+  gap: 12px 24px;
+  margin-bottom: 16px;
 }
 .project-editor-page .project-save-state {
   white-space: nowrap;
 }
-.project-editor-page .project-editor-layout {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 24px 40px;
-}
 .project-editor-page .project-editor-form {
-  flex: 999 1 480px;
+  display: flex;
+  flex-direction: column;
   gap: 24px;
 }
 .project-editor-page .project-editor-fields {
@@ -328,28 +313,17 @@
   font: 600 16px/1.4 var(--body);
 }
 
-/* Live card preview and publish readiness */
-.project-editor-page .project-editor-aside {
-  position: static;
-  flex: 1 1 340px;
-  max-width: 400px;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+/* Compact collapsible live card preview inside AssetActionRail */
+.project-editor-page .project-preview-drawer > summary {
+  cursor: pointer;
+  list-style: none;
 }
-.project-editor-page .project-preview-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 24px;
-  border-radius: var(--radius-card);
-  background: var(--foundry-nav);
+.project-editor-page .project-preview-drawer > summary::-webkit-details-marker {
+  display: none;
 }
-.project-editor-page .project-preview-panel > p {
-  margin: 0;
-  color: var(--muted);
-  font: 600 14px/1.4 var(--body);
+.project-editor-page .project-preview-drawer[open] > summary {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
 }
 .project-editor-page .project-card-preview {
   gap: 12px;
@@ -362,87 +336,12 @@
   border-radius: var(--radius-control);
 }
 .project-editor-page .project-card-preview h3 {
-  font: 600 20px/1.2 var(--display);
+  font: 600 18px/1.2 var(--display);
   letter-spacing: 0;
 }
 .project-editor-page .project-card-preview .browse-card-description {
-  font-size: 14px;
+  font-size: 13.5px;
   line-height: 1.5;
-}
-.project-editor-page .project-preview-panel > .text-link {
-  align-self: flex-start;
-  font-size: 14px;
-}
-.project-editor-page .project-readiness-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 24px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  background: var(--panel);
-}
-.project-editor-page .project-readiness-panel > h3 {
-  margin: 0;
-  font: 600 16px/1.2 var(--display);
-}
-.project-editor-page .project-readiness {
-  flex-direction: column;
-  flex-wrap: nowrap;
-  gap: 8px;
-}
-.project-editor-page .project-readiness > li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.5;
-}
-.project-editor-page .project-readiness > li[data-complete="true"] {
-  color: var(--success);
-}
-.project-editor-page .project-readiness > li > svg {
-  flex: none;
-}
-.project-editor-page .project-readiness > li > span {
-  color: var(--text);
-}
-.project-editor-page .project-footer-readiness {
-  display: inline-flex;
-  align-items: center;
-  align-self: flex-start;
-  gap: 8px;
-  margin: 0;
-  padding: 3px 12px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: var(--warning-bg);
-  color: var(--warning);
-  font: 600 14px/1.5 var(--body);
-  white-space: normal;
-}
-.project-editor-page .project-footer-readiness[data-ready="true"] {
-  background: var(--success-bg);
-  color: var(--success);
-}
-.project-editor-page .project-footer-missing {
-  display: block;
-  margin: 0;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.5;
-}
-/* The preview and checklist follow the form only where the window fits them whole. */
-@media (min-width: 1001px) and (min-height: 880px) {
-  .project-editor-page .project-editor-aside {
-    position: sticky;
-    top: calc(var(--site-header-height, 57px) + 24px);
-  }
 }
 @media (max-width: 768px) {
   .project-editor-page .project-chip,
@@ -451,7 +350,7 @@
   }
 }
 @media (max-width: 600px) {
-  .project-editor-page :is(.project-editor-section, .project-preview-panel, .project-readiness-panel) {
+  .project-editor-page .project-editor-section {
     padding: 16px;
   }
 }
@@ -1149,17 +1048,15 @@
 
 /* ---------- Product editor ---------- */
 .commerce-product-editor {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  align-items: start;
-  gap: 24px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 .commerce-product-editor > * {
-  grid-column: 1 / -1;
   margin-block: 0;
 }
 .commerce-product-editor > .back-link {
-  justify-self: start;
+  align-self: flex-start;
   min-height: var(--control-44);
   padding-block: 0;
   color: var(--muted);
@@ -1167,32 +1064,13 @@
   text-decoration: none;
 }
 .commerce-product-editor > .page-head {
-  gap: 20px 32px;
+  gap: 12px 24px;
   margin: 0;
   padding-bottom: 0;
   border-bottom: 0;
 }
-.commerce-product-editor > .page-head .actions,
-.commerce-product-editor .market-editor-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-}
-.commerce-product-editor .market-editor-actions > .button {
-  min-height: var(--control-44);
-  padding: 0 20px;
-  font-size: 16px;
-}
-.commerce-product-editor .market-editor-actions > .text-link {
-  font-size: 14px;
-}
-.commerce-product-editor > .market-product-sections {
-  grid-column: 1;
+.commerce-product-editor .market-product-sections {
   gap: 24px;
-}
-.commerce-product-editor > .market-editor-aside {
-  grid-column: 2;
 }
 .commerce-product-editor .market-product-section {
   gap: 16px;
@@ -1221,75 +1099,8 @@
   border-radius: 0;
   background: transparent;
 }
-.commerce-product-editor .market-checklist {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 24px;
-  border-radius: var(--radius-card);
-  background: var(--foundry-nav);
-}
-.commerce-product-editor .market-checklist > h3 {
-  margin: 0;
-  font: 600 16px/1.2 var(--display);
-}
-.commerce-product-editor .market-checklist > ul {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.commerce-product-editor .market-checklist li {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.5;
-}
-.commerce-product-editor .market-checklist li[data-complete="true"] {
-  color: var(--success);
-}
-.commerce-product-editor .market-checklist li > svg {
-  flex: none;
-  margin-top: 2px;
-}
-.commerce-product-editor .market-checklist li > span {
-  color: var(--text);
-}
-.commerce-product-editor .market-checklist-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
-}
-.commerce-product-editor .market-checklist-actions > .button {
-  width: 100%;
-  justify-content: center;
-}
-/* The checklist follows the form only where the window fits it whole. */
-@media (min-height: 720px) {
-  .commerce-product-editor > .market-editor-aside {
-    position: sticky;
-    top: calc(var(--site-header-height, 57px) + 24px);
-  }
-}
-@container page (width < 960px) {
-  .commerce-product-editor {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .commerce-product-editor > :is(.market-product-sections, .market-editor-aside) {
-    grid-column: 1;
-  }
-  .commerce-product-editor > .market-editor-aside {
-    position: static;
-  }
-}
 @media (max-width: 600px) {
-  .commerce-product-editor :is(.market-product-section, .market-checklist) {
+  .commerce-product-editor .market-product-section {
     padding: 16px;
   }
 }

@@ -1,0 +1,289 @@
+/* Shared sticky right-hand summary & action rail for all asset management pages
+ * (Games, Marketplace Products, Courses/Lessons, Projects, Resources, Playtests). */
+
+.asset-rail-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 308px;
+  gap: 24px 32px;
+  align-items: start;
+  width: 100%;
+}
+
+.asset-rail-main {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.asset-rail-aside {
+  position: sticky;
+  top: var(--asset-rail-top, calc(var(--site-header-height, 57px) + 20px));
+  min-width: 0;
+  max-height: calc(100dvh - var(--asset-rail-top, calc(var(--site-header-height, 57px) + 20px)) - 16px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.asset-rail-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.asset-rail-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--surface-1, var(--panel));
+  color: var(--ink, var(--text));
+}
+
+.asset-rail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.asset-rail-eyebrow {
+  color: var(--ink-2, var(--muted));
+  font: 600 11px/1.2 var(--font-mono, monospace);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.asset-rail-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.asset-rail-note {
+  margin-top: -4px;
+  color: var(--ink-2, var(--muted));
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.asset-rail-note:empty {
+  display: none;
+}
+
+.asset-rail-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.asset-rail-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.asset-rail-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.asset-rail-row:first-child {
+  padding-top: 0;
+}
+
+.asset-rail-row dt {
+  flex: none;
+  color: var(--ink-2, var(--muted));
+  font-weight: 500;
+}
+
+.asset-rail-row dd {
+  min-width: 0;
+  margin: 0;
+  color: var(--ink, var(--text));
+  font-weight: 600;
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.asset-rail-row dd a {
+  color: inherit;
+}
+
+.asset-rail-mono {
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.asset-rail-readiness {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.asset-rail-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.asset-rail-checklist li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--ink-2, var(--muted));
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.asset-rail-checklist li[data-complete="true"] {
+  color: var(--success);
+}
+
+.asset-rail-checklist li > svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.asset-rail-checklist li > span {
+  color: var(--ink, var(--text));
+}
+
+.asset-rail-readiness-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink, var(--text));
+}
+
+.asset-rail-readiness-title[data-ready="true"] {
+  color: var(--success);
+}
+
+.asset-rail-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.asset-rail-actions > :is(.button, .glint-button, a.button, a.glint-button) {
+  width: 100%;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.asset-rail-actions-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.asset-rail-actions-row > :is(.button, .glint-button, a.button, a.glint-button) {
+  width: 100%;
+  justify-content: center;
+  box-sizing: border-box;
+  padding-inline: 10px;
+}
+
+.asset-rail-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 12.5px;
+}
+
+.asset-rail-footer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-2, var(--muted));
+  font: 500 12.5px/1.3 var(--font-sans, var(--body, sans-serif));
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.asset-rail-footer-link:hover:not(:disabled) {
+  color: var(--ink, var(--text));
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.asset-rail-footer-link.is-danger {
+  color: var(--error);
+}
+
+.asset-rail-footer-link.is-danger:hover:not(:disabled) {
+  color: var(--error);
+}
+
+.asset-rail-footer-link:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.asset-rail-below {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* Embedded Glint Studio adds a sticky subheader below the Foundry header. */
+.glint-studio-site.glint-embedded .asset-rail-aside {
+  --asset-rail-top: calc(var(--site-header-height, 48px) + 92px);
+}
+
+.glint-studio-site:not(.glint-embedded) .asset-rail-aside {
+  --asset-rail-top: calc(var(--glint-bar-height, 53px) + 20px);
+}
+
+/* Override Glint global link underline inside rail footer & summary links. */
+.glint-site .asset-rail-footer-link,
+.glint-site a.asset-rail-footer-link {
+  text-decoration: none;
+}
+
+@media (max-width: 980px) {
+  .asset-rail-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .asset-rail-aside {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    order: -1;
+  }
+}

@@ -29,7 +29,8 @@ import {
   useSellingReadiness,
   type ReadyItem
 } from "../components/ReadyToSell";
-import { Confirm, ErrorBox, Field, PageHead } from "../components/ui";
+import { Confirm, ErrorBox, Field, PageHead, Badge } from "../components/ui";
+import { AssetActionRail, AssetEditorShell } from "../components/AssetActionRail";
 import { LoadingIcon, PublishingOverlay } from "../components/loading/Loaders";
 import {
   CODING_AGENTS,
@@ -663,6 +664,188 @@ export function MarketplaceEditor() {
     </section>
   );
   const editorReady = account.data !== undefined && (id === "new" || state.data !== undefined);
+  const categoryLabel =
+    MARKET_CATEGORIES.find(c => c.value === form.category)?.label || marketLabel(form.category);
+  const basePriceCents = form.licenses[0]?.price ?? 0;
+  const pricingSummary =
+    form.pricing === "free"
+      ? "Free"
+      : form.pricing === "pay-what-you-want"
+        ? basePriceCents > 0
+          ? `PWYW · $${(basePriceCents / 100).toFixed(2)}+`
+          : "Pay What You Want"
+        : `$${(basePriceCents / 100).toFixed(2)}`;
+  const productStateLabel =
+    state.data?.product.state === "published"
+      ? "Published"
+      : state.data?.product.state === "delisted"
+        ? "Delisted"
+        : "Draft";
+  const productRail = (
+    <AssetActionRail
+      eyebrow="Product"
+      ariaLabel="Product summary and actions"
+      status={
+        <Badge tone={published ? "active" : "neutral"}>{productStateLabel}</Badge>
+      }
+      statusNote={
+        <span role="status">
+          {dirty ? "Unsaved changes" : id === "new" ? "Not saved yet" : "Saved"}
+        </span>
+      }
+      summary={[
+        { label: "Category", value: categoryLabel },
+        { label: "Pricing", value: pricingSummary },
+        {
+          label: "Release",
+          value: liveRelease
+            ? `v${liveRelease.version} (live)`
+            : draftRelease
+              ? `v${draftRelease.version} (draft)`
+              : "None uploaded",
+          mono: Boolean(liveRelease || draftRelease)
+        },
+        {
+          label: "Stage",
+          value:
+            form.releaseState === "early-access"
+              ? "Early Access"
+              : form.releaseState === "preorder"
+                ? "Preorder"
+                : "Finished"
+        }
+      ]}
+      readiness={
+        <div>
+          <p className="asset-rail-readiness-title" data-ready={!missing.length}>
+            {missing.length ? (
+              <Clock size={14} weight="bold" aria-hidden="true" />
+            ) : (
+              <Check size={14} weight="bold" aria-hidden="true" />
+            )}
+            {missing.length
+              ? `${missing.length} Required ${missing.length === 1 ? "Item" : "Items"} Left`
+              : "Ready to Publish"}
+          </p>
+          <ul className="asset-rail-checklist">
+            {publishChecks.map(check => (
+              <li key={check.label} data-complete={check.complete}>
+                {check.complete ? (
+                  <Check size={14} weight="bold" aria-hidden="true" />
+                ) : (
+                  <Clock size={14} weight="bold" aria-hidden="true" />
+                )}
+                <span>{check.label}</span>
+                <span className="sr-only">
+                  {check.complete ? ", complete" : ", not complete"}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      }
+      actions={
+        <>
+          <button
+            className="button"
+            type="button"
+            disabled={task.pending || publishingProduct || missing.length > 0 || releasePending}
+            onClick={() => setConfirm("publish")}
+          >
+            {publishingProduct ? (
+              <>
+                <LoadingIcon size={16} />
+                Publishing…
+              </>
+            ) : published ? (
+              "Publish Changes"
+            ) : paid ? (
+              "Publish Paid Product"
+            ) : (
+              "Publish Free Product"
+            )}
+          </button>
+          <button
+            className="button subtle"
+            type="button"
+            disabled={task.pending || releasePending}
+            onClick={() => {
+              if (editorStage === "product" && formElement.current && !formElement.current.reportValidity())
+                return;
+              void task.run(saveDraft, "Product Saved");
+            }}
+          >
+            Save Draft
+          </button>
+          {id !== "new" && (
+            <Link
+              className="button subtle"
+              to={published ? `/marketplace/products/${id}` : `/workspace/marketplace/products/${id}/preview`}
+            >
+              {published ? "View Live Product" : "Preview"}
+            </Link>
+          )}
+          {published && (
+            <Link
+              className="button subtle"
+              to={`/workspace/editor/campaigns/new?targetKind=product&targetId=${id}&returnTo=${encodeURIComponent(`/workspace/marketplace/products/${id}`)}`}
+            >
+              Promote Product
+            </Link>
+          )}
+        </>
+      }
+      footerActions={
+        (dirty || published || id !== "new") && (
+          <>
+            {dirty && (
+              <button
+                className="asset-rail-footer-link"
+                type="button"
+                disabled={task.pending}
+                onClick={() => setDiscard(true)}
+              >
+                Discard Changes
+              </button>
+            )}
+            {published && (
+              <button
+                className="asset-rail-footer-link"
+                type="button"
+                disabled={task.pending}
+                onClick={() => setConfirm("delist")}
+              >
+                Delist Product
+              </button>
+            )}
+            {published && state.data?.product.releaseState === "preorder" && (
+              <button
+                className="asset-rail-footer-link"
+                type="button"
+                disabled={task.pending}
+                onClick={() => setConfirm("abandon")}
+              >
+                Abandon Preorder
+              </button>
+            )}
+            {id !== "new" && state.data && (
+              <button
+                className="asset-rail-footer-link is-danger"
+                type="button"
+                disabled={task.pending}
+                onClick={() => {
+                  setDeleteAssociatedFiles(true);
+                  setConfirm("delete");
+                }}
+              >
+                Delete Product
+              </button>
+            )}
+          </>
+        )
+      }
+    />
+  );
   return (
     <div className="commerce-product-editor">
       <Link className="back-link" to="/workspace/store">
@@ -671,59 +854,8 @@ export function MarketplaceEditor() {
       </Link>
       <PageHead
         variant="operational"
-        title={id === "new" ? "New Product" : "Edit Product"}
-        body={state.data?.product.title}
-        actions={
-          editorReady &&
-          editorStage === "product" && (
-            <div className="market-editor-actions">
-              <span className="small muted" role="status">
-                {dirty ? "Unsaved Changes" : id === "new" ? "Not Saved Yet" : "Saved"}
-              </span>
-              {dirty && (
-                <button
-                  className="text-link"
-                  type="button"
-                  disabled={task.pending}
-                  onClick={() => setDiscard(true)}
-                >
-                  Discard Changes
-                </button>
-              )}
-              <button
-                className="button subtle"
-                form="market-product-form"
-                disabled={task.pending || releasePending}
-              >
-                Save Draft
-              </button>
-              {id !== "new" && (
-                <Link className="button subtle" to={`/workspace/marketplace/products/${id}/preview`}>
-                  Preview
-                </Link>
-              )}
-              <button
-                className="button"
-                type="button"
-                disabled={task.pending || publishingProduct || missing.length > 0 || releasePending}
-                onClick={() => setConfirm("publish")}
-              >
-                {publishingProduct ? (
-                  <>
-                    <LoadingIcon size={16} />
-                    Publishing…
-                  </>
-                ) : published ? (
-                  "Publish Changes"
-                ) : paid ? (
-                  "Publish Paid Product"
-                ) : (
-                  "Publish Free Product"
-                )}
-              </button>
-            </div>
-          )
-        }
+        title={id === "new" ? "New Product" : state.data?.product.title || "Edit Product"}
+        body={id === "new" ? "Draft listing for your storefront." : undefined}
       />
       <DataState
         loading={state.loading || account.loading}
@@ -734,7 +866,7 @@ export function MarketplaceEditor() {
           void account.refresh();
         }}
       >
-        <>
+        <AssetEditorShell rail={productRail}>
             {!shop && (
               <p className="info-box">
                 A default storefront will be created automatically under your profile handle when you save or publish your first product.
@@ -1357,60 +1489,6 @@ export function MarketplaceEditor() {
                 </p>
               )}
             </form>
-            {editorStage === "product" && (
-              <aside className="market-editor-aside" aria-labelledby="market-checklist-title">
-                <div className="market-checklist">
-                  <h3 id="market-checklist-title">
-                    {missing.length
-                      ? `${missing.length} Required ${missing.length === 1 ? "Item" : "Items"} Left`
-                      : "Ready to Publish"}
-                  </h3>
-                  <ul>
-                    {publishChecks.map(check => (
-                      <li key={check.label} data-complete={check.complete}>
-                        {check.complete ? (
-                          <Check size={16} weight="bold" aria-hidden="true" />
-                        ) : (
-                          <Clock size={16} weight="bold" aria-hidden="true" />
-                        )}
-                        <span>{check.label}</span>
-                        <span className="sr-only">
-                          {check.complete ? ", complete" : ", not complete"}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="market-checklist-actions">
-                    <button
-                      className="button"
-                      type="button"
-                      disabled={task.pending || publishingProduct || missing.length > 0 || releasePending}
-                      onClick={() => setConfirm("publish")}
-                    >
-                      {publishingProduct ? (
-                        <>
-                          <LoadingIcon size={16} />
-                          Publishing…
-                        </>
-                      ) : published ? (
-                        "Publish Changes"
-                      ) : paid ? (
-                        "Publish Paid Product"
-                      ) : (
-                        "Publish Free Product"
-                      )}
-                    </button>
-                    <button
-                      className="button subtle"
-                      form="market-product-form"
-                      disabled={task.pending || releasePending}
-                    >
-                      Save Draft
-                    </button>
-                  </div>
-                </div>
-              </aside>
-            )}
             {state.data && (
               <div hidden={editorStage !== "releases"}>
                 <ReleaseManager
@@ -1421,29 +1499,10 @@ export function MarketplaceEditor() {
                 />
               </div>
             )}
-            {editorStage === "listing" && state.data?.product.state === "published" && (
-              <section className="panel">
-                <h2>Listing</h2>
-                <Link className="text-link" to={`/marketplace/products/${id}`}>
-                  View Live Product
-                </Link>
-                <Link
-                  className="text-link"
-                  to={`/workspace/editor/campaigns/new?targetKind=product&targetId=${id}&returnTo=${encodeURIComponent(`/workspace/marketplace/products/${id}`)}`}
-                >
-                  Promote Product
-                </Link>
-                <div className="actions">
-                  <button className="button danger" onClick={() => setConfirm("delist")}>
-                    Delist Product
-                  </button>
-                  {state.data.product.releaseState === "preorder" && (
-                    <button className="text-link" onClick={() => setConfirm("abandon")}>
-                      Abandon Preorder
-                    </button>
-                  )}
-                </div>
-                {state.data.product.releaseState === "preorder" && (
+            {editorStage === "listing" &&
+              state.data?.product.state === "published" &&
+              state.data.product.releaseState === "preorder" && (
+                <section className="panel">
                   <form
                     className="form-stack"
                     onSubmit={e => {
@@ -1457,7 +1516,7 @@ export function MarketplaceEditor() {
                       });
                     }}
                   >
-                    <h3>Announce a Release Delay</h3>
+                    <h2>Announce a Release Delay</h2>
                     <Field label="New Release Date" required>
                       <input
                         type="date"
@@ -1478,9 +1537,8 @@ export function MarketplaceEditor() {
                       Notify Preorder Buyers
                     </button>
                   </form>
-                )}
-              </section>
-            )}
+                </section>
+              )}
             {id !== "new" && state.data && (editorStage === "listing" || !published) && (
               <MarketplaceProductTools
                 productId={id}
@@ -1488,28 +1546,7 @@ export function MarketplaceEditor() {
                 category={form.category}
               />
             )}
-            {editorStage === "listing" && id !== "new" && state.data && (
-              <section className="panel">
-                <h2>Delete Product</h2>
-                <p className="muted">
-                  Permanently deletes this product and its releases. You can choose whether to delete
-                  its uploaded files or keep them in My Files. If anyone has bought or claimed it,
-                  delist it instead so existing buyers keep access.
-                </p>
-                <div className="actions">
-                  <button
-                    className="button danger"
-                    onClick={() => {
-                      setDeleteAssociatedFiles(true);
-                      setConfirm("delete");
-                    }}
-                  >
-                    Delete Product
-                  </button>
-                </div>
-              </section>
-            )}
-          </>
+        </AssetEditorShell>
       </DataState>
       {discard && (
         <Confirm

@@ -192,10 +192,23 @@ describe("Glint Studio Polish Regressions", () => {
     );
     expect(tabLabels).toEqual(["Build & Playtest", "Listing & Price", "SDK & Features"]);
 
-    const playtestersLink = [...host.querySelectorAll<HTMLAnchorElement>("a")].find(a =>
+    const playtestersLinks = [...host.querySelectorAll<HTMLAnchorElement>("a")].filter(a =>
       a.textContent?.includes("Request Playtesters"),
     );
-    expect(playtestersLink?.getAttribute("href")).toContain("/testing/new?glintGameId=game-1");
+    expect(playtestersLinks.length).toBe(1);
+    expect(playtestersLinks[0]?.getAttribute("href")).toContain("/testing/new?glintGameId=game-1");
+
+    // Condensed sticky right-hand rail owns each CTA once (no duplicated header/footer/section CTAs).
+    const rail = host.querySelector(".asset-rail-card");
+    expect(rail).not.toBeNull();
+    const previewControls = [...host.querySelectorAll("a, button")].filter(el =>
+      /private preview/i.test(el.textContent || ""),
+    );
+    expect(previewControls.length).toBe(1);
+    const deleteControls = [...host.querySelectorAll("button")].filter(el =>
+      el.textContent?.trim() === "Delete game",
+    );
+    expect(deleteControls.length).toBe(1);
 
     // Per-game Release Pre-Flight lives directly inside the game editor's Build & Playtest tab.
     expect(host.textContent).toContain("Release Pre-Flight");

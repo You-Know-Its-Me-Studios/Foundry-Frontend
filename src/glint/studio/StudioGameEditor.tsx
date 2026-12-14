@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { AiDisclosureEditor, DEFAULT_AI_DISCLOSURE } from "../../components/AiDisclosure";
 import { RatingQuestions } from "../../components/RatingQuestions";
@@ -233,54 +233,12 @@ function StudioMediaPreview({
   return <MediaImage mediaId={media.id} media={media} alt={alt} className={className} />;
 }
 
-export function StudioSaveBar({
-  editor,
-  publishControls,
-}: {
-  editor: StudioGameDraftState;
-  publishControls?: ReactNode;
-}) {
-  return (
-    <div className="studio-save-bar" role="region" aria-label="Save and publish">
-      <div className="studio-save-bar-copy">
-        <label className="glint-check">
-          <input
-            type="checkbox"
-            checked={editor.draft.rightsConfirmed}
-            onChange={event => editor.set("rightsConfirmed", event.target.checked)}
-          />
-          <span>I have the rights to publish this game and everything in it.</span>
-        </label>
-        {editor.error && (
-          <p className="glint-form-error" role="alert">
-            {editor.error}
-          </p>
-        )}
-      </div>
-      <div className="studio-save-bar-actions">
-        {editor.dirty && <span className="glint-neutral-pill">Unsaved changes</span>}
-        <button
-          type="button"
-          className="glint-button glint-button-accent glint-button-large"
-          disabled={editor.busy}
-          onClick={() => void editor.save()}
-        >
-          {editor.busy ? "Saving…" : "Save draft changes"}
-        </button>
-        {publishControls}
-      </div>
-    </div>
-  );
-}
-
 export function StoreDetailsTab({
   studio,
   editor,
-  showSaveBar = true,
 }: {
   studio: StudioGame;
   editor: StudioGameDraftState;
-  showSaveBar?: boolean;
 }) {
   const genres = useGlintResource(() => glintApi.genres(), []);
   const { draft, set, setDraft, toggle, cover, setCover, shots, setShots, localPreviews, rememberPreview } = editor;
@@ -455,8 +413,6 @@ export function StoreDetailsTab({
           </span>
         </label>
       </Section>
-
-      {showSaveBar && <StudioSaveBar editor={editor} />}
     </form>
   );
 }
@@ -466,13 +422,11 @@ export function PricingPayoutsTab({
   editor,
   onSaved,
   onRefresh,
-  showSaveBar = true,
 }: {
   studio: StudioGame;
   editor: StudioGameDraftState;
   onSaved: (value: StudioGame) => void;
   onRefresh: () => void;
-  showSaveBar?: boolean;
 }) {
   const { draft, set } = editor;
   const game = studio.game;
@@ -543,7 +497,6 @@ export function PricingPayoutsTab({
             </Link>
           </div>
         </Section>
-        {showSaveBar && <StudioSaveBar editor={editor} />}
       </form>
 
       {paid && (
@@ -560,12 +513,10 @@ export function RatingAiTab({
   studio,
   editor,
   onSaved,
-  showSaveBar = true,
 }: {
   studio: StudioGame;
   editor: StudioGameDraftState;
   onSaved: (value: StudioGame) => void;
-  showSaveBar?: boolean;
 }) {
   const game = studio.game;
   return (
@@ -589,7 +540,6 @@ export function RatingAiTab({
             onChange={next => editor.set("aiDisclosure", next)}
           />
         </Section>
-        {showSaveBar && <StudioSaveBar editor={editor} />}
       </form>
     </div>
   );

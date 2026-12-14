@@ -172,6 +172,11 @@ it("Save Draft persists incomplete input without advancing or scrolling to an er
   expect(container.textContent).not.toContain("My Courses");
   expect(container.textContent).not.toContain("Confirm rights");
   Object.defineProperty(window, "scrollY", { configurable: true, value: 1600 });
+  const saveDraftButtons = [...container.querySelectorAll("button")].filter(
+    el => el.textContent?.trim() === "Save Draft"
+  );
+  expect(saveDraftButtons.length).toBe(1);
+  expect(container.querySelector(".asset-rail-card")).not.toBeNull();
   const footerSave = button("Save Draft");
   expect(footerSave.textContent).toBe("Save Draft");
   await act(async () => footerSave.click());

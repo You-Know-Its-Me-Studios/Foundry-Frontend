@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ArrowUpRight, Check, Clock, X } from "@/components/icons";
+import { AssetActionRail, AssetEditorShell } from "../components/AssetActionRail";
 import { useApp } from "../app/state";
 import { ServiceError } from "../domain/models";
 import { alloyPath, canonicalDestination, foundryUrl, glintPath } from "../domain/origins";
@@ -29,7 +30,6 @@ import {
   PricingPayoutsTab,
   RatingAiTab,
   StoreDetailsTab,
-  StudioSaveBar,
   useStudioGameDraft,
 } from "./studio/StudioGameEditor";
 import { StudioPromoteBanner } from "./studio/StudioPromoteBanner";
@@ -518,10 +518,153 @@ function StudioGameWorkspace({
 
   const paid = game.price > 0;
   const ratingAttention = value.ratingDue.length > 0 || !game.contentRating?.answeredAt;
+  const readinessChecks = [
+    Boolean(game.build),
+    Boolean(game.build?.loadsFast),
+    Boolean(game.contentRating?.rating && game.contentRating?.answeredAt),
+    game.controls.length > 0,
+    game.state === "published",
+  ];
+  const passedChecks = readinessChecks.filter(Boolean).length;
+
+  const gameRail = (
+    <AssetActionRail
+      eyebrow="Game"
+      ariaLabel="Game summary and actions"
+      status={<VisibilityPill state={game.state} />}
+      statusNote={
+        <span role="status">
+          {editor.busy
+            ? "Saving changes…"
+            : editor.dirty
+              ? "Unsaved changes"
+              : game.state === "published"
+                ? "Live on Glint"
+                : "Draft saved"}
+        </span>
+      }
+      summary={[
+        {
+          label: "Build",
+          value: game.build
+            ? `Build ${game.revision} · ${sizeLabel(game.build.size)}`
+            : "No build yet",
+        },
+        ...(game.build?.loadsFast
+          ? [
+              {
+                label: "Speed",
+                value:
+                  typeof game.build.performanceScore === "number"
+                    ? `Loads Fast (${game.build.performanceScore}/100)`
+                    : "Loads Fast",
+              },
+            ]
+          : []),
+        {
+          label: "Offer",
+          value: game.price ? dollars(game.price) : "Free",
+        },
+        {
+          label: "Pre-flight",
+          value: `${passedChecks}/${readinessChecks.length} ready`,
+        },
+        ...(game.state === "published"
+          ? [
+              {
+                label: "Public page",
+                value: <Link to={glintPath(`/games/${game.slug}`)}>/games/{game.slug}</Link>,
+                mono: true,
+              },
+            ]
+          : []),
+      ]}
+      readiness={
+        <div className="studio-rail-rights">
+          <label className="glint-check">
+            <input
+              type="checkbox"
+              checked={editor.draft.rightsConfirmed}
+              onChange={event => editor.set("rightsConfirmed", event.target.checked)}
+            />
+            <span>I have rights to publish this game.</span>
+          </label>
+          {editor.error && (
+            <p className="glint-form-error" role="alert">
+              {editor.error}
+            </p>
+          )}
+        </div>
+      }
+      actions={
+        <>
+          <button
+            type="button"
+            className="glint-button glint-button-accent"
+            disabled={editor.busy}
+            onClick={() => void editor.save()}
+          >
+            {editor.busy ? "Saving…" : "Save draft changes"}
+          </button>
+          {game.state === "published" ? (
+            <button
+              type="button"
+              className="glint-button"
+              disabled={busy}
+              onClick={() =>
+                void act(() => studioApi.unpublish(game.id), "Unpublished.", () =>
+                  setJustPublished(false)
+                )
+              }
+            >
+              Unpublish
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="glint-button"
+              disabled={busy || game.state === "hidden"}
+              onClick={() => setReviewOpen(true)}
+            >
+              Publish
+            </button>
+          )}
+          {game.build ? (
+            <Link className="glint-button" to={previewHref}>
+              Private preview
+            </Link>
+          ) : (
+            <button type="button" className="glint-button" disabled title="Upload a build first">
+              Private preview
+            </button>
+          )}
+          <a
+            className="glint-button"
+            href={foundryUrl(`/testing/new?glintGameId=${encodeURIComponent(game.id)}`)}
+          >
+            Request Playtesters
+          </a>
+        </>
+      }
+      footerActions={
+        <button
+          type="button"
+          className="asset-rail-footer-link is-danger"
+          disabled={busy}
+          onClick={() => {
+            setDeleteAssociatedFiles(true);
+            setConfirmDelete(true);
+          }}
+        >
+          Delete game
+        </button>
+      }
+    />
+  );
 
   return (
     <div className="glint-page studio-sheet studio-game">
-      <header className="studio-head">
+      <header className="studio-head studio-head--compact">
         <div className="studio-head-copy">
           <Link className="studio-back" to={glintPath("/studio")}>
             <ArrowLeft size={15} aria-hidden="true" /> Releases
@@ -532,36 +675,8 @@ function StudioGameWorkspace({
           </div>
           <p className="studio-head-address glint-mono">
             /games/{game.slug}
-            {game.build ? ` · Build ${game.revision}` : " · No build yet"}
+            {game.build ? ` · Build ${game.revision} · ${game.build.fileCount.toLocaleString("en-US")} files` : " · No build yet"}
           </p>
-        </div>
-        <div className="glint-actions">
-          <a
-            className="glint-button"
-            href={foundryUrl(`/testing/new?glintGameId=${encodeURIComponent(game.id)}`)}
-          >
-            Request Playtesters
-          </a>
-          {game.build ? (
-            <Link className="glint-button" to={previewHref}>
-              Private preview
-            </Link>
-          ) : (
-            <button type="button" className="glint-button" disabled title="Upload a build first">
-              Private preview
-            </button>
-          )}
-          <button
-            type="button"
-            className="glint-button"
-            disabled={busy}
-            onClick={() => {
-              setDeleteAssociatedFiles(true);
-              setConfirmDelete(true);
-            }}
-          >
-            Delete game
-          </button>
         </div>
       </header>
       {justPublished && game.state === "published" && (
@@ -571,7 +686,7 @@ function StudioGameWorkspace({
               <span className="next-step-bar-eyebrow">Published on Glint</span>
               <h2 className="next-step-bar-title">{game.title} is live</h2>
               <p className="next-step-bar-body">
-                Live at /games/{game.slug}. Invite playtesters, post on Pulse, or link an Alloy Team Hub.
+                Live at /games/{game.slug}. Share on Pulse or link an Alloy Team Hub.
               </p>
             </div>
             <button
@@ -587,12 +702,6 @@ function StudioGameWorkspace({
             <Link className="glint-button glint-button-accent" to={glintPath(`/games/${game.slug}`)}>
               Open Game Page
             </Link>
-            <a
-              className="glint-button"
-              href={foundryUrl(`/testing/new?glintGameId=${encodeURIComponent(game.id)}`)}
-            >
-              Request Playtesters
-            </a>
             <a className="glint-button" href={canonicalDestination("/alloy/pulse")}>
               Share on Pulse
               <ArrowUpRight size={14} aria-hidden="true" />
@@ -672,233 +781,132 @@ function StudioGameWorkspace({
         </div>
       )}
 
-      <ol className="studio-release-sequence" aria-label="Release sequence">
-        <li className={game.build ? "is-done" : "is-current"}>
-          <span className="studio-step-num glint-num">1</span>
-          <span>Build</span>
-        </li>
-        <li className={game.build && !pending ? "is-done" : game.build && pending ? "is-current" : ""}>
-          <span className="studio-step-num glint-num">2</span>
-          <span>Checks</span>
-        </li>
-        <li className={game.build && !pending ? "is-done" : ""}>
-          <span className="studio-step-num glint-num">3</span>
-          <span>Preview</span>
-        </li>
-        <li className={game.rightsConfirmed ? "is-done" : game.build && !pending ? "is-current" : ""}>
-          <span className="studio-step-num glint-num">4</span>
-          <span>Offer</span>
-        </li>
-        <li
-          className={
-            game.state === "published"
-              ? "is-done"
-              : game.build && !pending && game.rightsConfirmed
-                ? "is-current"
-                : ""
-          }
-        >
-          <span className="studio-step-num glint-num">5</span>
-          <span>Release</span>
-        </li>
-      </ol>
+      <AssetEditorShell rail={gameRail}>
+        <ol className="studio-release-sequence" aria-label="Release sequence">
+          <li className={game.build ? "is-done" : "is-current"}>
+            <span className="studio-step-num glint-num">1</span>
+            <span>Build</span>
+          </li>
+          <li className={game.build && !pending ? "is-done" : game.build && pending ? "is-current" : ""}>
+            <span className="studio-step-num glint-num">2</span>
+            <span>Checks</span>
+          </li>
+          <li className={game.build && !pending ? "is-done" : ""}>
+            <span className="studio-step-num glint-num">3</span>
+            <span>Preview</span>
+          </li>
+          <li className={game.rightsConfirmed ? "is-done" : game.build && !pending ? "is-current" : ""}>
+            <span className="studio-step-num glint-num">4</span>
+            <span>Offer</span>
+          </li>
+          <li
+            className={
+              game.state === "published"
+                ? "is-done"
+                : game.build && !pending && game.rightsConfirmed
+                  ? "is-current"
+                  : ""
+            }
+          >
+            <span className="studio-step-num glint-num">5</span>
+            <span>Release</span>
+          </li>
+        </ol>
 
-      <section className="glint-studio-compare" aria-label="Live public build compared with private draft">
-        <div className="glint-compare-card">
-          <div className="glint-compare-head">
-            <h2>Live public build</h2>
-            {game.state === "published" ? (
-              <VisibilityPill state="published" />
-            ) : (
-              <span className="glint-neutral-pill">Not live</span>
-            )}
+        {value.uploads.pendingBuild && (
+          <div
+            className={working(value.uploads.pendingBuild) ? "glint-note" : "glint-form-error"}
+            role={working(value.uploads.pendingBuild) ? "status" : "alert"}
+          >
+            <strong className="glint-mono">{value.uploads.pendingBuild.name}</strong> (
+            {sizeLabel(value.uploads.pendingBuild.size)}):{" "}
+            {value.uploads.pendingBuild.state === "uploading"
+              ? value.uploads.pendingBuild.validationError ||
+                "Upload did not finish. Upload the ZIP again in Build & X-Ray below."
+              : working(value.uploads.pendingBuild)
+                ? value.uploads.pendingBuild.processing?.detail || "Inspection running"
+                : value.uploads.pendingBuild.validationError ||
+                  `Build stopped: ${value.uploads.pendingBuild.state.replace(/_/g, " ")}`}
           </div>
-          {game.state === "published" && game.build ? (
-            <>
-              <p className="glint-num">
-                <strong>Build {game.revision}</strong> · {sizeLabel(game.build.size)} ·{" "}
-                {game.build.fileCount.toLocaleString("en-US")} files
-              </p>
-              <p className="glint-muted">
-                Public at <Link to={glintPath(`/games/${game.slug}`)}>/games/{game.slug}</Link>
-              </p>
-            </>
-          ) : (
-            <p className="glint-muted">Not published yet. Upload a build and save game details before publishing.</p>
-          )}
+        )}
+
+        {publishError && (
+          <p className="glint-form-error" role="alert">
+            {publishError}
+          </p>
+        )}
+        {error && (
+          <p className="glint-form-error" role="alert">
+            Live status refresh paused: {error}
+          </p>
+        )}
+
+        <div className="studio-sections studio-tabs" role="tablist" aria-label="Game studio sections">
+          {STUDIO_TABS.map(tab => {
+            const isActive = activeTab === tab.id;
+            const showDot =
+              (tab.id === "listing" && (ratingAttention || editor.dirty)) ||
+              (tab.id === "build" && pending);
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                id={`studio-tab-${tab.id}`}
+                aria-selected={isActive}
+                aria-controls={`studio-panel-${tab.id}`}
+                className={`studio-tab${isActive ? " is-active" : ""}`}
+                onClick={() => selectTab(tab.id)}
+              >
+                <span>{tab.label}</span>
+                {showDot && <span className="studio-tab-dot" aria-hidden="true" />}
+              </button>
+            );
+          })}
         </div>
 
-        <div className="glint-compare-card">
-          <div className="glint-compare-head">
-            <h2>Private draft</h2>
-            <VisibilityPill state="draft" />
-          </div>
-          {value.uploads.pendingBuild ? (
-            <>
-              <p>
-                <strong className="glint-mono">{value.uploads.pendingBuild.name}</strong> ·{" "}
-                <span className="glint-num">{sizeLabel(value.uploads.pendingBuild.size)}</span>
-              </p>
-              {value.uploads.pendingBuild.state === "uploading" ? (
-                <p className="glint-form-error" role="alert">
-                  {value.uploads.pendingBuild.validationError ||
-                    "Upload did not finish. Upload the ZIP again in Build & X-Ray below."}
-                </p>
-              ) : working(value.uploads.pendingBuild) ? (
-                <p className="glint-muted">
-                  {value.uploads.pendingBuild.processing?.detail || "Inspection running"}
-                </p>
-              ) : (
-                <p className="glint-form-error" role="alert">
-                  {value.uploads.pendingBuild.validationError ||
-                    `Build stopped: ${value.uploads.pendingBuild.state.replace(/_/g, " ")}`}
-                </p>
+        <div
+          id={`studio-panel-${activeTab}`}
+          role="tabpanel"
+          aria-labelledby={`studio-tab-${activeTab}`}
+          className="studio-tab-panel"
+        >
+          {activeTab === "build" && (
+            <div className="studio-entries">
+              <Section title="Build & X-Ray" id="build">
+                <UploadSlot studio={value} slot="build" onChange={onRetry} onOpenRating={() => selectTab("listing")} />
+              </Section>
+              <Section title="Release Pre-Flight" id="preflight">
+                <StudioPreFlightCard game={game} onOpenListing={() => selectTab("listing")} embedded />
+              </Section>
+              {paid && (
+                <Section title="Demo build" id="demo">
+                  <UploadSlot studio={value} slot="demo" onChange={onRetry} onOpenRating={() => selectTab("listing")} />
+                </Section>
               )}
-            </>
-          ) : game.build ? (
-            <>
-              <p className="glint-num">
-                <strong>Build {game.revision}</strong> · {sizeLabel(game.build.size)} · updated{" "}
-                {new Date(game.build.updatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
-              </p>
-              <p className="glint-muted">Preview mode does not use free hours, allow purchases, or record analytics.</p>
-            </>
-          ) : (
-            <p className="glint-muted">No draft build uploaded yet. Upload a ZIP file in Build &amp; X-Ray below.</p>
+            </div>
           )}
-          {game.build && (
-            <div className="glint-actions">
-              <Link className="glint-link-button" to={previewHref}>
-                Open private preview
-              </Link>
+
+          {activeTab === "listing" && (
+            <div className="studio-entries">
+              <StoreDetailsTab studio={value} editor={editor} />
+              <PricingPayoutsTab studio={value} editor={editor} onSaved={onSaved} onRefresh={onRetry} />
+              <RatingAiTab studio={value} editor={editor} onSaved={onSaved} />
+            </div>
+          )}
+
+          {activeTab === "sdk" && (
+            <div className="studio-entries">
+              <StudioSdkInspector games={[game]} initialGameId={game.id} compact showPreFlight={false} />
+              <Analytics gameId={game.id} />
+              <StudioTelemetry gameId={game.id} />
+              <StudioAchievements gameId={game.id} />
+              <StudioLeaderboards gameId={game.id} />
+              <GameDocuments gameId={game.id} initialStudio={value} onSaved={onSaved} embedded />
             </div>
           )}
         </div>
-      </section>
-
-      {publishError && (
-        <p className="glint-form-error" role="alert">
-          {publishError}
-        </p>
-      )}
-      {error && (
-        <p className="glint-form-error" role="alert">
-          Live status refresh paused: {error}
-        </p>
-      )}
-
-      <div className="studio-sections studio-tabs" role="tablist" aria-label="Game studio sections">
-        {STUDIO_TABS.map(tab => {
-          const isActive = activeTab === tab.id;
-          const showDot =
-            (tab.id === "listing" && (ratingAttention || editor.dirty)) ||
-            (tab.id === "build" && pending);
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              id={`studio-tab-${tab.id}`}
-              aria-selected={isActive}
-              aria-controls={`studio-panel-${tab.id}`}
-              className={`studio-tab${isActive ? " is-active" : ""}`}
-              onClick={() => selectTab(tab.id)}
-            >
-              <span>{tab.label}</span>
-              {showDot && <span className="studio-tab-dot" aria-hidden="true" />}
-            </button>
-          );
-        })}
-      </div>
-
-      <div
-        id={`studio-panel-${activeTab}`}
-        role="tabpanel"
-        aria-labelledby={`studio-tab-${activeTab}`}
-        className="studio-tab-panel"
-      >
-        {activeTab === "build" && (
-          <div className="studio-entries">
-            <Section title="Build & X-Ray" id="build">
-              <UploadSlot studio={value} slot="build" onChange={onRetry} onOpenRating={() => selectTab("listing")} />
-            </Section>
-            <Section title="Release Pre-Flight" id="preflight">
-              <StudioPreFlightCard game={game} onOpenListing={() => selectTab("listing")} embedded />
-            </Section>
-            {paid && (
-              <Section title="Demo build" id="demo">
-                <UploadSlot studio={value} slot="demo" onChange={onRetry} onOpenRating={() => selectTab("listing")} />
-              </Section>
-            )}
-            <Section title="Human Playtesting" id="playtest">
-              <p className="glint-muted">
-                Send a draft or live build to Testing Suite for playtest reports.
-              </p>
-              <div className="glint-actions">
-                <a
-                  className="glint-button glint-button-accent"
-                  href={foundryUrl(`/testing/new?glintGameId=${encodeURIComponent(game.id)}`)}
-                >
-                  Request Playtesters
-                </a>
-                {game.build && (
-                  <Link className="glint-button" to={previewHref}>
-                    Open private preview
-                  </Link>
-                )}
-              </div>
-            </Section>
-          </div>
-        )}
-
-        {activeTab === "listing" && (
-          <div className="studio-entries">
-            <StoreDetailsTab studio={value} editor={editor} showSaveBar={false} />
-            <PricingPayoutsTab studio={value} editor={editor} onSaved={onSaved} onRefresh={onRetry} showSaveBar={false} />
-            <RatingAiTab studio={value} editor={editor} onSaved={onSaved} showSaveBar={false} />
-          </div>
-        )}
-
-        {activeTab === "sdk" && (
-          <div className="studio-entries">
-            <StudioSdkInspector games={[game]} initialGameId={game.id} compact showPreFlight={false} />
-            <Analytics gameId={game.id} />
-            <StudioTelemetry gameId={game.id} />
-            <StudioAchievements gameId={game.id} />
-            <StudioLeaderboards gameId={game.id} />
-            <GameDocuments gameId={game.id} initialStudio={value} onSaved={onSaved} embedded />
-          </div>
-        )}
-      </div>
-
-      <StudioSaveBar
-        editor={editor}
-        publishControls={
-          game.state === "published" ? (
-            <button
-              type="button"
-              className="glint-button glint-button-large"
-              disabled={busy}
-              onClick={() =>
-                void act(() => studioApi.unpublish(game.id), "Unpublished.", () =>
-                  setJustPublished(false)
-                )
-              }
-            >
-              Unpublish
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="glint-button glint-button-large"
-              disabled={busy || game.state === "hidden"}
-              onClick={() => setReviewOpen(true)}
-            >
-              Publish
-            </button>
-          )
-        }
-      />
+      </AssetEditorShell>
 
       {reviewOpen && (
         <PublishReviewModal

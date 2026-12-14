@@ -40,6 +40,7 @@ import { CompensationEditor, TermsEditor } from "../components/TermsEditor";
 import { trackWorkflow } from "../app/siteActivity";
 import { BuiltWithEditor } from "../components/MarketTrust";
 import { DeleteProjectDraft, canDeleteDraft } from "../components/DeleteProjectDraft";
+import { AssetActionRail, AssetEditorShell } from "../components/AssetActionRail";
 import {
   blankRole,
   blankTerms,
@@ -698,6 +699,150 @@ function Editor() {
   const stageLabel =
     STAGES.find(([value]) => value === input.stage)?.[1] || enumLabel(input.stage);
   const categoryLabel = categoryOptions.find(option => option.value === input.categories[0])?.label;
+  const projectRail = (
+    <AssetActionRail
+      eyebrow="Project"
+      ariaLabel="Project summary and actions"
+      status={
+        <Badge tone={published ? "active" : "warning"}>
+          {published ? "Live" : "Private Draft"}
+        </Badge>
+      }
+      statusNote={
+        <span className="project-save-state" role="status">
+          {dirty ? "Unsaved changes" : savedId ? "All changes saved" : "New draft"}
+        </span>
+      }
+      summary={[
+        { label: "Stage", value: stageLabel },
+        { label: "Category", value: categoryLabel || "Not set" },
+        {
+          label: "Mode",
+          value: recruiting
+            ? `Recruiting · ${openRoles.length} ${openRoles.length === 1 ? "role" : "roles"}`
+            : "Showcase"
+        },
+        {
+          label: "Media",
+          value: `${projectListingImageIds(input).length} images · ${links.length} links`
+        }
+      ]}
+      readiness={
+        <div>
+          <p className="asset-rail-readiness-title" data-ready={!missing.length}>
+            {missing.length ? (
+              <Clock size={14} weight="bold" aria-hidden="true" />
+            ) : (
+              <Check size={14} weight="bold" aria-hidden="true" />
+            )}
+            {missing.length
+              ? `${missing.length} ${missing.length === 1 ? "item" : "items"} left`
+              : `Ready to publish ${recruiting ? "and recruit" : "showcase"}`}
+          </p>
+          {recruiting && (
+            <ul className="asset-rail-checklist" aria-label="Recruiting Readiness">
+              {readiness.map(item => (
+                <li key={item.label} data-complete={item.complete}>
+                  {item.complete ? (
+                    <Check size={14} weight="bold" aria-hidden="true" />
+                  ) : (
+                    <Clock size={14} weight="bold" aria-hidden="true" />
+                  )}
+                  <span>{item.label}</span>
+                  <span className="sr-only">
+                    {item.complete ? ", complete" : ", not complete"}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {missing.length > 0 && (
+            <p className="small muted" style={{ margin: "8px 0 0" }}>
+              Missing: {missing.slice(0, 3).join("; ")}
+              {missing.length > 3 && `; and ${missing.length - 3} more`}
+            </p>
+          )}
+        </div>
+      }
+      actions={
+        <>
+          {!published && (
+            <button
+              type="button"
+              className="button"
+              disabled={task.pending || publishing || missing.length > 0}
+              onClick={() =>
+                void task.run(
+                  () => save(true),
+                  recruiting ? "Project published and recruiting." : "Showcase published."
+                )
+              }
+            >
+              {publishing ? (
+                <>
+                  <LoadingIcon size={16} />
+                  Publishing…
+                </>
+              ) : recruiting ? (
+                "Publish & Open Recruiting"
+              ) : (
+                "Publish Showcase"
+              )}
+            </button>
+          )}
+          <button
+            form="foundry-project-editor"
+            className={published ? "button" : "button subtle"}
+            disabled={task.pending || publishing}
+          >
+            {task.pending && !publishing && <LoadingIcon size={16} />}
+            {task.pending && !publishing ? "Saving…" : published ? "Save Changes" : "Keep Private"}
+          </button>
+          <button
+            className="button subtle"
+            type="button"
+            onClick={() => setPreview(true)}
+          >
+            Preview as an Applicant
+          </button>
+        </>
+      }
+      footerActions={
+        saved && canDeleteDraft(saved) ? (
+          <DeleteProjectDraft
+            project={saved}
+            onDeleted={() => {
+              allowLeave.current = true;
+              navigate("/workspace/projects", { replace: true });
+            }}
+          />
+        ) : undefined
+      }
+      below={
+        <details className="asset-rail-card project-preview-drawer">
+          <summary className="asset-rail-eyebrow">Live Card Preview</summary>
+          <article className="browse-card project-card-preview">
+            <ProjectMedia project={model} retryable={false} />
+            <h3>{input.name || "Your Project Name"}</h3>
+            <p className="browse-card-description">
+              {input.tagline || "Your one-sentence pitch appears here."}
+            </p>
+            <p className="browse-card-footer">
+              {[
+                stageLabel,
+                categoryLabel,
+                recruiting && openRoles.length
+                  ? `${openRoles.length} Open ${openRoles.length === 1 ? "Role" : "Roles"}`
+                  : "Not Recruiting"
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+          </article>
+        </details>
+      }
+    />
+  );
   return (
     <PageFrame className="foundry-page project-editor-page">
       {reloadConfirmation && (
@@ -732,55 +877,8 @@ function Editor() {
       </Link>
       <PageHead
         variant="operational"
-        title={savedId ? "Edit Project" : "New Project"}
-        body={undefined}
-        actions={
-          <>
-            <span className="small muted project-save-state" role="status">
-              {dirty ? "Unsaved changes" : savedId ? "All changes saved" : "New draft"}
-            </span>
-            <Badge tone={published ? "active" : "warning"}>
-              {published ? "Live" : "Private Draft"}
-            </Badge>
-            {saved && canDeleteDraft(saved) && (
-              <DeleteProjectDraft
-                project={saved}
-                onDeleted={() => {
-                  allowLeave.current = true;
-                  navigate("/workspace/projects", { replace: true });
-                }}
-              />
-            )}
-            <button form="foundry-project-editor" className="button subtle" disabled={task.pending || publishing}>
-              {task.pending && !publishing && <LoadingIcon size={16} />}
-              {task.pending && !publishing ? "Saving…" : published ? "Save Changes" : "Keep Private"}
-            </button>
-            {!published && (
-              <button
-                type="button"
-                className="button"
-                disabled={task.pending || publishing || missing.length > 0}
-                onClick={() =>
-                  void task.run(
-                    () => save(true),
-                    recruiting ? "Project published and recruiting." : "Showcase published."
-                  )
-                }
-              >
-                {publishing ? (
-                  <>
-                    <LoadingIcon size={16} />
-                    Publishing…
-                  </>
-                ) : recruiting ? (
-                  "Publish & Open Recruiting"
-                ) : (
-                  "Publish Showcase"
-                )}
-              </button>
-            )}
-          </>
-        }
+        title={savedId ? input.name || "Edit Project" : "New Project"}
+        body={savedId ? undefined : "Draft your showcase or open collaborative roles."}
       />
       {publishedNotice && (
         <section className="next-step-bar" role="status" aria-label="Project published next steps">
@@ -849,7 +947,7 @@ function Editor() {
           </button>
         </section>
       )}
-      <div className="project-editor-layout">
+      <AssetEditorShell rail={projectRail}>
         <form
           id="foundry-project-editor"
           className="project-editor-form"
@@ -1600,71 +1698,7 @@ function Editor() {
             />
           </fieldset>
         </form>
-        <aside className="project-editor-aside" aria-label="Live Card Preview">
-          <div className="project-preview-panel">
-            <p className="small muted">Live Card Preview</p>
-            <article className="browse-card project-card-preview">
-              <ProjectMedia project={model} retryable={false} />
-              <h3>{input.name || "Your Project Name"}</h3>
-              <p className="browse-card-description">
-                {input.tagline || "Your one-sentence pitch appears here."}
-              </p>
-              <p className="browse-card-footer">
-                {[
-                  stageLabel,
-                  categoryLabel,
-                  recruiting && openRoles.length
-                    ? `${openRoles.length} Open ${openRoles.length === 1 ? "Role" : "Roles"}`
-                    : "Not Recruiting"
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </p>
-            </article>
-            <button className="text-link" type="button" onClick={() => setPreview(true)}>
-              Preview as an Applicant
-            </button>
-          </div>
-          <div className="project-readiness-panel">
-            {recruiting && (
-              <>
-                <h3>Recruiting Readiness</h3>
-                <ul className="project-readiness" aria-label="Recruiting Readiness">
-                  {readiness.map(item => (
-                    <li key={item.label} data-complete={item.complete}>
-                      {item.complete ? (
-                        <Check size={16} weight="bold" aria-hidden="true" />
-                      ) : (
-                        <Clock size={16} weight="bold" aria-hidden="true" />
-                      )}
-                      <span>{item.label}</span>
-                      <span className="sr-only">
-                        {item.complete ? ", complete" : ", not complete"}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-            <p className="project-footer-readiness" data-ready={!missing.length}>
-              {missing.length ? (
-                <Clock size={16} weight="bold" aria-hidden="true" />
-              ) : (
-                <Check size={16} weight="bold" aria-hidden="true" />
-              )}
-              {missing.length
-                ? `${missing.length} ${missing.length === 1 ? "item" : "items"} left`
-                : `Ready to publish ${recruiting ? "and recruit" : "showcase"}`}
-            </p>
-            {missing.length > 0 && (
-              <p className="project-footer-missing">
-                Missing: {missing.slice(0, 3).join("; ")}
-                {missing.length > 3 && `; and ${missing.length - 3} more`}
-              </p>
-            )}
-          </div>
-        </aside>
-      </div>
+      </AssetEditorShell>
       {preview && (
         <Modal title="Applicant Preview" onClose={() => setPreview(false)}>
           <div className="project-draft-preview">

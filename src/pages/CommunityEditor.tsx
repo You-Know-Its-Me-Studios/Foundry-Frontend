@@ -43,6 +43,7 @@ import {
   type FieldDefinition
 } from "../components/CommunityFields";
 import { label, recordPath, DataState, MoneyInput } from "../components/ExpansionUI";
+import { AssetActionRail, AssetEditorShell } from "../components/AssetActionRail";
 import { categoryOptions } from "../components/ProfileFeatures";
 import { MultiSelect } from "../components/ProfileMultiSelect";
 import { DisciplineSelect } from "../components/CollaborationFields";
@@ -1021,6 +1022,96 @@ function CommunityEditorContent() {
       return !!form?.mentoring;
     return true;
   });
+  const communityRail = form ? (
+    <AssetActionRail
+      eyebrow={challenge ? "Challenge" : label(kind)}
+      ariaLabel="Asset summary and actions"
+      status={
+        <Badge tone={state.data?.state === "published" ? "active" : "neutral"}>
+          {state.data ? label(state.data.state) : "Draft"}
+        </Badge>
+      }
+      statusNote={
+        notice ? (
+          <span role="status">{notice}</span>
+        ) : (
+          <span role="status">{dirty.current ? "Unsaved changes" : id === "new" ? "New draft" : "Saved"}</span>
+        )
+      }
+      summary={[
+        ...(!["alerts", "engagements"].includes(kind)
+          ? [{ label: "Visibility", value: label(textValue(form.visibility) || "public") }]
+          : []),
+        ...(form.kind && typeof form.kind === "string"
+          ? [{ label: "Type", value: label(form.kind) }]
+          : []),
+        ...(materialEditor
+          ? [
+              {
+                label: "Access",
+                value:
+                  form.access === "paid"
+                    ? `$${((Number(moneyValue(form.price)?.amount) || 0) / 100).toFixed(2)}`
+                    : form.access === "plus"
+                      ? "Suite Included"
+                      : "Free"
+              }
+            ]
+          : []),
+        ...(["resources", "sessions", "products"].includes(kind)
+          ? [{ label: "Images", value: String(listingImageIds(form).length) }]
+          : [])
+      ]}
+      actions={
+        <>
+          <button
+            type="button"
+            className="button"
+            disabled={task.pending || publishing}
+            onClick={() => {
+              if (!materialEditor && editorForm.current && !editorForm.current.reportValidity())
+                return;
+              void task.run(() => save(true), "Published");
+            }}
+          >
+            {publishing ? (
+              <>
+                <LoadingIcon size={16} />
+                Publishing…
+              </>
+            ) : (
+              <>
+                {kind === "sessions" && form?.kind === "challenge"
+                  ? "Publish Challenge"
+                  : editorGuidance[kind]?.action || "Publish"}
+                <ArrowRight size={16} aria-hidden="true" />
+              </>
+            )}
+          </button>
+          <button
+            form="community-editor-form"
+            className="button subtle"
+            disabled={task.pending || publishing}
+          >
+            {task.pending && !publishing && <LoadingIcon size={16} />}
+            {task.pending && !publishing
+              ? "Saving…"
+              : id === "new"
+                ? "Save Draft"
+                : "Save Changes"}
+          </button>
+          {id !== "new" && (
+            <Link
+              className="button subtle"
+              to={recordPath(kind, id, challenge ? "challenge" : undefined)}
+            >
+              Preview
+            </Link>
+          )}
+        </>
+      }
+    />
+  ) : null;
   return (
     <div className="editor-page expansion-editor">
       <ErrorBox error={related.error} />
@@ -1085,9 +1176,6 @@ function CommunityEditorContent() {
           challenge
             ? "Share learning materials people can work through at their own pace. Offer free access or a one-time purchase."
             : editorGuidance[kind]?.body
-        }
-        actions={
-          state.data ? <Badge>{label(state.data.state)}</Badge> : undefined
         }
       />
       <DataState
@@ -1154,7 +1242,9 @@ function CommunityEditorContent() {
           />
         ) : (
           form && (
+            <AssetEditorShell rail={communityRail}>
             <form
+              id="community-editor-form"
               ref={editorForm}
               className={`form-stack${materialEditor ? " resource-editor" : ""}`}
               noValidate={materialEditor}
@@ -1410,48 +1500,9 @@ function CommunityEditorContent() {
                   <ErrorBox error={task.error} />
                 )}
                 <SellingRequirementsPrompt error={task.error} retry={() => save(true)} />
-                {notice && <p role="status">{notice}</p>}
-                <div className="editor-save-bar">
-                  <button className="button" disabled={task.pending || publishing}>
-                    {task.pending && !publishing && <LoadingIcon size={16} />}
-                    {task.pending && !publishing
-                      ? "Saving…"
-                      : id === "new"
-                        ? "Save Draft"
-                        : "Save Changes"}
-                  </button>
-                  {id !== "new" && (
-                    <Link className="button subtle" to={recordPath(kind, id, challenge ? "challenge" : undefined)}>
-                      Preview
-                    </Link>
-                  )}
-                  <button
-                    type="button"
-                    className="button subtle"
-                    disabled={task.pending || publishing}
-                    onClick={e => {
-                      if (!materialEditor && !e.currentTarget.form?.reportValidity())
-                        return;
-                      void task.run(() => save(true), "Published");
-                    }}
-                  >
-                    {publishing ? (
-                      <>
-                        <LoadingIcon size={16} />
-                        Publishing…
-                      </>
-                    ) : (
-                      <>
-                        {kind === "sessions" && form?.kind === "challenge"
-                          ? "Publish Challenge"
-                          : editorGuidance[kind]?.action || "Publish"}
-                        <ArrowRight size={17} />
-                      </>
-                    )}
-                  </button>
-                </div>
               </fieldset>
             </form>
+            </AssetEditorShell>
           )
         )}
       </DataState>

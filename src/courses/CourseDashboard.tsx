@@ -5,6 +5,7 @@ import { Link } from "../components/ApplicationNavigation";
 import { useExpansion } from "../app/expansion";
 import { DataState, dollars } from "../components/ExpansionUI";
 import { Badge, PageHead } from "../components/ui";
+import { AssetActionRail, AssetEditorShell } from "../components/AssetActionRail";
 import { RatingStars } from "../components/StarRating";
 import { courseOperations, type CourseDashboardData } from "./courseOperations";
 import { CourseProblemRecord, CourseSubmission } from "./CourseFeedback";
@@ -70,27 +71,6 @@ export function CourseDashboard() {
             ? `${data.course.title || "Untitled Course"}${data.version ? ` · Version ${data.version}` : " · Private Draft"}`
             : undefined
         }
-        actions={
-          <>
-            <Link
-              className="button subtle small"
-              to={`/workspace/courses/${encodeURIComponent(courseId)}/edit`}
-            >
-              <PencilSimple size={18} aria-hidden="true" />
-              Edit Course
-            </Link>
-            <Link
-              className="text-link"
-              to={coursePath(
-                courseId,
-                version ? { version } : data?.course.publishedVersion ? {} : { preview: true }
-              )}
-            >
-              View Course
-              <ArrowRight size={16} aria-hidden="true" />
-            </Link>
-          </>
-        }
       />
       <DataState
         loading={state.loading || (waitingForContext && !selected.error)}
@@ -103,7 +83,51 @@ export function CourseDashboard() {
         retainContent
       >
         {data && (
-          <>
+          <AssetEditorShell
+            rail={
+              <AssetActionRail
+                eyebrow="Course"
+                ariaLabel="Course dashboard summary and actions"
+                status={
+                  <Badge tone={data.course.publishedVersion ? "active" : "neutral"}>
+                    {data.course.publishedVersion ? `v${data.version || data.course.publishedVersion}` : "Draft"}
+                  </Badge>
+                }
+                summary={[
+                  { label: "Enrollments", value: data.enrollments.toLocaleString("en-US") },
+                  { label: "Completions", value: data.completions.toLocaleString("en-US") },
+                  {
+                    label: "Rating",
+                    value:
+                      data.ratings.count && data.ratings.average !== null
+                        ? `${data.ratings.average.toFixed(1)} (${data.ratings.count})`
+                        : "No ratings yet"
+                  }
+                ]}
+                actions={
+                  <>
+                    <Link
+                      className="button"
+                      to={`/workspace/courses/${encodeURIComponent(courseId)}/edit`}
+                    >
+                      <PencilSimple size={16} aria-hidden="true" />
+                      Edit Course
+                    </Link>
+                    <Link
+                      className="button subtle"
+                      to={coursePath(
+                        courseId,
+                        version ? { version } : data.course.publishedVersion ? {} : { preview: true }
+                      )}
+                    >
+                      View Course
+                      <ArrowRight size={16} aria-hidden="true" />
+                    </Link>
+                  </>
+                }
+              />
+            }
+          >
             {data.course.demo && <Badge>Sample</Badge>}
             {data.course.enrollmentLock && (
               <section className="course-moderation-corrections">
@@ -264,7 +288,7 @@ export function CourseDashboard() {
                 )}
               </details>
             )}
-          </>
+          </AssetEditorShell>
         )}
       </DataState>
     </div>
