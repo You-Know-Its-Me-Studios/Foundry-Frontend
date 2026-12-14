@@ -695,9 +695,13 @@
   text-decoration: none;
 }
 
-.fv-btn:disabled {
-  opacity: 0.5;
+.fv-btn:disabled,
+button.fv-btn:disabled {
+  opacity: 0.65;
   cursor: not-allowed;
+  background: var(--surface-2);
+  border-color: var(--line-strong);
+  color: var(--ink);
 }
 
 .fv-btn-primary {
@@ -709,6 +713,19 @@
 .fv-btn-primary:hover:not(:disabled) {
   background: var(--accent-hover, var(--accent));
   border-color: var(--accent-hover, var(--accent));
+}
+
+.fv-btn-primary:disabled,
+button.fv-btn.fv-btn-primary:disabled {
+  opacity: 0.72;
+  cursor: not-allowed;
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+
+.fv-save-btn {
+  min-width: 176px;
 }
 
 .fv-btn-danger {

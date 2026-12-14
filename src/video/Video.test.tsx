@@ -4,16 +4,25 @@ import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../app/state", () => ({
-  useApp: () => ({
-    application: "foundry",
-    data: { session: { profileId: "p_owner" }, blockedPeople: [], projects: [], roles: [], profiles: [] },
-    account: null,
-    mfaChallenge: null,
-  }),
-  usePerson: () => ({ id: "p_owner", handle: "josh", name: "Josh" }),
-  useWorkspaceSummary: () => ({ workspace: undefined, workspaceLoading: false }),
+const appStateMocks = vi.hoisted(() => ({
+  toast: vi.fn(),
 }));
+
+vi.mock("../app/state", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../app/state")>();
+  return {
+    ...actual,
+    useApp: () => ({
+      application: "foundry",
+      data: { session: { profileId: "p_owner" }, blockedPeople: [], projects: [], roles: [], profiles: [] },
+      account: null,
+      mfaChallenge: null,
+      toast: appStateMocks.toast,
+    }),
+    usePerson: () => ({ id: "p_owner", handle: "josh", name: "Josh" }),
+    useWorkspaceSummary: () => ({ workspace: undefined, workspaceLoading: false }),
+  };
+});
 
 vi.mock("../alloy/unread", () => ({
   useAlloyUnread: () => 0,
@@ -86,6 +95,7 @@ vi.mock("./api", () => videoMocks);
 vi.mock("./monetizationApi", () => monetizationMocks);
 vi.mock("../creator-platform/api", () => creatorPlatformMocks);
 
+import { AppContext } from "../app/state";
 import { CreatorChannelPage } from "./CreatorChannelPage";
 import { WatchVideoPage } from "./WatchVideoPage";
 import { WorkspaceChannelPage } from "./WorkspaceChannelPage";
@@ -95,6 +105,14 @@ let root: Root;
 
 beforeEach(() => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+  if (typeof HTMLDialogElement !== "undefined") {
+    HTMLDialogElement.prototype.showModal = function showModal() {
+      this.setAttribute("open", "");
+    };
+    HTMLDialogElement.prototype.close = function close() {
+      this.removeAttribute("open");
+    };
+  }
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
@@ -654,5 +672,169 @@ describe("Native Foundry Video pages (Watch, Channel, Workspace Channel Studio)"
       kind: "showdown",
       showdownSlug: "gravity-flip",
     });
+  });
+
+  it("saves channel settings via toast without layout-shifting notice banner and confirms before deleting videos", async () => {
+    const baseState = {
+      providerConfigured: true,
+      providerName: "mux",
+      channel: {
+        id: "chan_me",
+        ownerId: "p_owner",
+        handle: "josh",
+        name: "Josh",
+        title: "Leviathan",
+        description: "Building Foundry.",
+        pinnedItem: null,
+        hasLiveInput: false,
+        ingestUrl: null,
+        streamKeyLast4: null,
+        liveStatus: "offline" as const,
+        livePlaybackUrl: null,
+        activeStreamSlug: null,
+        liveStartedAt: null,
+        lastConnectedAt: null,
+      },
+      quota: {
+        tier: "pro",
+        usedStoredMinutes: 14,
+        maxStoredMinutes: 1200,
+        maxUploadMinutes: 120,
+        maxLiveMinutesPerSession: 480,
+        replayRetentionDays: 90,
+      },
+      videos: [
+        {
+          id: "vid_recorded_1",
+          channelId: "chan_me",
+          ownerId: "p_owner",
+          ownerHandle: "josh",
+          ownerName: "Josh",
+          channelTitle: "Leviathan",
+          title: "Recorded Stream Replay",
+          description: "Live build recording.",
+          category: "replay" as const,
+          visibility: "public" as const,
+          status: "ready" as const,
+          source: "live_replay" as const,
+          playbackUrl: "https://stream.mux.com/rec1.m3u8",
+          thumbnailUrl: null,
+          durationSec: 420,
+          viewCount: 12,
+          tags: [],
+          linkedGameSlug: null,
+          linkedProductId: null,
+          createdAt: "2026-12-13T18:00:00Z",
+          updatedAt: "2026-12-13T18:00:00Z",
+        },
+      ],
+      linkable: { games: [], products: [], projects: [] },
+    };
+
+    videoMocks.getVideoStudioState.mockResolvedValue(baseState);
+    let resolveSave!: (value: typeof baseState) => void;
+    videoMocks.updateStudioChannel.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolveSave = resolve;
+        }),
+    );
+    videoMocks.deleteStudioVideo.mockResolvedValue({ ok: true });
+
+    await act(async () => {
+      root.render(
+        createElement(
+          AppContext.Provider,
+          {
+            value: {
+              application: "foundry",
+              act: async <T,>(task: () => Promise<T>) => task(),
+              toast: appStateMocks.toast,
+            } as never,
+          },
+          createElement(
+            MemoryRouter,
+            { initialEntries: ["/workspace/channel?tab=settings"] },
+            createElement(
+              Routes,
+              null,
+              createElement(Route, { path: "/workspace/channel", element: createElement(WorkspaceChannelPage) }),
+            ),
+          ),
+        ),
+      );
+    });
+
+    const saveBtn = Array.from(container.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Save channel settings"),
+    ) as HTMLButtonElement;
+    expect(saveBtn).toBeTruthy();
+
+    await act(async () => {
+      saveBtn.click();
+    });
+
+    // While saving, button stays styled as fv-btn fv-btn-primary fv-save-btn without vanishing
+    expect(saveBtn.disabled).toBe(true);
+    expect(saveBtn.textContent).toBe("Saving...");
+    expect(saveBtn.classList.contains("fv-btn")).toBe(true);
+    expect(saveBtn.classList.contains("fv-btn-primary")).toBe(true);
+    expect(saveBtn.classList.contains("fv-save-btn")).toBe(true);
+
+    await act(async () => {
+      resolveSave(baseState);
+    });
+
+    expect(saveBtn.disabled).toBe(false);
+    expect(appStateMocks.toast).toHaveBeenCalledWith("Channel settings saved.");
+    expect(container.querySelector(".fv-notice")).toBeNull();
+
+    // Switch to Videos tab and confirm deleting a recorded video requires explicit confirmation
+    const videosTab = Array.from(container.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Videos"),
+    ) as HTMLButtonElement;
+    await act(async () => {
+      videosTab.click();
+    });
+
+    const deleteBtn = Array.from(container.querySelectorAll("button")).find(
+      (b) => b.textContent?.trim() === "Delete",
+    ) as HTMLButtonElement;
+    expect(deleteBtn).toBeTruthy();
+
+    await act(async () => {
+      deleteBtn.click();
+    });
+
+    // Must NOT delete immediately before confirmation
+    expect(videoMocks.deleteStudioVideo).not.toHaveBeenCalled();
+    const dialog = container.querySelector("dialog");
+    expect(dialog).toBeTruthy();
+    expect(dialog?.textContent).toContain("Delete video?");
+    expect(dialog?.textContent).toContain("Recorded Stream Replay");
+
+    // Cancel leaves the video untouched
+    const cancelBtn = Array.from(dialog!.querySelectorAll("button")).find(
+      (b) => b.textContent?.trim() === "Cancel",
+    ) as HTMLButtonElement;
+    await act(async () => {
+      cancelBtn.click();
+    });
+    expect(videoMocks.deleteStudioVideo).not.toHaveBeenCalled();
+    expect(container.querySelector("dialog")).toBeNull();
+
+    // Clicking Delete again and confirming deletes the video and shows a toast
+    await act(async () => {
+      deleteBtn.click();
+    });
+    const confirmBtn = Array.from(container.querySelectorAll("dialog button")).find((b) =>
+      b.textContent?.toLowerCase().includes("delete video"),
+    ) as HTMLButtonElement;
+    expect(confirmBtn).toBeTruthy();
+    await act(async () => {
+      confirmBtn.click();
+    });
+    expect(videoMocks.deleteStudioVideo).toHaveBeenCalledWith("vid_recorded_1");
+    expect(appStateMocks.toast).toHaveBeenCalledWith("Video deleted.");
   });
 });

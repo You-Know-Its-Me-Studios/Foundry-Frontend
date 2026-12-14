@@ -742,33 +742,39 @@ hr {
 }
 .toast {
   position: fixed;
-  bottom: 50px;
+  bottom: 28px;
   left: 50%;
-  transform: translate(-50%, 15px);
+  right: auto;
+  transform: translate(-50%, 12px);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: max-content;
   padding: 10px 20px;
   background: var(--surface-1);
   color: var(--ink);
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong, var(--line));
   border-radius: var(--radius-md);
   font-size: 14px;
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.35;
   box-shadow: var(--shadow-float);
-  z-index: 100;
+  z-index: 200;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
   transition:
     opacity 0.18s,
-    transform 0.18s;
-  max-width: calc(100% - var(--page-gutter) * 2);
+    transform 0.18s,
+    visibility 0.18s;
+  max-width: min(460px, calc(100% - var(--page-gutter) * 2));
   text-align: center;
   overflow-wrap: anywhere;
 }
 .toast.visible {
   opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
   transform: translate(-50%, 0);
 }
 .project-art {

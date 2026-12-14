@@ -79,8 +79,8 @@ describe("Brand Architecture surface isolation and Glint Studio release safety",
     vi.clearAllMocks();
   });
 
-  it("shares one theme preference across every surface, the Glint arcade and Kids included", () => {
-    localStorage.setItem("foundry-theme", "dark");
+  it("shares one cookie-backed theme preference across every surface, the Glint arcade and Kids included", () => {
+    document.cookie = "foundry_theme=dark; Path=/";
     window.eval(brandingScript);
     const apply = (
       window as Window & {
@@ -95,7 +95,7 @@ describe("Brand Architecture surface isolation and Glint Studio release safety",
     apply("/glint", document);
     expect(document.documentElement.dataset.surface).toBe("glint");
     expect(document.documentElement.dataset.theme).toBe("dark");
-    expect(document.title).toBe("Glint");
+    expect(document.title).toBe("Glint | Foundry");
 
     apply("/glint/studio", document);
     expect(document.documentElement.dataset.surface).toBe("glint-studio");
@@ -110,9 +110,9 @@ describe("Brand Architecture surface isolation and Glint Studio release safety",
     expect(document.documentElement.dataset.theme).toBe("dark");
     expect(document.documentElement.dataset.density).toBe("compact");
 
-    // A choice made on one surface is saved once and holds on every other.
+    // A choice made on one surface is saved in cookies and holds on every other.
     window.foundryTheme?.setPreference("light");
-    expect(localStorage.getItem("foundry-theme")).toBe("light");
+    expect(document.cookie).toContain("foundry_theme=light");
     apply("/glint", document);
     expect(document.documentElement.dataset.theme).toBe("light");
     document.cookie = "foundry_theme=; Path=/; Max-Age=0";

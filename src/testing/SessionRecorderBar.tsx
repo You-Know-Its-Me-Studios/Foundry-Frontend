@@ -28,6 +28,7 @@ import {
   type TestRecordingRequirement,
   type TestRecordingTranscriptCue
 } from "../services/testing";
+import { Confirm } from "../components/ui";
 import { putUploadPart } from "../uploads/transport";
 import { formatBytes } from "./shared";
 import { SessionRecordingPlayer } from "./SessionRecordingPlayer";
@@ -227,6 +228,7 @@ export const SessionRecorderBar = forwardRef<SessionRecorderHandle, SessionRecor
     const [momentNote, setMomentNote] = useState("");
     const [error, setError] = useState<string>("");
     const [removing, setRemoving] = useState(false);
+    const [confirmingRemove, setConfirmingRemove] = useState(false);
 
     const recorderRef = useRef<MediaRecorder | null>(null);
     const streamsRef = useRef<MediaStream[]>([]);
@@ -759,7 +761,9 @@ export const SessionRecorderBar = forwardRef<SessionRecorderHandle, SessionRecor
         setRecording(null);
         onRecordingChange(null);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Could not remove recording.");
+        const message = err instanceof Error ? err.message : "Could not remove recording.";
+        setError(message);
+        throw err instanceof Error ? err : new Error(message);
       } finally {
         setRemoving(false);
       }
@@ -949,7 +953,7 @@ export const SessionRecorderBar = forwardRef<SessionRecorderHandle, SessionRecor
                 type="button"
                 className="button subtle small"
                 disabled={removing || disabled}
-                onClick={() => void handleRemoveRecording()}
+                onClick={() => setConfirmingRemove(true)}
               >
                 <Trash size={14} aria-hidden="true" />
                 {removing ? "Removing..." : "Delete & Re-record"}
@@ -1073,6 +1077,15 @@ export const SessionRecorderBar = forwardRef<SessionRecorderHandle, SessionRecor
               </div>
             )}
           </div>
+        )}
+        {confirmingRemove && recording && (
+          <Confirm
+            title="Delete recording?"
+            body="Permanently delete this session recording so you can record a new one? This cannot be undone."
+            confirmLabel="Delete recording"
+            onClose={() => setConfirmingRemove(false)}
+            onConfirm={handleRemoveRecording}
+          />
         )}
       </section>
     );

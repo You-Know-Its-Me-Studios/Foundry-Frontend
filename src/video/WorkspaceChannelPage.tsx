@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { useApp } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
-import { PageHead } from "../components/ui";
+import { Confirm, PageHead } from "../components/ui";
 import { respondShowdownInvite } from "../creator-platform/api";
 import {
   ENGINE_OPTIONS,
@@ -42,6 +43,7 @@ import "./video.css";
 type StudioTab = "videos" | "live" | "monetization" | "settings";
 
 export function WorkspaceChannelPage() {
+  const { toast } = useApp();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const initialTab = (() => {
@@ -54,7 +56,6 @@ export function WorkspaceChannelPage() {
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<StudioTab>(initialTab);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
   const [payoutBusy, setPayoutBusy] = useState(false);
   const [savingPlan, setSavingPlan] = useState(false);
   const [planForm, setPlanForm] = useState({
@@ -88,8 +89,9 @@ export function WorkspaceChannelPage() {
   const [uploadPercent, setUploadPercent] = useState(0);
   const abortRef = useRef<AbortController | null>(null);
 
-  // Inline video edit state
+  // Inline video edit & delete confirmation state
   const [editingVideoId, setEditingVideoId] = useState<string | null>(null);
+  const [pendingDeleteVideo, setPendingDeleteVideo] = useState<CreatorVideoItem | null>(null);
   const [editDraft, setEditDraft] = useState<{
     title: string;
     description: string;
@@ -194,17 +196,15 @@ export function WorkspaceChannelPage() {
   async function handleUpload(e: React.FormEvent) {
     e.preventDefault();
     if (!selectedFile) {
-      setError("Choose a video file to upload.");
+      toast?.("Choose a video file to upload.");
       return;
     }
     if (!uploadForm.title.trim()) {
-      setError("Enter a video title.");
+      toast?.("Enter a video title.");
       return;
     }
     setUploading(true);
     setUploadPercent(0);
-    setError(null);
-    setNotice(null);
 
     const controller = new AbortController();
     abortRef.current = controller;
@@ -242,10 +242,10 @@ export function WorkspaceChannelPage() {
         linkedGameSlug: "",
         linkedProductId: "",
       });
-      setNotice("Upload complete. Video is processing and will appear on your channel shortly.");
+      toast?.("Upload complete. Video is processing and will appear on your channel shortly.");
       await load();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Video upload failed.");
+      toast?.(err instanceof Error ? err.message : "Video upload failed.");
     } finally {
       abortRef.current = null;
       setUploading(false);
@@ -264,49 +264,41 @@ export function WorkspaceChannelPage() {
 
   async function handleSaveVideoEdit(e: React.FormEvent, videoId: string) {
     e.preventDefault();
-    setError(null);
     try {
       await updateStudioVideo(videoId, editDraft);
       setEditingVideoId(null);
-      setNotice("Video updated.");
+      toast?.("Video updated.");
       await load();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Could not save video changes.");
+      toast?.(err instanceof Error ? err.message : "Could not save video changes.");
     }
   }
 
   async function handleDeleteVideo(videoId: string) {
-    setError(null);
-    try {
-      await deleteStudioVideo(videoId);
-      setNotice("Video deleted.");
-      await load();
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Could not delete video.");
-    }
+    await deleteStudioVideo(videoId);
+    if (editingVideoId === videoId) setEditingVideoId(null);
+    toast?.("Video deleted.");
+    await load();
   }
 
   async function handleSyncVideo(videoId: string) {
-    setError(null);
     try {
       await syncStudioUpload(videoId);
       await load();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Could not refresh video status.");
+      toast?.(err instanceof Error ? err.message : "Could not refresh video status.");
     }
   }
 
   async function handleProvisionLive() {
     setLiveBusy(true);
-    setError(null);
-    setNotice(null);
     try {
       const res = await provisionStudioLiveInput();
       if (res.streamKey) setRevealedKey(res.streamKey);
-      setNotice("Live stream channel is ready. Paste the server URL and stream key into OBS.");
+      toast?.("Live stream channel is ready. Paste the server URL and stream key into OBS.");
       await load();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Could not set up live streaming.");
+      toast?.(err instanceof Error ? err.message : "Could not set up live streaming.");
     } finally {
       setLiveBusy(false);
     }
@@ -314,12 +306,11 @@ export function WorkspaceChannelPage() {
 
   async function handleRevealKey() {
     setLiveBusy(true);
-    setError(null);
     try {
       const res = await revealStudioStreamKey();
       setRevealedKey(res.streamKey);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Could not load stream key.");
+      toast?.(err instanceof Error ? err.message : "Could not load stream key.");
     } finally {
       setLiveBusy(false);
     }
@@ -327,15 +318,13 @@ export function WorkspaceChannelPage() {
 
   async function handleRotateKey() {
     setLiveBusy(true);
-    setError(null);
-    setNotice(null);
     try {
       const res = await rotateStudioStreamKey();
       setRevealedKey(res.streamKey);
-      setNotice("Stream key rotated. Update OBS with the new key before your next broadcast.");
+      toast?.("Stream key rotated. Update OBS with the new key before your next broadcast.");
       await load();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Could not rotate stream key.");
+      toast?.(err instanceof Error ? err.message : "Could not rotate stream key.");
     } finally {
       setLiveBusy(false);
     }
@@ -343,14 +332,12 @@ export function WorkspaceChannelPage() {
 
   async function handleRouteToExistingStream(streamSlug: string) {
     setRouteBusy(true);
-    setError(null);
-    setNotice(null);
     try {
       const res = await routeStudioLiveStream({ kind: "code_with_me", streamSlug });
       await load({ background: true });
       if (res.href) navigate(res.href);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Could not route stream to Code with Me.");
+      toast?.(err instanceof Error ? err.message : "Could not route stream to Code with Me.");
     } finally {
       setRouteBusy(false);
     }
@@ -360,16 +347,14 @@ export function WorkspaceChannelPage() {
     e.preventDefault();
     const engine = resolveSelectWithOther(routeStreamForm.engine, routeStreamForm.engineOther);
     if (!routeStreamForm.title.trim() || !routeStreamForm.projectTitle.trim()) {
-      setError("Enter both a stream title and project name.");
+      toast?.("Enter both a stream title and project name.");
       return;
     }
     if (!engine) {
-      setError("Select or enter an engine.");
+      toast?.("Select or enter an engine.");
       return;
     }
     setRouteBusy(true);
-    setError(null);
-    setNotice(null);
     try {
       const res = await routeStudioLiveStream({
         kind: "code_with_me",
@@ -380,7 +365,7 @@ export function WorkspaceChannelPage() {
       await load({ background: true });
       if (res.href) navigate(res.href);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Could not start Code with Me stream.");
+      toast?.(err instanceof Error ? err.message : "Could not start Code with Me stream.");
     } finally {
       setRouteBusy(false);
     }
@@ -388,14 +373,12 @@ export function WorkspaceChannelPage() {
 
   async function handleRouteToShowdown(showdownSlug: string) {
     setRouteBusy(true);
-    setError(null);
-    setNotice(null);
     try {
       const res = await routeStudioLiveStream({ kind: "showdown", showdownSlug });
       await load({ background: true });
       if (res.href) navigate(res.href);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Could not route stream into this Showdown.");
+      toast?.(err instanceof Error ? err.message : "Could not route stream into this Showdown.");
     } finally {
       setRouteBusy(false);
     }
@@ -403,14 +386,12 @@ export function WorkspaceChannelPage() {
 
   async function handleUnrouteLive() {
     setRouteBusy(true);
-    setError(null);
-    setNotice(null);
     try {
       await routeStudioLiveStream({ kind: "unroute" });
-      setNotice("Broadcast returned to private preview. Your OBS signal is still connected.");
+      toast?.("Broadcast returned to private preview. Your OBS signal is still connected.");
       await load({ background: true });
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Could not unroute broadcast.");
+      toast?.(err instanceof Error ? err.message : "Could not unroute broadcast.");
     } finally {
       setRouteBusy(false);
     }
@@ -418,18 +399,16 @@ export function WorkspaceChannelPage() {
 
   async function handleRespondShowdownInvite(showdownSlug: string, decision: "accept" | "decline") {
     setRouteBusy(true);
-    setError(null);
-    setNotice(null);
     try {
       await respondShowdownInvite(showdownSlug, decision);
-      setNotice(
+      toast?.(
         decision === "accept"
           ? "Showdown invite accepted. You can route your live broadcast to your station."
           : "Showdown invite declined.",
       );
       await load({ background: true });
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Could not respond to Showdown invite.");
+      toast?.(err instanceof Error ? err.message : "Could not respond to Showdown invite.");
     } finally {
       setRouteBusy(false);
     }
@@ -438,8 +417,6 @@ export function WorkspaceChannelPage() {
   async function handleSaveChannel(e: React.FormEvent) {
     e.preventDefault();
     setSavingChannel(true);
-    setError(null);
-    setNotice(null);
     try {
       const updated = await updateStudioChannel({
         title: channelForm.title.trim(),
@@ -448,9 +425,9 @@ export function WorkspaceChannelPage() {
         pinnedItemId: channelForm.pinnedKind ? channelForm.pinnedId || null : null,
       });
       setState(updated);
-      setNotice("Channel settings saved.");
+      toast?.("Channel settings saved.");
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Could not save channel settings.");
+      toast?.(err instanceof Error ? err.message : "Could not save channel settings.");
     } finally {
       setSavingChannel(false);
     }
@@ -458,13 +435,11 @@ export function WorkspaceChannelPage() {
 
   async function handleConnectPayouts() {
     setPayoutBusy(true);
-    setError(null);
-    setNotice(null);
     try {
       const res = await startCreatorPayoutOnboarding("/workspace/channel?tab=monetization&payout=return");
       window.location.assign(res.url);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Could not start Stripe payout setup.");
+      toast?.(err instanceof Error ? err.message : "Could not start Stripe payout setup.");
       setPayoutBusy(false);
     }
   }
@@ -472,11 +447,9 @@ export function WorkspaceChannelPage() {
   async function handleSaveMembershipPlan(e: React.FormEvent) {
     e.preventDefault();
     setSavingPlan(true);
-    setError(null);
-    setNotice(null);
     const priceCents = Math.round((Number(planForm.priceDollars) || 0) * 100);
     if (priceCents < 300 || priceCents > 10_000) {
-      setError("Monthly membership price must be between $3 and $100.");
+      toast?.("Monthly membership price must be between $3 and $100.");
       setSavingPlan(false);
       return;
     }
@@ -493,14 +466,14 @@ export function WorkspaceChannelPage() {
         priceCents,
         perks,
       });
-      setNotice(
+      toast?.(
         planForm.enabled
           ? "Channel Membership is live on your channel."
           : "Channel Membership settings saved.",
       );
       await load();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Could not save Channel Membership settings.");
+      toast?.(err instanceof Error ? err.message : "Could not save Channel Membership settings.");
     } finally {
       setSavingPlan(false);
     }
@@ -509,9 +482,9 @@ export function WorkspaceChannelPage() {
   async function copyText(text: string, label: string) {
     try {
       await navigator.clipboard.writeText(text);
-      setNotice(`${label} copied.`);
+      toast?.(`${label} copied.`);
     } catch {
-      setError(`Could not copy ${label.toLowerCase()}.`);
+      toast?.(`Could not copy ${label.toLowerCase()}.`);
     }
   }
 
@@ -556,7 +529,6 @@ export function WorkspaceChannelPage() {
       />
 
       {error && <div className="fv-error" role="alert">{error}</div>}
-      {notice && <div className="fv-notice" role="status">{notice}</div>}
 
       {loading || !state || !ch || !quota ? (
         <div className="fv-empty-box">
@@ -1135,7 +1107,7 @@ export function WorkspaceChannelPage() {
                           <button
                             type="button"
                             className="fv-btn fv-btn-sm fv-btn-danger"
-                            onClick={() => handleDeleteVideo(v.id)}
+                            onClick={() => setPendingDeleteVideo(v)}
                           >
                             Delete
                           </button>
@@ -1461,7 +1433,7 @@ export function WorkspaceChannelPage() {
                 </div>
 
                 <div className="fv-row">
-                  <button type="submit" className="fv-btn fv-btn-primary" disabled={savingPlan}>
+                  <button type="submit" className="fv-btn fv-btn-primary fv-save-btn" disabled={savingPlan}>
                     {savingPlan ? "Saving..." : "Save Channel Membership"}
                   </button>
                 </div>
@@ -1610,13 +1582,23 @@ export function WorkspaceChannelPage() {
               </div>
 
               <div className="fv-row">
-                <button type="submit" className="fv-btn fv-btn-primary" disabled={savingChannel}>
+                <button type="submit" className="fv-btn fv-btn-primary fv-save-btn" disabled={savingChannel}>
                   {savingChannel ? "Saving..." : "Save channel settings"}
                 </button>
               </div>
             </form>
           )}
         </>
+      )}
+
+      {pendingDeleteVideo && (
+        <Confirm
+          title="Delete video?"
+          body={`Permanently delete "${pendingDeleteVideo.title}" from your channel? This removes the video and cannot be undone.`}
+          confirmLabel="Delete video"
+          onClose={() => setPendingDeleteVideo(null)}
+          onConfirm={() => handleDeleteVideo(pendingDeleteVideo.id)}
+        />
       )}
     </div>
   );

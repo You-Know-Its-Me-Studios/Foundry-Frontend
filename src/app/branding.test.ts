@@ -13,6 +13,7 @@ const apply = () =>
 afterEach(() => {
   document.head.innerHTML = "";
   localStorage.clear();
+  document.cookie = "foundry_theme=; Path=/; Max-Age=0";
 });
 
 it("preserves authorized initial titles and switches between the surfaces", () => {
@@ -54,4 +55,41 @@ it("preserves authorized initial titles and switches between the surfaces", () =
   expect(document.documentElement.dataset.surface).toBe("glint-studio");
   expect(document.documentElement.dataset.theme).toBe("light");
   expect(document.documentElement.hasAttribute("data-glint")).toBe(true);
+});
+
+it("starts new visitors in light mode even when OS prefers dark, and persists dark mode only via cookies", () => {
+  const originalMatchMedia = window.matchMedia;
+  window.matchMedia = (query: string) =>
+    ({
+      matches: query === "(prefers-color-scheme: dark)",
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false
+    }) as MediaQueryList;
+  try {
+    // Even if legacy localStorage has dark and OS prefers dark, no cookie => light mode
+    localStorage.setItem("foundry-theme", "dark");
+    document.cookie = "foundry_theme=; Path=/; Max-Age=0";
+    window.eval(script);
+    expect(document.documentElement.dataset.theme).toBe("light");
+
+    // Saving dark preference writes the foundry_theme cookie and persists across reloads
+    window.foundryTheme?.setPreference("dark");
+    expect(document.cookie).toContain("foundry_theme=dark");
+    expect(document.documentElement.dataset.theme).toBe("dark");
+
+    window.eval(script);
+    expect(document.documentElement.dataset.theme).toBe("dark");
+
+    // Clearing cookies returns the user to light mode on next load
+    document.cookie = "foundry_theme=; Path=/; Max-Age=0";
+    window.eval(script);
+    expect(document.documentElement.dataset.theme).toBe("light");
+  } finally {
+    window.matchMedia = originalMatchMedia;
+  }
 });

@@ -174,8 +174,9 @@ describe("Phase 1 stabilization checks", () => {
     expect(isGlintMobileScreen()).toBe(true);
   });
 
-  it("brands Glint Kids and Glint Studio and keeps one theme choice for both", () => {
+  it("brands Glint Kids and Glint Studio, starts new users in light mode, and persists dark mode via cookies", () => {
     stubMatchMedia({ "(prefers-color-scheme: dark)": true });
+    document.cookie = "foundry_theme=; Path=/; Max-Age=0";
     document.head.innerHTML = "<title>Foundry</title>";
     window.eval(brandingScript);
 
@@ -185,21 +186,21 @@ describe("Phase 1 stabilization checks", () => {
       }
     ).applyApplicationBranding!;
 
-    // With no saved choice, Kids follows the device like every other surface.
+    // With no saved cookie, new users start in light mode even if OS prefers dark.
     apply("/glint/kids", document);
     expect(document.documentElement.dataset.surface).toBe("kids");
-    expect(document.documentElement.dataset.theme).toBe("dark");
-    expect(document.title).toBe("Glint Kids");
+    expect(document.documentElement.dataset.theme).toBe("light");
+    expect(document.title).toBe("Glint Kids | Foundry");
 
-    // A choice made in Glint Studio is stored once (foundry-theme) and carries over to Kids.
+    // A dark choice made in Glint Studio is stored in the foundry_theme cookie and carries over to Kids.
     apply("/glint/studio", document);
     expect(document.documentElement.dataset.surface).toBe("glint-studio");
+    expect(document.documentElement.dataset.theme).toBe("light");
+    window.foundryTheme?.setPreference("dark");
     expect(document.documentElement.dataset.theme).toBe("dark");
-    window.foundryTheme?.setPreference("light");
-    expect(document.documentElement.dataset.theme).toBe("light");
-    expect(localStorage.getItem("foundry-theme")).toBe("light");
+    expect(document.cookie).toContain("foundry_theme=dark");
     apply("/glint/kids", document);
-    expect(document.documentElement.dataset.theme).toBe("light");
+    expect(document.documentElement.dataset.theme).toBe("dark");
     document.cookie = "foundry_theme=; Path=/; Max-Age=0";
   });
 });

@@ -212,10 +212,9 @@ function glintHead(
     `<link rel="icon" type="image/svg+xml" href="/media/foundry-mark.svg?v=unified" />`,
     `<link rel="icon" type="image/png" sizes="32x32" href="/glint/icon-32.png?v=unified" />`,
     `<link rel="apple-touch-icon" href="/glint/apple-touch-icon.png?v=unified" />`,
-    // Every Glint page (the arcade, Studio and Kids) uses Foundry's grounds and follows the
-    // device until application-branding.js applies the member's own choice.
-    `<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f0f0ec" />`,
-    `<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141818" />`,
+    // Every Glint page (the arcade, Studio and Kids) starts in Foundry's light ground unless
+    // the foundry_theme=dark cookie is set and applied by application-branding.js before paint.
+    `<meta name="theme-color" content="#f0f0ec" />`,
     `<meta name="description" content="${description}" />`,
     `<link rel="canonical" href="${page}" />`,
     ...(resolved.noindex ? [`<meta name="robots" content="noindex, follow" />`] : []),

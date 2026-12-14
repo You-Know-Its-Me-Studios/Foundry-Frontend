@@ -2,11 +2,10 @@
   // Startup theme and branding for the unified Foundry platform (Foundry, Alloy, Glint, Glint Studio, and Glint Kids).
   // This script marks the document (data-surface, data-theme, data-density, color-scheme) before paint.
   // The unified palette and accent live in CSS under those attributes (src/styles/tokens.css).
-  // One Light or Dark choice serves every surface across joinfoundry.xyz: the foundry_theme cookie
-  // and localStorage foundry-theme. Without a saved choice, the initial load matches the browser once.
+  // One Light or Dark choice serves every surface across joinfoundry.xyz via the foundry_theme cookie.
+  // New visitors always start in light mode; dark mode only persists when saved in cookies.
   const root = document.documentElement;
   const shareDomain = /(?:^|\.)joinfoundry\.xyz$/i.test(location.hostname);
-  const darkQuery = window.matchMedia?.("(prefers-color-scheme: dark)");
 
   const glintHost = location.hostname.toLowerCase() === "glint.joinfoundry.xyz";
   const alloyHost = location.hostname.toLowerCase() === "alloy.joinfoundry.xyz";
@@ -32,20 +31,13 @@
   const grounds = ["#f0f0ec", "#141818"];
 
   const cookieName = "foundry_theme";
-  const storageKey = "foundry-theme";
+  const legacyStorageKey = "foundry-theme";
 
-  function fromStorage(key) {
+  function clearLegacyStorage() {
     try {
-      return localStorage.getItem(key);
+      localStorage.removeItem(legacyStorageKey);
     } catch {
-      return null;
-    }
-  }
-  function toStorage(key, value) {
-    try {
-      localStorage.setItem(key, value);
-    } catch {
-      // The current document keeps working when storage is blocked.
+      // Storage can be restricted.
     }
   }
 
@@ -64,12 +56,11 @@
   function readPreference() {
     try {
       const cookie = document.cookie.match(new RegExp(`(?:^|;\\s*)${cookieName}=([^;]*)`))?.[1];
-      const shared = parse(cookie);
-      if (shared !== undefined) return shared;
+      return parse(cookie);
     } catch {
-      // Cookie access can be restricted.
+      // Cookie access can be restricted; fall back to default light mode.
+      return undefined;
     }
-    return parse(fromStorage(storageKey));
   }
 
   function persistPreference(value) {
@@ -78,12 +69,12 @@
     try {
       document.cookie = `${cookieName}=${value}; Path=/; Max-Age=31536000; SameSite=Lax${domain}${secure}`;
     } catch {
-      // Local storage is the fallback for the current origin.
+      // The current document keeps working when cookies are blocked.
     }
-    toStorage(storageKey, value);
+    clearLegacyStorage();
   }
 
-  const defaultTheme = () => (darkQuery?.matches ? "dark" : "light");
+  const defaultTheme = () => "light";
   let activeSurface = detectSurface(location.pathname, location.search);
   let persisted = readPreference();
   let preference = persisted ?? defaultTheme();
@@ -157,9 +148,6 @@
       started = true;
       window.addEventListener("focus", refresh);
       window.addEventListener("pageshow", refresh);
-      window.addEventListener("storage", event => {
-        if (event.key === storageKey || event.key === null) refresh();
-      });
       document.addEventListener("visibilitychange", refresh);
       window.cookieStore?.addEventListener("change", event => {
         if ([...event.changed, ...event.deleted].some(cookie => cookie.name === cookieName)) refresh();

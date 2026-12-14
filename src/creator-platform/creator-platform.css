@@ -501,9 +501,13 @@ a.cp-stat-cell:hover {
   text-decoration: none;
 }
 
-.cp-btn:disabled {
-  opacity: 0.48;
+.cp-btn:disabled,
+button.cp-btn:disabled {
+  opacity: 0.6;
   cursor: not-allowed;
+  background: var(--cp-surface-2);
+  border-color: var(--cp-border-strong);
+  color: var(--cp-ink);
 }
 
 .cp-btn-sm {
@@ -517,6 +521,17 @@ a.cp-stat-cell:hover {
   border-color: var(--cp-accent);
   color: var(--cp-on-accent);
   font-weight: 700;
+}
+
+.cp-btn-primary:disabled,
+.cp-btn-amber:disabled,
+button.cp-btn.cp-btn-primary:disabled,
+button.cp-btn.cp-btn-amber:disabled {
+  opacity: 0.72;
+  cursor: not-allowed;
+  background: var(--cp-accent);
+  border-color: var(--cp-accent);
+  color: var(--cp-on-accent);
 }
 
 .cp-btn-primary:hover:not(:disabled),
