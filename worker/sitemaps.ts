@@ -32,16 +32,38 @@ async function manifest(bucket: R2Bucket): Promise<SitemapManifest> {
   if (!seen.has(`/sitemaps/${value.generation}/pages.xml`)) throw new Error("Static sitemap missing from generation");
   return value;
 }
+function matchesEtag(header: string | null, etag: string): boolean {
+  if (!header) return false;
+  const normalize = (value: string) => value.trim().replace(/^W\//i, "");
+  const target = normalize(etag);
+  return header.split(",").some(part => {
+    const candidate = part.trim();
+    return candidate === "*" || normalize(candidate) === target;
+  });
+}
 async function serve(bucket: R2Bucket, key: string, request: Request, expected?: FileDescriptor) {
   const object = request.method === "HEAD" ? await bucket.head(key) : await bucket.get(key);
   if (!object) return unavailable(expected ? 503 : 404);
   const hash = object.customMetadata?.sha256;
   if (!hash || !HASH.test(hash) || object.size < 1 || object.size > LIMIT || expected && (object.size !== expected.bytes || hash !== expected.sha256)) return unavailable();
+  const baseHeaders: Record<string, string> = {
+    "Cache-Control": "public, max-age=300",
+    "ETag": object.httpEtag,
+    "Last-Modified": object.uploaded.toUTCString(),
+    "X-Content-Type-Options": "nosniff",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+    ...(new URL(request.url).hostname !== "joinfoundry.xyz" ? { "X-Robots-Tag": "noindex, nofollow" } : {}),
+  };
+  if (matchesEtag(request.headers.get("If-None-Match"), object.httpEtag)) {
+    const stream = (object as R2ObjectBody).body as { cancel?: () => Promise<void> } | undefined;
+    if (request.method !== "HEAD" && typeof stream?.cancel === "function") await stream.cancel();
+    return new Response(null, { status: 304, headers: baseHeaders });
+  }
   const body = request.method === "HEAD" ? null : (object as R2ObjectBody).body;
   return new Response(body, { headers: {
-    "Content-Type": "application/xml; charset=utf-8", "Content-Length": String(object.size),
-    "Cache-Control": "no-store", "ETag": object.httpEtag, "Last-Modified": object.uploaded.toUTCString(),
-    "X-Content-Type-Options": "nosniff", ...(new URL(request.url).hostname !== "joinfoundry.xyz" ? { "X-Robots-Tag": "noindex, nofollow" } : {}),
+    "Content-Type": "application/xml; charset=utf-8",
+    "Content-Length": String(object.size),
+    ...baseHeaders,
   } });
 }
 /** Discovery snapshots come only from R2. The producer's separate build artifact

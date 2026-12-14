@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { sitemapResource } from "../../worker/sitemaps";
+import { robots } from "../../worker/discovery";
 
 const generation = "00000000-0000-4000-8000-000000000001", prefix = `public-discovery/v1/generations/${generation}/`, hash = "a".repeat(64);
 function fixture(roleName?: string, age = 0) {
@@ -13,10 +14,25 @@ it("serves the current complete generation and optional role pages", async () =>
   for (const env of [fixture(), fixture("roles-1.xml")]) {
     const response = await sitemapResource(new Request("https://joinfoundry.xyz/sitemap.xml"), env);
     expect(response?.status).toBe(200);
+    expect(response?.headers.get("Cache-Control")).toBe("public, max-age=300");
   }
   const response = await sitemapResource(new Request("https://joinfoundry.xyz/sitemaps/roles-1.xml"), fixture("roles-1.xml"));
   expect(response?.status).toBe(200);
+  expect(response?.headers.get("Cache-Control")).toBe("public, max-age=300");
   expect(await response?.text()).toContain("/projects/public/roles/open");
+});
+it("answers 304 Not Modified for matching strong or weak If-None-Match tags", async () => {
+  for (const tag of ['"fixture"', 'W/"fixture"']) {
+    const response = await sitemapResource(new Request("https://joinfoundry.xyz/sitemap.xml", { headers: { "If-None-Match": tag } }), fixture());
+    expect(response?.status).toBe(304);
+    expect(response?.headers.get("ETag")).toBe('"fixture"');
+    expect(response?.headers.get("Cache-Control")).toBe("public, max-age=300");
+  }
+});
+it("declares both the Foundry and Glint sitemaps in production robots.txt", () => {
+  const text = robots(true);
+  expect(text).toContain("Sitemap: https://joinfoundry.xyz/sitemap.xml");
+  expect(text).toContain("Sitemap: https://joinfoundry.xyz/glint/sitemap.xml");
 });
 it("moves a generation URL, current or retired, to its stable URL", async () => {
   for (const name of [generation, "00000000-0000-4000-8000-000000000009"]) {

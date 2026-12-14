@@ -59,6 +59,13 @@ const securityHeaders = {
   "Content-Security-Policy": buildContentSecurityPolicy(false),
 };
 
+function withXmlTransportHeaders(response: Response): Response {
+  const copy = new Response(response.status === 304 ? null : response.body, response);
+  copy.headers.set("X-Content-Type-Options", "nosniff");
+  copy.headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  return copy;
+}
+
 let railScriptHash: Promise<string> | undefined;
 async function withSecurityHeaders(response: Response, allowDevDelivery = false): Promise<Response> {
   const copy = new Response(response.body, response);
@@ -208,7 +215,7 @@ const worker = {
     }
     const allowDevDelivery = url.hostname === DEV_PREVIEW_HOST || ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
     const shell = await applicationShell(request, env.ASSETS, env);
-    if (shell) return withSecurityHeaders(shell, allowDevDelivery);
+    if (shell) return shell.headers.get("Content-Type")?.includes("application/xml") ? withXmlTransportHeaders(shell) : withSecurityHeaders(shell, allowDevDelivery);
     const platform = isFoundryHost(url.hostname);
     if (!platform) {
       const preview = await portfolioMedia(request, env);
@@ -261,7 +268,7 @@ const worker = {
     }
     if (platform) {
       const sitemap = await sitemapResource(request, env);
-      if (sitemap) return withSecurityHeaders(sitemap);
+      if (sitemap) return sitemap.status === 304 || sitemap.headers.get("Content-Type")?.includes("application/xml") ? withXmlTransportHeaders(sitemap) : withSecurityHeaders(sitemap);
       const discovery = await discoveryResource(request, env);
       if (discovery) return withSecurityHeaders(discovery);
       // Verified AI retrieval agents receive the same page as a compact semantic document.

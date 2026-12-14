@@ -46,7 +46,16 @@ function href(value: string): string | undefined {
 export function robots(production = true): string {
   if (!production) return "User-agent: *\nDisallow: /\n";
   // A single group gives every declared crawler the same exclusions; no bot-specific override drops them.
-  return ["# Public content may be indexed for search and retrieved by user-requested agents; model training or fine-tuning on member content is not authorized without explicit creator permission.", ...PUBLIC_CRAWLER_GROUP, "Allow: /", ...disallowed.map(path => `Disallow: ${path}`), "", `Sitemap: ${CANONICAL_ORIGIN}/sitemap.xml`, ""].join("\n");
+  return [
+    "# Public content may be indexed for search and retrieved by user-requested agents; model training or fine-tuning on member content is not authorized without explicit creator permission.",
+    ...PUBLIC_CRAWLER_GROUP,
+    "Allow: /",
+    ...disallowed.map(path => `Disallow: ${path}`),
+    "",
+    `Sitemap: ${CANONICAL_ORIGIN}/sitemap.xml`,
+    `Sitemap: ${CANONICAL_ORIGIN}/glint/sitemap.xml`,
+    "",
+  ].join("\n");
 }
 export function llms(): string {
   return `# Foundry
