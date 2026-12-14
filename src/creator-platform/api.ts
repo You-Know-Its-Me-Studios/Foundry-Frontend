@@ -489,8 +489,22 @@ export interface CreatorSprint {
   updatedAt: string;
 }
 
+export interface CreatorSprintActiveVotePreview {
+  id: string;
+  dayNumber: number;
+  question: string;
+  closesAt: string;
+  optionCount: number;
+  totalVotes: number;
+  leadingOption: { id: string; title: string; votes: number; percent: number } | null;
+}
+
 export interface CreatorSprintSummary extends CreatorSprint {
   creator: CreatorActor;
+  currentDay?: number;
+  logCount?: number;
+  latestLog?: CreatorSprintLog | null;
+  activeVote?: CreatorSprintActiveVotePreview | null;
 }
 
 export interface CreatorSprintLog {

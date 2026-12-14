@@ -1472,7 +1472,7 @@ describe("Creator Platform frontend surfaces", () => {
     expect(payload.artTool).toBe("Custom Synth");
   });
 
-  it("renders Micro-Sprint Package X-Ray milestones and transparent funding breakdown", async () => {
+  it("renders Micro-Sprint arc, build logs without fake capture placeholders, tabbed Today's/Past Votes, deliverable checklist, and mobile tabs", async () => {
     apiMocks.getCreatorSprint.mockResolvedValue({
       sprint: {
         id: "sp_2",
@@ -1487,7 +1487,7 @@ describe("Creator Platform frontend surfaces", () => {
         raisedCents: 300000,
         backerCount: 64,
         pledgeTiersCents: [0, 500, 1000],
-        startsAt: new Date().toISOString(),
+        startsAt: new Date(Date.now() - 2 * 86_400_000).toISOString(),
         unlocksAt: new Date(Date.now() + 4 * 86_400_000).toISOString(),
         status: "active",
         streamSlug: "lantern-rock",
@@ -1507,9 +1507,53 @@ describe("Creator Platform frontend surfaces", () => {
       viewerPledgeCents: null,
       deliverableUnlocked: false,
       paidCheckoutAvailable: false,
-      logs: [],
-      activeVote: null,
-      earlierVotes: [],
+      logs: [
+        {
+          id: "log_3",
+          sprintId: "sp_2",
+          dayNumber: 3,
+          title: "Pressure gauge locks at depth",
+          body: "Added oxygen drain curve and hull creaks.",
+          milestoneLabel: "Core loop playable",
+          captureImageUrl: null,
+          captureCaption: null,
+          createdAt: new Date().toISOString(),
+        },
+      ],
+      activeVote: {
+        id: "sv_open",
+        sprintId: "sp_2",
+        dayNumber: 3,
+        question: "What guards the trench floor?",
+        subtitle: "Winner gets built on Day 4",
+        closesAt: new Date(Date.now() + 10 * 3600_000).toISOString(),
+        status: "open",
+        options: [
+          { id: "o1", title: "The Angler", description: "Hunts your lantern." },
+          { id: "o2", title: "The Wreck", description: "Awakens when pinged." },
+        ],
+        totalVotes: 4,
+        counts: { o1: 3, o2: 1 },
+        viewerOptionId: null,
+      },
+      earlierVotes: [
+        {
+          id: "sv_old",
+          sprintId: "sp_2",
+          dayNumber: 1,
+          question: "Pick the hull palette",
+          subtitle: "Closed Day 1",
+          closesAt: new Date(Date.now() - 24 * 3600_000).toISOString(),
+          status: "closed",
+          options: [
+            { id: "po1", title: "Brass & teal", description: "Deep diving bell." },
+            { id: "po2", title: "Hazard orange", description: "Industrial rig." },
+          ],
+          totalVotes: 5,
+          counts: { po1: 4, po2: 1 },
+          viewerOptionId: null,
+        },
+      ],
     });
 
     await act(async () => {
@@ -1527,10 +1571,188 @@ describe("Creator Platform frontend surfaces", () => {
     });
 
     expect(container.textContent).toContain("Lantern Deep");
-    expect(container.textContent).toContain("75% funded");
-    expect(container.textContent).toContain("PACKAGE X-RAY");
+    expect(container.textContent).toContain("75% FUNDED");
+    expect(container.textContent).toContain("SPRINT ARC");
+    expect(container.textContent).toContain("Pressure gauge locks at depth");
+    expect(container.querySelector(".ms-log-figure")).toBeNull();
     expect(container.textContent).toContain("Core loop playable");
-    expect(container.textContent).toContain("Milestones (1/2)");
+    expect(container.textContent).toContain("MILESTONE CHECKLIST");
+    expect(container.textContent).toContain("1/2");
+    expect(container.textContent).toContain("What guards the trench floor?");
+    expect(container.textContent).toContain("Back to unlock voting. $0 RSVP counts.");
+
+    // Switch to Past Votes tab inside the vote card
+    const pastTab = Array.from(container.querySelectorAll<HTMLButtonElement>('.ms-vote-tabs [role="tab"]')).find(
+      (b) => b.textContent?.includes("Past Votes (1)"),
+    );
+    expect(pastTab).toBeTruthy();
+    await act(async () => {
+      pastTab!.click();
+    });
+    expect(container.textContent).toContain("Pick the hull palette");
+    expect(container.textContent).toContain("Brass & teal");
+
+    // Switch mobile detail tabs
+    const mobileTabs = Array.from(container.querySelectorAll<HTMLButtonElement>('.ms-mobile-tabs [role="tab"]'));
+    expect(mobileTabs).toHaveLength(3);
+    await act(async () => {
+      mobileTabs[2]!.click();
+    });
+    expect(container.querySelector(".ms-detail-shell")?.getAttribute("data-mobile-tab")).toBe("milestones");
+  });
+
+  it("renders Micro-Sprints directory featured hero, free community sprint card, shipped section, and status/category filters", async () => {
+    apiMocks.listCreatorSprints.mockResolvedValue({
+      items: [
+        {
+          id: "sp_feat",
+          slug: "rustbelt-drift-7d",
+          creatorId: "p_1",
+          studioName: "Mira Sol Dev",
+          category: "Game prototype",
+          title: "Rustbelt Drift",
+          tagline: "7-day arcade drift racer.",
+          durationDays: 7,
+          goalCents: 25000,
+          raisedCents: 16500,
+          backerCount: 14,
+          pledgeTiersCents: [0, 500, 1000],
+          startsAt: new Date(Date.now() - 3 * 86_400_000).toISOString(),
+          unlocksAt: new Date(Date.now() + 4 * 86_400_000).toISOString(),
+          status: "active",
+          streamSlug: null,
+          deliverableSummary: "Playable browser build.",
+          deliverableUrl: null,
+          milestones: [
+            { id: "m1", title: "Drift physics", targetDay: 1, status: "done", completedDay: 1 },
+            { id: "m2", title: "Track #3 hazard", targetDay: 5, status: "in_progress", completedDay: null },
+          ],
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          creator: { id: "p_1", handle: "mira", name: "Mira Sol" },
+          currentDay: 4,
+          latestLog: {
+            id: "l1",
+            sprintId: "sp_feat",
+            dayNumber: 4,
+            title: "Drift boost arc live",
+            body: "Rear-tire boost arc added.",
+            milestoneLabel: null,
+            captureImageUrl: null,
+            captureCaption: null,
+            createdAt: new Date().toISOString(),
+          },
+          activeVote: {
+            id: "v1",
+            dayNumber: 4,
+            question: "Pick Track #3 hazard",
+            closesAt: new Date(Date.now() + 12 * 3600_000).toISOString(),
+            optionCount: 3,
+            totalVotes: 8,
+            leadingOption: { id: "o1", title: "Rain-slick overpass", votes: 5, percent: 63 },
+          },
+        },
+        {
+          id: "sp_free",
+          slug: "signal-tower",
+          creatorId: "p_2",
+          studioName: "Pike Lab",
+          category: "Tool",
+          title: "Signal Tower Synth",
+          tagline: "Zero-dependency WebAudio SFX pack.",
+          durationDays: 5,
+          goalCents: 0,
+          raisedCents: 0,
+          backerCount: 9,
+          pledgeTiersCents: [0],
+          startsAt: new Date(Date.now() - 1 * 86_400_000).toISOString(),
+          unlocksAt: new Date(Date.now() + 4 * 86_400_000).toISOString(),
+          status: "active",
+          streamSlug: null,
+          deliverableSummary: "TS WebAudio synth module.",
+          deliverableUrl: null,
+          milestones: [{ id: "m3", title: "Synth core", targetDay: 1, status: "done", completedDay: 1 }],
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          creator: { id: "p_2", handle: "devon", name: "Devon Pike" },
+          currentDay: 2,
+          latestLog: null,
+          activeVote: null,
+        },
+        {
+          id: "sp_done",
+          slug: "grapple-goat",
+          creatorId: "p_3",
+          studioName: "Hoofbeat",
+          category: "Game prototype",
+          title: "Grapple Goat",
+          tagline: "12 grapple levels.",
+          durationDays: 7,
+          goalCents: 30000,
+          raisedCents: 41000,
+          backerCount: 58,
+          pledgeTiersCents: [0, 500],
+          startsAt: new Date(Date.now() - 14 * 86_400_000).toISOString(),
+          unlocksAt: new Date(Date.now() - 7 * 86_400_000).toISOString(),
+          status: "unlocked",
+          streamSlug: null,
+          deliverableSummary: "12 grapple levels and speedrun timer.",
+          deliverableUrl: null,
+          milestones: [],
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          creator: { id: "p_3", handle: "kit", name: "Kit Ferreira" },
+          currentDay: 7,
+          latestLog: null,
+          activeVote: null,
+        },
+      ],
+    });
+
+    await act(async () => {
+      root.render(
+        createElement(
+          MemoryRouter,
+          { initialEntries: ["/sprints"] },
+          createElement(Routes, null, createElement(Route, { path: "/sprints", element: createElement(MicroSprintDirectoryPage) })),
+        ),
+      );
+    });
+
+    expect(container.querySelector(".ms-featured")?.textContent).toContain("Rustbelt Drift");
+    expect(container.querySelector(".ms-featured")?.textContent).toContain("Drift boost arc live");
+    expect(container.querySelector(".ms-featured")?.textContent).toContain("Pick Track #3 hazard");
+    expect(container.querySelector(".ms-active-grid")?.textContent).toContain("Signal Tower Synth");
+    expect(container.querySelector(".ms-active-grid")?.textContent).toContain("FREE COMMUNITY SPRINT");
+    expect(container.querySelector(".ms-active-grid")?.textContent).not.toContain("Rustbelt Drift");
+    expect(container.querySelector(".ms-shipped-grid")?.textContent).toContain("Grapple Goat");
+    expect(container.querySelector(".ms-shipped-grid")?.textContent).toContain("OPEN DELIVERABLE");
+
+    // Clicking Shipped status tab shows only Grapple Goat
+    const shippedTab = Array.from(container.querySelectorAll<HTMLButtonElement>('.ms-status-tab[role="tab"]')).find(
+      (b) => b.textContent?.includes("Shipped"),
+    );
+    await act(async () => {
+      shippedTab!.click();
+    });
+    expect(container.querySelector(".ms-featured")).toBeNull();
+    expect(container.querySelector(".ms-shipped-grid")?.textContent).toContain("Grapple Goat");
+    expect(container.querySelector(".ms-active-grid")).toBeNull();
+
+    // Reset to All and filter by Free community
+    const allTab = Array.from(container.querySelectorAll<HTMLButtonElement>('.ms-status-tab[role="tab"]')).find(
+      (b) => b.textContent?.includes("All"),
+    );
+    const freeChip = Array.from(container.querySelectorAll<HTMLButtonElement>(".ms-cat-chip")).find(
+      (b) => b.textContent?.trim() === "Free community",
+    );
+    await act(async () => {
+      allTab!.click();
+      freeChip!.click();
+    });
+    expect(container.querySelector(".ms-active-grid")?.textContent).toContain("Signal Tower Synth");
+    expect(container.querySelector(".ms-active-grid")?.textContent).not.toContain("Rustbelt Drift");
+    expect(container.querySelector(".ms-shipped-grid")).toBeNull();
   });
 
   it("renders Showdown invite accept controls for invited builder and host applicant approval queue", async () => {
