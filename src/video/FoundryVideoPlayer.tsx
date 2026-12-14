@@ -206,15 +206,6 @@ export function FoundryVideoPlayer({
 
   return (
     <div className="fv-player-shell">
-      {isLive && (
-        <div className="fv-player-overlay-top">
-          <span className="fv-player-badge fv-player-badge-live">
-            <span className="fv-player-live-dot" aria-hidden="true" />
-            LIVE
-          </span>
-        </div>
-      )}
-
       {error ? (
         <div className="fv-player-state" role="alert">
           <h2 className="fv-player-state-title">{error}</h2>

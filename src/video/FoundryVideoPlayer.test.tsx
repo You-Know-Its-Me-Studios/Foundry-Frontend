@@ -194,4 +194,21 @@ describe("FoundryVideoPlayer HLS playback selection and recovery", () => {
     expect(container.textContent).toContain("Could not play this video");
     expect(container.textContent).toContain("Retry playback");
   });
+
+  it("does not overlay a LIVE badge over the video frame during live playback", async () => {
+    await act(async () => {
+      root.render(
+        createElement(FoundryVideoPlayer, {
+          src: "https://stream.mux.com/live-clean.m3u8",
+          title: "Live Build Stream",
+          isLive: true,
+        }),
+      );
+    });
+
+    expect(container.querySelector("video")).toBeTruthy();
+    expect(container.querySelector(".fv-player-overlay-top")).toBeNull();
+    expect(container.querySelector(".fv-player-badge-live")).toBeNull();
+    expect(container.textContent).not.toContain("LIVE");
+  });
 });

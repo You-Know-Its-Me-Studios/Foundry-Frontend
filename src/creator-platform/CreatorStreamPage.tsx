@@ -645,8 +645,8 @@ export function CreatorStreamDetailPage() {
   const { data } = useApp();
   const [detail, setDetail] = useState<CreatorStreamDetail | null>(null);
   const [nowMs, setNowMs] = useState(() => Date.now());
-  const [railTab, setRailTab] = useState<"pitches" | "chat">("pitches");
-  const [mobileTab, setMobileTab] = useState<"pitches" | "chat" | "checkpoints">("pitches");
+  const [railTab, setRailTab] = useState<"chat" | "pitches">("chat");
+  const [mobileTab, setMobileTab] = useState<"chat" | "pitches" | "checkpoints">("chat");
   const [sort, setSort] = useState<"top" | "new">("top");
   const [pitchesOnlyChat, setPitchesOnlyChat] = useState(false);
   const [pitchInput, setPitchInput] = useState("");
@@ -1323,18 +1323,9 @@ export function CreatorStreamDetailPage() {
                   </section>
                 </div>
 
-                {/* Mobile 3-Tab Interaction Drawer (Queue | Chat | Checkpoints) */}
+                {/* Mobile 3-Tab Interaction Drawer (Chat | Queue | Checkpoints) */}
                 <div className="cwm-room-mobile-drawer">
                   <div className="cwm-mobile-tabs" role="tablist" aria-label="Stream panels">
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={mobileTab === "pitches"}
-                      className={`cwm-mobile-tab ${mobileTab === "pitches" ? "is-active" : ""}`}
-                      onClick={() => setMobileTab("pitches")}
-                    >
-                      Queue <span className="cp-mono">{detail.pitches.length}</span>
-                    </button>
                     <button
                       type="button"
                       role="tab"
@@ -1343,6 +1334,15 @@ export function CreatorStreamDetailPage() {
                       onClick={() => setMobileTab("chat")}
                     >
                       Chat <span className="cp-mono">{detail.messages.length}</span>
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={mobileTab === "pitches"}
+                      className={`cwm-mobile-tab ${mobileTab === "pitches" ? "is-active" : ""}`}
+                      onClick={() => setMobileTab("pitches")}
+                    >
+                      Queue <span className="cp-mono">{detail.pitches.length}</span>
                     </button>
                     <button
                       type="button"
@@ -1383,19 +1383,9 @@ export function CreatorStreamDetailPage() {
                 </div>
               </div>
 
-              {/* Desktop Full-Height Right Rail: Non-competing Pitch Queue | Live Chat tabs */}
-              <aside className="cwm-room-rail" aria-label="Pitch queue and live chat">
+              {/* Desktop Full-Height Right Rail: Non-competing Live Chat | Pitch Board tabs */}
+              <aside className="cwm-room-rail" aria-label="Live chat and pitch board">
                 <div className="cwm-rail-tabs" role="tablist" aria-label="Stream interaction panel">
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={railTab === "pitches"}
-                    className={`cwm-rail-tab ${railTab === "pitches" ? "is-active" : ""}`}
-                    onClick={() => setRailTab("pitches")}
-                  >
-                    <span>Pitch Board</span>
-                    <span className="cp-mono cwm-rail-tab-count">{detail.pitches.length}</span>
-                  </button>
                   <button
                     type="button"
                     role="tab"
@@ -1406,9 +1396,19 @@ export function CreatorStreamDetailPage() {
                     <span>Live Chat</span>
                     <span className="cp-mono cwm-rail-tab-count">{detail.messages.length}</span>
                   </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={railTab === "pitches"}
+                    className={`cwm-rail-tab ${railTab === "pitches" ? "is-active" : ""}`}
+                    onClick={() => setRailTab("pitches")}
+                  >
+                    <span>Pitch Board</span>
+                    <span className="cp-mono cwm-rail-tab-count">{detail.pitches.length}</span>
+                  </button>
                 </div>
 
-                {railTab === "pitches" ? renderPitchQueueBody() : renderChatBody()}
+                {railTab === "chat" ? renderChatBody() : renderPitchQueueBody()}
               </aside>
             </div>
           </>

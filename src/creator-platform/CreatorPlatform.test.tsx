@@ -719,16 +719,20 @@ describe("Creator Platform frontend surfaces", () => {
     expect(container.textContent).not.toContain("Lantern Rock 7-Day Sprint");
     expect(apiMocks.listCreatorSprints).not.toHaveBeenCalled();
 
-    const chatTab = Array.from(container.querySelectorAll('[role="tab"]')).find((b) =>
-      b.textContent?.includes("Live Chat"),
-    ) as HTMLButtonElement | undefined;
-    expect(chatTab).toBeTruthy();
+    const railTabs = Array.from(container.querySelectorAll('.cwm-rail-tabs [role="tab"]')) as HTMLButtonElement[];
+    expect(railTabs.map((b) => b.textContent?.replace(/\d+/g, "").trim())).toEqual([
+      "Live Chat",
+      "Pitch Board",
+    ]);
+    expect(railTabs[0]?.getAttribute("aria-selected")).toBe("true");
+    expect(container.textContent).toContain("Fog looks great!");
 
     await act(async () => {
-      chatTab!.click();
+      railTabs[1]!.click();
     });
 
-    expect(container.textContent).toContain("Fog looks great!");
+    expect(railTabs[1]?.getAttribute("aria-selected")).toBe("true");
+    expect(container.textContent).toContain("PITCH QUEUE");
   });
 
   it("renders Build Together pipeline strip and round-by-round Build Log", async () => {
