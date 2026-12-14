@@ -9,7 +9,6 @@ import { AnnualUpgradeButton, UsageWarnings } from "../components/MembershipTool
 import { PageFrame } from "../components/PageFrame";
 import { BrowseHeader } from "../components/browse/BrowseLayout";
 import type {
-  ActiveTier,
   CatalogTier,
   MembershipBenefits,
   PricingConfig,
@@ -22,7 +21,7 @@ import "./pricing.css";
 
 type PaidTierId = Exclude<CatalogTier, "free">;
 const TIER_LABELS: Record<PaidTierId, string> = { complete: "Foundry Complete" };
-const SUITE_ORDER: SuiteAddonId[] = ["suite-creator", "suite-alloy", "suite-live"];
+type SystemSuiteKey = SuiteAddonId | "player-pass";
 
 /** "a new Foundry Complete annual membership", "a new Foundry Complete membership, monthly or annual", ... */
 export function saleScope(sale: { tiers: PaidTierId[]; periods: ("monthly" | "annual")[] }) {
@@ -62,99 +61,133 @@ const storageLabel = (bytes: number) => {
   return gb >= 1000 ? `${(gb / 1000).toFixed(gb % 1000 === 0 ? 0 : 1)} TB` : `${gb} GB`;
 };
 
-const CORE_PLAN_ALLOWANCE = (plan: MembershipBenefits) =>
-  plan.id === "free"
-    ? [
-        `${plan.productCommissionBps / 100}% fee across Commerce and Live monetization (zero per-sale surcharge)`,
-        "Free playtesting options (no Foundry cut on paid bounties)",
-        `${storageLabel(plan.storageBytes)} shared cloud storage`,
-        "120 min stored video (20 min max upload, 3h live streams, 14-day replays)",
-        `${plan.introductions} monthly project applications (2x rollover) and ${plan.amityCredits} monthly Amity credits (Fast mode)`,
-        "$0 per collaborator seat in Projects and Alloy Hubs"
-      ]
-    : [
-        `${plan.productCommissionBps / 100}% fee across Commerce and Live monetization (zero per-sale surcharge)`,
-        "Includes Creator Suite, Alloy Suite, Live Suite, and Player Pass",
-        `${storageLabel(plan.storageBytes)} shared cloud storage`,
-        "3,600 min stored video (240 min max upload, 12h live streams, permanent replays)",
-        `${plan.introductions} monthly project applications (2x rollover) and ${plan.amityCredits.toLocaleString("en-US")} monthly Amity credits (Fast & Deep)`,
-        "$0 per collaborator seat in Projects and Alloy Hubs"
-      ];
-
-const CORE_PLAN_HIGHLIGHTS: Record<ActiveTier, { heading: string; items: string[] }> = {
-  free: {
-    heading: "Included in Free",
-    items: [
-      "Glint browser game hosting, Game Jams, and 5h/mo verified free play",
-      "Creator Channel, Code with Me, Showdowns, and Micro-Sprints",
-      "Public profile, ID verification badge, 3D business card, and resume builder",
-      "Package X-Ray ZIP scans, Proofline, basic link hub, and Live Presskit",
-      "Alloy Hubs with rooms, Kanban boards, Workbench review, and 50+ MCP tools",
-      "Client invoices, security audit exports, timed contractor access, and split tracking"
-    ]
+const FREE_CORE_SPECS = (plan: MembershipBenefits) => [
+  {
+    label: "Platform fee",
+    value: `${plan.productCommissionBps / 100}% flat`,
+    note: "Commerce & Live · no per-sale surcharge"
   },
-  complete: {
-    heading: "Everything across all four suites",
-    items: [
-      "Creator Suite: white-label custom-domain portfolio, NDA Vault, License Key API, webhooks, Glint Telemetry",
-      "Alloy Suite: Amity Deep mode & Studio Memory, MCP power tools, Team Radar, Credit Rolls, Client Review Portals",
-      "Live Suite: 3,600 min video, 12h live streams, permanent replays, Scheduled Posts, 12-month analytics",
-      "Player Pass included; overlapping individual suites and standalone Player Pass stop renewing automatically"
-    ]
+  {
+    label: "Cloud & video",
+    value: `${storageLabel(plan.storageBytes)} · 120 min`,
+    note: "20m uploads, 3h live streams, 14-day replays"
+  },
+  {
+    label: "Apps & AI",
+    value: `${plan.introductions} apps · ${plan.amityCredits} Amity`,
+    note: "2x monthly app rollover · Fast AI mode"
+  },
+  {
+    label: "Team seats",
+    value: "$0 / seat",
+    note: "Unlimited collaborators in Projects & Alloy"
   }
+];
+
+const FREE_CORE_PILLS = [
+  "Glint browser hosting & Jams",
+  "5h/mo verified free play",
+  "Alloy Hubs, Kanban & Workbench",
+  "50+ free MCP tools",
+  "Free playtesting options (no Foundry cut)",
+  "Package X-Ray & Proofline",
+  "Creator Channel & Showdowns",
+  "3D Business Card, Resume & Presskit"
+];
+
+type SuiteCardMeta = {
+  id: SystemSuiteKey;
+  step: string;
+  stage: string;
+  name: string;
+  tagline: string;
+  connects: string;
+  items: string[];
 };
 
-const SUITE_DETAILS: Record<
-  SuiteAddonId,
+const FLYWHEEL_SUITES: SuiteCardMeta[] = [
   {
-    badge: string;
-    purpose: string;
-    items: string[];
-  }
-> = {
-  "suite-creator": {
-    badge: "5% Commerce fee",
-    purpose: "Lower Commerce fees plus professional storefront, portfolio, and release tooling.",
+    id: "suite-alloy",
+    step: "01",
+    stage: "Build",
+    name: "Alloy Suite",
+    tagline: "Scale team reviews, AI depth, and hiring.",
+    connects: "Feeds finished builds into Live & Glint",
     items: [
-      "5% fee on Marketplace, Courses, and paid Glint games (down from 10%)",
-      "+100 GB shared Cloudflare R2 storage",
-      "Custom-domain white-label portfolio, Hire Me leads, and NDA Vault",
-      "Link-in-Bio click analytics and matching project alerts",
-      "Storefront bundles, discount codes, interactive previews, and License Key API",
-      "Signed webhooks, 12-month exportable analytics, and Glint Telemetry"
-    ]
-  },
-  "suite-alloy": {
-    badge: "Teams & AI",
-    purpose: "Deeper Amity AI, higher application volume, and studio review workflows.",
-    items: [
-      "400 monthly Amity AI credits with Fast & Deep modes and Studio Memory",
+      "400 Amity credits/mo (Fast & Deep + Studio Memory)",
       "75 monthly project applications (2x rollover)",
       "+100 GB shared Cloudflare R2 storage",
-      "MCP power tools (Studio Memory injection and release-note drafting)",
-      "Team Radar timezone overlap and single-person coverage tracking",
-      "Project license clearance, signed Credit Rolls, and Client Review Portals"
+      "MCP power tools & Team Radar coverage",
+      "License clearance, Credit Rolls & Client Review Portals"
     ]
   },
-  "suite-live": {
-    badge: "5% Live fee",
-    purpose: "Higher video and streaming limits with lower fees on audience monetization.",
+  {
+    id: "suite-live",
+    step: "02",
+    stage: "Stream",
+    name: "Live Suite",
+    tagline: "Grow an audience and keep more of live payouts.",
+    connects: "Turns viewers into Glint players & testers",
     items: [
-      "5% fee on tips, memberships, gifted subs, pitch boosts, Showdowns, video tickets, and Micro-Sprints",
-      "1,200 min stored video (up from 120 min on Free)",
-      "120 min max video upload and 8h live stream sessions",
+      "5% Live fee on tips, memberships, tickets & Showdowns",
+      "1,200 min stored video (up from 120 min)",
+      "120m max uploads & 8h live stream sessions",
       "90-day live stream replay retention",
-      "Scheduled Pulse and channel posts",
-      "12-month exportable creator analytics"
+      "Scheduled posts & 12-month creator analytics"
+    ]
+  },
+  {
+    id: "player-pass",
+    step: "03",
+    stage: "Play",
+    name: "Player Pass",
+    tagline: "Unmetered play and ad-free viewing across Foundry.",
+    connects: "Builds active players & community proof",
+    items: [
+      "Unlimited browser play on every free Glint game",
+      "Ad-free video and live stream viewing",
+      "Live PASS badge & chat perks in Code with Me",
+      "Included automatically in Foundry Complete"
+    ]
+  },
+  {
+    id: "suite-creator",
+    step: "04",
+    stage: "Sell",
+    name: "Creator Suite",
+    tagline: "Cut Commerce fees in half and run a pro storefront.",
+    connects: "Funds the next release back in Alloy",
+    items: [
+      "5% Commerce fee on Marketplace, Courses & Glint",
+      "+100 GB shared Cloudflare R2 storage",
+      "Custom-domain portfolio, NDA Vault & Hire Me leads",
+      "Storefront bundles, discounts & interactive previews",
+      "License Key API, webhooks, analytics & Glint Telemetry"
     ]
   }
-};
+];
 
-const PLAYER_PASS_ITEMS = [
-  "Unlimited browser play on every free Glint game",
-  "Ad-free video and live stream viewing",
-  "Live PASS badge and chat perks in Code with Me and Showdowns",
-  "Included in Foundry Complete (standalone pass stops renewing on upgrade)"
+const COMPLETE_UPGRADES = (plan: MembershipBenefits) => [
+  {
+    label: "Lowest platform fee",
+    value: `${plan.productCommissionBps / 100}% flat`,
+    note: "Across BOTH Commerce and Live monetization"
+  },
+  {
+    label: "Shared R2 storage",
+    value: storageLabel(plan.storageBytes),
+    note: "Covers builds, courses, assets, and Hub files"
+  },
+  {
+    label: "Video & streaming",
+    value: "3,600 min",
+    note: "240m uploads, 12h live, permanent replays"
+  },
+  {
+    label: "AI & applications",
+    value: `${plan.amityCredits.toLocaleString("en-US")} Amity · ${plan.introductions} apps`,
+    note: "Fast & Deep modes + 2x app rollover"
+  }
 ];
 
 type CompareColumn = "free" | SuiteAddonId | "player-pass" | "complete";
@@ -236,7 +269,7 @@ function SellerFeeCalculator({
         <div>
           <h2 id="fee-calculator-heading">Fee break-even calculator</h2>
           <p className="muted">
-            Monthly paid sales across Marketplace products, courses, and Glint games. Live Suite follows the same 10% to 5% break-even curve for live tips, memberships, and tickets. Stripe card processing fees are separate.
+            Monthly paid sales across Marketplace, Courses, and Glint games (Live Suite uses the same 10% to 5% break-even curve for live monetization). Stripe card processing is separate.
           </p>
         </div>
         {(creatorBreakEven !== null || completeBreakEven !== null) && (
@@ -336,6 +369,7 @@ export function Pricing() {
   const requestedFeature = params.get("feature") || "";
   const [annual, setAnnual] = useState(() => intervalParam !== "month");
   const [compareOpen, setCompareOpen] = useState(false);
+  const [focusedSuite, setFocusedSuite] = useState<SystemSuiteKey | null>(null);
   const person = usePerson();
 
   useEffect(() => {
@@ -345,6 +379,8 @@ export function Pricing() {
 
   const p = state.data?.pricing;
   const tiers = p?.memberships;
+  const freePlan = tiers?.free;
+  const completePlan = tiers?.complete;
   const current = person ? state.data?.membership : null;
   const fullAccess = !!person && state.data?.fullAccess === true;
   const hasComplete = fullAccess || current?.tier === "complete";
@@ -380,13 +416,6 @@ export function Pricing() {
       sale.periods.includes("monthly") ||
       sale.percent > (annualIntro?.percent ?? 0));
 
-  const corePlans = [tiers?.free, tiers?.complete].filter(
-    (item): item is MembershipBenefits => Boolean(item)
-  );
-  const suiteList = SUITE_ORDER.map(id => suites?.[id] || p?.recurringAddons?.[id]).filter(
-    (item): item is NonNullable<NonNullable<PricingConfig["suites"]>[SuiteAddonId]> => Boolean(item)
-  );
-
   const selectBillingPeriod = (nextAnnual: boolean) => {
     setAnnual(nextAnnual);
     if (params.has("interval")) {
@@ -396,14 +425,7 @@ export function Pricing() {
     }
   };
 
-  const renderCorePlanAction = (plan: MembershipBenefits) => {
-    if (plan.id === "free") {
-      return (
-        <Link className="button subtle" to={person ? "/workspace" : "/register?app=foundry"}>
-          {person ? "Open Workspace" : "Create Account"} <ArrowRight size={17} aria-hidden="true" />
-        </Link>
-      );
-    }
+  const renderCompleteAction = () => {
     if (isActiveMonthlyComplete && annual) {
       return (
         <AnnualUpgradeButton
@@ -426,7 +448,7 @@ export function Pricing() {
       <PurchaseButton
         kind={annual ? "plus-annual" : "plus-monthly"}
         targetId="complete"
-        title={`Choose ${plan.name}`}
+        title={`Choose ${completePlan?.name || "Foundry Complete"}`}
         className="button"
       />
     );
@@ -436,14 +458,14 @@ export function Pricing() {
     if (hasComplete) {
       return (
         <Link className="button subtle" to="/workspace/billing?tab=plan">
-          Included in Complete <ArrowRight size={16} aria-hidden="true" />
+          Included in Complete <ArrowRight size={15} aria-hidden="true" />
         </Link>
       );
     }
     if (activeSuiteIds.has(suiteId)) {
       return (
         <Link className="button subtle" to="/workspace/billing?tab=plan">
-          Manage Suite <ArrowRight size={16} aria-hidden="true" />
+          Manage Suite <ArrowRight size={15} aria-hidden="true" />
         </Link>
       );
     }
@@ -459,9 +481,39 @@ export function Pricing() {
 
   const featureMatrix = p?.featureMatrix || [];
   const requestedFeatureDef = requestedFeature ? featureMatrix.find(item => item.id === requestedFeature) : undefined;
-  const activeSuiteNames = SUITE_ORDER.filter(id => activeSuiteIds.has(id)).map(
-    id => suites?.[id]?.name || p?.recurringAddons?.[id]?.name || id
+  const activeSuiteNames = (["suite-alloy", "suite-live", "suite-creator"] as SuiteAddonId[])
+    .filter(id => activeSuiteIds.has(id))
+    .map(id => suites?.[id]?.name || p?.recurringAddons?.[id]?.name || id);
+
+  const completeRegular = completePlan ? (annual ? completePlan.annual : completePlan.monthly) : 0;
+  const completeMonthlyEq = completePlan && annual ? Math.round(completePlan.annual / 12) : undefined;
+  const completeAdminSale =
+    sale?.firstPayment?.complete?.[annual ? "annual" : "monthly"];
+  const completeIntro =
+    annual && showAnnualIntro ? annualIntro?.firstPayment?.complete : undefined;
+  const completeDiscountCandidates = [completeAdminSale, completeIntro].filter(
+    (v): v is number => typeof v === "number" && v < completeRegular
   );
+  const completeSaleAmount = completeDiscountCandidates.length
+    ? Math.min(...completeDiscountCandidates)
+    : undefined;
+
+  // Individual 4-suite sum vs Complete bundle savings
+  const separateMonthlySum =
+    (suites?.["suite-creator"]?.monthly ?? 1500) +
+    (suites?.["suite-alloy"]?.monthly ?? 1500) +
+    (suites?.["suite-live"]?.monthly ?? 1500) +
+    (glintPassInfo?.monthly ?? 399);
+  const separateAnnualSum =
+    (suites?.["suite-creator"]?.annual ?? 15000) +
+    (suites?.["suite-alloy"]?.annual ?? 15000) +
+    (suites?.["suite-live"]?.annual ?? 15000) +
+    (glintPassInfo?.annual ?? 2999);
+  const bundleSavingsCents = completePlan
+    ? annual
+      ? Math.max(0, separateAnnualSum - completePlan.annual)
+      : Math.max(0, separateMonthlySum - completePlan.monthly)
+    : 0;
 
   const billingPeriod = p && tiers && (
     <div className="commerce-pricing-period">
@@ -489,7 +541,7 @@ export function Pricing() {
       <p className="muted">
         {annual
           ? showAnnualIntro
-            ? "Take 50% off your first yearly subscription on any paid suite or Foundry Complete. Renews at standard annual rates."
+            ? "50% off your first year on any paid suite or Foundry Complete."
             : "Billed yearly (2 months free). Cancel before renewal."
           : "Billed monthly. Cancel before renewal."}
       </p>
@@ -500,7 +552,7 @@ export function Pricing() {
     <PageFrame className="pricing-page commerce-pricing-page">
       <BrowseHeader
         title="Pricing"
-        body="Start free across the core platform. Add only the suites you need, or bundle all four in Foundry Complete."
+        body="Start on the Free core. Add only the suites you use, or bundle all four."
         actions={billingPeriod || undefined}
       />
       <DataState
@@ -515,7 +567,7 @@ export function Pricing() {
         }
         retry={() => void state.refresh()}
       >
-        {p && tiers && (
+        {p && freePlan && completePlan && (
           <>
             <div className="pricing-notices">
               {person && <UsageWarnings />}
@@ -543,8 +595,8 @@ export function Pricing() {
                   <strong>Take {annualIntro!.percent}% off your first yearly subscription</strong> on Creator Suite,
                   Alloy Suite, Live Suite, or Foundry Complete.{" "}
                   {isActiveMonthlyComplete
-                    ? "Switch to annual now and any unused time from your current month is automatically prorated off your upgrade."
-                    : "Applies automatically at checkout for your first year, then renews at standard annual rates."}
+                    ? "Switch to annual now and unused time from your current month is prorated automatically."
+                    : "Applies automatically at checkout for year one, then renews at standard annual rates."}
                 </p>
               )}
               {showSaleBanner && sale && (
@@ -559,233 +611,323 @@ export function Pricing() {
               )}
             </div>
 
-            <div className="commerce-pricing-grid membership-pricing-grid is-two-col">
-              {corePlans.map(plan => {
-                const regular = annual ? plan.annual : plan.monthly;
-                const monthlyEq = annual && plan.id !== "free" ? Math.round(plan.annual / 12) : undefined;
-                const adminSaleAmount =
-                  plan.id === "complete" && sale?.firstPayment
-                    ? sale.firstPayment.complete?.[annual ? "annual" : "monthly"]
-                    : undefined;
-                const introAmount =
-                  annual && showAnnualIntro && plan.id === "complete"
-                    ? annualIntro?.firstPayment?.complete
-                    : undefined;
-                const discountedCandidates = [adminSaleAmount, introAmount].filter(
-                  (v): v is number => typeof v === "number" && v < regular
-                );
-                const saleAmount = discountedCandidates.length ? Math.min(...discountedCandidates) : undefined;
-                const isCurrent =
-                  (plan.id === "complete" && hasComplete) ||
-                  (plan.id === "free" && Boolean(current) && !hasComplete);
-                const isHighlighted = planParam === plan.id || (!planParam && !suiteParam && plan.id === "complete");
-                const highlights = CORE_PLAN_HIGHLIGHTS[plan.id as ActiveTier] || CORE_PLAN_HIGHLIGHTS.free;
-
-                return (
-                  <section
-                    key={plan.id}
-                    id={plan.id === "complete" ? "foundry-complete" : "foundry-free"}
-                    className={`commerce-plan${isHighlighted ? " is-featured" : ""}${isCurrent ? " is-current" : ""}`}
-                  >
-                    <div className="commerce-plan-title">
-                      <h2>{plan.name}</h2>
-                      {isCurrent ? (
-                        <span className="commerce-plan-badge">Current plan</span>
-                      ) : plan.id === "complete" ? (
-                        <span className="commerce-plan-badge">Best value · All 4 suites</span>
-                      ) : (
-                        <span className="commerce-plan-badge">Core platform</span>
-                      )}
+            {/* LAYER 1: FREE CORE FOUNDATION */}
+            <div className="pricing-system">
+              <section
+                id="foundry-free"
+                aria-labelledby="foundry-free-heading"
+                className={`pricing-core-card${planParam === "free" ? " is-selected" : ""}${Boolean(current) && !hasComplete ? " is-current" : ""}`}
+              >
+                <div className="pricing-core-left">
+                  <div className="pricing-layer-eyebrow">
+                    <span>Layer 1 · Foundation</span>
+                    {Boolean(current) && !hasComplete ? (
+                      <span className="commerce-plan-badge">Current plan</span>
+                    ) : (
+                      <span className="commerce-plan-badge">Included for everyone</span>
+                    )}
+                  </div>
+                  <div className="pricing-core-title-row">
+                    <h2 id="foundry-free-heading">{freePlan.name}</h2>
+                    <div className="pricing-core-price">
+                      <strong>$0</strong>
+                      <small>/ forever</small>
                     </div>
-                    <div className="commerce-plan-pricing">
-                      {saleAmount !== undefined && saleAmount < regular ? (
-                        <>
-                          <div className="commerce-plan-price">
-                            <s>{dollars(regular)}</s> {dollars(saleAmount)}
-                            <small>{annual ? "/ first year" : "/ first month"}</small>
-                          </div>
-                          <p className="commerce-plan-renewal">
-                            Then {dollars(regular)} {annual ? "/ year" : "/ month"}
-                          </p>
-                        </>
-                      ) : annual && plan.id !== "free" && monthlyEq !== undefined ? (
-                        <>
-                          <div className="commerce-plan-price">
-                            {dollars(monthlyEq)}
-                            <small>/ mo</small>
-                          </div>
-                          <p className="commerce-plan-renewal">Billed {dollars(regular)}/year (save 2 months)</p>
-                        </>
-                      ) : (
-                        <div className="commerce-plan-price">
-                          {dollars(plan.id === "free" ? 0 : regular)}
+                  </div>
+                  <p className="pricing-core-sub">
+                    One account across Foundry, Alloy, Testing, and Glint. Start building and shipping with zero per-seat fees.
+                  </p>
+                  <div className="pricing-core-cta">
+                    <Link className="button subtle" to={person ? "/workspace" : "/register?app=foundry"}>
+                      {person ? "Open Workspace" : "Create Free Account"} <ArrowRight size={16} aria-hidden="true" />
+                    </Link>
+                  </div>
+                </div>
+
+                <div className="pricing-core-right">
+                  <dl className="pricing-stat-grid">
+                    {FREE_CORE_SPECS(freePlan).map(spec => (
+                      <div key={spec.label} className="pricing-stat-cell">
+                        <dt>{spec.label}</dt>
+                        <dd>{spec.value}</dd>
+                        <span>{spec.note}</span>
+                      </div>
+                    ))}
+                  </dl>
+                  <ul className="pricing-pill-list" aria-label="Included in Free core">
+                    {FREE_CORE_PILLS.map(item => (
+                      <li key={item}>
+                        <Check size={14} aria-hidden="true" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </section>
+
+              {/* VISUAL SYSTEM CONNECTOR: FREE CORE -> 4 SUITES */}
+              <div className="pricing-system-connector" aria-hidden="true">
+                <span className="pricing-connector-stem" />
+                <span className="pricing-connector-label">Extends the Free core · each suite feeds the next</span>
+                <span className="pricing-connector-rail" />
+              </div>
+
+              {/* LAYER 2: 4 INTERLOCKING MODULAR SUITES */}
+              <section className="pricing-suites-band" aria-labelledby="modular-suites-heading">
+                <div className="pricing-suites-head">
+                  <div>
+                    <p className="pricing-layer-kicker">Layer 2 · Modular Suites</p>
+                    <h2 id="modular-suites-heading">Add only the stages you need</h2>
+                  </div>
+                  <ol className="pricing-flywheel-bar" aria-label="Foundry flywheel stages">
+                    {FLYWHEEL_SUITES.map((suite, idx) => {
+                      const active = focusedSuite === suite.id || suiteParam === suite.id;
+                      return (
+                        <li key={suite.id}>
+                          <a
+                            href={`#${suite.id}`}
+                            className={`pricing-flywheel-pill${active ? " is-active" : ""}`}
+                            onMouseEnter={() => setFocusedSuite(suite.id)}
+                            onMouseLeave={() => setFocusedSuite(null)}
+                          >
+                            <span className="pricing-flywheel-num">{suite.step}</span>
+                            <span>{suite.stage}</span>
+                          </a>
+                          {idx < FLYWHEEL_SUITES.length - 1 && (
+                            <ArrowRight size={13} className="pricing-flywheel-arrow" aria-hidden="true" />
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </div>
+
+                <div className="pricing-suites-grid">
+                  {FLYWHEEL_SUITES.map(meta => {
+                    const isPlayerPass = meta.id === "player-pass";
+                    const suiteData = !isPlayerPass
+                      ? suites?.[meta.id as SuiteAddonId] || p?.recurringAddons?.[meta.id as SuiteAddonId]
+                      : undefined;
+                    const monthlyCents = isPlayerPass
+                      ? (glintPassInfo?.monthly ?? 399)
+                      : (suiteData?.monthly ?? 1500);
+                    const annualCents = isPlayerPass
+                      ? (glintPassInfo?.annual ?? 2999)
+                      : (suiteData?.annual ?? 15000);
+                    const regular = annual ? annualCents : monthlyCents;
+                    const monthlyEq = annual ? Math.round(annualCents / 12) : undefined;
+                    const introAmount =
+                      !isPlayerPass && annual && showAnnualIntro
+                        ? annualIntro?.addonFirstPayment?.[meta.id as SuiteAddonId]
+                        : undefined;
+                    const saleAmount =
+                      typeof introAmount === "number" && introAmount < regular ? introAmount : undefined;
+
+                    const isIncluded = isPlayerPass
+                      ? Boolean(glintPassInfo?.status?.includedVia) || hasComplete
+                      : hasComplete;
+                    const isActive = isPlayerPass
+                      ? Boolean(glintPassInfo?.status?.active) && !isIncluded
+                      : activeSuiteIds.has(meta.id as SuiteAddonId);
+                    const isHighlighted =
+                      suiteParam === meta.id || focusedSuite === meta.id;
+
+                    const statusBadge = isIncluded
+                      ? "Included"
+                      : isActive
+                        ? "Active"
+                        : null;
+
+                    return (
+                      <section
+                        key={meta.id}
+                        id={meta.id}
+                        className={`pricing-suite-card${isHighlighted ? " is-highlighted" : ""}${isIncluded || isActive ? " is-owned" : ""}`}
+                        onMouseEnter={() => setFocusedSuite(meta.id)}
+                        onMouseLeave={() => setFocusedSuite(null)}
+                      >
+                        <div className="pricing-suite-meta">
+                          <span className="pricing-suite-stage">
+                            <strong>{meta.step}</strong> · {meta.stage}
+                          </span>
+                          {statusBadge && <span className="commerce-plan-badge">{statusBadge}</span>}
+                        </div>
+
+                        <h3 className="pricing-suite-name">{suiteData?.name || meta.name}</h3>
+
+                        <div className="pricing-suite-price-wrap">
+                          {saleAmount !== undefined ? (
+                            <>
+                              <div className="pricing-suite-price">
+                                <s>{dollars(regular)}</s> <strong>{dollars(saleAmount)}</strong>
+                                <small>/ 1st yr</small>
+                              </div>
+                              <p className="pricing-suite-renewal">Then {dollars(regular)}/year</p>
+                            </>
+                          ) : annual && monthlyEq !== undefined ? (
+                            <>
+                              <div className="pricing-suite-price">
+                                <strong>{dollars(monthlyEq)}</strong>
+                                <small>/ mo</small>
+                              </div>
+                              <p className="pricing-suite-renewal">
+                                {isPlayerPass
+                                  ? `Billed ${dollars(regular)}/year · standard rate`
+                                  : `Billed ${dollars(regular)}/year (save 2 months)`}
+                              </p>
+                            </>
+                          ) : (
+                            <>
+                              <div className="pricing-suite-price">
+                                <strong>{dollars(regular)}</strong>
+                                <small>/ mo</small>
+                              </div>
+                              <p className="pricing-suite-renewal">
+                                {isPlayerPass ? "Standard rate · cancel anytime" : "Billed monthly · cancel anytime"}
+                              </p>
+                            </>
+                          )}
+                        </div>
+
+                        <p className="pricing-suite-tagline">{meta.tagline}</p>
+
+                        <ul className="pricing-suite-list">
+                          {meta.items.map(item => (
+                            <li key={item}>
+                              <Check size={15} aria-hidden="true" />
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+
+                        <p className="pricing-suite-handoff">
+                          <ArrowRight size={13} aria-hidden="true" />
+                          <span>{meta.connects}</span>
+                        </p>
+
+                        <div className="pricing-suite-action">
+                          {isPlayerPass ? (
+                            <Link className="button subtle" to={glintUrl("/glint-pass")}>
+                              {glintPassInfo?.status?.active ? "Open Player Pass" : "View Player Pass"}{" "}
+                              <ArrowRight size={15} aria-hidden="true" />
+                            </Link>
+                          ) : (
+                            renderSuiteAction(meta.id as SuiteAddonId, suiteData?.name || meta.name)
+                          )}
+                        </div>
+                      </section>
+                    );
+                  })}
+                </div>
+              </section>
+
+              {/* VISUAL SYSTEM CONNECTOR: 4 SUITES -> FOUNDRY COMPLETE BUNDLE */}
+              <div className="pricing-system-connector is-bundle" aria-hidden="true">
+                <span className="pricing-connector-rail" />
+                <span className="pricing-connector-label">
+                  Using 3 or more suites? Bundle all four and drop every fee to 3%
+                </span>
+                <span className="pricing-connector-stem" />
+              </div>
+
+              {/* LAYER 3: FOUNDRY COMPLETE BUNDLE (BELOW SUITES) */}
+              <section
+                id="foundry-complete"
+                aria-labelledby="foundry-complete-heading"
+                className={`pricing-complete-card${planParam === "complete" ? " is-selected" : ""}${hasComplete ? " is-current" : ""}`}
+              >
+                <div className="pricing-complete-left">
+                  <div className="pricing-layer-eyebrow">
+                    <span>Layer 3 · All-in Bundle</span>
+                    {hasComplete ? (
+                      <span className="commerce-plan-badge">Current plan</span>
+                    ) : bundleSavingsCents > 0 ? (
+                      <span className="commerce-plan-badge is-gold">
+                        Save {dollars(bundleSavingsCents)}/{annual ? "yr" : "mo"} vs separate
+                      </span>
+                    ) : (
+                      <span className="commerce-plan-badge is-gold">All 4 suites</span>
+                    )}
+                  </div>
+
+                  <h2 id="foundry-complete-heading">{completePlan.name}</h2>
+
+                  <div className="pricing-complete-price-wrap">
+                    {completeSaleAmount !== undefined && completeSaleAmount < completeRegular ? (
+                      <>
+                        <div className="pricing-complete-price">
+                          <s>{dollars(completeRegular)}</s> <strong>{dollars(completeSaleAmount)}</strong>
+                          <small>{annual ? "/ first year" : "/ first month"}</small>
+                        </div>
+                        <p className="pricing-suite-renewal">
+                          Then {dollars(completeRegular)} {annual ? "/ year" : "/ month"}
+                        </p>
+                      </>
+                    ) : annual && completeMonthlyEq !== undefined ? (
+                      <>
+                        <div className="pricing-complete-price">
+                          <strong>{dollars(completeMonthlyEq)}</strong>
+                          <small>/ mo</small>
+                        </div>
+                        <p className="pricing-suite-renewal">
+                          Billed {dollars(completeRegular)}/year (save 2 months)
+                        </p>
+                      </>
+                    ) : (
+                      <>
+                        <div className="pricing-complete-price">
+                          <strong>{dollars(completeRegular)}</strong>
                           <small>/ month</small>
                         </div>
-                      )}
-                    </div>
-                    {plan.purpose && <p className="commerce-plan-purpose">{plan.purpose}</p>}
-                    <div className="commerce-plan-features">
-                      <ul>
-                        {CORE_PLAN_ALLOWANCE(plan).map(item => (
-                          <li key={item}>
-                            <Check size={16} aria-hidden="true" />
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                      <div className="commerce-plan-unlocks">
-                        <p className="commerce-plan-section-label">{highlights.heading}</p>
-                        <ul>
-                          {highlights.items.map(item => (
-                            <li key={item}>
-                              <Check size={16} aria-hidden="true" />
-                              <span>{item}</span>
-                            </li>
-                          ))}
-                        </ul>
+                        <p className="pricing-suite-renewal">Billed monthly · cancel before renewal</p>
+                      </>
+                    )}
+                  </div>
+
+                  <p className="pricing-complete-sub">
+                    Every suite unlocked together with our lowest 3% fee across Commerce and Live. Overlapping suite and Player Pass renewals stop automatically.
+                  </p>
+
+                  <div className="pricing-complete-cta">{renderCompleteAction()}</div>
+                </div>
+
+                <div className="pricing-complete-right">
+                  <div className="pricing-included-suites" aria-label="Suites included in Foundry Complete">
+                    {FLYWHEEL_SUITES.map(suite => (
+                      <span key={suite.id} className="pricing-included-chip">
+                        <Check size={14} aria-hidden="true" />
+                        {suite.name}
+                      </span>
+                    ))}
+                  </div>
+                  <dl className="pricing-stat-grid">
+                    {COMPLETE_UPGRADES(completePlan).map(spec => (
+                      <div key={spec.label} className="pricing-stat-cell">
+                        <dt>{spec.label}</dt>
+                        <dd>{spec.value}</dd>
+                        <span>{spec.note}</span>
                       </div>
-                    </div>
-                    {renderCorePlanAction(plan)}
-                  </section>
-                );
-              })}
+                    ))}
+                  </dl>
+                </div>
+              </section>
             </div>
 
-            <section className="passes-section" aria-labelledby="modular-suites-heading">
-              <div className="passes-section-head">
-                <h2 id="modular-suites-heading">Modular Suites</h2>
-                <p className="muted">
-                  Add only the suites you use on top of Free. Every suite connects across your profile, storefront, Alloy Hubs, and Live channel. Individual suites stop renewing automatically if you upgrade to Foundry Complete.
-                </p>
-              </div>
-              <div className="commerce-pricing-grid membership-pricing-grid is-four-col">
-                {suiteList.map(suite => {
-                  const suiteId = suite.id as SuiteAddonId;
-                  const details = SUITE_DETAILS[suiteId];
-                  const regular = annual ? suite.annual : suite.monthly;
-                  const monthlyEq = annual ? Math.round(suite.annual / 12) : undefined;
-                  const introAmount =
-                    annual && showAnnualIntro ? annualIntro?.addonFirstPayment?.[suiteId] : undefined;
-                  const saleAmount =
-                    typeof introAmount === "number" && introAmount < regular ? introAmount : undefined;
-                  const isActive = activeSuiteIds.has(suiteId);
-                  const isSelected = suiteParam === suiteId;
-
-                  return (
-                    <section
-                      key={suiteId}
-                      id={suiteId}
-                      className={`commerce-plan${isSelected ? " is-selected is-featured" : ""}${isActive || hasComplete ? " is-current" : ""}`}
-                    >
-                      <div className="commerce-plan-title">
-                        <h3>{suite.name}</h3>
-                        <span className="commerce-plan-badge">
-                          {hasComplete ? "Included in Complete" : isActive ? "Active" : details.badge}
-                        </span>
-                      </div>
-                      <div className="commerce-plan-pricing">
-                        {saleAmount !== undefined ? (
-                          <>
-                            <div className="commerce-plan-price">
-                              <s>{dollars(regular)}</s> {dollars(saleAmount)}
-                              <small>/ first year</small>
-                            </div>
-                            <p className="commerce-plan-renewal">Then {dollars(regular)} / year</p>
-                          </>
-                        ) : annual && monthlyEq !== undefined ? (
-                          <>
-                            <div className="commerce-plan-price">
-                              {dollars(monthlyEq)}
-                              <small>/ mo</small>
-                            </div>
-                            <p className="commerce-plan-renewal">Billed {dollars(regular)}/year (save 2 months)</p>
-                          </>
-                        ) : (
-                          <div className="commerce-plan-price">
-                            {dollars(regular)}
-                            <small>/ month</small>
-                          </div>
-                        )}
-                      </div>
-                      <p className="commerce-plan-purpose">{details.purpose}</p>
-                      <div className="commerce-plan-features">
-                        <ul>
-                          {details.items.map(item => (
-                            <li key={item}>
-                              <Check size={16} aria-hidden="true" />
-                              <span>{item}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                      {renderSuiteAction(suiteId, suite.name)}
-                    </section>
-                  );
-                })}
-
-                <section
-                  className={`commerce-plan${suiteParam === "player-pass" ? " is-selected is-featured" : ""}${glintPassInfo?.status?.active ? " is-current" : ""}`}
-                  id="player-pass"
-                >
-                  <div className="commerce-plan-title">
-                    <h3>Player Pass</h3>
-                    <span className="commerce-plan-badge">
-                      {glintPassInfo?.status?.includedVia
-                        ? `Included via ${glintPassInfo.status.includedVia}`
-                        : glintPassInfo?.status?.active
-                          ? "Active"
-                          : "Included in Complete"}
-                    </span>
+            {/* UTILITY BAR: STACKABLE STORAGE */}
+            <section className="pricing-storage-bar" id="storage-addon" aria-labelledby="standalone-addons-heading">
+              <div id="addon-storage-250" className="pricing-storage-inner">
+                <div className="pricing-storage-info">
+                  <div className="pricing-storage-title">
+                    <h2 id="standalone-addons-heading">{storageAddon?.name || "+250 GB R2 Storage"}</h2>
+                    <span className="commerce-plan-badge">Stackable add-on</span>
                   </div>
-                  <div className="commerce-plan-pricing">
-                    <div className="commerce-plan-price">
-                      {dollars(annual ? (glintPassInfo?.annual ?? 2999) : (glintPassInfo?.monthly ?? 399))}
-                      <small>{annual ? "/ year" : "/ month"}</small>
-                    </div>
-                    <p className="commerce-plan-renewal">Standard rate · cancel anytime</p>
-                  </div>
-                  <p className="commerce-plan-purpose">
-                    Unmetered browser play on free Glint games plus ad-free video and live chat perks.
-                  </p>
-                  <div className="commerce-plan-features">
-                    <ul>
-                      {PLAYER_PASS_ITEMS.map(item => (
-                        <li key={item}>
-                          <Check size={16} aria-hidden="true" />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                  <Link className="button subtle" to={glintUrl("/glint-pass")}>
-                    {glintPassInfo?.status?.active ? "Open Player Pass" : "View Player Pass"}{" "}
-                    <ArrowRight size={16} aria-hidden="true" />
-                  </Link>
-                </section>
-              </div>
-            </section>
-
-            <section className="passes-section" id="storage-addon" aria-labelledby="standalone-addons-heading">
-              <div className="passes-section-head">
-                <h2 id="standalone-addons-heading">Extra Storage</h2>
-                <p className="muted">
-                  Stack shared Cloudflare R2 storage blocks on Free, any suite, or Foundry Complete.
-                </p>
-              </div>
-              <section className="commerce-plan pricing-storage-card" id="addon-storage-250">
-                <div className="pricing-storage-main">
-                  <div className="commerce-plan-title">
-                    <h3>{storageAddon?.name || "+250 GB R2 Storage"}</h3>
-                    <span className="commerce-plan-badge">Stackable</span>
-                  </div>
-                  <p className="commerce-plan-purpose">
-                    {storageAddon?.summary ||
-                      "250 GB of shared Cloudflare R2 storage for Marketplace releases, Glint builds, courses, and Alloy files. Stack multiple blocks."}
+                  <p className="muted">
+                    Add shared Cloudflare R2 storage to Free, any suite, or Foundry Complete. Stack multiple blocks anytime.
                   </p>
                 </div>
-                <div className="pricing-storage-cta">
-                  <div className="commerce-plan-price">
-                    {dollars(annual ? (storageAddon?.annual ?? 10000) : (storageAddon?.monthly ?? 1000))}
+                <div className="pricing-storage-right">
+                  <div className="pricing-storage-price">
+                    <strong>{dollars(annual ? (storageAddon?.annual ?? 10000) : (storageAddon?.monthly ?? 1000))}</strong>
                     <small>{annual ? "/ year" : "/ month"}</small>
                   </div>
                   <PurchaseButton
@@ -795,17 +937,15 @@ export function Pricing() {
                     className="button subtle"
                   />
                 </div>
-              </section>
+              </div>
             </section>
 
-            {tiers.free && (
-              <SellerFeeCalculator
-                freePlan={tiers.free}
-                creatorSuite={suites?.["suite-creator"]}
-                completePlan={tiers.complete}
-                annual={annual}
-              />
-            )}
+            <SellerFeeCalculator
+              freePlan={freePlan}
+              creatorSuite={suites?.["suite-creator"]}
+              completePlan={completePlan}
+              annual={annual}
+            />
             {person && <SellerSavings annual={annual} />}
 
             {featureMatrix.length > 0 && (
@@ -832,10 +972,10 @@ export function Pricing() {
                         <tr>
                           <th scope="col">Feature</th>
                           <th scope="col">Free</th>
-                          <th scope="col">Creator</th>
                           <th scope="col">Alloy</th>
                           <th scope="col">Live</th>
                           <th scope="col">Player Pass</th>
+                          <th scope="col">Creator</th>
                           <th scope="col">Complete</th>
                         </tr>
                       </thead>
@@ -847,7 +987,7 @@ export function Pricing() {
                               <span className="commerce-compare-feature-desc">{feature.description}</span>
                             </th>
                             {(
-                              ["free", "suite-creator", "suite-alloy", "suite-live", "player-pass", "complete"] as const
+                              ["free", "suite-alloy", "suite-live", "player-pass", "suite-creator", "complete"] as const
                             ).map(col => (
                               <td key={col}>
                                 {featureIncludedInColumn(feature, col) ? (

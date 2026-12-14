@@ -254,22 +254,22 @@ it("renders Free, Foundry Complete, all four modular suites, and +250 GB Storage
   pricing.value = modularPricingData();
   await render();
 
-  expect(planCard("foundry-free").textContent).toContain("10% fee across Commerce and Live");
-  expect(planCard("foundry-free").textContent).toContain("5 GB shared cloud storage");
-  expect(planCard("foundry-free").textContent).toContain("120 min stored video");
-  expect(planCard("foundry-free").textContent).toContain("15 monthly project applications");
+  expect(planCard("foundry-free").textContent).toContain("10% flat");
+  expect(planCard("foundry-free").textContent).toContain("5 GB");
+  expect(planCard("foundry-free").textContent).toContain("120 min");
+  expect(planCard("foundry-free").textContent).toContain("15 apps");
 
-  expect(planCard("foundry-complete").textContent).toContain("3% fee across Commerce and Live");
-  expect(planCard("foundry-complete").textContent).toContain("250 GB shared cloud storage");
-  expect(planCard("foundry-complete").textContent).toContain("3,600 min stored video");
-  expect(planCard("foundry-complete").textContent).toContain("200 monthly project applications");
+  expect(planCard("foundry-complete").textContent).toContain("3% flat");
+  expect(planCard("foundry-complete").textContent).toContain("250 GB");
+  expect(planCard("foundry-complete").textContent).toContain("3,600 min");
+  expect(planCard("foundry-complete").textContent).toContain("200 apps");
 
   expect(planCard("suite-creator").textContent).toContain("Creator Suite");
-  expect(planCard("suite-creator").textContent).toContain("5% fee on Marketplace, Courses, and paid Glint games");
+  expect(planCard("suite-creator").textContent).toContain("5% Commerce fee");
   expect(planCard("suite-creator").querySelector('button[data-target="suite-creator"]')).not.toBeNull();
 
   expect(planCard("suite-alloy").textContent).toContain("Alloy Suite");
-  expect(planCard("suite-alloy").textContent).toContain("400 monthly Amity AI credits");
+  expect(planCard("suite-alloy").textContent).toContain("400 Amity credits/mo");
   expect(planCard("suite-alloy").querySelector('button[data-target="suite-alloy"]')).not.toBeNull();
 
   expect(planCard("suite-live").textContent).toContain("Live Suite");
@@ -282,6 +282,13 @@ it("renders Free, Foundry Complete, all four modular suites, and +250 GB Storage
   expect(planCard("addon-storage-250").textContent).toContain("+250 GB R2 Storage");
   expect(planCard("addon-storage-250").textContent).toContain("$100.00");
   expect(planCard("addon-storage-250").querySelector('button[data-target="addon-storage-250"]')).not.toBeNull();
+
+  // Verify visual DOM order: Free Core -> Modular Suites -> Foundry Complete (never Complete at the top)
+  const freeEl = planCard("foundry-free");
+  const alloyEl = planCard("suite-alloy");
+  const completeEl = planCard("foundry-complete");
+  expect(Boolean(freeEl.compareDocumentPosition(alloyEl) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+  expect(Boolean(alloyEl.compareDocumentPosition(completeEl) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
 
   const fullText = host.textContent || "";
   expect(fullText).not.toContain("Custom Plan");
