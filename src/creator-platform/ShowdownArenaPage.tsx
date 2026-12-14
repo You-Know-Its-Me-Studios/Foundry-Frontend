@@ -303,14 +303,10 @@ export function ShowdownDirectoryPage() {
             <span className="cp-muted" style={{ fontSize: 13 }}>
               No showdowns scheduled or live right now.
             </span>
-            {data.session.profileId ? (
+            {data.session.profileId && (
               <button type="button" className="cp-btn cp-btn-primary cp-btn-sm" onClick={() => setShowCreate(true)}>
                 Host a showdown
               </button>
-            ) : (
-              <Link to="/sign-in" className="cp-btn cp-btn-sm">
-                Sign in to host
-              </Link>
             )}
           </div>
         ) : (

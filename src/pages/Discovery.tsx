@@ -42,7 +42,6 @@ import { useExpansion } from "../app/expansion";
 import { request } from "../services/api";
 import { usePublicApiBase } from "../app/publicPresentation";
 import type { Page, Profile, Project } from "../domain/models";
-import { authenticationPath } from "../domain/application";
 import { COMPENSATION_KINDS } from "../domain/validation";
 import { Empty, ErrorBox, Field, Loading } from "../components/ui";
 import { PeopleDirectory } from "../components/PeopleDirectory";
@@ -255,9 +254,6 @@ export function Discovery({ people = false }: { people?: boolean }) {
     return hints.join(" ");
   })();
   const signedIn = Boolean(data.session.profileId);
-  const profileCtaTo = signedIn
-    ? "/workspace/settings"
-    : authenticationPath("/register", "foundry");
 
   const filteredProjects: Project[] = !people
     ? ((result?.items as Project[]) || []).filter(
@@ -479,17 +475,11 @@ export function Discovery({ people = false }: { people?: boolean }) {
             }
             action={
               !filterCount && !params.get("search") ? (
-                people ? (
-                  !signedIn ? (
-                    <Link className="button" to={profileCtaTo}>
-                      Create Your Profile
-                    </Link>
-                  ) : undefined
-                ) : (
+                !people && signedIn ? (
                   <Link className="button" to="/projects/new">
                     + Post a project
                   </Link>
-                )
+                ) : undefined
               ) : (
                 <button className="button" onClick={resetFilters}>
                   Reset Search and Filters
@@ -513,6 +503,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
         </>
       )}
       {!people &&
+        signedIn &&
         result &&
         !error &&
         result.total < FEW_RESULTS &&
@@ -523,22 +514,6 @@ export function Discovery({ people = false }: { people?: boolean }) {
             action={
               <Link className="button subtle small" to="/projects/new">
                 + Post a project
-              </Link>
-            }
-          />
-        )}
-      {people &&
-        !signedIn &&
-        result &&
-        !error &&
-        result.total < FEW_RESULTS &&
-        (result.total > 0 || filterCount > 0 || !!params.get("search")) && (
-          <BrowseCreatorPrompt
-            title="List your public profile"
-            body="Publish your skills, availability, and portfolio for teams looking to collaborate."
-            action={
-              <Link className="button subtle" to={profileCtaTo}>
-                Create Your Profile
               </Link>
             }
           />
@@ -559,24 +534,19 @@ export function Discovery({ people = false }: { people?: boolean }) {
           <BrowseHeader
             title="Creators"
             body="Find creators for your next project."
-            actions={
-              !signedIn ? (
-                <Link className="button" to={profileCtaTo}>
-                  Create Your Profile
-                </Link>
-              ) : undefined
-            }
           />
         ) : (
           <header className="project-compact-header">
             <div className="project-header-copy">
               <h1>Projects &amp; Recruiting</h1>
             </div>
-            <div className="project-header-actions">
-              <Link className="button small" to="/projects/new">
-                + Post a project
-              </Link>
-            </div>
+            {signedIn && (
+              <div className="project-header-actions">
+                <Link className="button small" to="/projects/new">
+                  + Post a project
+                </Link>
+              </div>
+            )}
           </header>
         )}
 

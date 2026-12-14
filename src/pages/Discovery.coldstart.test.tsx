@@ -107,16 +107,19 @@ async function renderAt(route: string, element: React.ReactElement) {
   );
 }
 
-it("adds Create Your Profile CTA, empty CTA, sparse prompt, and plain 48h copy on Discovery", async () => {
+it("keeps signed-out Discovery headers clean without redundant auth or creator CTAs and uses plain 48h copy", async () => {
   await renderAt("/people", createElement(Discovery, { people: true }));
-  expect(container.querySelector('.browse-header a[href="/register?app=foundry"]')?.textContent).toBe(
-    "Create Your Profile"
-  );
-  expect(container.querySelector('.empty a[href="/register?app=foundry"]')?.textContent).toBe(
-    "Create Your Profile"
-  );
+  expect(container.querySelector(".browse-header a")).toBeNull();
+  expect(container.textContent).not.toContain("Create Your Profile");
+  expect(container.querySelector(".browse-creator-prompt")).toBeNull();
 
-  // Signed-in members who already have a profile do not see "Create Your Profile" CTAs
+  await renderAt("/projects", createElement(Discovery, { people: false }));
+  expect(container.querySelector(".project-header-actions")).toBeNull();
+  expect(container.textContent).not.toContain("Post a project");
+  expect(container.textContent).toContain("Responsive Owners Only (replied within 48 hours)");
+  expect(container.textContent).not.toContain("overdue 48h SLA");
+
+  // Signed-in members keep creator posting actions on /projects and no "Create Your Profile" CTA on /people
   mocks.person = { id: "me", name: "Builder", blockedIds: [] };
   mocks.sessionProfileId = "me";
   mocks.expansionResult.data = {
@@ -142,42 +145,43 @@ it("adds Create Your Profile CTA, empty CTA, sparse prompt, and plain 48h copy o
   expect(container.textContent).toContain("Rust");
   expect(container.querySelector(".browse-creator-prompt")).toBeNull();
 
-  // Projects filter uses plain 48-hour copy instead of internal SLA jargon
   mocks.expansionResult.data = { items: [], total: 0, page: 1, pageSize: 15 };
   await renderAt("/projects", createElement(Discovery, { people: false }));
-  expect(container.textContent).toContain("Responsive Owners Only (replied within 48 hours)");
-  expect(container.textContent).not.toContain("overdue 48h SLA");
+  expect(container.querySelector('.project-header-actions a[href="/projects/new"]')?.textContent).toContain(
+    "Post a project"
+  );
 });
 
-it("gates Reset All on active filters, omits the legacy X-Ray banner box in favor of slim toolbar toggle, and links empty state directly to Publish a Product", async () => {
+it("gates Reset All on active filters, hides signed-in Marketplace header/empty actions when logged out, and keeps Publish a Product when signed in", async () => {
   await renderAt("/marketplace", createElement(Marketplace));
   const filterHeading = container.querySelector(".browse-filter-heading")!;
   expect(filterHeading.textContent).not.toContain("Reset All");
   expect(container.querySelector(".market-integrity-strip")).toBeNull();
+  expect(container.querySelector(".market-header-actions")).toBeNull();
   expect(container.textContent).toContain("X-Ray clear only");
   expect(container.querySelector('.empty a[href="/learning/resources"]')).toBeNull();
-  expect(
-    container.querySelector(
-      '.empty a[href="/register?app=foundry&next=%2Fworkspace%2Fmarketplace%2Fproducts%2Fnew"]'
-    )?.textContent
-  ).toBe("Publish a Product");
+  expect(container.textContent).not.toContain("Publish a Product");
 
   await renderAt("/marketplace?pricing=free", createElement(Marketplace));
   expect(container.querySelector(".browse-filter-heading")?.textContent).toContain("Reset All");
+
+  mocks.person = { id: "me", name: "Builder" };
+  await renderAt("/marketplace", createElement(Marketplace));
+  expect(container.querySelector(".market-header-actions")).not.toBeNull();
+  expect(
+    container.querySelector('.empty a[href="/workspace/marketplace/products/new"]')?.textContent
+  ).toBe("Publish a Product");
 });
 
-it("hides My Learning when logged out, keeps Create Course visible on mobile, and replaces dead /learning/resources CTA on CourseCatalog", async () => {
+it("hides signed-in CourseCatalog actions when logged out and shows My Learning + Create Course when signed in", async () => {
   await renderAt("/learning/courses", createElement(CourseCatalog));
   expect(container.querySelector('a[href="/workspace/learning/courses"]')).toBeNull();
-  expect(container.querySelector(".browse-mobile-hide-create")).toBeNull();
+  expect(container.querySelector(".browse-header button")).toBeNull();
+  expect(container.textContent).not.toContain("Create Course");
+  expect(container.textContent).not.toContain("Start a Course");
   expect(container.querySelector(".empty h2")?.textContent).toBe("No courses available yet.");
   expect(container.querySelector(".empty p")?.textContent?.trim().length).toBeGreaterThan(20);
   expect(container.querySelector('.empty a[href="/learning/resources"]')).toBeNull();
-  expect(
-    container.querySelector(
-      '.empty a[href="/register?app=foundry&next=%2Fworkspace%2Fstore%3Ftab%3Dcourses"]'
-    )?.textContent
-  ).toBe("Start a Course");
   expect(container.querySelector('.empty a[href="/marketplace"]')?.textContent).toBe(
     "Browse Marketplace"
   );
@@ -187,4 +191,5 @@ it("hides My Learning when logged out, keeps Create Course visible on mobile, an
   expect(container.querySelector('a[href="/workspace/learning/courses"]')?.textContent).toContain(
     "My Learning"
   );
+  expect(container.querySelector(".browse-header button")?.textContent).toContain("Create Course");
 });

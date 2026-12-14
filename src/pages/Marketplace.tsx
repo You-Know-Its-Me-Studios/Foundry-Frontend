@@ -34,7 +34,6 @@ import {
   type MarketCategory
 } from "../domain/marketplace";
 import { marketSearchFilters, marketSearchResource } from "../app/pageResources";
-import { authenticationPath } from "../domain/application";
 import "../foundry-commerce.css";
 
 type CategoryTab = {
@@ -59,7 +58,7 @@ const CATEGORY_TABS: readonly CategoryTab[] = [
 function MarketplaceCreatorPrompt() {
   const person = usePerson(),
     { workspace, workspaceLoading } = useWorkspaceSummary();
-  if (person && (workspaceLoading || !workspace)) return null;
+  if (!person || workspaceLoading || !workspace) return null;
   const ownsStore = !!workspace?.ownedStoreCount;
   return (
     <BrowseCreatorPrompt
@@ -168,27 +167,29 @@ export function Marketplace() {
         <div className="market-header-copy">
           <h1>Marketplace</h1>
         </div>
-        <div className="market-header-actions">
-          <Link
-            className="button subtle small"
-            to={workspace?.managedStoreCount ? "/workspace/storefront" : "/marketplace/sell"}
-          >
-            {workspace?.ownedStoreCount
-              ? "Your Storefront"
-              : workspace?.managedStoreCount
-                ? "Managed Storefronts"
-                : "Sell on Foundry"}
-          </Link>
-          <Link className="button subtle small" to="/workspace/library">
-            <Books size={15} aria-hidden="true" />
-            Library
-          </Link>
-          <Link className="button subtle small market-cart-btn" to="/marketplace/cart">
-            <ShoppingCart size={15} aria-hidden="true" />
-            Cart
-            {cartCount > 0 && <span className="market-filter-count">{cartCount}</span>}
-          </Link>
-        </div>
+        {person && (
+          <div className="market-header-actions">
+            <Link
+              className="button subtle small"
+              to={workspace?.managedStoreCount ? "/workspace/storefront" : "/marketplace/sell"}
+            >
+              {workspace?.ownedStoreCount
+                ? "Your Storefront"
+                : workspace?.managedStoreCount
+                  ? "Managed Storefronts"
+                  : "Sell on Foundry"}
+            </Link>
+            <Link className="button subtle small" to="/workspace/library">
+              <Books size={15} aria-hidden="true" />
+              Library
+            </Link>
+            <Link className="button subtle small market-cart-btn" to="/marketplace/cart">
+              <ShoppingCart size={15} aria-hidden="true" />
+              Cart
+              {cartCount > 0 && <span className="market-filter-count">{cartCount}</span>}
+            </Link>
+          </div>
+        )}
       </header>
 
       <div className="market-shell-stack">
@@ -467,22 +468,11 @@ export function Marketplace() {
                     >
                       Reset Filters
                     </button>
-                  ) : (
-                    <Link
-                      className="button"
-                      to={
-                        person
-                          ? "/workspace/marketplace/products/new"
-                          : authenticationPath(
-                              "/register",
-                              "foundry",
-                              "/workspace/marketplace/products/new"
-                            )
-                      }
-                    >
+                  ) : person ? (
+                    <Link className="button" to="/workspace/marketplace/products/new">
                       Publish a Product
                     </Link>
-                  )
+                  ) : undefined
                 }
               />
             ) : (

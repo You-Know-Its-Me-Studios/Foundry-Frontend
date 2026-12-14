@@ -190,14 +190,10 @@ export function MicroSprintDirectoryPage() {
             <span className="cp-muted" style={{ fontSize: 13 }}>
               No micro-sprints running right now.
             </span>
-            {data.session.profileId ? (
+            {data.session.profileId && (
               <button type="button" className="cp-btn cp-btn-primary cp-btn-sm" onClick={() => setShowCreate(true)}>
                 Start a sprint
               </button>
-            ) : (
-              <Link to="/sign-in" className="cp-btn cp-btn-sm">
-                Sign in to start a sprint
-              </Link>
             )}
           </div>
         ) : (

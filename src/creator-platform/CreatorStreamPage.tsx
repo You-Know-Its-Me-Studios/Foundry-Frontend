@@ -190,7 +190,7 @@ export function CreatorStreamDirectoryPage() {
               )}
             </div>
           </div>
-          {data.session.profileId ? (
+          {data.session.profileId && (
             <button
               type="button"
               className="cp-btn cp-btn-primary cp-btn-sm"
@@ -198,10 +198,6 @@ export function CreatorStreamDirectoryPage() {
             >
               {showCreate ? "Cancel" : "Start a stream"}
             </button>
-          ) : (
-            <Link to="/sign-in" className="cp-btn cp-btn-primary cp-btn-sm">
-              Sign in to stream
-            </Link>
           )}
         </div>
 
@@ -305,14 +301,10 @@ export function CreatorStreamDirectoryPage() {
             <span className="cp-muted" style={{ fontSize: 13 }}>
               No build streams are running right now.
             </span>
-            {data.session.profileId ? (
+            {data.session.profileId && (
               <button type="button" className="cp-btn cp-btn-primary cp-btn-sm" onClick={() => setShowCreate(true)}>
                 Start a stream
               </button>
-            ) : (
-              <Link to="/sign-in" className="cp-btn cp-btn-sm">
-                Sign in to stream
-              </Link>
             )}
           </div>
         ) : (

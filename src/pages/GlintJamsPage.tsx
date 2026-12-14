@@ -626,16 +626,11 @@ export function GlintJamsPage() {
           title="Glint Game Jams"
           body="Timed browser game jams with countdowns, peer rating queues, and playable archives."
           actions={
-            <>
-              {!person && (
-                <Link className="button small" to={registerUrl}>
-                  Create a free account to submit or vote
-                </Link>
-              )}
-              <Link className={person ? "button small" : "button subtle small"} to={glintUrl("/studio/jams")}>
+            person ? (
+              <Link className="button small" to={glintUrl("/studio/jams")}>
                 Host a Game Jam
               </Link>
-            </>
+            ) : undefined
           }
         />
 
@@ -669,9 +664,11 @@ export function GlintJamsPage() {
             <section className="toolkit-card">
               <h2 style={{ margin: 0 }}>No Active Game Jams Right Now</h2>
               <div className="toolkit-actions">
-                <Link className="button small" to={glintUrl("/studio/jams")}>
-                  Host a Game Jam
-                </Link>
+                {person && (
+                  <Link className="button small" to={glintUrl("/studio/jams")}>
+                    Host a Game Jam
+                  </Link>
+                )}
                 <Link className="button subtle small" to={glintUrl("/")}>
                   Browse Glint Games
                 </Link>

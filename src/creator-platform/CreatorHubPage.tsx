@@ -343,17 +343,13 @@ export function CreatorHubPage() {
       <div className="cp-container fw-page">
         <div className="fw-header-row">
           <h1 className="cp-display cp-display-xl fw-page-title">Watch</h1>
-          <div className="cp-row">
-            {data.session.profileId ? (
+          {data.session.profileId && (
+            <div className="cp-row">
               <Link to="/workspace/channel" className="cp-btn cp-btn-primary cp-btn-sm">
                 Upload / Go Live
               </Link>
-            ) : (
-              <Link to="/sign-in" className="cp-btn cp-btn-primary cp-btn-sm">
-                Sign in to stream or upload
-              </Link>
-            )}
-          </div>
+            </div>
+          )}
         </div>
 
         <div className="fw-filter-bar">

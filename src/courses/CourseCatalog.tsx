@@ -27,7 +27,6 @@ import { usePerson } from "../app/state";
 import { DataState, dollars } from "../components/ExpansionUI";
 import { ActiveFilters } from "../components/LiveControls";
 import { Badge, Empty, ErrorBox, PageHead } from "../components/ui";
-import { authenticationPath } from "../domain/application";
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
 import { courseServices, type CourseCatalogueItem } from "../services/courses";
 import { CourseThumbnail, difficultyLabel, useCourseFileSource } from "./CourseMedia";
@@ -173,21 +172,21 @@ export function CourseCatalog({
           title="Courses"
           body="Self-paced courses with hands-on exercises."
           actions={
-            <>
-              {person && (
+            person ? (
+              <>
                 <Link className="text-link" to="/workspace/learning/courses">
                   My Learning
                   <ArrowRight size={16} aria-hidden="true" />
                 </Link>
-              )}
-              <button
-                className="button"
-                disabled={pending}
-                onClick={() => void create()}
-              >
-                {pending ? "Creating…" : "+ Create Course"}
-              </button>
-            </>
+                <button
+                  className="button"
+                  disabled={pending}
+                  onClick={() => void create()}
+                >
+                  {pending ? "Creating…" : "+ Create Course"}
+                </button>
+              </>
+            ) : undefined
           }
         />
         <ErrorBox error={error} />
@@ -300,7 +299,11 @@ export function CourseCatalog({
                   <Empty
                     icon="learning"
                     title="No courses available yet."
-                    body="Self-paced courses with hands-on exercises and quizzes from Foundry creators will appear here. Start a draft course or browse dev tools in the Marketplace."
+                    body={
+                      person
+                        ? "Self-paced courses with hands-on exercises and quizzes from Foundry creators will appear here. Start a draft course or browse dev tools in the Marketplace."
+                        : "Self-paced courses with hands-on exercises and quizzes from Foundry creators will appear here."
+                    }
                     action={
                       person ? (
                         <div className="actions">
@@ -313,12 +316,6 @@ export function CourseCatalog({
                         </div>
                       ) : (
                         <div className="actions">
-                          <Link
-                            className="button"
-                            to={authenticationPath("/register", "foundry", "/workspace/store?tab=courses")}
-                          >
-                            Start a Course
-                          </Link>
                           <Link className="button subtle" to="/marketplace">
                             Browse Marketplace
                           </Link>
@@ -334,14 +331,17 @@ export function CourseCatalog({
                   filtered={!!(q || difficulty)}
                   pageEmpty={!!state.data.total}
                   action={
-                    <button className="button" disabled={pending} onClick={() => void create()}>
-                      {pending ? "Creating…" : "+ Create Course"}
-                    </button>
+                    person ? (
+                      <button className="button" disabled={pending} onClick={() => void create()}>
+                        {pending ? "Creating…" : "+ Create Course"}
+                      </button>
+                    ) : undefined
                   }
                 />
               ))}
             {/* An empty, unfiltered catalog already offers Create Course in its empty state. */}
-            {state.data &&
+            {person &&
+              state.data &&
               !state.error &&
               state.data.total < FEW_RESULTS &&
               (state.data.total > 0 || !!(q || difficulty)) && (

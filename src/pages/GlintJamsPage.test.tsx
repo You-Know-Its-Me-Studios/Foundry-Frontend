@@ -59,10 +59,12 @@ const renderAt = (path: string) =>
     );
   });
 
-it("renders the empty /jams state without the $14.99 paywall pitch", async () => {
+it("renders the empty /jams state cleanly when signed out without auth or host CTAs or the $14.99 paywall pitch", async () => {
   apiRequest.mockResolvedValue({ items: [] });
   await renderAt("/jams");
   expect(host.textContent).toContain("No Active Game Jams Right Now");
+  expect(host.textContent).not.toContain("Create a free account");
+  expect(host.textContent).not.toContain("Host a Game Jam");
   expect(host.textContent).not.toContain("$14.99");
   expect(host.textContent).not.toContain("Game Jam Host Pass");
 });

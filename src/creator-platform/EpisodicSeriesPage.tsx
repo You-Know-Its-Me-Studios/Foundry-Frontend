@@ -182,14 +182,10 @@ export function EpisodicSeriesDirectoryPage() {
             <span className="cp-muted" style={{ fontSize: 13 }}>
               No weekly series published yet.
             </span>
-            {data.session.profileId ? (
+            {data.session.profileId && (
               <button type="button" className="cp-btn cp-btn-primary cp-btn-sm" onClick={() => setShowCreate(true)}>
                 Start a series
               </button>
-            ) : (
-              <Link to="/sign-in" className="cp-btn cp-btn-sm">
-                Sign in to start a series
-              </Link>
             )}
           </div>
         ) : (

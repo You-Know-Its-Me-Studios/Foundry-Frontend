@@ -166,14 +166,10 @@ export function BuildTogetherDirectoryPage() {
             <span className="cp-muted" style={{ fontSize: 13 }}>
               No Build Together rooms are open right now.
             </span>
-            {data.session.profileId ? (
+            {data.session.profileId && (
               <button type="button" className="cp-btn cp-btn-primary cp-btn-sm" onClick={() => setShowCreate(true)}>
                 New room
               </button>
-            ) : (
-              <Link to="/sign-in" className="cp-btn cp-btn-sm">
-                Sign in to create a room
-              </Link>
             )}
           </div>
         ) : (

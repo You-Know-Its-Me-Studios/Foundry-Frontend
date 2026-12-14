@@ -275,6 +275,26 @@ describe("TestingDirectory", () => {
     await act(async () => inspectSecond.click());
     expect(preview.textContent).toContain("Shader Editor Web Check");
   });
+
+  it("hides redundant auth, Post a Build, and Eligible For My Rank controls when signed out", async () => {
+    mockState.person = null;
+    vi.spyOn(testingApi, "list").mockResolvedValue({
+      items: [],
+      nextCursor: null,
+      viewerTier: null
+    });
+
+    await renderAt("/testing", <TestingDirectory />, "/testing");
+
+    const header = container.querySelector(".testing-compact-header")!;
+    expect(header.textContent).toContain("Testing Suite");
+    expect(header.querySelector("a, button")).toBeNull();
+    expect(container.textContent).not.toContain("Create Account");
+    expect(container.textContent).not.toContain("Sign In");
+    expect(container.textContent).not.toContain("Post a Build");
+    expect(container.textContent).not.toContain("Post a Test Request");
+    expect(container.textContent).not.toContain("Eligible For My Rank");
+  });
 });
 
 describe("TestingCreate", () => {

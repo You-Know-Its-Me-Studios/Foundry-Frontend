@@ -5,7 +5,6 @@ import { useApp, usePerson } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
 import { PageFrame } from "../components/PageFrame";
 import { ContentLoading, Empty, ErrorBox } from "../components/ui";
-import { authenticationPath } from "../domain/application";
 import { isRequestCancelled } from "../services/connection";
 import {
   RECORDING_REQUIREMENT_LABELS,
@@ -206,48 +205,27 @@ export function TestingDirectory() {
           <div className="testing-header-copy">
             <h1>Testing Suite</h1>
           </div>
-          <div className="testing-row">
-            {person ? (
-              <>
-                <button
-                  type="button"
-                  className="button subtle small"
-                  aria-expanded={showAlerts}
-                  onClick={() => setShowAlerts(prev => !prev)}
-                >
-                  <Bell size={14} aria-hidden="true" />
-                  {alertPrefs?.enabled ? "Alerts On" : "Test Alerts"}
-                </button>
-                <Link className="button subtle small" to="/workspace/testing">
-                  My Tests
-                  <ArrowRight size={14} aria-hidden="true" />
-                </Link>
-                <Link className="button small" to="/testing/new">
-                  <Plus size={15} aria-hidden="true" />
-                  Post a Build
-                </Link>
-              </>
-            ) : (
-              <>
-                <Link
-                  className="button subtle small"
-                  to={authenticationPath("/register", "foundry", "/workspace/testing")}
-                >
-                  Create Account
-                </Link>
-                <Link
-                  className="text-link small"
-                  to={authenticationPath("/sign-in", "foundry", "/workspace/testing")}
-                >
-                  Sign In
-                </Link>
-                <Link className="button small" to="/testing/new">
-                  <Plus size={15} aria-hidden="true" />
-                  Post a Build
-                </Link>
-              </>
-            )}
-          </div>
+          {person && (
+            <div className="testing-row">
+              <button
+                type="button"
+                className="button subtle small"
+                aria-expanded={showAlerts}
+                onClick={() => setShowAlerts(prev => !prev)}
+              >
+                <Bell size={14} aria-hidden="true" />
+                {alertPrefs?.enabled ? "Alerts On" : "Test Alerts"}
+              </button>
+              <Link className="button subtle small" to="/workspace/testing">
+                My Tests
+                <ArrowRight size={14} aria-hidden="true" />
+              </Link>
+              <Link className="button small" to="/testing/new">
+                <Plus size={15} aria-hidden="true" />
+                Post a Build
+              </Link>
+            </div>
+          )}
         </header>
 
         {person && showAlerts && alertPrefs && (
@@ -364,25 +342,20 @@ export function TestingDirectory() {
 
         <section className="testing-filter-bar" aria-label="Filter open tests">
           <div className="testing-pills" role="group" aria-label="Test category filter">
-            {FILTER_OPTIONS.map(option => {
-              const disabled = option.id === "eligible" && !person;
-              return (
-                <button
-                  key={option.id}
-                  type="button"
-                  className="testing-pill"
-                  aria-pressed={filter === option.id}
-                  disabled={disabled}
-                  title={disabled ? "Sign in to filter by your Tester Rank" : undefined}
-                  onClick={() => {
-                    setFilter(option.id);
-                    updateUrl({ filter: option.id });
-                  }}
-                >
-                  {option.label}
-                </button>
-              );
-            })}
+            {FILTER_OPTIONS.filter(option => option.id !== "eligible" || Boolean(person)).map(option => (
+              <button
+                key={option.id}
+                type="button"
+                className="testing-pill"
+                aria-pressed={filter === option.id}
+                onClick={() => {
+                  setFilter(option.id);
+                  updateUrl({ filter: option.id });
+                }}
+              >
+                {option.label}
+              </button>
+            ))}
           </div>
 
           <div className="testing-row" style={{ marginLeft: "auto" }}>
@@ -445,28 +418,34 @@ export function TestingDirectory() {
                 body={
                   filter !== "all" || appliedQuery
                     ? "Clear your filters or check back when creators post new builds."
-                    : "No open test requests right now. Post a free community test or a direct-pay build."
+                    : person
+                      ? "No open test requests right now. Post a free community test or a direct-pay build."
+                      : "No open test requests right now."
                 }
                 action={
-                  <div className="testing-row">
-                    {(filter !== "all" || appliedQuery) && (
-                      <button
-                        type="button"
-                        className="button subtle"
-                        onClick={() => {
-                          setFilter("all");
-                          setQueryInput("");
-                          setAppliedQuery("");
-                          updateUrl({ filter: "all", q: "" });
-                        }}
-                      >
-                        Reset Filters
-                      </button>
-                    )}
-                    <Link className="button" to="/testing/new">
-                      Post a Test Request
-                    </Link>
-                  </div>
+                  filter !== "all" || appliedQuery || person ? (
+                    <div className="testing-row">
+                      {(filter !== "all" || appliedQuery) && (
+                        <button
+                          type="button"
+                          className="button subtle"
+                          onClick={() => {
+                            setFilter("all");
+                            setQueryInput("");
+                            setAppliedQuery("");
+                            updateUrl({ filter: "all", q: "" });
+                          }}
+                        >
+                          Reset Filters
+                        </button>
+                      )}
+                      {person && (
+                        <Link className="button" to="/testing/new">
+                          Post a Test Request
+                        </Link>
+                      )}
+                    </div>
+                  ) : undefined
                 }
               />
             ) : (
