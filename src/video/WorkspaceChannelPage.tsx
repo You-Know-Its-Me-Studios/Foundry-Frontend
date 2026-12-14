@@ -501,13 +501,13 @@ export function WorkspaceChannelPage() {
       ? `/showdowns/${encodeURIComponent(ch.activeShowdownSlug)}`
       : isRoutedLive && ch?.activeStreamSlug
         ? `/live/${encodeURIComponent(ch.activeStreamSlug)}`
-        : "/live";
+        : null;
   const activeDestinationLabel =
     isRoutedLive && activeRouteKind === "showdown"
       ? "Open Showdown Arena"
       : isRoutedLive && activeRouteKind === "code_with_me"
         ? "Open Live Room"
-        : "Open Code with Me";
+        : null;
 
   return (
     <div className="fv-studio-stack">
@@ -520,9 +520,11 @@ export function WorkspaceChannelPage() {
               <Link to={`/channel/${encodeURIComponent(ch.handle)}`} className="fv-btn fv-btn-sm">
                 View Public Channel
               </Link>
-              <Link to={activeDestinationHref} className="fv-btn fv-btn-primary fv-btn-sm">
-                {activeDestinationLabel}
-              </Link>
+              {isRoutedLive && activeDestinationHref && activeDestinationLabel && (
+                <Link to={activeDestinationHref} className="fv-btn fv-btn-primary fv-btn-sm">
+                  {activeDestinationLabel}
+                </Link>
+              )}
             </div>
           ) : undefined
         }
@@ -593,9 +595,11 @@ export function WorkspaceChannelPage() {
                     </p>
                   </div>
                   <div className="fv-row">
-                    <Link to={activeDestinationHref} className="fv-btn fv-btn-primary fv-btn-sm">
-                      {activeDestinationLabel}
-                    </Link>
+                    {activeDestinationHref && activeDestinationLabel && (
+                      <Link to={activeDestinationHref} className="fv-btn fv-btn-primary fv-btn-sm">
+                        {activeDestinationLabel}
+                      </Link>
+                    )}
                     <button
                       type="button"
                       className="fv-btn fv-btn-sm"
@@ -1261,15 +1265,6 @@ export function WorkspaceChannelPage() {
                       ))}
                     </div>
                   )}
-
-                  <div className="fv-row">
-                    <Link to={activeDestinationHref} className="fv-btn fv-btn-primary">
-                      {activeDestinationLabel}
-                    </Link>
-                    <Link to={`/channel/${encodeURIComponent(ch.handle)}`} className="fv-btn">
-                      Open Public Channel
-                    </Link>
-                  </div>
                 </div>
               )}
             </section>

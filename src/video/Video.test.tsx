@@ -318,6 +318,8 @@ describe("Native Foundry Video pages (Watch, Channel, Workspace Channel Studio)"
     expect(container.textContent).toContain("rtmps://global-live.mux.com:443/app");
     expect(container.textContent).toContain("9876");
     expect(container.textContent).not.toContain("sk_live_full_secret_9876");
+    expect(container.textContent).not.toContain("Open Code with Me");
+    expect(container.textContent).not.toContain("Open Public Channel");
 
     const revealBtn = Array.from(container.querySelectorAll("button")).find((b) =>
       b.textContent?.includes("Reveal key"),
