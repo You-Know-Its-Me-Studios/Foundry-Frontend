@@ -1157,7 +1157,6 @@ export function HomeView({
 
             <div className="front-controls-bar">
               <div className="front-show-me" role="group" aria-label="Filter Discover sections">
-                <span className="front-show-me-label">Show me</span>
                 <div className="front-show-me-pills">
                   {filterOptions.map(option => (
                     <button
@@ -1178,6 +1177,15 @@ export function HomeView({
 
               {(canPersonalize || signalChips.length > 0) && (
                 <div className="front-personalize-bar" aria-label="Feed mode">
+                  {signalChips.length > 0 && (
+                    <div className="front-signal-chips">
+                      {signalChips.map(chip => (
+                        <span key={chip} className="front-signal-chip">
+                          {chip}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                   {canPersonalize && onSelectMode && (
                     <div className="front-mode-switch" role="group" aria-label="Personalization mode">
                       <button
@@ -1196,15 +1204,6 @@ export function HomeView({
                       >
                         All Latest
                       </button>
-                    </div>
-                  )}
-                  {signalChips.length > 0 && (
-                    <div className="front-signal-chips">
-                      {signalChips.map(chip => (
-                        <span key={chip} className="front-signal-chip">
-                          {chip}
-                        </span>
-                      ))}
                     </div>
                   )}
                 </div>
@@ -1241,29 +1240,33 @@ export function HomeView({
                   </div>
                 )}
                 <div className="front-spotlight-body">
-                  {resolvedSpotlight.isLive && (
-                    <div className="front-stage-real-head">
+                  <div className="front-stage-real-head">
+                    {resolvedSpotlight.isLive ? (
                       <span className="front-live-badge">
                         <span className="front-live-dot" aria-hidden="true" />
                         LIVE
                       </span>
-                    </div>
-                  )}
-                  <strong className="front-stage-title">{resolvedSpotlight.title}</strong>
-                  <span className="front-stage-sub">{resolvedSpotlight.subtitle}</span>
-                  <div className="front-spotlight-foot">
-                    {resolvedSpotlight.kind === "glint" ? (
-                      <span className="front-glint-play">
-                        <Play size={10} weight="fill" aria-hidden="true" />
-                        {resolvedSpotlight.ctaLabel}
-                      </span>
                     ) : (
-                      <span className="front-stage-cta">
-                        {resolvedSpotlight.ctaLabel}
-                        <ArrowRight size={12} aria-hidden="true" />
+                      <span className="front-mono-label">
+                        Featured · {resolvedSpotlight.eyebrow}
                       </span>
                     )}
                   </div>
+                  <strong className="front-stage-title">{resolvedSpotlight.title}</strong>
+                  <span className="front-stage-sub">{resolvedSpotlight.subtitle}</span>
+                </div>
+                <div className="front-spotlight-foot">
+                  {resolvedSpotlight.kind === "glint" ? (
+                    <span className="front-glint-play">
+                      <Play size={10} weight="fill" aria-hidden="true" />
+                      {resolvedSpotlight.ctaLabel}
+                    </span>
+                  ) : (
+                    <span className="front-stage-cta">
+                      {resolvedSpotlight.ctaLabel}
+                      <ArrowRight size={12} aria-hidden="true" />
+                    </span>
+                  )}
                 </div>
               </Link>
             </aside>

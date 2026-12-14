@@ -2,32 +2,17 @@
  * Asymmetric split top stage with SHOW ME filter pills + live featured spotlight,
  * full-width 1480px catalog grid, 1px rules, crisp pill filters, and quiet utility bar. */
 
-/* ---------- Tight Editorial Split Command Header ---------- */
+/* ---------- Unified Discover Command Header & Underline Filter Bar ---------- */
 .front-lead {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-  align-items: stretch;
-  padding-bottom: 18px;
-  border-bottom: 1px solid var(--home-hairline);
-}
-
-@media (min-width: 960px) {
-  .front-lead {
-    grid-template-columns: minmax(0, 1.25fr) minmax(360px, 0.95fr);
-    gap: 24px;
-    align-items: center;
-  }
-
-  .front-lead.is-single {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
 }
 
 .front-lead-primary {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
   min-width: 0;
 }
 
@@ -37,7 +22,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px 16px;
+  gap: 12px 20px;
   width: 100%;
   text-align: left;
 }
@@ -50,19 +35,13 @@
 }
 
 .front-lead-copy.front-hero h1 {
-  max-width: 24ch;
   margin: 0;
   color: var(--home-ink);
   font-family: var(--display);
-  font-size: clamp(22px, 2.2vw, 30px);
+  font-size: clamp(24px, 2.3vw, 31px);
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.02em;
-  text-wrap: balance;
-}
-
-.front-lead.is-single .front-lead-copy.front-hero h1 {
-  max-width: 26ch;
 }
 
 .front-hero-actions {
@@ -77,7 +56,7 @@
   min-height: 36px;
   padding: 0 15px;
   border: 1px solid var(--accent);
-  border-radius: 0;
+  border-radius: 6px;
   background: var(--accent);
   color: var(--on-accent, #141418);
   font-size: 13.5px;
@@ -85,6 +64,7 @@
   text-decoration: none;
   box-shadow: none;
   white-space: nowrap;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
 }
 
 .foundry-home-page a.button.front-hero-primary:hover {
@@ -93,14 +73,28 @@
   color: var(--on-accent, #141418);
 }
 
+/* Signed-in Open Workspace sits cleanly at top-right as a refined workspace button,
+   never fighting the spotlight CTA or catalog below. */
+.foundry-home-page .front-lead-copy.front-hero[data-signed-in-default="true"] a.button.front-hero-primary {
+  border-color: var(--line-strong);
+  background: var(--home-panel);
+  color: var(--home-ink);
+}
+
+.foundry-home-page .front-lead-copy.front-hero[data-signed-in-default="true"] a.button.front-hero-primary:hover {
+  border-color: var(--accent);
+  background: var(--home-surface);
+  color: var(--home-ink);
+}
+
 .foundry-home-page a.front-hero-secondary {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   min-height: 36px;
-  padding: 0 13px;
+  padding: 0 14px;
   border: 1px solid var(--line-strong);
-  border-radius: 0;
+  border-radius: 6px;
   background: var(--home-panel);
   color: var(--home-ink);
   font-size: 13.5px;
@@ -115,56 +109,54 @@
   background: var(--home-surface);
 }
 
-/* Concept 9 SHOW ME filter strip inside hero */
+/* Unified horizontal filter tabs along one crisp hairline */
 .front-show-me {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
-  padding-top: 4px;
-}
-
-.front-show-me-label {
-  color: var(--home-ink-3);
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  white-space: nowrap;
+  min-width: 0;
 }
 
 .front-show-me-pills {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 6px;
+  gap: 22px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.front-show-me-pills::-webkit-scrollbar {
+  display: none;
 }
 
 .front-filter-pill {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  min-height: 30px;
-  padding: 0 12px;
-  border: 1px solid var(--home-hairline);
+  gap: 6px;
+  flex: none;
+  min-height: 38px;
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
   border-radius: 0;
-  background: var(--home-panel);
+  background: transparent;
   color: var(--home-ink-2);
-  font: 500 12.5px/1 var(--body);
+  font: 500 13.5px/1 var(--body);
   cursor: pointer;
   white-space: nowrap;
-  transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
+  transition: border-color 140ms ease, color 140ms ease;
 }
 
 .front-filter-pill:hover {
-  border-color: var(--home-hairline-hover);
   color: var(--home-ink);
 }
 
 .front-filter-pill.is-active {
-  border-color: var(--home-ink);
-  background: var(--home-ink);
-  color: var(--home-canvas);
+  border-bottom-color: var(--accent);
+  background: transparent;
+  color: var(--home-ink);
   font-weight: 600;
 }
 
@@ -1176,95 +1168,107 @@
 /* ---------- Personalized Controls, Compact Spotlight, Continue Playing, Courses & Active Creators ---------- */
 .front-controls-bar {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px 20px;
+  border-bottom: 1px solid var(--home-hairline);
 }
 
 .front-pill-count {
-  margin-left: 6px;
   font-family: var(--font-mono);
   font-size: 11px;
-  opacity: 0.72;
+  color: var(--home-ink-3);
+}
+
+.front-filter-pill.is-active .front-pill-count {
+  color: var(--home-ink-2);
 }
 
 .front-personalize-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
+  gap: 10px 14px;
+  padding-bottom: 6px;
 }
 
 .front-mode-switch {
   display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
   border: 1px solid var(--home-hairline);
-  border-radius: 0;
+  border-radius: 6px;
   background: var(--home-panel);
 }
 
 .front-mode-btn {
-  min-height: 28px;
+  min-height: 26px;
   padding: 0 10px;
   border: 0;
-  border-right: 1px solid var(--home-hairline);
-  border-radius: 0;
+  border-radius: 4px;
   background: transparent;
-  color: var(--home-ink-2);
-  font: 600 11.5px/1 var(--font-mono);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  color: var(--home-ink-3);
+  font: 600 12px/1 var(--body);
   cursor: pointer;
-}
-
-.front-mode-btn:last-child {
-  border-right: 0;
+  white-space: nowrap;
+  transition: background-color 120ms ease, color 120ms ease;
 }
 
 .front-mode-btn:hover {
   color: var(--home-ink);
-  background: var(--home-surface);
 }
 
 .front-mode-btn.is-active {
-  background: var(--accent);
-  color: var(--on-accent, #141418);
+  background: var(--home-surface);
+  color: var(--home-ink);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
 }
 
 .front-signal-chips {
-  display: flex;
+  display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 0;
+  color: var(--home-ink-3);
+  font: 500 11.5px/1.2 var(--font-mono);
 }
 
 .front-signal-chip {
   display: inline-flex;
   align-items: center;
-  min-height: 24px;
-  padding: 0 8px;
-  border: 1px solid var(--home-hairline);
-  border-radius: 0;
-  background: var(--home-surface);
-  color: var(--home-ink-2);
-  font: 500 11px/1 var(--font-mono);
+  color: var(--home-ink-3);
+  font: inherit;
 }
 
-/* Compact horizontal top spotlight (never dwarfs the catalog below) */
+.front-signal-chip + .front-signal-chip::before {
+  content: "·";
+  margin: 0 7px;
+  opacity: 0.55;
+}
+
+/* Sleek full-width horizontal featured spotlight (aligned cleanly below the toolbar) */
 .foundry-home-page a.front-stage-card.front-spotlight-compact {
   display: grid;
-  grid-template-columns: 184px minmax(0, 1fr);
+  grid-template-columns: 204px minmax(0, 1fr) auto;
+  align-items: center;
   gap: 0;
   padding: 0;
-  min-height: 118px;
+  min-height: 104px;
+  border-radius: 8px;
+  border-color: var(--home-hairline);
 }
 
 .foundry-home-page a.front-stage-card.front-spotlight-compact:not(:has(.front-spotlight-thumb)) {
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
 }
 
 .front-spotlight-thumb {
   position: relative;
   display: grid;
   place-items: center;
+  align-self: stretch;
   overflow: hidden;
   border-right: 1px solid var(--home-hairline);
   background: var(--home-surface);
@@ -1280,31 +1284,44 @@
 .front-spotlight-body {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 6px;
+  justify-content: center;
+  gap: 4px;
   min-width: 0;
-  padding: 12px 14px;
+  padding: 14px 18px;
 }
 
 .front-spotlight-body .front-stage-title {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 16px;
+  font-size: 17px;
 }
 
 .front-spotlight-body .front-stage-sub {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .front-spotlight-foot {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  padding-top: 4px;
+  padding: 14px 18px 14px 6px;
+}
+
+@media (max-width: 640px) {
+  .foundry-home-page a.front-stage-card.front-spotlight-compact {
+    grid-template-columns: 120px minmax(0, 1fr);
+    min-height: 92px;
+  }
+
+  .front-spotlight-foot {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    padding: 0 14px 12px;
+  }
 }
 
 .front-band-head-inline {
@@ -1635,18 +1652,21 @@
     text-overflow: ellipsis;
   }
 
-  /* Single-line swipeable section pills + quiet underline feed switch (zero button soup) */
+  /* Single-line swipeable section tabs + quiet underline feed switch (zero button soup) */
   .front-controls-bar {
-    gap: 6px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    border-bottom: 0;
   }
 
   .front-show-me {
     flex-wrap: nowrap;
     gap: 0;
     padding-top: 0;
+    border-bottom: 1px solid var(--home-hairline);
   }
 
-  .front-show-me-label,
   .front-signal-chips,
   .front-personalize-bar:not(:has(.front-mode-switch)) {
     display: none;
@@ -1658,8 +1678,8 @@
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     width: 100%;
-    gap: 6px;
-    padding-bottom: 1px;
+    gap: 16px;
+    padding-bottom: 0;
   }
 
   .front-show-me-pills::-webkit-scrollbar,
@@ -1671,38 +1691,24 @@
 
   .front-filter-pill {
     flex: none;
-    min-height: 29px;
-    padding: 0 10px;
-    border-color: var(--home-hairline);
-    background: transparent;
-    color: var(--home-ink-2);
-    font-size: 12px;
-  }
-
-  .front-filter-pill.is-active {
-    border-color: var(--line-strong);
-    border-bottom: 2px solid var(--accent);
-    background: var(--home-surface);
-    color: var(--home-ink);
-    font-weight: 600;
-  }
-
-  .front-pill-count {
-    margin-left: 5px;
-    font-size: 10.5px;
-    opacity: 0.65;
+    min-height: 34px;
+    padding: 0 2px;
+    font-size: 13px;
   }
 
   .front-personalize-bar {
     gap: 0;
+    padding-bottom: 0;
   }
 
   .front-mode-switch {
     display: inline-flex;
     gap: 14px;
     width: 100%;
+    padding: 0;
     border: 0;
     border-bottom: 1px solid var(--home-hairline);
+    border-radius: 0;
     background: transparent;
   }
 
@@ -1712,10 +1718,10 @@
     margin-bottom: -1px;
     border: 0;
     border-bottom: 2px solid transparent;
+    border-radius: 0;
     background: transparent;
     color: var(--home-ink-3);
-    font-size: 11px;
-    letter-spacing: 0.05em;
+    font-size: 12px;
   }
 
   .front-mode-btn:hover {
@@ -1727,6 +1733,7 @@
     background: transparent;
     color: var(--home-ink);
     border-bottom-color: var(--accent);
+    box-shadow: none;
   }
 
   /* Restrained live status pill and card action pills (avoid competing saturated fills) */
