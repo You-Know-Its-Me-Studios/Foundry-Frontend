@@ -316,13 +316,15 @@ async function glintShell(request: Request, assets: Fetcher, url: URL, env?: App
       if (!upstream.ok) {
         return new Response("Sitemap temporarily unavailable.\n", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8", "Retry-After": "60" } });
       }
-      const xml = request.method === "HEAD" ? null : await upstream.text();
-      return new Response(xml, {
+      const xmlBytes = new TextEncoder().encode(await upstream.text());
+      return new Response(request.method === "HEAD" ? null : xmlBytes, {
         status: 200,
         headers: {
           "Content-Type": "application/xml; charset=utf-8",
-          "Cache-Control": "public, max-age=300",
+          "Content-Length": String(xmlBytes.byteLength),
+          "Cache-Control": "public, max-age=300, no-transform",
           "X-Content-Type-Options": "nosniff",
+          "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
         },
       });
     } catch {

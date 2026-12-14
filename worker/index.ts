@@ -215,7 +215,7 @@ const worker = {
     }
     const allowDevDelivery = url.hostname === DEV_PREVIEW_HOST || ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
     const shell = await applicationShell(request, env.ASSETS, env);
-    if (shell) return shell.headers.get("Content-Type")?.includes("application/xml") ? withXmlTransportHeaders(shell) : withSecurityHeaders(shell, allowDevDelivery);
+    if (shell) return shell.headers.get("Content-Type")?.includes("application/xml") ? shell : withSecurityHeaders(shell, allowDevDelivery);
     const platform = isFoundryHost(url.hostname);
     if (!platform) {
       const preview = await portfolioMedia(request, env);
@@ -268,9 +268,9 @@ const worker = {
     }
     if (platform) {
       const sitemap = await sitemapResource(request, env);
-      if (sitemap) return sitemap.status === 304 || sitemap.headers.get("Content-Type")?.includes("application/xml") ? withXmlTransportHeaders(sitemap) : withSecurityHeaders(sitemap);
+      if (sitemap) return sitemap.status === 304 || sitemap.headers.get("Content-Type")?.includes("application/xml") ? sitemap : withSecurityHeaders(sitemap);
       const discovery = await discoveryResource(request, env);
-      if (discovery) return withSecurityHeaders(discovery);
+      if (discovery) return url.pathname === "/robots.txt" ? withXmlTransportHeaders(discovery) : withSecurityHeaders(discovery);
       // Verified AI retrieval agents receive the same page as a compact semantic document.
       const agent = await agentPresentation(request, env);
       if (agent) return withSecurityHeaders(agent);

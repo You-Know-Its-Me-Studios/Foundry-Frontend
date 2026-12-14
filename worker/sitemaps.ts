@@ -47,7 +47,7 @@ async function serve(bucket: R2Bucket, key: string, request: Request, expected?:
   const hash = object.customMetadata?.sha256;
   if (!hash || !HASH.test(hash) || object.size < 1 || object.size > LIMIT || expected && (object.size !== expected.bytes || hash !== expected.sha256)) return unavailable();
   const baseHeaders: Record<string, string> = {
-    "Cache-Control": "public, max-age=300",
+    "Cache-Control": "public, max-age=300, no-transform",
     "ETag": object.httpEtag,
     "Last-Modified": object.uploaded.toUTCString(),
     "X-Content-Type-Options": "nosniff",
@@ -59,10 +59,21 @@ async function serve(bucket: R2Bucket, key: string, request: Request, expected?:
     if (request.method !== "HEAD" && typeof stream?.cancel === "function") await stream.cancel();
     return new Response(null, { status: 304, headers: baseHeaders });
   }
-  const body = request.method === "HEAD" ? null : (object as R2ObjectBody).body;
+  let body: ArrayBuffer | ReadableStream | Uint8Array | null = null;
+  let byteLength = object.size;
+  if (request.method !== "HEAD") {
+    const bodyObject = object as R2ObjectBody;
+    if (typeof bodyObject.arrayBuffer === "function") {
+      const buffer = await bodyObject.arrayBuffer();
+      body = buffer;
+      byteLength = buffer.byteLength;
+    } else {
+      body = bodyObject.body;
+    }
+  }
   return new Response(body, { headers: {
     "Content-Type": "application/xml; charset=utf-8",
-    "Content-Length": String(object.size),
+    "Content-Length": String(byteLength),
     ...baseHeaders,
   } });
 }
@@ -82,7 +93,7 @@ async function resource(request: Request, env: SitemapEnv): Promise<Response | u
     headers.set("X-Content-Type-Options", "nosniff");
     return new Response(request.method === "HEAD" ? null : source.body, { status: source.status, headers });
   }
-  if (path !== "/sitemap.xml" && path !== "/sitemaps" && !path.startsWith("/sitemaps/")) return;
+  if (path !== "/sitemap.xml" && path !== "/sitemap-foundry.xml" && path !== "/sitemaps" && !path.startsWith("/sitemaps/")) return;
   if (!["GET", "HEAD"].includes(request.method)) return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
   if (!env.SITEMAPS) return unavailable();
   try {
@@ -94,7 +105,7 @@ async function resource(request: Request, env: SitemapEnv): Promise<Response | u
       // Generation URLs are internal; current or retired, each one moves to its stable URL.
       return new Response(null, { status: 301, headers: { Location: `https://joinfoundry.xyz/sitemaps/${parts[2]}`, "Cache-Control": "no-store" } });
     }
-    const isCompleteSitemap = path === "/sitemap.xml" || path === "/sitemaps/all.xml";
+    const isCompleteSitemap = path === "/sitemap.xml" || path === "/sitemap-foundry.xml" || path === "/sitemaps/all.xml";
     if (!isCompleteSitemap && !FILE.test(path.slice("/sitemaps/".length))) return unavailable(404);
     const file = isCompleteSitemap ? current.index : current.files.find(item => item.path === `/sitemaps/${current.generation}/${path.slice("/sitemaps/".length)}`);
     return file ? await serve(env.SITEMAPS, file.key, request, file) : unavailable(404);
@@ -106,5 +117,7 @@ async function resource(request: Request, env: SitemapEnv): Promise<Response | u
 
 export async function sitemapResource(request: Request, env: SitemapEnv): Promise<Response | undefined> {
   const response = await resource(request, env);
-  return response && request.method === "HEAD" ? new Response(null, response) : response;
+  if (!response) return undefined;
+  if (request.method === "HEAD" && response.body !== null) return new Response(null, response);
+  return response;
 }

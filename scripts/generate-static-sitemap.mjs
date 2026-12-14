@@ -20,7 +20,7 @@ const paths = [...STATIC_PATHS, ...DIRECTORY_PATHS, ...ADDITIONAL_PUBLIC_PATHS, 
 if (paths.length > 50000 || new Set(paths).size !== paths.length || paths.some(path => !publicIndexCandidate(path) || new URL(path, CANONICAL_ORIGIN).pathname !== path || /[?#]/.test(path))) throw new Error("Invalid public sitemap route inventory");
 // Real modification times only: a blog post's date, a policy's effective date, otherwise the
 // commit this build was made from. Never the time the build happens to run.
-const stamp = value => value && Number.isFinite(Date.parse(value)) ? new Date(value).toISOString() : undefined;
+const stamp = value => value && Number.isFinite(Date.parse(value)) ? new Date(value).toISOString().replace(/\.\d{3}Z$/, "Z") : undefined;
 let commitDate;
 try { commitDate = stamp(execFileSync("git", ["log", "-1", "--format=%cI"], { encoding: "utf8" }).trim()); } catch { commitDate = undefined; }
 const policyDates = Object.fromEntries(policies.map(policy => [policy.kind, stamp(policy.effectiveAt)]));
@@ -29,7 +29,11 @@ const lastmod = path => {
   if (blogDates.has(path)) return stamp(blogDates.get(path));
   return policyDates[POLICY_PATHS[path]] || commitDate;
 };
-const xml = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map(path => `<url><loc>${escape(CANONICAL_ORIGIN + path)}</loc>${lastmod(path) ? `<lastmod>${escape(lastmod(path))}</lastmod>` : ""}</url>`).join("")}</urlset>`;
+const rows = paths.map(path => {
+  const mod = lastmod(path);
+  return `  <url>\n    <loc>${escape(CANONICAL_ORIGIN + path)}</loc>${mod ? `\n    <lastmod>${escape(mod)}</lastmod>` : ""}\n  </url>`;
+});
+const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rows.join("\n")}\n</urlset>\n`;
 const output = new URL("../public/sitemaps/", import.meta.url);
 await mkdir(output, { recursive: true });
 const final = new URL("pages.xml", output);
