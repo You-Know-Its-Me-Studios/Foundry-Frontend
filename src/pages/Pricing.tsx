@@ -73,9 +73,9 @@ const FREE_CORE_SPECS = (plan: MembershipBenefits) => [
     note: "20m uploads, 3h live streams, 14-day replays"
   },
   {
-    label: "Apps & AI",
-    value: `${plan.introductions} apps · ${plan.amityCredits} Amity`,
-    note: "2x monthly app rollover · Fast AI mode"
+    label: "Project applications & AI",
+    value: `${plan.introductions} applications · ${plan.amityCredits} Amity`,
+    note: "Monthly project applications (2x rollover) · Fast AI mode"
   },
   {
     label: "Team seats",
@@ -184,9 +184,9 @@ const COMPLETE_UPGRADES = (plan: MembershipBenefits) => [
     note: "240m uploads, 12h live, permanent replays"
   },
   {
-    label: "AI & applications",
-    value: `${plan.amityCredits.toLocaleString("en-US")} Amity · ${plan.introductions} apps`,
-    note: "Fast & Deep modes + 2x app rollover"
+    label: "AI & project applications",
+    value: `${plan.amityCredits.toLocaleString("en-US")} Amity · ${plan.introductions} applications`,
+    note: "Fast & Deep modes · 2x monthly rollover"
   }
 ];
 

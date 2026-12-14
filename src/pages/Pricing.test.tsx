@@ -124,7 +124,7 @@ const modularPricingData = (sale: unknown = null, extra: object = {}) => ({
         id: "suite-alloy",
         name: "Alloy Suite",
         category: "suite",
-        summary: "400 Amity Deep credits, 75 apps, +100 GB, Team Radar, and Client Review Portals.",
+        summary: "400 Amity Deep credits, 75 project applications, +100 GB, Team Radar, and Client Review Portals.",
         monthly: 1500,
         annual: 15000,
         stackable: false,
@@ -257,12 +257,12 @@ it("renders Free, Foundry Complete, all four modular suites, and +250 GB Storage
   expect(planCard("foundry-free").textContent).toContain("10% flat");
   expect(planCard("foundry-free").textContent).toContain("5 GB");
   expect(planCard("foundry-free").textContent).toContain("120 min");
-  expect(planCard("foundry-free").textContent).toContain("15 apps");
+  expect(planCard("foundry-free").textContent).toContain("15 applications");
 
   expect(planCard("foundry-complete").textContent).toContain("3% flat");
   expect(planCard("foundry-complete").textContent).toContain("250 GB");
   expect(planCard("foundry-complete").textContent).toContain("3,600 min");
-  expect(planCard("foundry-complete").textContent).toContain("200 apps");
+  expect(planCard("foundry-complete").textContent).toContain("200 applications");
 
   expect(planCard("suite-creator").textContent).toContain("Creator Suite");
   expect(planCard("suite-creator").textContent).toContain("5% Commerce fee");

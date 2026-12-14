@@ -56,7 +56,7 @@ Public information may be indexed for search and retrieved by user-requested AI 
 
 ## About and Help
 - [About Foundry](${CANONICAL_ORIGIN}/about.md): Why Foundry exists, the four stages, who Foundry is built for, and the standards we enforce.
-- [Pricing & Plans](${CANONICAL_ORIGIN}/pricing): Free ($0, 10% fee, 5 GB), Creator Suite ($15/mo, 5% Commerce fee, +100 GB), Alloy Suite ($15/mo, 400 Amity Deep credits, 75 apps, +100 GB), Live Suite ($15/mo, 5% Live fee, 1,200 min video), Player Pass ($3.99/mo), Foundry Complete ($39/mo or $390/yr, all 4 suites, 3% fee across Commerce & Live, 250 GB), plus stackable +250 GB Storage ($10/mo).
+- [Pricing & Plans](${CANONICAL_ORIGIN}/pricing): Free ($0, 10% fee, 5 GB), Creator Suite ($15/mo, 5% Commerce fee, +100 GB), Alloy Suite ($15/mo, 400 Amity Deep credits, 75 project applications, +100 GB), Live Suite ($15/mo, 5% Live fee, 1,200 min video), Player Pass ($3.99/mo), Foundry Complete ($39/mo or $390/yr, all 4 suites, 3% fee across Commerce & Live, 250 GB), plus stackable +250 GB Storage ($10/mo).
 - [Foundry Testing](${CANONICAL_ORIGIN}/testing): Merit-ranked human playtests and app checks with free options and direct Stripe payouts for Glint, web apps, TestFlight, and X-Ray inspected APKs/ZIPs.
 - [Foundry Blog](${CANONICAL_ORIGIN}/blog): Engineering guides on AI coding agents, MCP workflows, local LLMs, and game asset pipelines.
 - [How Foundry Works](${CANONICAL_ORIGIN}/help/foundry/how-it-works.md): Selling, building with Alloy, Proofline, and courses.
