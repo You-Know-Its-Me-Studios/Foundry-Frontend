@@ -40,14 +40,13 @@ export const STATE_LABELS: Record<GlintGame["state"], string> = {
 export const working = (upload?: StudioUpload) =>
   !!upload && ["quarantined", "scanning", "inspecting", "inspection_passed"].includes(upload.state);
 
-/** A status stamp: a square dot, an icon and the word (Public, Private draft, Removed by Foundry). */
+/** A status stamp: a single status icon and label (Public, Private draft, Removed by Foundry). */
 export function VisibilityPill({ state }: { state: GlintGame["state"] }) {
   const isPublic = state === "published";
   const isHidden = state === "hidden";
   const tone = isPublic ? "is-ready" : isHidden ? "is-blocked" : "is-draft";
   return (
     <span className={`glint-neutral-pill studio-status-badge ${tone}`}>
-      <span className="studio-status-square" aria-hidden="true" />
       {isPublic ? (
         <Check size={13} aria-hidden="true" />
       ) : isHidden ? (

@@ -183,5 +183,25 @@ describe("StudioHome Tester Suite CTAs", () => {
     const hrefs = playtesterLinks.map(a => a.getAttribute("href"));
     expect(hrefs).toContain("/testing/new?glintGameId=game-draft-1");
     expect(hrefs).toContain("/testing/new?glintGameId=game-live-2");
+
+    // Clean 3-column summary strip (no junk 4th SDK & CLI / Host Jam KPI card).
+    const kpiCells = host.querySelectorAll(".studio-kpi-cell");
+    expect(kpiCells.length).toBe(3);
+    expect(host.querySelector(".studio-kpi-strip")?.textContent).not.toContain("Host Jam");
+
+    // Per-game Release Pre-Flight & Live SDK Probe belong inside the game editor, not the Releases list.
+    expect(host.textContent).not.toContain("Release Pre-Flight");
+    expect(host.textContent).not.toContain("Live SDK Probe");
+
+    // Releases page keeps game-agnostic CLI & SDK quickstart with working snippet tabs.
+    expect(host.textContent).toContain("npx @foundry-ykims/foundry glint upload ./dist --game <slug>");
+    const scoresTab = [...host.querySelectorAll<HTMLButtonElement>('[role="tab"]')].find(btn =>
+      btn.textContent?.includes("Scores & Medals")
+    );
+    expect(scoresTab).toBeTruthy();
+    await act(async () => {
+      scoresTab?.click();
+    });
+    expect(host.querySelector(".studio-code-block")?.textContent).toContain("sdk.leaderboards.submit");
   });
 });

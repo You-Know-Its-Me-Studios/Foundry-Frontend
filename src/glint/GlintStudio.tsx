@@ -33,7 +33,11 @@ import {
   useStudioGameDraft,
 } from "./studio/StudioGameEditor";
 import { StudioPromoteBanner } from "./studio/StudioPromoteBanner";
-import { StudioSdkInspector } from "./studio/StudioSdkInspector";
+import {
+  StudioPreFlightCard,
+  StudioSdkInspector,
+  StudioSdkQuickstart,
+} from "./studio/StudioSdkInspector";
 
 export { StudioDocsPage, StudioOrdersPage, StudioPayoutsPage, StudioStoragePage } from "./studio/StudioCommerce";
 export { StudioJamsPage } from "./studio/StudioJamsPlaytests";
@@ -114,14 +118,16 @@ export function StudioHome() {
             <Link to={glintPath(`/studio/games/${game.id}`)} className="studio-register-title">
               <strong>{game.title}</strong>
             </Link>
-            <span className="studio-register-slug glint-mono">/games/{game.slug}</span>
-            <a
-              className="studio-row-expand"
-              style={{ minHeight: "auto", fontSize: 12.5, justifySelf: "start", marginTop: 2 }}
-              href={foundryUrl(`/testing/new?glintGameId=${encodeURIComponent(game.id)}`)}
-            >
-              Request Playtesters
-            </a>
+            <div className="studio-register-subrow">
+              <span className="studio-register-slug glint-mono">/games/{game.slug}</span>
+              <span className="studio-register-sep" aria-hidden="true">·</span>
+              <a
+                className="studio-register-sublink"
+                href={foundryUrl(`/testing/new?glintGameId=${encodeURIComponent(game.id)}`)}
+              >
+                Request Playtesters
+              </a>
+            </div>
           </div>
           <div className="studio-register-cell glint-num" data-label="Offer">
             {game.price ? dollars(game.price) : "Free"}
@@ -141,7 +147,6 @@ export function StudioHome() {
           </div>
           <div className="studio-register-cell" data-label="Checks">
             <span className={`studio-status-badge ${hasBuild ? "is-ready" : "is-checking"}`}>
-              <span className="studio-status-square" aria-hidden="true" />
               {hasBuild ? <Check size={13} aria-hidden="true" /> : <Clock size={13} aria-hidden="true" />}
               {hasBuild ? "Ready" : "Awaiting build"}
             </span>
@@ -261,7 +266,14 @@ export function StudioHome() {
         <form className="studio-new-entry" onSubmit={create}>
           <label className="glint-field">
             <span>New game title</span>
-            <input value={title} onChange={event => setTitle(event.target.value)} minLength={2} maxLength={120} required />
+            <input
+              value={title}
+              placeholder="e.g. VoltBreach"
+              onChange={event => setTitle(event.target.value)}
+              minLength={2}
+              maxLength={120}
+              required
+            />
           </label>
           <button type="submit" className="glint-button glint-button-accent" disabled={busy || title.trim().length < 2}>
             Create draft game
@@ -305,15 +317,6 @@ export function StudioHome() {
                 )}
           </span>
         </div>
-        <div className="studio-kpi-cell">
-          <span className="studio-kpi-label">SDK &amp; CLI</span>
-          <strong className="studio-kpi-value glint-mono">glint upload</strong>
-          <span className="studio-kpi-sub studio-kpi-links">
-            <a href={foundryUrl("/workspace/agents")}>Tokens</a>
-            <a href={foundryUrl("/help/developers/glint-sdk-cli")}>CLI Docs</a>
-            <Link to={glintPath("/studio/jams")}>Host Jam</Link>
-          </span>
-        </div>
       </section>
 
       {promoteArtifact && promoteVersion && (
@@ -353,7 +356,7 @@ export function StudioHome() {
         </p>
       )}
 
-      {!list.loading && !list.error && <StudioSdkInspector games={items} />}
+      {!list.loading && !list.error && <StudioSdkQuickstart />}
     </div>
   );
 }
@@ -819,6 +822,9 @@ function StudioGameWorkspace({
             <Section title="Build & X-Ray" id="build">
               <UploadSlot studio={value} slot="build" onChange={onRetry} onOpenRating={() => selectTab("listing")} />
             </Section>
+            <Section title="Release Pre-Flight" id="preflight">
+              <StudioPreFlightCard game={game} onOpenListing={() => selectTab("listing")} embedded />
+            </Section>
             {paid && (
               <Section title="Demo build" id="demo">
                 <UploadSlot studio={value} slot="demo" onChange={onRetry} onOpenRating={() => selectTab("listing")} />
@@ -855,7 +861,7 @@ function StudioGameWorkspace({
 
         {activeTab === "sdk" && (
           <div className="studio-entries">
-            <StudioSdkInspector games={[game]} initialGameId={game.id} compact />
+            <StudioSdkInspector games={[game]} initialGameId={game.id} compact showPreFlight={false} />
             <Analytics gameId={game.id} />
             <StudioTelemetry gameId={game.id} />
             <StudioAchievements gameId={game.id} />

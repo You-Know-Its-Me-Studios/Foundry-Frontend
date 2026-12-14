@@ -196,6 +196,10 @@ describe("Glint Studio Polish Regressions", () => {
       a.textContent?.includes("Request Playtesters"),
     );
     expect(playtestersLink?.getAttribute("href")).toContain("/testing/new?glintGameId=game-1");
+
+    // Per-game Release Pre-Flight lives directly inside the game editor's Build & Playtest tab.
+    expect(host.textContent).toContain("Release Pre-Flight");
+    expect(host.querySelector("#preflight .studio-qa-list")).not.toBeNull();
   });
 
   it("renders freshly uploaded 16:10 cover via local preview URL instead of firing an immediate 404 image request", async () => {
