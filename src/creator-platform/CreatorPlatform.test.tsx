@@ -490,7 +490,7 @@ describe("Creator Platform frontend surfaces", () => {
     expect(container.textContent).not.toContain("ENDED");
   });
 
-  it("renders Creator Stream tabbed Pitch/Chat board, Checkpoints changelog, and linked Micro-Sprint card", async () => {
+  it("renders Creator Stream tabbed Pitch/Chat board and Checkpoints changelog without cross-promoting Micro-Sprints", async () => {
     apiMocks.getCreatorStream.mockResolvedValue({
       stream: {
         id: "st_1",
@@ -625,7 +625,9 @@ describe("Creator Platform frontend surfaces", () => {
 
     expect(container.textContent).toContain("+CP-01");
     expect(container.textContent).toContain("Fog beam shader and buoy physics");
-    expect(container.textContent).toContain("Lantern Rock 7-Day Sprint");
+    expect(container.textContent).not.toContain("LINKED MICRO-SPRINT");
+    expect(container.textContent).not.toContain("Lantern Rock 7-Day Sprint");
+    expect(apiMocks.listCreatorSprints).not.toHaveBeenCalled();
 
     const chatTab = Array.from(container.querySelectorAll('[role="tab"]')).find((b) =>
       b.textContent?.includes("Live Chat"),

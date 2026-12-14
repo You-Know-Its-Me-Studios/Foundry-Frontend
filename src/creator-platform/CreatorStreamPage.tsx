@@ -16,11 +16,8 @@ import {
   SelectWithOtherField,
 } from "./CreatorToolSelect";
 import {
-  backCreatorSprint,
   createCreatorStream,
-  getCreatorSprint,
   getCreatorStream,
-  listCreatorSprints,
   listCreatorStreams,
   postStreamMessage,
   setStreamActivePitch,
@@ -29,7 +26,6 @@ import {
   subscribeCreatorEvents,
   toggleStreamPitchVote,
   updateCreatorStream,
-  type CreatorSprintDetail,
   type CreatorStreamDetail,
   type CreatorStreamSummary,
 } from "./api";
@@ -294,9 +290,6 @@ export function CreatorStreamDetailPage() {
   const { data } = useApp();
   const nowMs = useClockTick(1000);
   const [detail, setDetail] = useState<CreatorStreamDetail | null>(null);
-  const [linkedSprint, setLinkedSprint] = useState<CreatorSprintDetail | null>(null);
-  const [sprintTier, setSprintTier] = useState<number>(0);
-  const [sprintNotice, setSprintNotice] = useState<string | null>(null);
   const [railTab, setRailTab] = useState<"pitches" | "chat">("pitches");
   const [sort, setSort] = useState<"top" | "new">("top");
   const [pitchesOnlyChat, setPitchesOnlyChat] = useState(false);
@@ -323,36 +316,9 @@ export function CreatorStreamDetailPage() {
       .catch((err: unknown) => setError(err instanceof Error ? err.message : "Could not load stream."));
   }, [slug, sort]);
 
-  const loadLinkedSprint = useCallback(() => {
-    if (!slug || typeof listCreatorSprints !== "function" || typeof getCreatorSprint !== "function") return;
-    listCreatorSprints()
-      .then((res) => {
-        const match = res.items.find((sp) => sp.streamSlug === slug);
-        if (!match) {
-          setLinkedSprint(null);
-          return null;
-        }
-        return getCreatorSprint(match.slug);
-      })
-      .then((sprintDetail) => {
-        if (!sprintDetail) return;
-        setLinkedSprint(sprintDetail);
-        setSprintTier((prev) =>
-          sprintDetail.sprint.pledgeTiersCents.includes(prev) ? prev : (sprintDetail.sprint.pledgeTiersCents[0] ?? 0),
-        );
-      })
-      .catch(() => {
-        // Linked sprint lookup is optional; ignore if unavailable.
-      });
-  }, [slug]);
-
   useEffect(() => {
     load();
   }, [load]);
-
-  useEffect(() => {
-    loadLinkedSprint();
-  }, [loadLinkedSprint]);
 
   useEffect(() => {
     if (!slug) return;
@@ -363,9 +329,8 @@ export function CreatorStreamDetailPage() {
     (msg: string) => {
       setNotice(msg);
       load();
-      loadLinkedSprint();
     },
-    [load, loadLinkedSprint],
+    [load],
   );
   const handleSupportError = useCallback((msg: string) => setError(msg), []);
   useConfirmSupportCheckout(handleSupportConfirmed, handleSupportError);
@@ -438,23 +403,6 @@ export function CreatorStreamDetailPage() {
       load();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Could not end stream.");
-    }
-  }
-
-  async function handleBackLinkedSprint() {
-    if (!linkedSprint) return;
-    setError(null);
-    setSprintNotice(null);
-    try {
-      const res = await backCreatorSprint(linkedSprint.sprint.slug, sprintTier);
-      if (res.checkoutUrl) {
-        window.location.assign(res.checkoutUrl);
-        return;
-      }
-      setSprintNotice("Backed. Daily backer votes are now open.");
-      loadLinkedSprint();
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Could not back linked sprint.");
     }
   }
 
@@ -760,7 +708,7 @@ export function CreatorStreamDetailPage() {
                 </section>
               </div>
 
-              {/* Right Rail: Tabbed Pitch Board / Live Chat + Inline Linked Micro-Sprint Pledge Card */}
+              {/* Right Rail: Tabbed Pitch Board / Live Chat */}
               <div className="cp-stack">
                 <section className="cp-card">
                   <div className="cp-tabs" role="tablist" aria-label="Stream interaction panel">
@@ -985,96 +933,6 @@ export function CreatorStreamDetailPage() {
                     </div>
                   )}
                 </section>
-
-                {/* Inline Micro-Sprint Pledge Card (rendered strictly when a real Micro-Sprint links this stream) */}
-                {linkedSprint && (
-                  <aside className="cp-inline-sprint" aria-label="Linked Micro-Sprint pledge card">
-                    <div className="cp-row-between" style={{ marginBottom: 6 }}>
-                      <span className="cp-kicker">LINKED MICRO-SPRINT</span>
-                      <span className="cp-mono cp-subtle" style={{ fontSize: 11.5 }}>
-                        Day {linkedSprint.currentDay} of {linkedSprint.sprint.durationDays}
-                      </span>
-                    </div>
-                    <h3 className="cp-display cp-display-md">{linkedSprint.sprint.title}</h3>
-                    <p className="cp-muted" style={{ fontSize: 12.5, margin: "4px 0 10px" }}>
-                      {linkedSprint.sprint.tagline}
-                    </p>
-
-                    {linkedSprint.sprint.goalCents > 0 && (
-                      <>
-                        <div className="cp-row-between" style={{ fontSize: 12.5 }}>
-                          <strong>{formatMoneyCents(linkedSprint.sprint.raisedCents)}</strong>
-                          <span className="cp-mono" style={{ color: "var(--cp-accent-text)", fontWeight: 700 }}>
-                            {Math.min(
-                              100,
-                              Math.round((linkedSprint.sprint.raisedCents / linkedSprint.sprint.goalCents) * 100),
-                            )}
-                            % of {formatMoneyCents(linkedSprint.sprint.goalCents)}
-                          </span>
-                        </div>
-                        <div className="cp-progress-track">
-                          <div
-                            className="cp-progress-fill"
-                            style={{
-                              width: `${Math.min(
-                                100,
-                                Math.round((linkedSprint.sprint.raisedCents / linkedSprint.sprint.goalCents) * 100),
-                              )}%`,
-                            }}
-                          />
-                        </div>
-                      </>
-                    )}
-
-                    <div className="cp-mono cp-subtle" style={{ fontSize: 11.5, marginBottom: 10 }}>
-                      {linkedSprint.sprint.backerCount.toLocaleString("en-US")} backers
-                    </div>
-
-                    {sprintNotice && (
-                      <div className="cp-notice" style={{ fontSize: 12, padding: "7px 10px" }}>
-                        {sprintNotice}
-                      </div>
-                    )}
-
-                    {linkedSprint.isBacker ? (
-                      <div className="cp-pill cp-pill-success" style={{ width: "100%", justifyContent: "center", padding: "7px 10px" }}>
-                        ✓ Backed · Daily votes open
-                      </div>
-                    ) : (
-                      <div className="cp-stack-sm">
-                        <div className="cp-row" style={{ gap: 6 }}>
-                          {linkedSprint.sprint.pledgeTiersCents.map((tier) => (
-                            <button
-                              key={tier}
-                              type="button"
-                              className={`cp-btn cp-btn-sm ${sprintTier === tier ? "cp-btn-primary" : ""}`}
-                              onClick={() => setSprintTier(tier)}
-                            >
-                              {tier === 0 ? "$0 RSVP" : formatMoneyCents(tier)}
-                            </button>
-                          ))}
-                        </div>
-                        <button
-                          type="button"
-                          className="cp-btn cp-btn-primary cp-btn-sm"
-                          style={{ width: "100%" }}
-                          disabled={!data.session.profileId}
-                          onClick={handleBackLinkedSprint}
-                        >
-                          {sprintTier === 0
-                            ? "Join sprint RSVP"
-                            : `Back sprint for ${formatMoneyCents(sprintTier)}`}
-                        </button>
-                      </div>
-                    )}
-
-                    <div style={{ marginTop: 10, paddingTop: 8, borderTop: "1px solid var(--cp-border)" }}>
-                      <Link to={`/sprints/${encodeURIComponent(linkedSprint.sprint.slug)}`} className="cp-link-accent">
-                        Open full sprint page &rarr;
-                      </Link>
-                    </div>
-                  </aside>
-                )}
               </div>
             </div>
           </>

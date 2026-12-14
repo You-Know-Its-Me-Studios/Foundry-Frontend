@@ -911,14 +911,6 @@ button.cp-btn.cp-btn-amber:disabled {
   border-left: 3px solid var(--cp-accent);
 }
 
-.cp-inline-sprint {
-  border: 1px solid var(--cp-border-strong);
-  border-top: 2px solid var(--cp-accent);
-  border-radius: var(--cp-radius);
-  background: var(--cp-surface);
-  padding: 14px 16px;
-}
-
 /* Dense Data Table */
 .cp-table-wrap {
   width: 100%;
