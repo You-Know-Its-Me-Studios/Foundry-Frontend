@@ -669,6 +669,7 @@ export function Pricing() {
               <div className="pricing-system-connector" aria-hidden="true">
                 <span className="pricing-connector-stem" />
                 <span className="pricing-connector-label">Extends the Free core · each suite feeds the next</span>
+                <span className="pricing-connector-stem" />
                 <span className="pricing-connector-rail" />
               </div>
 
@@ -824,6 +825,7 @@ export function Pricing() {
               {/* VISUAL SYSTEM CONNECTOR: 4 SUITES -> FOUNDRY COMPLETE BUNDLE */}
               <div className="pricing-system-connector is-bundle" aria-hidden="true">
                 <span className="pricing-connector-rail" />
+                <span className="pricing-connector-stem" />
                 <span className="pricing-connector-label">
                   Using 3 or more suites? Bundle all four and drop every fee to 3%
                 </span>

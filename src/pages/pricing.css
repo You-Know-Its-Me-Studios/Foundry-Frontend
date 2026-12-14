@@ -990,40 +990,44 @@
   padding: 0 24px;
 }
 .pricing-page .pricing-connector-stem {
+  display: block;
   width: 1px;
-  height: 18px;
+  height: 16px;
   background: var(--line-strong);
+  flex: none;
 }
 .pricing-page .pricing-system-connector.is-bundle .pricing-connector-stem {
   background: color-mix(in srgb, var(--accent, #f5c518) 60%, var(--line-strong));
 }
 .pricing-page .pricing-connector-label {
-  padding: 4px 12px;
-  border: 1px solid var(--line);
+  padding: 5px 14px;
+  border: 1px solid var(--line-strong);
   border-radius: 999px;
-  background: var(--surface-1);
+  background: var(--panel);
   color: var(--muted);
   font: 500 12px/1.4 var(--body);
   text-align: center;
 }
 .pricing-page .pricing-system-connector.is-bundle .pricing-connector-label {
-  border-color: color-mix(in srgb, var(--accent, #f5c518) 45%, var(--line));
+  border-color: color-mix(in srgb, var(--accent, #f5c518) 55%, var(--line-strong));
   color: var(--text);
 }
 .pricing-page .pricing-connector-rail {
+  display: block;
   width: 78%;
-  height: 14px;
+  height: 16px;
   border-top: 1px solid var(--line-strong);
   border-left: 1px solid var(--line-strong);
   border-right: 1px solid var(--line-strong);
-  border-radius: 8px 8px 0 0;
+  border-radius: 10px 10px 0 0;
+  flex: none;
 }
 .pricing-page .pricing-system-connector.is-bundle .pricing-connector-rail {
   border-top: 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--accent, #f5c518) 55%, var(--line-strong));
-  border-left: 1px solid color-mix(in srgb, var(--accent, #f5c518) 55%, var(--line-strong));
-  border-right: 1px solid color-mix(in srgb, var(--accent, #f5c518) 55%, var(--line-strong));
-  border-radius: 0 0 8px 8px;
+  border-bottom: 1px solid color-mix(in srgb, var(--accent, #f5c518) 60%, var(--line-strong));
+  border-left: 1px solid color-mix(in srgb, var(--accent, #f5c518) 60%, var(--line-strong));
+  border-right: 1px solid color-mix(in srgb, var(--accent, #f5c518) 60%, var(--line-strong));
+  border-radius: 0 0 10px 10px;
 }
 
 /* Layer 2: 4 Interlocking Modular Suites */
