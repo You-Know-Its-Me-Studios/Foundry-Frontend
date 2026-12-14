@@ -156,7 +156,7 @@ const FLYWHEEL_SUITES: SuiteCardMeta[] = [
     stage: "Sell",
     name: "Creator Suite",
     tagline: "Cut Commerce fees in half and run a pro storefront.",
-    connects: "Funds the next release back in Alloy",
+    connects: "Connects sales, telemetry, and buyer feedback back to Alloy",
     items: [
       "5% Commerce fee on Marketplace, Courses & Glint",
       "+100 GB shared Cloudflare R2 storage",
