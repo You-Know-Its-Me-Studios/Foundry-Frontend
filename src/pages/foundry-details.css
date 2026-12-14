@@ -54,6 +54,9 @@
   gap: 40px 56px;
   padding: 0;
 }
+.project-detail-page > .project-detail-body {
+  min-height: calc(100dvh - var(--site-header-height, 49px) - var(--project-section-nav-height, 45px) - 24px);
+}
 :is(.project-detail-body > .passage-scope, .role-detail .role-brief, .person-detail > .profile-body > div:first-child) {
   flex: 999 1 560px;
   min-width: 0;

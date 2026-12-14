@@ -376,7 +376,7 @@ function LegacyWorkHub({
       )}
       {section === "project" ? (
         <Field label="Project Activity">
-          <select value={kind} onChange={e => setParams({ tab: e.target.value })}>
+          <select value={kind} onChange={e => setParams({ tab: e.target.value }, { preventScrollReset: true })}>
             {tabs.map(t => (
               <option key={t} value={t}>
                 {titles[t]}
@@ -398,7 +398,7 @@ function LegacyWorkHub({
                 type="button"
                 className={kind === t ? "active" : ""}
                 aria-pressed={kind === t}
-                onClick={() => setParams({ tab: t })}
+                onClick={() => setParams({ tab: t }, { preventScrollReset: true })}
               >
                 {titles[t]}
               </button>

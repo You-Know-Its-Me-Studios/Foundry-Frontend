@@ -1,3 +1,5 @@
+import { useRef } from "react";
+import { pinStickyTabBar } from "../app/stickyMeasure";
 import { Link, useNavigate } from "./ApplicationNavigation";
 
 type Destination = { value: string; label: string; href?: string };
@@ -14,16 +16,18 @@ export function SectionNavigation({
   value: string;
   onChange?: (value: string) => void;
 }) {
+  const navRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const select = (next: string) => {
+    pinStickyTabBar(navRef.current);
     if (onChange) onChange(next);
     else {
       const destination = items.find(item => item.value === next)?.href;
-      if (destination) navigate(destination);
+      if (destination) navigate(destination, { preventScrollReset: true });
     }
   };
   return (
-    <div className="section-navigation">
+    <div ref={navRef} className="section-navigation">
       <div
         className="section-navigation-strip"
         role={onChange ? "group" : "navigation"}
@@ -34,7 +38,9 @@ export function SectionNavigation({
             <Link
               key={item.value}
               to={item.href}
+              preventScrollReset
               aria-current={value === item.value ? "page" : undefined}
+              onClick={() => pinStickyTabBar(navRef.current)}
             >
               {item.label}
             </Link>

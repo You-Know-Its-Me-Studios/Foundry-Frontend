@@ -470,6 +470,9 @@
   border-bottom-color: var(--accent-text);
   color: var(--ink);
 }
+.glint-tabs button:focus-visible {
+  outline-offset: -3px;
+}
 
 .glint-library .glint-tabs {
   position: sticky;
@@ -5031,6 +5034,9 @@
   border-bottom-color: var(--accent-text);
   color: var(--ink);
 }
+.glint-studio-site .studio-tabs .studio-tab:focus-visible {
+  outline-offset: -3px;
+}
 /* On a phone keep the tab row compact and horizontally scrollable while sticking under the header. */
 @media (max-width: 767px) {
   .studio-sections {
@@ -5046,6 +5052,7 @@
 }
 .studio-tab-panel {
   padding-top: 24px;
+  min-height: calc(100dvh - var(--glint-bar-height, 129px) - 48px);
 }
 /* A build sent from Alloy, waiting to be promoted: a quiet block over the release log, each game
  * it could go to under its own rule. */

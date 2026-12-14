@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useApp } from "../app/state";
+import { pinStickyTabBar } from "../app/stickyMeasure";
 import { Link } from "../components/ApplicationNavigation";
 import { Confirm, PageHead } from "../components/ui";
 import { respondShowdownInvite } from "../creator-platform/api";
@@ -74,7 +75,12 @@ export function WorkspaceChannelPage() {
   });
   const [spotlightBusy, setSpotlightBusy] = useState(false);
   const [loading, setLoading] = useState(true);
+  const tabsRef = useRef<HTMLDivElement>(null);
   const [tab, setTab] = useState<StudioTab>(initialTab);
+  const selectTab = (next: StudioTab) => {
+    pinStickyTabBar(tabsRef.current);
+    setTab(next);
+  };
   const [error, setError] = useState<string | null>(null);
   const [payoutBusy, setPayoutBusy] = useState(false);
   const [savingPlan, setSavingPlan] = useState(false);
@@ -942,13 +948,13 @@ export function WorkspaceChannelPage() {
             </section>
           )}
 
-          <div className="fv-tabs" role="tablist" aria-label="Channel studio sections">
+          <div ref={tabsRef} className="fv-tabs" role="tablist" aria-label="Channel studio sections">
             <button
               type="button"
               role="tab"
               aria-selected={tab === "videos"}
               className={`fv-tab ${tab === "videos" ? "is-active" : ""}`}
-              onClick={() => setTab("videos")}
+              onClick={() => selectTab("videos")}
             >
               Videos &amp; Upload ({state.videos.length})
             </button>
@@ -957,7 +963,7 @@ export function WorkspaceChannelPage() {
               role="tab"
               aria-selected={tab === "live"}
               className={`fv-tab ${tab === "live" ? "is-active" : ""}`}
-              onClick={() => setTab("live")}
+              onClick={() => selectTab("live")}
             >
               Go Live (OBS Setup)
             </button>
@@ -966,7 +972,7 @@ export function WorkspaceChannelPage() {
               role="tab"
               aria-selected={tab === "monetization"}
               className={`fv-tab ${tab === "monetization" ? "is-active" : ""}`}
-              onClick={() => setTab("monetization")}
+              onClick={() => selectTab("monetization")}
             >
               Earnings &amp; Membership
             </button>
@@ -975,7 +981,7 @@ export function WorkspaceChannelPage() {
               role="tab"
               aria-selected={tab === "settings"}
               className={`fv-tab ${tab === "settings" ? "is-active" : ""}`}
-              onClick={() => setTab("settings")}
+              onClick={() => selectTab("settings")}
             >
               Channel Settings
             </button>

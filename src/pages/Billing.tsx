@@ -103,7 +103,7 @@ export function Billing({ embedded = false }: { embedded?: boolean }) {
     const next = new URLSearchParams(params);
     next.set("tab", value);
     next.delete("page");
-    setParams(next);
+    setParams(next, { preventScrollReset: true });
   };
   const page = embedded ? embeddedPage : Math.max(1, Number(params.get("page")) || 1);
   const selectPage = (value: number) => {
@@ -113,7 +113,7 @@ export function Billing({ embedded = false }: { embedded?: boolean }) {
     }
     const next = new URLSearchParams(params);
     value > 1 ? next.set("page", String(value)) : next.delete("page");
-    setParams(next);
+    setParams(next, { preventScrollReset: true });
   };
   const state = useExpansion(`billing:${page}`, () =>
       expansionServices.commerce.account(page, true)

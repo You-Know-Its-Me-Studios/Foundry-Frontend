@@ -50,7 +50,7 @@ import "./foundry-learning.css";
 import "./course-authoring.css";
 import { SellingRequirements, sellingRequirementsOf } from "../components/SellingRequirements";
 import { trackWorkflow } from "../app/siteActivity";
-import { useSyncStickyHeight } from "../app/stickyMeasure";
+import { pinStickyTabBar, useSyncStickyHeight } from "../app/stickyMeasure";
 import { PageLoader } from "../components/loading/Loaders";
 
 /** Two editor tabs. The course page and publishing share the first; older "publish" links
@@ -876,7 +876,10 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
               type="button"
               className={area === areaId ? "active" : undefined}
               aria-current={area === areaId ? "page" : undefined}
-              onClick={() => setArea(areaId)}
+              onClick={() => {
+                pinStickyTabBar(tabsRef.current);
+                setArea(areaId);
+              }}
             >
               {label}
             </button>

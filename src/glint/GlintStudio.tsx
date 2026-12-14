@@ -1,7 +1,8 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ArrowUpRight, Check, Clock, X } from "@/components/icons";
 import { AssetActionRail, AssetEditorShell } from "../components/AssetActionRail";
+import { pinStickyTabBar } from "../app/stickyMeasure";
 import { useApp } from "../app/state";
 import { ServiceError } from "../domain/models";
 import { alloyPath, canonicalDestination, foundryUrl, glintPath } from "../domain/origins";
@@ -328,7 +329,7 @@ export function StudioHome() {
             const next = new URLSearchParams(params);
             next.delete("promoteArtifact");
             next.delete("version");
-            setParams(next, { replace: true });
+            setParams(next, { replace: true, preventScrollReset: true });
           }}
         />
       )}
@@ -487,13 +488,15 @@ function StudioGameWorkspace({
   const navigate = useNavigate();
   const editor = useStudioGameDraft(value, onSaved);
 
+  const tabsRef = useRef<HTMLDivElement>(null);
   const rawTab = params.get("tab");
   const activeTab: StudioTabId = normalizeStudioTab(rawTab);
   const selectTab = (tab: StudioTabId) => {
+    pinStickyTabBar(tabsRef.current);
     const next = new URLSearchParams(params);
     if (tab === "build") next.delete("tab");
     else next.set("tab", tab);
-    setParams(next, { replace: true });
+    setParams(next, { replace: true, preventScrollReset: true });
   };
 
   const game = value.game;
@@ -841,7 +844,7 @@ function StudioGameWorkspace({
           </p>
         )}
 
-        <div className="studio-sections studio-tabs" role="tablist" aria-label="Game studio sections">
+        <div ref={tabsRef} className="studio-sections studio-tabs" role="tablist" aria-label="Game studio sections">
           {STUDIO_TABS.map(tab => {
             const isActive = activeTab === tab.id;
             const showDot =

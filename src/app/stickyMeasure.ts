@@ -47,3 +47,35 @@ export function useSyncStickyHeight(
     };
   }, [ref, cssVar, resolveTarget]);
 }
+
+/**
+ * Stabilizes vertical scroll position when switching tabs on a sticky tab bar:
+ * - If the tab bar is not yet stuck, leaves scroll untouched (0px movement).
+ * - If the tab bar is stuck against its top offset, snaps scroll directly to the
+ *   exact offset where the tab bar stays pinned at the same viewport pixel while
+ *   the newly selected tab's content starts cleanly beneath it.
+ */
+export function pinStickyTabBar(tabBar: HTMLElement | null) {
+  if (!tabBar || typeof window === "undefined") return;
+  const style = window.getComputedStyle(tabBar);
+  if (style.position !== "sticky") return;
+  const stickyTop = Number.parseFloat(style.top);
+  if (!Number.isFinite(stickyTop)) return;
+
+  const currentTop = tabBar.getBoundingClientRect().top;
+  if (currentTop > stickyTop + 1.5) return;
+
+  const prevPosition = tabBar.style.position;
+  let naturalDocTop: number;
+  try {
+    tabBar.style.position = "static";
+    naturalDocTop = tabBar.getBoundingClientRect().top + window.scrollY;
+  } finally {
+    tabBar.style.position = prevPosition;
+  }
+
+  const stickScrollY = Math.max(0, Math.ceil(naturalDocTop - stickyTop));
+  if (window.scrollY > stickScrollY) {
+    window.scrollTo({ left: window.scrollX, top: stickScrollY, behavior: "instant" });
+  }
+}

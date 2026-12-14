@@ -1324,7 +1324,7 @@ export function AgentSettings({ embedded = false }: { embedded?: boolean }) {
     updated.delete("section");
     if (next === "tokens") updated.delete("tab");
     else updated.set("tab", next);
-    setParams(updated, { replace: true });
+    setParams(updated, { replace: true, preventScrollReset: true });
   };
 
   const body = (

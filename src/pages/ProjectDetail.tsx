@@ -1,5 +1,5 @@
 import { useCallback, useRef } from "react";
-import { useSyncStickyHeight } from "../app/stickyMeasure";
+import { pinStickyTabBar, useSyncStickyHeight } from "../app/stickyMeasure";
 import { OwnerResponsiveness } from "../member-tools/RecruitmentTools";
 import { SaveOpportunity } from "../member-tools/Organizer";
 import { useRecruitment } from "../components/useRecruitment";
@@ -169,7 +169,9 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
               <Link
                 key={key}
                 to={sectionDestination(key)}
+                preventScrollReset
                 aria-current={selectedSection === key ? "location" : undefined}
+                onClick={() => pinStickyTabBar(sectionNavRef.current)}
               >
                 {label}
               </Link>

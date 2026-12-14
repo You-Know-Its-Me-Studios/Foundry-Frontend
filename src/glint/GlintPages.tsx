@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ArrowRight, ArrowsClockwise, Check, Copy, Play, Trophy } from "@/components/icons";
 import { useApp } from "../app/state";
+import { pinStickyTabBar } from "../app/stickyMeasure";
 import { ServiceError } from "../domain/models";
 import { foundryUrl, glintPath, glintUrl } from "../domain/origins";
 import {
@@ -1032,13 +1033,15 @@ function GlintLibraryContent({
 }) {
   const { account } = useApp(), signIn = useSignIn();
   const mobileScreen = useGlintMobileScreen();
+  const tabsRef = useRef<HTMLDivElement>(null);
   const view = readLibraryView(params);
   const setView = (nextView: LibraryView) => {
+    pinStickyTabBar(tabsRef.current);
     const next = new URLSearchParams(params);
     if (nextView === "all") next.delete("tab");
     else next.set("tab", nextView);
     next.delete("view");
-    setParams(next, { replace: true });
+    setParams(next, { replace: true, preventScrollReset: true });
   };
   const library = useGlintResource(() => glintApi.library(mobileScreen), [account?.email, mobileScreen]);
   const genres = useGenres();
@@ -1061,7 +1064,7 @@ function GlintLibraryContent({
       </header>
       <div className="glint-library-layout">
         <div className="glint-library-main">
-          <div className="glint-tabs" role="tablist" aria-label="Library">
+          <div ref={tabsRef} className="glint-tabs" role="tablist" aria-label="Library">
             {getLibraryViews().map(tab => (
               <button
                 key={tab.value}

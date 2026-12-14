@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowRight, Check, Plus, Trash, Users, Wallet, Warning } from "@/components/icons";
 import { useApp, usePerson } from "../app/state";
+import { pinStickyTabBar } from "../app/stickyMeasure";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { PageFrame } from "../components/PageFrame";
 import { ContentLoading, Empty, ErrorBox, PageHead } from "../components/ui";
@@ -52,7 +53,12 @@ export function WorkspaceTesting() {
   const [listBusy, setListBusy] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | string>();
+  const tabsRef = useRef<HTMLDivElement>(null);
   const [tab, setTab] = useState<WorkspaceTab>("claims");
+  const selectTab = (next: WorkspaceTab) => {
+    pinStickyTabBar(tabsRef.current);
+    setTab(next);
+  };
 
   const [inviteCode, setInviteCode] = useState("");
   const [redeeming, setRedeeming] = useState(false);
@@ -448,13 +454,13 @@ export function WorkspaceTesting() {
 
         {/* Workspace Tabs */}
         <section className="testing-panel">
-          <div className="testing-tabs" role="tablist" aria-label="My Tests sections">
+          <div ref={tabsRef} className="testing-tabs" role="tablist" aria-label="My Tests sections">
             <button
               type="button"
               role="tab"
               aria-selected={tab === "claims"}
               className="testing-tab"
-              onClick={() => setTab("claims")}
+              onClick={() => selectTab("claims")}
             >
               Active &amp; Past Claims ({activeClaims.length + pastClaims.length})
             </button>
@@ -463,7 +469,7 @@ export function WorkspaceTesting() {
               role="tab"
               aria-selected={tab === "hosted"}
               className="testing-tab"
-              onClick={() => setTab("hosted")}
+              onClick={() => selectTab("hosted")}
             >
               Hosted Requests ({hostedRequests.length})
             </button>
@@ -472,7 +478,7 @@ export function WorkspaceTesting() {
               role="tab"
               aria-selected={tab === "bench"}
               className="testing-tab"
-              onClick={() => setTab("bench")}
+              onClick={() => selectTab("bench")}
             >
               Bench &amp; Blocklist ({lists.bench.length + lists.blocked.length})
             </button>
@@ -481,7 +487,7 @@ export function WorkspaceTesting() {
               role="tab"
               aria-selected={tab === "payments"}
               className="testing-tab"
-              onClick={() => setTab("payments")}
+              onClick={() => selectTab("payments")}
             >
               Direct Payments ({directPayments.length})
             </button>

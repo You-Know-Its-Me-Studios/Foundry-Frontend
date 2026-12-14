@@ -2,7 +2,7 @@
 import { act, createElement, useCallback, useRef } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { useSyncStickyHeight } from "./stickyMeasure";
+import { pinStickyTabBar, useSyncStickyHeight } from "./stickyMeasure";
 
 type ResizeCallback = () => void;
 
@@ -112,5 +112,70 @@ describe("useSyncStickyHeight", () => {
       root.unmount();
     });
     expect(site.style.getPropertyValue("--glint-embedded-nav-height")).toBe("");
+  });
+});
+
+describe("pinStickyTabBar", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  function makeTabBar(opts: {
+    stickyTop: number;
+    currentTop: number;
+    naturalTopWhenStatic: number;
+    scrollY: number;
+  }) {
+    const el = document.createElement("div");
+    el.style.position = "sticky";
+    el.style.top = `${opts.stickyTop}px`;
+    document.body.append(el);
+    vi.spyOn(window, "getComputedStyle").mockReturnValue({
+      position: "sticky",
+      top: `${opts.stickyTop}px`
+    } as CSSStyleDeclaration);
+    Object.defineProperty(window, "scrollY", { value: opts.scrollY, configurable: true });
+    Object.defineProperty(window, "scrollX", { value: 0, configurable: true });
+    el.getBoundingClientRect = () =>
+      ({
+        top: el.style.position === "static" ? opts.naturalTopWhenStatic : opts.currentTop
+      }) as DOMRect;
+    return el;
+  }
+
+  it("leaves scroll untouched when the sticky tab bar is not yet stuck", () => {
+    const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    const el = makeTabBar({ stickyTop: 129, currentTop: 320, naturalTopWhenStatic: 320, scrollY: 40 });
+    try {
+      pinStickyTabBar(el);
+      expect(scrollTo).not.toHaveBeenCalled();
+    } finally {
+      el.remove();
+    }
+  });
+
+  it("snaps cleanly to the stick offset without moving the tab bar when scrolled deep into a tab", () => {
+    const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    // Tab bar naturally sits at document y=360, stuck at viewport y=129 while scrolled to scrollY=1400.
+    // When momentarily static, its viewport top is 360 - 1400 = -1040.
+    const el = makeTabBar({ stickyTop: 129, currentTop: 129, naturalTopWhenStatic: -1040, scrollY: 1400 });
+    try {
+      pinStickyTabBar(el);
+      expect(scrollTo).toHaveBeenCalledWith({ left: 0, top: 231, behavior: "instant" });
+      expect(el.style.position).toBe("sticky");
+    } finally {
+      el.remove();
+    }
+  });
+
+  it("does not scroll when already right at the stick offset", () => {
+    const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    const el = makeTabBar({ stickyTop: 129, currentTop: 129, naturalTopWhenStatic: 129, scrollY: 231 });
+    try {
+      pinStickyTabBar(el);
+      expect(scrollTo).not.toHaveBeenCalled();
+    } finally {
+      el.remove();
+    }
   });
 });

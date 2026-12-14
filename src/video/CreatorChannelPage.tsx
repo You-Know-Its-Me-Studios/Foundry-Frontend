@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useApp } from "../app/state";
+import { pinStickyTabBar } from "../app/stickyMeasure";
 import { Link } from "../components/ApplicationNavigation";
 import { CreatorShell, formatMoneyCents } from "../creator-platform/CreatorShell";
 import {
@@ -32,7 +33,12 @@ export function CreatorChannelPage() {
   const { handle = "" } = useParams();
   const { data } = useApp();
   const [payload, setPayload] = useState<PublicChannelResponse | null>(null);
+  const tabsRef = useRef<HTMLDivElement>(null);
   const [tab, setTab] = useState<ChannelTab>("videos");
+  const selectTab = (next: ChannelTab) => {
+    pinStickyTabBar(tabsRef.current);
+    setTab(next);
+  };
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -215,13 +221,13 @@ export function CreatorChannelPage() {
               </div>
             )}
 
-            <div className="fv-tabs" role="tablist" aria-label="Channel sections">
+            <div ref={tabsRef} className="fv-tabs" role="tablist" aria-label="Channel sections">
               <button
                 type="button"
                 role="tab"
                 aria-selected={tab === "videos"}
                 className={`fv-tab ${tab === "videos" ? "is-active" : ""}`}
-                onClick={() => setTab("videos")}
+                onClick={() => selectTab("videos")}
               >
                 Videos ({uploads.length})
               </button>
@@ -230,7 +236,7 @@ export function CreatorChannelPage() {
                 role="tab"
                 aria-selected={tab === "live"}
                 className={`fv-tab ${tab === "live" ? "is-active" : ""}`}
-                onClick={() => setTab("live")}
+                onClick={() => selectTab("live")}
               >
                 Live &amp; Replays ({replays.length})
               </button>
@@ -239,7 +245,7 @@ export function CreatorChannelPage() {
                 role="tab"
                 aria-selected={tab === "games"}
                 className={`fv-tab ${tab === "games" ? "is-active" : ""}`}
-                onClick={() => setTab("games")}
+                onClick={() => selectTab("games")}
               >
                 Games ({payload.games.length})
               </button>
@@ -248,7 +254,7 @@ export function CreatorChannelPage() {
                 role="tab"
                 aria-selected={tab === "marketplace"}
                 className={`fv-tab ${tab === "marketplace" ? "is-active" : ""}`}
-                onClick={() => setTab("marketplace")}
+                onClick={() => selectTab("marketplace")}
               >
                 Marketplace ({payload.products.length})
               </button>
@@ -257,7 +263,7 @@ export function CreatorChannelPage() {
                 role="tab"
                 aria-selected={tab === "about"}
                 className={`fv-tab ${tab === "about" ? "is-active" : ""}`}
-                onClick={() => setTab("about")}
+                onClick={() => selectTab("about")}
               >
                 About
               </button>
