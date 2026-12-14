@@ -1182,9 +1182,16 @@ function AmityCredits() {
         </details>
       )}
       {u && (u.fullAccess || u.eligible) && (
-        <Link className="text-link" to="/alloy/amity/usage">
-          Open Amity AI Usage in Alloy
-        </Link>
+        <div className="actions">
+          <Link className="text-link" to="/alloy/amity/usage">
+            Open Amity AI Usage in Alloy
+          </Link>
+          {!u.fullAccess && (
+            <Link className="button subtle small" to="/pricing#amity-packs">
+              Buy Credit Pack
+            </Link>
+          )}
+        </div>
       )}
     </PricingCard>
   );

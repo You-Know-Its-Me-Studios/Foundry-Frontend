@@ -15,6 +15,7 @@
     .browse-header,
     .pricing-notices,
     .pricing-system,
+    .pricing-addons-band,
     .pricing-storage-bar,
     .commerce-pricing-grid,
     .passes-section,
@@ -1244,64 +1245,83 @@
   color: var(--success);
 }
 
-/* Compact Utility Storage Bar */
-.pricing-page .pricing-storage-bar {
-  padding: 20px 28px;
+/* Usage Add-Ons & Amity AI Credit Packs Band */
+.pricing-page .pricing-addons-band {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.pricing-page .pricing-addons-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+.app-content[data-application="foundry"]:is([data-layout], :not([data-layout]))
+  .pricing-page
+  .pricing-addons-head
+  h2 {
+  margin: 4px 0 0;
+  font: 600 22px/1.15 var(--display);
+  letter-spacing: -0.015em;
+}
+.pricing-page .pricing-addons-head > p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.pricing-page .pricing-addons-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+.pricing-page .pricing-addons-grid.has-packs {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.pricing-page .pricing-addon-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px;
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
   background: var(--panel);
 }
-.pricing-page .pricing-storage-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px 28px;
-  flex-wrap: wrap;
-}
-.pricing-page .pricing-storage-info {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.pricing-page .pricing-storage-title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
+.pricing-page .pricing-addon-card.is-highlighted {
+  border-color: color-mix(in srgb, var(--accent, #f5c518) 70%, var(--line-strong));
 }
 .app-content[data-application="foundry"]:is([data-layout], :not([data-layout]))
   .pricing-page
-  .pricing-storage-title
-  h2 {
+  .pricing-addon-card
+  h3 {
   margin: 0;
-  font: 600 19px/1.2 var(--display);
+  font: 600 20px/1.15 var(--display);
+  letter-spacing: -0.01em;
 }
-.pricing-page .pricing-storage-info > p {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.45;
-  max-width: 60ch;
-}
-.pricing-page .pricing-storage-right {
+.pricing-page .pricing-addon-price {
   display: flex;
-  align-items: center;
-  gap: 18px;
-  flex: none;
-}
-.pricing-page .pricing-storage-price {
-  display: inline-flex;
   align-items: baseline;
-  gap: 4px;
-  font: 700 24px/1.1 var(--display);
+  gap: 6px;
+  font: 700 30px/1.05 var(--display);
   font-variant-numeric: tabular-nums;
 }
-.pricing-page .pricing-storage-price small {
+.pricing-page .pricing-addon-price small {
   color: var(--muted);
-  font: 400 14px/1.3 var(--body);
+  font: 400 14px/1.4 var(--body);
 }
-.pricing-page .pricing-storage-right > :is(.button, form) {
+.pricing-page .pricing-addon-desc {
   margin: 0;
-  width: auto;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+  flex: 1;
+}
+.pricing-page .pricing-addons-footnote {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
 }
 
 @media (max-width: 1180px) {
@@ -1311,9 +1331,13 @@
 }
 @media (max-width: 960px) {
   .pricing-page .pricing-core-card,
-  .pricing-page .pricing-complete-card {
+  .pricing-page .pricing-complete-card,
+  .pricing-page .pricing-addons-grid.has-packs {
     grid-template-columns: minmax(0, 1fr);
     padding: 24px;
+  }
+  .pricing-page .pricing-addons-grid.has-packs {
+    padding: 0;
   }
 }
 @media (max-width: 719px) {

@@ -192,6 +192,11 @@ const modularPricingData = (sale: unknown = null, extra: object = {}) => ({
   fullAccess: false,
   membershipSale: sale,
   glintPass: { available: true, monthly: 399, annual: 2999, status: { active: false } },
+  amityAvailable: true,
+  amityPacks: [
+    { kind: "amity-pack-5", amount: 500, credits: 250 },
+    { kind: "amity-pack-10", amount: 1000, credits: 600 }
+  ],
   ...extra
 });
 
@@ -282,6 +287,14 @@ it("renders Free, Foundry Complete, all four modular suites, and +250 GB Storage
   expect(planCard("addon-storage-250").textContent).toContain("+250 GB R2 Storage");
   expect(planCard("addon-storage-250").textContent).toContain("$100.00");
   expect(planCard("addon-storage-250").querySelector('button[data-target="addon-storage-250"]')).not.toBeNull();
+
+  expect(planCard("amity-pack-5").textContent).toContain("250 Amity Credits");
+  expect(planCard("amity-pack-5").textContent).toContain("$5.00");
+  expect(planCard("amity-pack-5").querySelector('button[data-kind="amity-pack-5"]')).not.toBeNull();
+
+  expect(planCard("amity-pack-10").textContent).toContain("600 Amity Credits");
+  expect(planCard("amity-pack-10").textContent).toContain("$10.00");
+  expect(planCard("amity-pack-10").querySelector('button[data-kind="amity-pack-10"]')).not.toBeNull();
 
   // Verify visual DOM order: Free Core -> Modular Suites -> Foundry Complete (never Complete at the top)
   const freeEl = planCard("foundry-free");

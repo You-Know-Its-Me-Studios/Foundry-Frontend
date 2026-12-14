@@ -365,6 +365,7 @@ export function Pricing() {
   const [params, setParams] = useSearchParams();
   const planParam = params.get("plan");
   const suiteParam = params.get("suite");
+  const packParam = params.get("pack");
   const intervalParam = params.get("interval");
   const requestedFeature = params.get("feature") || "";
   const [annual, setAnnual] = useState(() => intervalParam !== "month");
@@ -388,6 +389,15 @@ export function Pricing() {
   const glintPassInfo = state.data?.glintPass;
   const suites = p?.suites;
   const storageAddon = p?.recurringAddons?.["addon-storage-250"];
+  const amityPacks = state.data?.amityPacks?.length
+    ? state.data.amityPacks
+    : state.data?.amityAvailable === false
+      ? []
+      : ([
+          { kind: "amity-pack-5" as const, amount: 500, credits: 250 },
+          { kind: "amity-pack-10" as const, amount: 1000, credits: 600 }
+        ] as const);
+  const amityPackRefunds = state.data?.amityPackRefunds;
   const rawSale = state.data?.membershipSale;
   const annualIntro = state.data?.annualIntroOffer;
 
@@ -915,31 +925,72 @@ export function Pricing() {
               </section>
             </div>
 
-            {/* UTILITY BAR: STACKABLE STORAGE */}
-            <section className="pricing-storage-bar" id="storage-addon" aria-labelledby="standalone-addons-heading">
-              <div id="addon-storage-250" className="pricing-storage-inner">
-                <div className="pricing-storage-info">
-                  <div className="pricing-storage-title">
-                    <h2 id="standalone-addons-heading">{storageAddon?.name || "+250 GB R2 Storage"}</h2>
-                    <span className="commerce-plan-badge">Stackable add-on</span>
-                  </div>
-                  <p className="muted">
-                    Add shared Cloudflare R2 storage to Free, any suite, or Foundry Complete. Stack multiple blocks anytime.
-                  </p>
+            {/* UTILITY BAND: STACKABLE STORAGE & AMITY AI CREDIT PACKS */}
+            <section className="pricing-addons-band" id="storage-addon" aria-labelledby="standalone-addons-heading">
+              <div className="pricing-addons-head">
+                <div>
+                  <p className="pricing-layer-kicker">Usage Add-Ons &amp; Top-Ups</p>
+                  <h2 id="standalone-addons-heading">Extra Storage &amp; Amity AI Credit Packs</h2>
                 </div>
-                <div className="pricing-storage-right">
-                  <div className="pricing-storage-price">
+                <p className="muted">
+                  Available on Free, any suite, or Foundry Complete. Credit packs never expire.
+                </p>
+              </div>
+              <div className={`pricing-addons-grid${amityPacks.length > 0 ? " has-packs" : ""}`} id="amity-packs">
+                <section id="addon-storage-250" className="pricing-addon-card">
+                  <div className="pricing-suite-meta">
+                    <span className="pricing-suite-stage">Storage</span>
+                    <span className="commerce-plan-badge">Stackable</span>
+                  </div>
+                  <h3>{storageAddon?.name || "+250 GB R2 Storage"}</h3>
+                  <div className="pricing-addon-price">
                     <strong>{dollars(annual ? (storageAddon?.annual ?? 10000) : (storageAddon?.monthly ?? 1000))}</strong>
                     <small>{annual ? "/ year" : "/ month"}</small>
                   </div>
-                  <PurchaseButton
-                    kind={annual ? "addon-annual" : "addon-monthly"}
-                    targetId="addon-storage-250"
-                    title="Add +250 GB Storage"
-                    className="button subtle"
-                  />
-                </div>
+                  <p className="pricing-addon-desc">
+                    Shared Cloudflare R2 storage for Marketplace releases, Glint builds, courses, and Alloy files. Stack multiple blocks.
+                  </p>
+                  <div className="pricing-suite-action">
+                    <PurchaseButton
+                      kind={annual ? "addon-annual" : "addon-monthly"}
+                      targetId="addon-storage-250"
+                      title="Add +250 GB Storage"
+                      className="button subtle"
+                    />
+                  </div>
+                </section>
+
+                {amityPacks.map(pack => (
+                  <section
+                    key={pack.kind}
+                    id={pack.kind}
+                    className={`pricing-addon-card${packParam === pack.kind ? " is-highlighted" : ""}`}
+                  >
+                    <div className="pricing-suite-meta">
+                      <span className="pricing-suite-stage">Amity AI</span>
+                      <span className="commerce-plan-badge">One-time · Never expires</span>
+                    </div>
+                    <h3>{pack.credits.toLocaleString("en-US")} Amity Credits</h3>
+                    <div className="pricing-addon-price">
+                      <strong>{dollars(pack.amount)}</strong>
+                      <small>one-time</small>
+                    </div>
+                    <p className="pricing-addon-desc">
+                      Top up your Amity AI wallet anytime. Pack credits spend only after your included monthly credits run out.
+                    </p>
+                    <div className="pricing-suite-action">
+                      <PurchaseButton
+                        kind={pack.kind}
+                        title={`Buy ${pack.credits.toLocaleString("en-US")} Credits`}
+                        className={packParam === pack.kind ? "button" : "button subtle"}
+                      />
+                    </div>
+                  </section>
+                ))}
               </div>
+              {amityPacks.length > 0 && amityPackRefunds && (
+                <p className="pricing-addons-footnote muted">{amityPackRefunds}</p>
+              )}
             </section>
 
             <SellerFeeCalculator
