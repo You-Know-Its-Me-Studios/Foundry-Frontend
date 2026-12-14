@@ -10,11 +10,13 @@ function fixture(roleName?: string, age = 0) {
   const manifest = { version: 1, fence: 1, generation, generatedAt, index: { key: prefix + "index.xml", sha256: hash, bytes: body.length }, files: [file("pages.xml"), ...(roleName ? [file(roleName)] : [])] };
   return { SITEMAPS: { get: async (key: string) => key.endsWith(".json") ? { size: 1000, json: async () => manifest } : { size: body.length, body, customMetadata: { sha256: hash }, httpEtag: '"fixture"', uploaded: new Date(generatedAt) } } as unknown as R2Bucket };
 }
-it("serves the current complete generation and optional role pages", async () => {
+it("serves the current complete generation at /sitemap.xml and /sitemaps/all.xml plus optional role pages", async () => {
   for (const env of [fixture(), fixture("roles-1.xml")]) {
-    const response = await sitemapResource(new Request("https://joinfoundry.xyz/sitemap.xml"), env);
-    expect(response?.status).toBe(200);
-    expect(response?.headers.get("Cache-Control")).toBe("public, max-age=300");
+    for (const url of ["https://joinfoundry.xyz/sitemap.xml", "https://joinfoundry.xyz/sitemaps/all.xml"]) {
+      const response = await sitemapResource(new Request(url), env);
+      expect(response?.status).toBe(200);
+      expect(response?.headers.get("Cache-Control")).toBe("public, max-age=300");
+    }
   }
   const response = await sitemapResource(new Request("https://joinfoundry.xyz/sitemaps/roles-1.xml"), fixture("roles-1.xml"));
   expect(response?.status).toBe(200);
@@ -29,8 +31,9 @@ it("answers 304 Not Modified for matching strong or weak If-None-Match tags", as
     expect(response?.headers.get("Cache-Control")).toBe("public, max-age=300");
   }
 });
-it("declares both the Foundry and Glint sitemaps in production robots.txt", () => {
+it("declares the unified all.xml, root sitemap.xml, and Glint sitemaps in production robots.txt", () => {
   const text = robots(true);
+  expect(text).toContain("Sitemap: https://joinfoundry.xyz/sitemaps/all.xml");
   expect(text).toContain("Sitemap: https://joinfoundry.xyz/sitemap.xml");
   expect(text).toContain("Sitemap: https://joinfoundry.xyz/glint/sitemap.xml");
 });

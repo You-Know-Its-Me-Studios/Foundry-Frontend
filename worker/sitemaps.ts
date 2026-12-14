@@ -94,8 +94,9 @@ async function resource(request: Request, env: SitemapEnv): Promise<Response | u
       // Generation URLs are internal; current or retired, each one moves to its stable URL.
       return new Response(null, { status: 301, headers: { Location: `https://joinfoundry.xyz/sitemaps/${parts[2]}`, "Cache-Control": "no-store" } });
     }
-    if (path !== "/sitemap.xml" && !FILE.test(path.slice("/sitemaps/".length))) return unavailable(404);
-    const file = path === "/sitemap.xml" ? current.index : current.files.find(item => item.path === `/sitemaps/${current.generation}/${path.slice("/sitemaps/".length)}`);
+    const isCompleteSitemap = path === "/sitemap.xml" || path === "/sitemaps/all.xml";
+    if (!isCompleteSitemap && !FILE.test(path.slice("/sitemaps/".length))) return unavailable(404);
+    const file = isCompleteSitemap ? current.index : current.files.find(item => item.path === `/sitemaps/${current.generation}/${path.slice("/sitemaps/".length)}`);
     return file ? await serve(env.SITEMAPS, file.key, request, file) : unavailable(404);
   } catch (error) {
     console.error("Sitemap file delivery failed", error instanceof Error ? error.message : "Unknown storage error");

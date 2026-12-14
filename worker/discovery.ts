@@ -52,6 +52,7 @@ export function robots(production = true): string {
     "Allow: /",
     ...disallowed.map(path => `Disallow: ${path}`),
     "",
+    `Sitemap: ${CANONICAL_ORIGIN}/sitemaps/all.xml`,
     `Sitemap: ${CANONICAL_ORIGIN}/sitemap.xml`,
     `Sitemap: ${CANONICAL_ORIGIN}/glint/sitemap.xml`,
     "",
