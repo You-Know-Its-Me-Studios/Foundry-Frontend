@@ -373,10 +373,10 @@ export function StoreBilling({ store }: { store: PublicMarketStore }) {
               <p className="info-box" role="status">
                 Complete{" "}
                 {!agreementReady && !identityReady
-                  ? "the Creator Payout Agreement and Didit identity verification"
+                  ? "the Creator Payout Agreement and identity verification"
                   : !agreementReady
                     ? "the Creator Payout Agreement"
-                    : "Didit identity verification"}{" "}
+                    : "identity verification"}{" "}
                 in Paid Selling above before connecting Stripe payouts.
               </p>
             )}

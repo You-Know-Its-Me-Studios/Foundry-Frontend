@@ -800,13 +800,13 @@ export function Proofline({ proofline }: { proofline: { earned: boolean; identit
       <h2>Proofline</h2>
       <p>
         {proofline.earned
-          ? "This creator has earned Proofline. Their identity is verified through Didit, they have published work and an active community, and their account is in good standing. Proofline cannot be bought."
+          ? "This creator has earned Proofline. Their identity is verified, they have published work and an active community, and their account is in good standing. Proofline cannot be bought."
           : proofline.identityVerified
-            ? "This creator has verified their identity through Didit (free on Foundry). Full Proofline unlocks after shipping work with sustained community standing."
+            ? "This creator has verified their identity (free on Foundry). Full Proofline unlocks after shipping work with sustained community standing."
             : "This creator hasn't verified their identity or earned Proofline yet."}
       </p>
       <p className="glint-muted">
-        {proofline.identityVerified ? "Didit identity verified" : "Identity not verified"}
+        {proofline.identityVerified ? "Identity verified" : "Identity not verified"}
       </p>
     </section>
   );

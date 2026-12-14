@@ -210,7 +210,7 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
       },
       {
         capability: "Verified proof of work",
-        foundry: "Free Foundry profile with earned Didit Proofline signals, shipped products, Glint games, and cryptographically signed Contribution Receipts.",
+        foundry: "Free Foundry profile with earned Proofline signals, shipped products, Glint games, and cryptographically signed Contribution Receipts.",
         alternative: "Manual self-reported links only."
       },
       {
@@ -231,7 +231,7 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
       {
         question: "Is Foundry's Link-in-Bio free or paid?",
         answer:
-          "Basic Link-in-Bio links on your unified Foundry profile, the 3D Business Card Studio (live share link, QR, vCard, and print PDF), free Didit Proofline, and the Local PDF/Word Resume Builder are free. Click analytics, custom-domain white-label Portfolio hosting, NDA Vaults, and Hire Me lead forms are included in Pro ($19/mo)."
+          "Basic Link-in-Bio links on your unified Foundry profile, the 3D Business Card Studio (live share link, QR, vCard, and print PDF), free Proofline, and the Local PDF/Word Resume Builder are free. Click analytics, custom-domain white-label Portfolio hosting, NDA Vaults, and Hire Me lead forms are included in Pro ($19/mo)."
       },
       {
         question: "Can I try the 3D Business Card Studio without creating an account?",

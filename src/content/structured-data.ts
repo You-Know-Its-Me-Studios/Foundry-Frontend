@@ -132,7 +132,7 @@ const APPLICATIONS = [
   {
     name: "Foundry", url: `${origin}/`, applicationCategory: "DeveloperApplication", description: homeCopy.description,
     featureList: [
-      "Profiles, earned Didit Proofline, and free Link-in-Bio",
+      "Profiles, earned Proofline, and free Link-in-Bio",
       "Projects with clear terms and $0 collaborator seats",
       "Merit-ranked human Tester Suite with free and paid options",
       "Package X-Ray inspected Marketplace and Courses",

@@ -165,7 +165,7 @@ export const MEMBERSHIP_FEATURES: readonly DebugFeatureItem[] = [
   { id: "saved-searches", minimum: "free", title: "Saved searches" },
   { id: "amity", minimum: "free", title: "Amity AI" },
   { id: "alloy", minimum: "free", title: "Alloy workspace access" },
-  { id: "verified-trust-badge", minimum: "free", title: "Verified Proofline (Didit ID check)" },
+  { id: "verified-trust-badge", minimum: "free", title: "Verified Proofline" },
   { id: "link-in-bio-hub", minimum: "free", title: "Link-in-Bio Hub" },
   { id: "project-presskit", minimum: "free", title: "Live project presskit" },
   { id: "private-playtests", minimum: "free", title: "Private Playtest Vaults & Tester Suite" },

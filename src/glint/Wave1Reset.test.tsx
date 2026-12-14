@@ -128,7 +128,7 @@ describe("Glint Wave 1 Reset", () => {
     expect(host.querySelector("#security")).toBeNull();
   });
 
-  it("renders Free Verified Didit Proofline badge on GlintGame creator attribution", async () => {
+  it("renders Free Verified Proofline badge on GlintGame creator attribution", async () => {
     const creator: GlintGamePage["creator"] = {
       id: "creator-1",
       name: "Nova Works",

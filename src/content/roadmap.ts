@@ -53,7 +53,7 @@ export const roadmap: RoadmapItem[] = [
     stage: "shipped",
     title: "Wave 1: Founder Reset, Simple 3-Tier Pricing & Unified Payouts",
     summary:
-      "Collapsed 38+ legacy billing SKUs into Free ($0), Pro ($19/mo), and Studio ($39/mo) plus stackable +250 GB storage ($10/mo), unified Stripe Connect payouts across Marketplace, Courses, and Glint, made Didit Proofline, Link-in-Bio, Presskits, and Glint Jams free, wired License Key API, Client Review Portals, and Glint Telemetry, and cut 3.87 MB of browser bundle bloat.",
+      "Collapsed 38+ legacy billing SKUs into Free ($0), Pro ($19/mo), and Studio ($39/mo) plus stackable +250 GB storage ($10/mo), unified Stripe Connect payouts across Marketplace, Courses, and Glint, made Proofline, Link-in-Bio, Presskits, and Glint Jams free, wired License Key API, Client Review Portals, and Glint Telemetry, and cut 3.87 MB of browser bundle bloat.",
     area: "Foundry",
     date: "2026-12-09"
   },
@@ -107,7 +107,7 @@ export const roadmap: RoadmapItem[] = [
     stage: "shipped",
     title: "Package X-Ray & Free Earned Proofline",
     summary:
-      "Package X-Ray statically inspects every Marketplace upload and Glint build for source readability, outbound network hosts, sensitive touchpoints, and SHA-256 checksums before download. Proofline is earned from free Didit identity verification, shipped work, and member traction.",
+      "Package X-Ray statically inspects every Marketplace upload and Glint build for source readability, outbound network hosts, sensitive touchpoints, and SHA-256 checksums before download. Proofline is earned from free identity verification, shipped work, and member traction.",
     area: "Marketplace",
     date: "2026-11-25"
   },

@@ -28,7 +28,7 @@ type Requirements = {
 };
 const titles: Record<Requirement["id"], string> = {
   account: "Account in Good Standing",
-  identity: "Verify Your Identity (Didit)",
+  identity: "Verify Your Identity",
   agreement: "Accept the Creator Payout Agreement",
   payments: "Connect Unified Stripe Payouts"
 };

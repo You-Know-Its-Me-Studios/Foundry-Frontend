@@ -249,11 +249,11 @@ function VerifiedTrustBadgeBanner() {
     <section className="panel toolkit-card" style={{ marginBottom: 16 }}>
       <div className="toolkit-card-head">
         <div>
-          <h2>Didit Identity Verification (Free)</h2>
+          <h2>Identity Verification (Free)</h2>
           <p className="toolkit-card-sub">
             {status.badgeActive
               ? "Your free Verified Proofline badge is live across your profile, storefront, products, and Glint games."
-              : "Verify your identity once for free with Didit to display a Verified badge across your profile, storefront, products, and Glint games. Verification cannot be bought."}
+              : "Verify your identity once for free to display a Verified badge across your profile, storefront, products, and Glint games. Verification cannot be bought."}
           </p>
         </div>
         <div className="toolkit-row-actions">

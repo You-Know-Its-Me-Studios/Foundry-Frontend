@@ -47,7 +47,7 @@ export function StartSelling() {
           <div>
             <h2>Connect Unified Stripe Payouts for Paid Releases</h2>
             <p>
-              Accept the Creator Payout Agreement, verify your identity with Didit for free, and
+              Accept the Creator Payout Agreement, verify your identity for free, and
               connect one Stripe Connect account for Marketplace, Courses, Glint, and Testing.
               Drafts and free listings skip this step.
             </p>

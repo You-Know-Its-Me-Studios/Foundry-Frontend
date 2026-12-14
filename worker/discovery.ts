@@ -462,7 +462,7 @@ const COMPARE_PAGES: Record<string, {
   },
   "linktree-for-developers": {
     title: "Foundry vs Linktree for Developers & Indie Game Creators",
-    description: "Compare Foundry against Linktree for developers: free basic Link-in-Bio, free 3D digital business cards, PDF/Word resume builder, earned Didit Proofline, plus Pro click analytics and white-label portfolios.",
+    description: "Compare Foundry against Linktree for developers: free basic Link-in-Bio, free 3D digital business cards, PDF/Word resume builder, earned Proofline, plus Pro click analytics and white-label portfolios.",
     competitor: "Linktree",
     summary: "Instead of a generic list of outbound links, Foundry gives developers a free unified profile with basic Link-in-Bio, 3D Business Card Studio, local PDF/Word resume exporter, and earned Proofline, with click analytics and custom-domain NDA portfolios on Pro ($19/mo).",
     points: [
@@ -473,7 +473,7 @@ const COMPARE_PAGES: Record<string, {
     ctaLabel: "Try Free 3D Business Card Studio",
     ctaHref: "/business-card",
     faq: [
-      { question: "What is free on Foundry vs paid on Pro for developer links?", answer: "Basic Link-in-Bio links, your public Foundry profile, free Didit Proofline, 3D Business Card Studio (/business-card), and local PDF/Word resume builder (/try/resume) are free. Click analytics, custom-domain white-label portfolio hosting, NDA vaults, and Hire Me leads are included in Pro ($19/mo)." },
+      { question: "What is free on Foundry vs paid on Pro for developer links?", answer: "Basic Link-in-Bio links, your public Foundry profile, free Proofline, 3D Business Card Studio (/business-card), and local PDF/Word resume builder (/try/resume) are free. Click analytics, custom-domain white-label portfolio hosting, NDA vaults, and Hire Me leads are included in Pro ($19/mo)." },
       { question: "Can people save my contact info from a Foundry Business Card?", answer: "Yes. Every published Foundry Business Card includes a QR code and a one-tap vCard (.vcf) contact download." }
     ]
   },

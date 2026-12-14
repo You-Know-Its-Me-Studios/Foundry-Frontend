@@ -586,7 +586,7 @@ function PaidSelling() {
     <section className="panel market-form">
       <h2>Unified Creator Payouts</h2>
       <p>
-        Accept the Creator Payout Agreement, complete free Didit identity verification, and connect
+        Accept the Creator Payout Agreement, complete free identity verification, and connect
         one Stripe Connect account for Marketplace, Courses, Glint, and Testing. Drafts and free
         products skip this step.
       </p>

@@ -21,7 +21,7 @@ Plans also differ in included tools:
 
 | Feature | Free | Pro | Studio |
 | --- | --- | --- | --- |
-| Profiles, free Didit Proofline, 3D Business Card, Resume Builder, Package X-Ray, GitHub Import, basic Link-in-Bio, Live Presskit, Glint browser game hosting & Game Jams, Creator Channel, and free playtesting options | Yes | Yes | Yes |
+| Profiles, free Proofline, 3D Business Card, Resume Builder, Package X-Ray, GitHub Import, basic Link-in-Bio, Live Presskit, Glint browser game hosting & Game Jams, Creator Channel, and free playtesting options | Yes | Yes | Yes |
 | Full Alloy workspace (Pulse, messages, Hubs, Kanban Boards, Workbench) and core MCP tools ($0/seat) | Yes | Yes | Yes |
 | Inline basic creator stats, B2B Invoices, Security Audit CSV, Contractor Grants, Split Ledger | Yes | Yes | Yes |
 | Glint Pass included (unmetered free browser play on Glint) | No | Yes | Yes |

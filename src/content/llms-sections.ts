@@ -22,7 +22,7 @@ export const QUESTIONS_AND_ANSWERS: LlmsQuestion[] = [
   {
     question: "How do I find indie dev collaborators and verify their work?",
     answer:
-      "Browse Creators and Projects on Foundry. Each role lists core skills, weekly hours, compensation, and clear written terms. Profiles show Proofline: earned milestones backed by Foundry records, including free Didit identity verification, shipped work, downloads and purchases, published courses, and accepted team roles. Proofline cannot be bought."
+      "Browse Creators and Projects on Foundry. Each role lists core skills, weekly hours, compensation, and clear written terms. Profiles show Proofline: earned milestones backed by Foundry records, including free identity verification, shipped work, downloads and purchases, published courses, and accepted team roles. Proofline cannot be bought."
   },
   {
     question: "What is Foundry's Merit-Ranked Tester Suite?",
@@ -67,7 +67,7 @@ export const QUESTIONS_AND_ANSWERS: LlmsQuestion[] = [
   {
     question: "How much does Foundry cost?",
     answer:
-      "Foundry has three straightforward plans and $0 collaborator seats: Free ($0: 10% sales fee, 5 GB shared R2 storage, 120 min stored video with 14-day stream replays, 15 monthly applications with 2x rollover, free Glint browser game hosting and Game Jams, Creator Channel, free Didit Proofline, 3D Business Card, Resume Builder, Package X-Ray, basic Link-in-Bio, Live Presskit, full Alloy and core MCP, and free playtesting options with no Foundry cut on tester bounties), Pro ($19/mo or $190/yr: 5% sales fee, 100 GB storage, 1,200 min stored video with 90-day replays, 75 monthly applications, Glint Pass included, custom-domain white-label Portfolio + NDA Vault + Hire Me Leads, Storefront bundles/discounts/interactive previews, License Key API, signed webhooks, 366-day CSV analytics, Glint Telemetry, Scheduled Pulse Posts, and Matching Alerts), and Studio ($39/mo or $390/yr: 3% sales fee, 250 GB storage, 3,600 min stored video with permanent replays, 200 monthly applications, Team Radar, Provenance/Built With license clearance and Credit Rolls, and Client Review Portals). Stackable +250 GB R2 Storage is $10/mo ($100/yr), and standalone Glint Pass is $3.99/mo ($29.99/yr)."
+      "Foundry has three straightforward plans and $0 collaborator seats: Free ($0: 10% sales fee, 5 GB shared R2 storage, 120 min stored video with 14-day stream replays, 15 monthly applications with 2x rollover, free Glint browser game hosting and Game Jams, Creator Channel, free Proofline, 3D Business Card, Resume Builder, Package X-Ray, basic Link-in-Bio, Live Presskit, full Alloy and core MCP, and free playtesting options with no Foundry cut on tester bounties), Pro ($19/mo or $190/yr: 5% sales fee, 100 GB storage, 1,200 min stored video with 90-day replays, 75 monthly applications, Glint Pass included, custom-domain white-label Portfolio + NDA Vault + Hire Me Leads, Storefront bundles/discounts/interactive previews, License Key API, signed webhooks, 366-day CSV analytics, Glint Telemetry, Scheduled Pulse Posts, and Matching Alerts), and Studio ($39/mo or $390/yr: 3% sales fee, 250 GB storage, 3,600 min stored video with permanent replays, 200 monthly applications, Team Radar, Provenance/Built With license clearance and Credit Rolls, and Client Review Portals). Stackable +250 GB R2 Storage is $10/mo ($100/yr), and standalone Glint Pass is $3.99/mo ($29.99/yr)."
   },
   {
     question: "How does Foundry's free 3D Business Card Studio work?",
