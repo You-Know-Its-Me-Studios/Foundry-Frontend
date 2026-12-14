@@ -4,11 +4,11 @@ export type FlywheelNodeId = "core" | "alloy" | "live" | "pass" | "creator" | "c
 
 export const FLYWHEEL_CALLOUTS: Record<FlywheelNodeId, string> = {
   core: "Free Core: one account to build, host, playtest, and sell.",
-  alloy: "Alloy Suite: team rooms, Amity AI, and review portals ship builds into Live.",
-  live: "Live Suite: streams and replays bring players into Glint.",
-  pass: "Player Pass: unlimited Glint play and ad-free streams turn viewers into fans.",
-  creator: "Creator Suite: sells games, tools, and courses, feeding telemetry and feedback back to Alloy.",
-  complete: "Foundry Complete: all 4 suites for $39/mo, with Commerce and Live fees at 3%."
+  alloy: "Alloy Suite: team rooms, Amity AI, and review portals.",
+  live: "Live Suite: streams and replays that grow your audience.",
+  pass: "Player Pass: unlimited Glint play and ad-free streams.",
+  creator: "Creator Suite: sell games, tools, and courses in one store.",
+  complete: "Foundry Complete: all 4 suites for $39/mo, fees at 3%."
 };
 
 type Point = { x: number; y: number };
