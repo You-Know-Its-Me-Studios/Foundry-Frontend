@@ -81,11 +81,11 @@ const videoApiMocks = vi.hoisted(() => ({
 vi.mock("./api", () => apiMocks);
 vi.mock("../video/api", () => videoApiMocks);
 
-import { BuildTogetherDetailPage } from "./BuildTogetherPage";
+import { BuildTogetherDetailPage, BuildTogetherDirectoryPage } from "./BuildTogetherPage";
 import { CreatorHubPage } from "./CreatorHubPage";
 import { CreatorStreamDetailPage, CreatorStreamDirectoryPage } from "./CreatorStreamPage";
-import { EpisodicSeriesDetailPage } from "./EpisodicSeriesPage";
-import { MicroSprintDetailPage } from "./MicroSprintPage";
+import { EpisodicSeriesDetailPage, EpisodicSeriesDirectoryPage } from "./EpisodicSeriesPage";
+import { MicroSprintDetailPage, MicroSprintDirectoryPage } from "./MicroSprintPage";
 import { ShowdownArenaDetailPage, ShowdownDirectoryPage } from "./ShowdownArenaPage";
 
 let container: HTMLDivElement;
@@ -1339,5 +1339,48 @@ describe("Creator Platform frontend surfaces", () => {
       applicantId: "sdapp_1",
       decision: "approve",
     });
+  });
+
+  it("renders a single create CTA in the page header (never duplicated in subnav or empty state) across Live & Play directories", async () => {
+    const cases = [
+      { route: "/showdowns", render: () => createElement(ShowdownDirectoryPage), label: "Host a showdown" },
+      { route: "/series", render: () => createElement(EpisodicSeriesDirectoryPage), label: "Start a series" },
+      { route: "/sprints", render: () => createElement(MicroSprintDirectoryPage), label: "Start a sprint" },
+      { route: "/live", render: () => createElement(CreatorStreamDirectoryPage), label: "Start a stream" },
+      { route: "/build-together", render: () => createElement(BuildTogetherDirectoryPage), label: "New room" },
+    ];
+
+    try {
+      for (const c of cases) {
+        mockSession.profileId = "p_owner";
+        await act(async () => {
+          root.render(
+            createElement(MemoryRouter, { key: `${c.route}-in`, initialEntries: [c.route] }, c.render()),
+          );
+        });
+        const subnavButtons = Array.from(container.querySelectorAll(".cp-subnav-actions button, .cp-subnav-actions a")).filter(
+          (el) => !el.classList.contains("cp-theater-btn"),
+        );
+        expect(subnavButtons).toHaveLength(0);
+        const matchingCtas = Array.from(container.querySelectorAll("button")).filter((b) =>
+          b.textContent?.toLowerCase().includes(c.label.toLowerCase()),
+        );
+        expect(matchingCtas).toHaveLength(1);
+
+        mockSession.profileId = null;
+        await act(async () => {
+          root.render(
+            createElement(MemoryRouter, { key: `${c.route}-out`, initialEntries: [c.route] }, c.render()),
+          );
+        });
+        expect(container.textContent).not.toContain("Sign in to ");
+        const signedOutCtas = Array.from(container.querySelectorAll("button")).filter((b) =>
+          b.textContent?.toLowerCase().includes(c.label.toLowerCase()),
+        );
+        expect(signedOutCtas).toHaveLength(0);
+      }
+    } finally {
+      mockSession.profileId = "p_owner";
+    }
   });
 });

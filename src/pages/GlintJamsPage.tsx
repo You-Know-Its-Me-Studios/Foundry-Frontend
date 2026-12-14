@@ -664,11 +664,6 @@ export function GlintJamsPage() {
             <section className="toolkit-card">
               <h2 style={{ margin: 0 }}>No Active Game Jams Right Now</h2>
               <div className="toolkit-actions">
-                {person && (
-                  <Link className="button small" to={glintUrl("/studio/jams")}>
-                    Host a Game Jam
-                  </Link>
-                )}
                 <Link className="button subtle small" to={glintUrl("/")}>
                   Browse Glint Games
                 </Link>

@@ -66,17 +66,7 @@ export function EpisodicSeriesDirectoryPage() {
   }
 
   return (
-    <CreatorShell
-      surface="series"
-      register="series"
-      rightSlot={
-        data.session.profileId ? (
-          <button type="button" className="cp-btn cp-btn-primary cp-btn-sm" onClick={() => setShowCreate((v) => !v)}>
-            {showCreate ? "Close" : "Start a series"}
-          </button>
-        ) : null
-      }
-    >
+    <CreatorShell surface="series" register="series">
       <div className="cp-container">
         <div className="cp-header-row">
           <div>
@@ -182,11 +172,6 @@ export function EpisodicSeriesDirectoryPage() {
             <span className="cp-muted" style={{ fontSize: 13 }}>
               No weekly series published yet.
             </span>
-            {data.session.profileId && (
-              <button type="button" className="cp-btn cp-btn-primary cp-btn-sm" onClick={() => setShowCreate(true)}>
-                Start a series
-              </button>
-            )}
           </div>
         ) : (
           <div className="cp-grid-cards">

@@ -423,28 +423,19 @@ export function TestingDirectory() {
                       : "No open test requests right now."
                 }
                 action={
-                  filter !== "all" || appliedQuery || person ? (
-                    <div className="testing-row">
-                      {(filter !== "all" || appliedQuery) && (
-                        <button
-                          type="button"
-                          className="button subtle"
-                          onClick={() => {
-                            setFilter("all");
-                            setQueryInput("");
-                            setAppliedQuery("");
-                            updateUrl({ filter: "all", q: "" });
-                          }}
-                        >
-                          Reset Filters
-                        </button>
-                      )}
-                      {person && (
-                        <Link className="button" to="/testing/new">
-                          Post a Test Request
-                        </Link>
-                      )}
-                    </div>
+                  filter !== "all" || appliedQuery ? (
+                    <button
+                      type="button"
+                      className="button subtle"
+                      onClick={() => {
+                        setFilter("all");
+                        setQueryInput("");
+                        setAppliedQuery("");
+                        updateUrl({ filter: "all", q: "" });
+                      }}
+                    >
+                      Reset Filters
+                    </button>
                   ) : undefined
                 }
               />

@@ -474,17 +474,11 @@ export function Discovery({ people = false }: { people?: boolean }) {
                   : counterfactualHint || "Try fewer filters or a broader search."
             }
             action={
-              !filterCount && !params.get("search") ? (
-                !people && signedIn ? (
-                  <Link className="button" to="/projects/new">
-                    + Post a project
-                  </Link>
-                ) : undefined
-              ) : (
+              filterCount || params.get("search") ? (
                 <button className="button" onClick={resetFilters}>
                   Reset Search and Filters
                 </button>
-              )
+              ) : undefined
             }
           />
         </>

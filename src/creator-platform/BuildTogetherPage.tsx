@@ -68,27 +68,24 @@ export function BuildTogetherDirectoryPage() {
   }
 
   return (
-    <CreatorShell
-      surface="build-together"
-      register="theater"
-      rightSlot={
-        data.session.profileId ? (
-          <button type="button" className="cp-btn cp-btn-primary cp-btn-sm" onClick={() => setShowCreate((v) => !v)}>
-            {showCreate ? "Close" : "New room"}
-          </button>
-        ) : null
-      }
-    >
+    <CreatorShell surface="build-together" register="theater">
       <div className="cp-container">
         <div className="cp-header-row">
           <div>
             <h1 className="cp-display cp-display-xl">Build Together</h1>
           </div>
-          {modelMeta && (
-            <span className={`cp-pill ${modelMeta.ready ? "cp-pill-success" : "cp-pill-accent"}`}>
-              {modelMeta.ready ? `Model live: ${modelMeta.name}` : `Model slot: ${modelMeta.name}`}
-            </span>
-          )}
+          <div className="cp-row">
+            {modelMeta && (
+              <span className={`cp-pill ${modelMeta.ready ? "cp-pill-success" : "cp-pill-accent"}`}>
+                {modelMeta.ready ? `Model live: ${modelMeta.name}` : `Model slot: ${modelMeta.name}`}
+              </span>
+            )}
+            {data.session.profileId && (
+              <button type="button" className="cp-btn cp-btn-primary cp-btn-sm" onClick={() => setShowCreate((v) => !v)}>
+                {showCreate ? "Cancel" : "New room"}
+              </button>
+            )}
+          </div>
         </div>
 
         {error && <div className="cp-error">{error}</div>}
@@ -166,11 +163,6 @@ export function BuildTogetherDirectoryPage() {
             <span className="cp-muted" style={{ fontSize: 13 }}>
               No Build Together rooms are open right now.
             </span>
-            {data.session.profileId && (
-              <button type="button" className="cp-btn cp-btn-primary cp-btn-sm" onClick={() => setShowCreate(true)}>
-                New room
-              </button>
-            )}
           </div>
         ) : (
           <div className="cp-grid-cards">

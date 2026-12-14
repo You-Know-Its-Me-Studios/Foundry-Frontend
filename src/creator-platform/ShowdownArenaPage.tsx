@@ -280,7 +280,7 @@ export function ShowdownDirectoryPage() {
               Up to four indie devs, one theme, one shared clock. Watch playable games get built from scratch, vote the mid-match curveballs, then seal the winner.
             </p>
           </div>
-          {data.session.profileId ? (
+          {data.session.profileId && (
             <button
               type="button"
               className="cp-btn cp-btn-primary cp-btn-sm sd-host-cta"
@@ -288,10 +288,6 @@ export function ShowdownDirectoryPage() {
             >
               {showCreate ? "Cancel" : "+ Host a showdown"}
             </button>
-          ) : (
-            <Link to="/sign-in" className="cp-btn cp-btn-primary cp-btn-sm sd-host-cta">
-              Sign in to host
-            </Link>
           )}
         </header>
 
@@ -493,15 +489,6 @@ export function ShowdownDirectoryPage() {
             <span className="cp-muted" style={{ fontSize: 13 }}>
               No showdowns scheduled or live right now.
             </span>
-            {data.session.profileId ? (
-              <button type="button" className="cp-btn cp-btn-primary cp-btn-sm" onClick={() => setShowCreate(true)}>
-                Host a showdown
-              </button>
-            ) : (
-              <Link to="/sign-in" className="cp-btn cp-btn-sm">
-                Sign in to host
-              </Link>
-            )}
           </div>
         ) : !filterHasResults ? (
           <div className="cp-empty-row">

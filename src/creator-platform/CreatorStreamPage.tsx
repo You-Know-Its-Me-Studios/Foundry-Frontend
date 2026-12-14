@@ -301,11 +301,6 @@ export function CreatorStreamDirectoryPage() {
             <span className="cp-muted" style={{ fontSize: 13 }}>
               No build streams are running right now.
             </span>
-            {data.session.profileId && (
-              <button type="button" className="cp-btn cp-btn-primary cp-btn-sm" onClick={() => setShowCreate(true)}>
-                Start a stream
-              </button>
-            )}
           </div>
         ) : (
           <>

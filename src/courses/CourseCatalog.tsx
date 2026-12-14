@@ -299,28 +299,13 @@ export function CourseCatalog({
                   <Empty
                     icon="learning"
                     title="No courses available yet."
-                    body={
-                      person
-                        ? "Self-paced courses with hands-on exercises and quizzes from Foundry creators will appear here. Start a draft course or browse dev tools in the Marketplace."
-                        : "Self-paced courses with hands-on exercises and quizzes from Foundry creators will appear here."
-                    }
+                    body="Self-paced courses with hands-on exercises and quizzes from Foundry creators will appear here."
                     action={
-                      person ? (
-                        <div className="actions">
-                          <button className="button" disabled={pending} onClick={() => void create()}>
-                            {pending ? "Creating…" : "Start a Course"}
-                          </button>
-                          <Link className="button subtle" to="/marketplace">
-                            Browse Marketplace
-                          </Link>
-                        </div>
-                      ) : (
-                        <div className="actions">
-                          <Link className="button subtle" to="/marketplace">
-                            Browse Marketplace
-                          </Link>
-                        </div>
-                      )
+                      <div className="actions">
+                        <Link className="button subtle" to="/marketplace">
+                          Browse Marketplace
+                        </Link>
+                      </div>
                     }
                   />
                 </div>
@@ -330,13 +315,6 @@ export function CourseCatalog({
                   matching="No matching courses"
                   filtered={!!(q || difficulty)}
                   pageEmpty={!!state.data.total}
-                  action={
-                    person ? (
-                      <button className="button" disabled={pending} onClick={() => void create()}>
-                        {pending ? "Creating…" : "+ Create Course"}
-                      </button>
-                    ) : undefined
-                  }
                 />
               ))}
             {/* An empty, unfiltered catalog already offers Create Course in its empty state. */}

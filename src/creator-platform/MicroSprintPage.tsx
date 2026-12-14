@@ -73,17 +73,7 @@ export function MicroSprintDirectoryPage() {
   }
 
   return (
-    <CreatorShell
-      surface="sprints"
-      register="editorial"
-      rightSlot={
-        data.session.profileId ? (
-          <button type="button" className="cp-btn cp-btn-primary cp-btn-sm" onClick={() => setShowCreate((v) => !v)}>
-            {showCreate ? "Close" : "Start a sprint"}
-          </button>
-        ) : null
-      }
-    >
+    <CreatorShell surface="sprints" register="editorial">
       <div className="cp-container">
         <div className="cp-header-row">
           <div>
@@ -190,11 +180,6 @@ export function MicroSprintDirectoryPage() {
             <span className="cp-muted" style={{ fontSize: 13 }}>
               No micro-sprints running right now.
             </span>
-            {data.session.profileId && (
-              <button type="button" className="cp-btn cp-btn-primary cp-btn-sm" onClick={() => setShowCreate(true)}>
-                Start a sprint
-              </button>
-            )}
           </div>
         ) : (
           <div className="cp-grid-cards">
