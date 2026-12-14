@@ -21,9 +21,6 @@ function McpLogoMark() {
 export function HomeAccolades() {
   return (
     <section className="front-accolades" aria-labelledby="front-accolades-label">
-      <span id="front-accolades-label" className="front-accolades-label">
-        Listed on
-      </span>
       <div className="front-accolades-list">
         <a
           className="front-accolade-badge front-accolade-badge-saashub"
