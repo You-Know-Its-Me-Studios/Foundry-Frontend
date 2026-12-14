@@ -72,12 +72,13 @@ export function FoundryVideoPlayer({
 
     let destroyed = false;
     let hlsInstance: { destroy: () => void } | null = null;
+    let retryTimer: number | null = null;
 
     const isHls = /\.m3u8(?:$|\?)/i.test(src);
 
     async function attach() {
       if (!video || !src) return;
-      if (!isHls || video.canPlayType("application/vnd.apple.mpegurl")) {
+      if (!isHls) {
         video.src = src;
         if (autoPlay) {
           video.play().catch(() => undefined);
@@ -89,34 +90,85 @@ export function FoundryVideoPlayer({
         const mod = await import("hls.js");
         if (destroyed) return;
         const Hls = mod.default;
-        if (!Hls.isSupported()) {
-          setError("This browser does not support adaptive HLS playback.");
+        // Always prefer hls.js over native canPlayType when MSE is available.
+        // Desktop Chrome 142+ returns "maybe" for application/vnd.apple.mpegurl
+        // via its partial native HLS demuxer, which stalls on Mux fMP4/LL-HLS streams.
+        if (Hls.isSupported()) {
+          const hls = new Hls({
+            lowLatencyMode: isLive,
+            backBufferLength: isLive ? 30 : 90,
+            enableWorker: false,
+          });
+          hlsInstance = hls;
+
+          let networkRetries = 0;
+          let mediaRetries = 0;
+          const maxNetworkRetries = isLive ? 6 : 2;
+          const maxMediaRetries = 2;
+
+          hls.on(Hls.Events.MANIFEST_PARSED, () => {
+            networkRetries = 0;
+            if (autoPlay) video.play().catch(() => undefined);
+          });
+
+          hls.on(Hls.Events.FRAG_BUFFERED, () => {
+            networkRetries = 0;
+            mediaRetries = 0;
+          });
+
+          hls.on(Hls.Events.ERROR, (_event, data) => {
+            if (!data.fatal || destroyed) return;
+
+            if (data.type === Hls.ErrorTypes.NETWORK_ERROR && networkRetries < maxNetworkRetries) {
+              networkRetries += 1;
+              const isManifestError =
+                data.details === Hls.ErrorDetails.MANIFEST_LOAD_ERROR ||
+                data.details === Hls.ErrorDetails.MANIFEST_LOAD_TIMEOUT;
+              if (isManifestError) {
+                // hls.startLoad() is a no-op when levels is empty after a manifest error
+                // (e.g., Mux 412 right as OBS starts). Retry loadSource() with backoff.
+                if (retryTimer !== null) window.clearTimeout(retryTimer);
+                retryTimer = window.setTimeout(() => {
+                  retryTimer = null;
+                  if (!destroyed && hlsInstance === hls) {
+                    hls.loadSource(src);
+                  }
+                }, isLive ? 1500 : 1000);
+              } else {
+                hls.startLoad();
+              }
+              return;
+            }
+
+            if (data.type === Hls.ErrorTypes.MEDIA_ERROR && mediaRetries < maxMediaRetries) {
+              mediaRetries += 1;
+              hls.recoverMediaError();
+              return;
+            }
+
+            setError(
+              isLive
+                ? "Live stream is warming up or disconnected. Click retry to reconnect."
+                : "Could not play this video. Click retry to try again.",
+            );
+            hls.destroy();
+            if (hlsInstance === hls) hlsInstance = null;
+          });
+
+          hls.loadSource(src);
+          hls.attachMedia(video);
           return;
         }
-        const hls = new Hls({
-          lowLatencyMode: isLive,
-          backBufferLength: isLive ? 30 : 90,
-          enableWorker: true,
-        });
-        hlsInstance = hls;
-        hls.on(Hls.Events.ERROR, (_event, data) => {
-          if (!data.fatal) return;
-          if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
-            hls.startLoad();
-            return;
+
+        if (video.canPlayType("application/vnd.apple.mpegurl")) {
+          video.src = src;
+          if (autoPlay) {
+            video.play().catch(() => undefined);
           }
-          if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
-            hls.recoverMediaError();
-            return;
-          }
-          setError(isLive ? "Live stream disconnected. Click retry to reconnect." : "Could not play this video.");
-          hls.destroy();
-        });
-        hls.loadSource(src);
-        hls.attachMedia(video);
-        hls.on(Hls.Events.MANIFEST_PARSED, () => {
-          if (autoPlay) video.play().catch(() => undefined);
-        });
+          return;
+        }
+
+        setError("This browser does not support adaptive HLS playback.");
       } catch {
         if (!destroyed) setError("Could not load video player runtime.");
       }
@@ -126,6 +178,10 @@ export function FoundryVideoPlayer({
 
     return () => {
       destroyed = true;
+      if (retryTimer !== null) {
+        window.clearTimeout(retryTimer);
+        retryTimer = null;
+      }
       if (hlsInstance) {
         hlsInstance.destroy();
         hlsInstance = null;
