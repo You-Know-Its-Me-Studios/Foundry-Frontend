@@ -1,10 +1,12 @@
 import { Link } from "../components/ApplicationNavigation";
 import { ArrowRight } from "@/components/icons";
+import { FoundryWordmark } from "../components/FoundryBrand";
 import { coldHomeCopy } from "./content";
 import "./cold-home.css";
 
-/** Single-focus calm hero for signed-out visitors on `/`: 1 H1, 1 honest subheadline,
- * 1 primary accent CTA + 1 quiet secondary action, and 1 borderless jump line underneath. */
+/** Editorial split left-column hero for signed-out visitors on `/`:
+ * approved Foundry wordmark, tight headline, concise subtitle, primary/secondary actions,
+ * and a 3-row economics table. */
 export function ColdHomeHero({
   start,
   resumeDraft
@@ -17,6 +19,10 @@ export function ColdHomeHero({
 
   return (
     <section className="front-lead-copy front-hero" aria-labelledby="foundry-hero-title">
+      <div className="front-hero-brand">
+        <FoundryWordmark className="front-hero-wordmark" />
+      </div>
+
       <h1 id="foundry-hero-title">{coldHomeCopy.headline}</h1>
       <p className="front-standfirst">{coldHomeCopy.introduction}</p>
 
@@ -32,7 +38,7 @@ export function ColdHomeHero({
         ) : (
           <Link className="button large front-hero-primary" to={start}>
             {signedOut
-              ? "Start Building Free"
+              ? "Start free"
               : mfaPending
                 ? "Complete Sign-In"
                 : "Open Workspace"}{" "}
@@ -40,34 +46,24 @@ export function ColdHomeHero({
           </Link>
         )}
         <Link className="front-hero-secondary" to="/glint">
-          Play Browser Games <ArrowRight size={15} aria-hidden="true" />
+          Play browser games
         </Link>
       </div>
 
-      <nav className="front-hero-jumps" aria-label="Jump straight in">
-        <span className="front-hero-jumps-label">Jump straight in:</span>
-        <Link to="/discover">Discover</Link>
-        <span className="front-hero-sep" aria-hidden="true">
-          ·
-        </span>
-        <Link to="/glint">Play Games</Link>
-        <span className="front-hero-sep" aria-hidden="true">
-          ·
-        </span>
-        <Link to="/testing">Playtest &amp; Earn</Link>
-        <span className="front-hero-sep" aria-hidden="true">
-          ·
-        </span>
-        <Link to="/marketplace">Marketplace</Link>
-        <span className="front-hero-sep" aria-hidden="true">
-          ·
-        </span>
-        <Link to="/projects">Projects</Link>
-        <span className="front-hero-sep" aria-hidden="true">
-          ·
-        </span>
-        <Link to="/try/package-xray">ZIP Scanner</Link>
-      </nav>
+      <ul className="front-hero-facts" aria-label="Foundry core terms">
+        <li>
+          <span>Collaborator seats</span>
+          <b>$0</b>
+        </li>
+        <li>
+          <span>Playtesting</span>
+          <b>Free, no Foundry cut</b>
+        </li>
+        <li>
+          <span>Creator payout</span>
+          <b>Up to 97%</b>
+        </li>
+      </ul>
     </section>
   );
 }

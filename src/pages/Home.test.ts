@@ -135,13 +135,35 @@ afterEach(async () => {
   container.remove();
 });
 
-it("shows the calm Cold Marketing Homepage to signed-out visitors on / and on ?preview=landing", async () => {
+it("shows the redesigned Cold Marketing Homepage with approved wordmark, animated flywheel, and suites strip on / and ?preview=landing", async () => {
   await render("/");
   expect(container.querySelector(".foundry-cold-home")).not.toBeNull();
+  expect(container.querySelector(".front-hero-wordmark")).not.toBeNull();
   expect(container.querySelector("h1")?.textContent).toBe(coldHomeCopy.headline);
-  expect(container.querySelectorAll('.front-pillars [role="tab"]')).toHaveLength(4);
+  expect(container.querySelector(".front-pillars")).toBeNull();
+  expect(container.querySelector(".front-flywheel")).not.toBeNull();
+  expect(container.querySelectorAll(".front-flywheel .fw-node")).toHaveLength(5);
+  expect(container.textContent).not.toContain("The Foundry Flywheel");
+  expect(container.textContent).not.toContain("From first commit");
+  expect(container.textContent).not.toContain("funds the next");
+  expect(container.textContent).not.toContain("0%-fee");
+  expect(container.textContent).not.toContain("\u2014");
   expect(container.querySelector('.front-hero-actions a[href="/register?app=foundry"]')).not.toBeNull();
-  expect(container.querySelector('.front-hero-jumps a[href="/discover"]')).not.toBeNull();
+  expect(container.querySelector(".front-hero-facts")?.textContent).toContain("$0");
+  expect(container.querySelector(".front-hero-facts")?.textContent).toContain("Free, no Foundry cut");
+  expect(container.querySelector(".front-hero-facts")?.textContent).toContain("Up to 97%");
+  expect(container.querySelector(".front-suites-band h2")?.textContent).toBe("Start free. Add suites.");
+  expect(container.querySelectorAll(".front-suite-term")).toHaveLength(6);
+
+  // Clicking a flywheel node pins it and updates the callout cleanly
+  const creatorNode = [...container.querySelectorAll<HTMLButtonElement>(".front-flywheel .fw-node")].find(
+    btn => btn.textContent?.includes("Creator Suite")
+  );
+  expect(creatorNode).toBeDefined();
+  await act(() => creatorNode!.click());
+  expect(container.querySelector(".front-flywheel-callout")?.textContent).toContain("Creator Suite:");
+  expect(container.querySelector(".front-flywheel-callout")?.textContent).not.toContain("fund");
+
   const saashub = container.querySelector<HTMLAnchorElement>(
     '.front-accolades a.front-accolade-badge-saashub'
   );
@@ -160,7 +182,6 @@ it("shows the calm Cold Marketing Homepage to signed-out visitors on / and on ?p
   expect(mcp?.getAttribute("target")).toBe("_blank");
   expect(mcp?.getAttribute("rel")).toBe("noopener noreferrer");
   expect(mcp?.textContent).toContain("MCP Servers");
-  expect(container.querySelector(".front-economics")).not.toBeNull();
 
   // Signed-in members previewing /?preview=landing also see the cold homepage.
   mocks.app.account = { id: "acct-1" };
@@ -464,5 +485,6 @@ it("keeps SSR HomeDocument markup clean without flashing a blank people loader",
   expect(server.querySelector(".family-bar-marketing")).not.toBeNull();
   expect(server.querySelector(".app-rail.foundry-rail")).toBeNull();
   expect(server.querySelector(".front-people")).toBeNull();
-  expect(server.querySelectorAll('.front-pillars [role="tab"]')).toHaveLength(4);
+  expect(server.querySelector(".front-flywheel")).not.toBeNull();
+  expect(server.querySelector(".front-suites-band")).not.toBeNull();
 });
