@@ -162,6 +162,8 @@ describe("Creator Platform frontend surfaces", () => {
     expect(container.querySelector(".cp-pill-live")).toBeNull();
     expect(container.textContent).toContain("In Development");
     expect(container.textContent).toContain("Nothing live or uploaded yet");
+    expect(container.textContent).not.toContain("Open Your Channel");
+    expect(container.textContent).not.toContain("Upload a devlog or connect OBS");
 
     expect(container.querySelector('[data-testid="foundry-rail"]')).toBeTruthy();
 

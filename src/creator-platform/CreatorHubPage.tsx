@@ -190,7 +190,7 @@ export function CreatorHubPage() {
                   <div className="fv-card-body">
                     <h3 className="fv-card-title">{sd.theme}</h3>
                     <div className="fv-card-meta">
-                      <span>{sd.builders.length} builders</span>
+                      <span>{sd.builders.length} creators</span>
                       <span>·</span>
                       <span>{sd.status === "voting" ? "Final vote open" : `${sd.durationMinutes}m`}</span>
                     </div>
@@ -308,28 +308,18 @@ export function CreatorHubPage() {
 
         {isCompletelyEmpty && (
           <div className="fv-empty-box">
-            <h2 className="fv-h2">
-              {query.trim() || category !== "all" ? "No matching videos" : "Nothing live or uploaded yet"}
-            </h2>
-            <p className="fv-muted" style={{ margin: 0, fontSize: 13.5 }}>
-              {query.trim() || category !== "all"
-                ? "Try clearing your search or switching category."
-                : "Upload a devlog or connect OBS from your Workspace Channel to start the feed."}
-            </p>
-            <div className="fv-row">
-              {data.session.profileId ? (
-                <Link to="/workspace/channel" className="fv-btn fv-btn-primary fv-btn-sm">
-                  Open Your Channel
-                </Link>
-              ) : (
-                <Link to="/sign-in" className="fv-btn fv-btn-primary fv-btn-sm">
-                  Sign in
-                </Link>
-              )}
-              <Link to="/live" className="fv-btn fv-btn-sm">
-                Code with Me
-              </Link>
-            </div>
+            {query.trim() || category !== "all" ? (
+              <>
+                <h2 className="fv-h2">No matching videos</h2>
+                <p className="fv-muted" style={{ margin: 0, fontSize: 13.5 }}>
+                  Try clearing your search or switching category.
+                </p>
+              </>
+            ) : (
+              <span className="fv-muted" style={{ fontSize: 13.5 }}>
+                Nothing live or uploaded yet.
+              </span>
+            )}
           </div>
         )}
       </div>
