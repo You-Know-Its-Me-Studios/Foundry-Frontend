@@ -58,8 +58,10 @@
 }
 
 .cp-subnav-inner {
-  max-width: 1440px;
-  margin: 0 auto;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 0;
   padding: 0 20px;
   min-height: 42px;
   display: flex;
@@ -100,6 +102,10 @@
   white-space: nowrap;
   border-bottom: 2px solid transparent;
   transition: color 120ms ease, border-color 120ms ease;
+}
+
+.cp-subnav-tab:first-child {
+  padding-left: 0;
 }
 
 .cp-subnav-tab:hover {
@@ -152,8 +158,10 @@
 }
 
 .cp-container {
-  max-width: 1440px;
-  margin: 0 auto;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 0;
   padding: 0 20px;
 }
 

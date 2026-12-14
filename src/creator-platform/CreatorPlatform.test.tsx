@@ -130,7 +130,7 @@ afterEach(async () => {
 });
 
 describe("Creator Platform frontend surfaces", () => {
-  it("renders the Live & Play Watch feed with Watch tab, Your Channel link, theater toggle, and zero fake LIVE badges", async () => {
+  it("renders the Live & Play Watch feed with Watch tab, theater toggle, zero Your Channel nav button, and zero fake LIVE badges", async () => {
     vi.useFakeTimers();
     try {
       await act(async () => {
@@ -157,7 +157,7 @@ describe("Creator Platform frontend surfaces", () => {
     expect(container.textContent).not.toContain("Build Together");
     expect(container.textContent).toContain("Weekly episodes");
     expect(container.textContent).toContain("Micro-Sprints");
-    expect(container.textContent).toContain("Your Channel");
+    expect(container.textContent).not.toContain("Your Channel");
     expect(container.querySelector(".fv-pill-live")).toBeNull();
     expect(container.querySelector(".fw-badge-live")).toBeNull();
     expect(container.querySelector(".cp-pill-live")).toBeNull();

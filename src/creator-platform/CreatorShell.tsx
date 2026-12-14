@@ -169,11 +169,6 @@ export function CreatorShell({
 
               <div className="cp-subnav-actions">
                 <span className="cp-pill cp-pill-dev">In Development</span>
-                {signedIn && (
-                  <Link to="/workspace/channel" className="cp-btn cp-btn-sm">
-                    Your Channel
-                  </Link>
-                )}
                 {rightSlot}
                 <TheaterModeButton className="cp-theater-btn" />
               </div>
