@@ -86,7 +86,7 @@ import { CreatorHubPage } from "./CreatorHubPage";
 import { CreatorStreamDetailPage, CreatorStreamDirectoryPage } from "./CreatorStreamPage";
 import { EpisodicSeriesDetailPage } from "./EpisodicSeriesPage";
 import { MicroSprintDetailPage } from "./MicroSprintPage";
-import { ShowdownArenaDetailPage } from "./ShowdownArenaPage";
+import { ShowdownArenaDetailPage, ShowdownDirectoryPage } from "./ShowdownArenaPage";
 
 let container: HTMLDivElement;
 let root: Root;
@@ -358,7 +358,7 @@ describe("Creator Platform frontend surfaces", () => {
     expect(container.textContent).not.toContain("Nothing live or uploaded yet");
   });
 
-  it("switches multi-view layout, active audio station, and renders The Brief spec table", async () => {
+  it("switches multi-view layout, active audio station, and renders Lineup table and tabbed rail", async () => {
     apiMocks.getShowdown.mockResolvedValue({
       showdown: {
         id: "sd_1",
@@ -423,31 +423,201 @@ describe("Creator Platform frontend surfaces", () => {
     });
 
     expect(container.textContent).toContain("EVERYTHING MELTS");
-    expect(container.textContent).toContain("The Brief");
+    expect(container.textContent).toContain("LINEUP");
     expect(container.textContent).toContain("Pitch a Twist");
-    expect(container.textContent).toContain("🔊 01 Mira Okafor");
-    expect(container.textContent).toContain("🔇 02 Dev Reyes");
+    expect(container.textContent).not.toContain("MATCH RULES");
 
-    const stationTwoBtn = Array.from(container.querySelectorAll("button")).find((b) =>
-      b.textContent?.includes("02 Dev Reyes"),
+    const stationOneBtn = container.querySelector<HTMLButtonElement>(
+      'button[aria-label="Audio Station 01 Mira Okafor"]',
     );
-    expect(stationTwoBtn).toBeTruthy();
+    const stationTwoBtn = container.querySelector<HTMLButtonElement>(
+      'button[aria-label="Audio Station 02 Dev Reyes"]',
+    );
+    expect(stationOneBtn?.getAttribute("aria-pressed")).toBe("true");
+    expect(stationTwoBtn?.getAttribute("aria-pressed")).toBe("false");
 
     await act(async () => {
       stationTwoBtn!.click();
     });
 
-    expect(container.textContent).toContain("🔊 02 Dev Reyes");
-    expect(container.textContent).toContain("🔇 01 Mira Okafor");
+    expect(stationTwoBtn?.getAttribute("aria-pressed")).toBe("true");
+    expect(stationOneBtn?.getAttribute("aria-pressed")).toBe("false");
 
-    const gridBtn = Array.from(container.querySelectorAll("button")).find((b) =>
-      b.textContent?.includes("All 2 Grid"),
+    const quadBtn = Array.from(container.querySelectorAll("button")).find(
+      (b) => b.textContent?.trim() === "Quad",
     );
-    expect(gridBtn).toBeTruthy();
+    expect(quadBtn).toBeTruthy();
     await act(async () => {
-      gridBtn!.click();
+      quadBtn!.click();
     });
     expect(container.querySelector(".cp-arena-allfour")).toBeTruthy();
+
+    const chatTab = Array.from(container.querySelectorAll<HTMLButtonElement>('button[role="tab"]')).find((b) =>
+      b.textContent?.includes("Arena Chat"),
+    );
+    expect(chatTab).toBeTruthy();
+    await act(async () => {
+      chatTab!.click();
+    });
+    expect(container.querySelector('input[placeholder="Say something to the arena"]')).toBeTruthy();
+  });
+
+  it("renders Showdowns directory with single host CTA, live hero quad, voting replays, completed winner share, and working status filters", async () => {
+    apiMocks.listShowdowns.mockResolvedValue({
+      items: [
+        {
+          id: "sd_dir_live",
+          slug: "one-button-boss-rush",
+          number: 12,
+          hostId: "p_other",
+          theme: "ONE-BUTTON BOSS RUSH",
+          subtitle: "Single-key boss fight.",
+          durationMinutes: 90,
+          votingDurationSeconds: 180,
+          status: "live",
+          startedAt: new Date(Date.now() - 20 * 60_000).toISOString(),
+          endsAt: new Date(Date.now() + 70 * 60_000).toISOString(),
+          votingEndsAt: null,
+          openSlots: [4],
+          viewerCount: 18,
+          builders: [
+            {
+              slot: 1,
+              profileId: "p_1",
+              name: "Tomas K.",
+              handle: "tomas_k",
+              gameTitle: "Iron Jaw",
+              gamePitch: "Parry boss",
+              engine: "Godot 4",
+              aiStack: ["Codex"],
+              accentColor: "#fcc800",
+              inviteStatus: "accepted",
+              liveStatus: "live",
+              liveThumbnailUrl: "https://image.mux.com/live1/thumbnail.jpg",
+            },
+          ],
+          twists: [],
+          winnerSlot: null,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        },
+        {
+          id: "sd_dir_vote",
+          slug: "zero-g-heist",
+          number: 11,
+          hostId: "p_other",
+          theme: "ZERO-G VAULT HEIST",
+          subtitle: "Watch replays and seal your vote.",
+          durationMinutes: 90,
+          votingDurationSeconds: 3600,
+          status: "voting",
+          startedAt: new Date(Date.now() - 180 * 60_000).toISOString(),
+          endsAt: new Date(Date.now() - 90 * 60_000).toISOString(),
+          votingEndsAt: new Date(Date.now() + 30 * 60_000).toISOString(),
+          finalVoteCount: 5,
+          builders: [
+            {
+              slot: 1,
+              profileId: "p_1",
+              name: "Tomas K.",
+              handle: "tomas_k",
+              gameTitle: "Airlock Gambit",
+              gamePitch: "Zero-G stealth",
+              engine: "Godot 4",
+              aiStack: [],
+              accentColor: "#fcc800",
+              inviteStatus: "accepted",
+              replayThumbnailUrl: "https://image.mux.com/rep1/thumbnail.jpg",
+            },
+          ],
+          twists: [],
+          winnerSlot: null,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        },
+        {
+          id: "sd_dir_done",
+          slug: "ten-second-dungeon",
+          number: 10,
+          hostId: "p_other",
+          theme: "TEN-SECOND DUNGEON",
+          subtitle: "Final tallies revealed.",
+          durationMinutes: 60,
+          votingDurationSeconds: 180,
+          status: "completed",
+          startedAt: new Date(Date.now() - 86_400_000).toISOString(),
+          endsAt: new Date(Date.now() - 82_800_000).toISOString(),
+          votingEndsAt: new Date(Date.now() - 82_000_000).toISOString(),
+          finalVoteCount: 4,
+          winnerSlot: 2,
+          winnerVoteCount: 3,
+          winnerVotePercent: 75,
+          builders: [
+            {
+              slot: 1,
+              profileId: "p_1",
+              name: "Kestrel",
+              handle: "kestrel_dev",
+              gameTitle: "Collapse Floor",
+              gamePitch: "Run",
+              engine: "Godot 4",
+              aiStack: [],
+              accentColor: "#fcc800",
+              inviteStatus: "accepted",
+            },
+            {
+              slot: 2,
+              profileId: "p_2",
+              name: "Mira Sol",
+              handle: "mira_sol",
+              gameTitle: "Countdown Crypt",
+              gamePitch: "Dash",
+              engine: "Phaser 3",
+              aiStack: [],
+              accentColor: "#fc5810",
+              inviteStatus: "accepted",
+            },
+          ],
+          twists: [],
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        },
+      ],
+    });
+
+    await act(async () => {
+      root.render(
+        createElement(
+          MemoryRouter,
+          { initialEntries: ["/showdowns"] },
+          createElement(Routes, null, createElement(Route, { path: "/showdowns", element: createElement(ShowdownDirectoryPage) })),
+        ),
+      );
+    });
+
+    const hostButtons = Array.from(container.querySelectorAll("button")).filter((b) =>
+      b.textContent?.toLowerCase().includes("host"),
+    );
+    expect(hostButtons.length).toBe(1);
+    expect(container.textContent).toContain("ONE-BUTTON BOSS RUSH");
+    expect(container.textContent).toContain("STATION 04 · OPEN");
+    expect(container.textContent).toContain("18 watching");
+    expect(container.textContent).toContain("ZERO-G VAULT HEIST");
+    expect(container.textContent).toContain("5 sealed votes");
+    expect(container.textContent).toContain("TEN-SECOND DUNGEON");
+    expect(container.textContent).toContain("WINNER · 02");
+    expect(container.textContent).toContain("75% of 4 sealed votes");
+
+    const votingFilterTab = Array.from(container.querySelectorAll<HTMLButtonElement>('button[role="tab"]')).find((b) =>
+      b.textContent?.includes("Voting"),
+    );
+    expect(votingFilterTab).toBeTruthy();
+    await act(async () => {
+      votingFilterTab!.click();
+    });
+    expect(container.textContent).toContain("ZERO-G VAULT HEIST");
+    expect(container.textContent).not.toContain("ONE-BUTTON BOSS RUSH");
+    expect(container.textContent).not.toContain("TEN-SECOND DUNGEON");
   });
 
   it("renders replay chapter seek timestamps and live viewer counts on Code with Me", async () => {

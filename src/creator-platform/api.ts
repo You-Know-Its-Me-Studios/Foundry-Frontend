@@ -216,6 +216,7 @@ export interface ShowdownBuilder {
   invitedAt?: string | null;
   respondedAt?: string | null;
   livePlaybackUrl?: string | null;
+  liveThumbnailUrl?: string | null;
   liveStatus?: "offline" | "live" | "reconnecting" | "errored";
   replayVideoId?: string | null;
   replayPlaybackUrl?: string | null;
@@ -266,6 +267,10 @@ export interface CreatorShowdown {
   twists: ShowdownTwist[];
   winnerSlot: number | null;
   viewerCount?: number;
+  openSlots?: (1 | 2 | 3 | 4)[];
+  finalVoteCount?: number;
+  winnerVoteCount?: number | null;
+  winnerVotePercent?: number | null;
   createdAt: string;
   updatedAt: string;
 }
