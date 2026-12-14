@@ -328,10 +328,38 @@ export interface EpisodicSeries {
   updatedAt: string;
 }
 
+export interface EpisodicSeriesTrackItem {
+  id: string;
+  seasonNumber: number;
+  episodeNumber: number;
+  status: "scheduled" | "aired";
+  airsAt: string;
+  completed: boolean;
+}
+
 export interface EpisodicSeriesSummary extends EpisodicSeries {
   creator: CreatorActor;
   airedEpisodeCount: number;
   totalEpisodeCount: number;
+  viewerCompletedCount?: number;
+  viewerHighestCompletedEpisodeNumber?: number;
+  latestAiredEpisode?: {
+    id: string;
+    seasonNumber: number;
+    episodeNumber: number;
+    title: string;
+    durationMinutes: number;
+    airsAt: string;
+    attachedVideo: AttachedVideoPreview | null;
+  } | null;
+  nextEpisode?: {
+    id: string;
+    seasonNumber: number;
+    episodeNumber: number;
+    title: string;
+    airsAt: string;
+  } | null;
+  episodeTrack?: EpisodicSeriesTrackItem[];
 }
 
 export interface EpisodicEpisode {
@@ -403,7 +431,9 @@ export interface EpisodicSeriesDetail {
   episodes: EpisodicEpisode[];
   nextEpisode: EpisodicEpisode | null;
   recapItems: { episodeNumber: number; title: string; summary: string }[];
+  nextLockedRecap?: { episodeNumber: number; title: string } | null;
   activePoll: EpisodicPollView | null;
+  theoryCounts?: { all: number; holding: number; confirmed: number; sunk: number };
   theories: EpisodicTheory[];
 }
 

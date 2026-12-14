@@ -54,6 +54,11 @@ const apiMocks = vi.hoisted(() => ({
   getBuildTogetherRoom: vi.fn(),
   updateBuildTogetherRoom: vi.fn(),
   getEpisodicSeries: vi.fn(),
+  setEpisodeProgress: vi.fn(),
+  toggleSeriesFollow: vi.fn(),
+  toggleTheoryVote: vi.fn(),
+  voteSeriesPoll: vi.fn(),
+  postSeriesTheory: vi.fn(),
   subscribeCreatorEvents: vi.fn(() => () => {}),
   voteShowdownTwist: vi.fn(),
   voteShowdownFinal: vi.fn(),
@@ -1024,7 +1029,7 @@ describe("Creator Platform frontend surfaces", () => {
     expect(container.textContent).toContain("add bounce pads");
   });
 
-  it("renders Episodic Series Spoiler Shield switch and structured episode progress tracker", async () => {
+  it("renders Episodic Series Spoiler Shield, inline episode video playback, real chapter buttons, theory verdict counts, poll, and spoiler-safe recap", async () => {
     apiMocks.getEpisodicSeries.mockResolvedValue({
       series: {
         id: "ser_1",
@@ -1035,7 +1040,7 @@ describe("Creator Platform frontend surfaces", () => {
         tagline: "One low tide a week.",
         description: "Weekly mystery.",
         genre: "Mystery",
-        releaseSchedule: "Fridays",
+        releaseSchedule: "Fridays, 6:00 PM EST",
         typicalLengthMinutes: 30,
         savesCarryOver: true,
         accentColor: "#fcc800",
@@ -1059,19 +1064,111 @@ describe("Creator Platform frontend surfaces", () => {
           title: "Low Water",
           synopsis: "The harbor drains.",
           withholdTitleUntilPreviousAirs: false,
-          durationMinutes: 30,
-          airsAt: new Date().toISOString(),
+          durationMinutes: 24,
+          airsAt: new Date(Date.now() - 10 * 86_400_000).toISOString(),
           status: "aired",
           cliffhangerTeaser: "",
-          recapSummary: "",
+          recapSummary: "You opened the floodgate.",
           playUrl: null,
+          videoId: "vid_ep1",
+          attachedVideo: {
+            id: "vid_ep1",
+            title: "Low Water Devlog",
+            status: "ready",
+            durationSeconds: 180,
+            playbackUrl: "https://stream.mux.com/ep1_pb.m3u8",
+            thumbnailUrl: "https://image.mux.com/ep1_pb/thumbnail.jpg",
+          },
           completed: true,
         },
+        {
+          id: "ep_2",
+          seriesId: "ser_1",
+          seasonNumber: 1,
+          episodeNumber: 2,
+          title: "Sunken Pier",
+          synopsis: "Follow the bell line.",
+          withholdTitleUntilPreviousAirs: false,
+          durationMinutes: 28,
+          airsAt: new Date(Date.now() - 3 * 86_400_000).toISOString(),
+          status: "aired",
+          cliffhangerTeaser: "",
+          recapSummary: "You found the second winch.",
+          playUrl: "https://glint.joinfoundry.xyz/play/wrackline-ep2",
+          completed: false,
+        },
+        {
+          id: "ep_3",
+          seriesId: "ser_1",
+          seasonNumber: 1,
+          episodeNumber: 3,
+          title: "Title withheld until Episode 2 airs",
+          synopsis: "The synopsis surfaces once the prior episode airs.",
+          withholdTitleUntilPreviousAirs: true,
+          durationMinutes: 30,
+          airsAt: new Date(Date.now() + 4 * 86_400_000).toISOString(),
+          status: "scheduled",
+          cliffhangerTeaser: "Who rang the bell under the lock?",
+          recapSummary: "",
+          playUrl: null,
+          completed: false,
+        },
       ],
-      nextEpisode: null,
-      recapItems: [],
-      activePoll: null,
-      theories: [],
+      nextEpisode: {
+        id: "ep_3",
+        seriesId: "ser_1",
+        seasonNumber: 1,
+        episodeNumber: 3,
+        title: "Title withheld until Episode 2 airs",
+        synopsis: "The synopsis surfaces once the prior episode airs.",
+        withholdTitleUntilPreviousAirs: true,
+        durationMinutes: 30,
+        airsAt: new Date(Date.now() + 4 * 86_400_000).toISOString(),
+        status: "scheduled",
+        cliffhangerTeaser: "Who rang the bell under the lock?",
+        recapSummary: "",
+        playUrl: null,
+        completed: false,
+      },
+      recapItems: [{ episodeNumber: 1, title: "Low Water", summary: "You opened the floodgate." }],
+      nextLockedRecap: { episodeNumber: 2, title: "Sunken Pier" },
+      activePoll: {
+        id: "poll_1",
+        seriesId: "ser_1",
+        episodeNumber: 2,
+        prompt: "A lantern blinks from Pier 0.",
+        question: "Who lit the harbor lantern?",
+        options: [
+          { id: "o1", label: "The harbormaster" },
+          { id: "o2", label: "An automated relay" },
+        ],
+        closesAt: new Date(Date.now() + 2 * 86_400_000).toISOString(),
+        status: "open",
+        totalVotes: 4,
+        counts: { o1: 3, o2: 1 },
+        viewerOptionId: null,
+      },
+      theoryCounts: { all: 1, holding: 0, confirmed: 1, sunk: 0 },
+      theories: [
+        {
+          id: "th_1",
+          seriesId: "ser_1",
+          authorId: "p_2",
+          authorHandle: "mira",
+          authorName: "Mira",
+          title: "The floodgate timer runs on lunar drift",
+          body: "The Ep 1 markings repeat every 24h 50m.",
+          spoilerThroughEpisode: 1,
+          evidenceEpisodes: [1],
+          verdict: "confirmed",
+          verdictEpisode: 2,
+          creatorReply: "Confirmed. Good eye.",
+          creatorReplyAt: new Date().toISOString(),
+          voteCount: 12,
+          viewerVoted: false,
+          createdAt: new Date().toISOString(),
+        },
+      ],
     });
 
     await act(async () => {
@@ -1091,7 +1188,174 @@ describe("Creator Platform frontend surfaces", () => {
     const shieldSwitch = container.querySelector('[role="switch"]');
     expect(shieldSwitch).toBeTruthy();
     expect(shieldSwitch?.getAttribute("aria-checked")).toBe("true");
-    expect(container.textContent).toContain("Progress: 1/1 aired (100%)");
+    expect(container.textContent).toContain("1 of 2 aired · Through Ep 1");
+    expect(container.textContent).toContain("Watch video");
+    expect(container.textContent).toContain("Play chapter");
+    expect(container.textContent).toContain("2 theories past Ep 1 are shielded");
+    expect(container.textContent).toContain("Who lit the harbor lantern?");
+    expect(container.textContent).toContain("You opened the floodgate.");
+    expect(container.textContent).toContain("E02 Sunken Pier · mark it played to unlock this recap.");
+
+    // Clicking Watch video opens inline player without fake Play chapter buttons on video-only episode
+    const watchBtn = Array.from(container.querySelectorAll("button")).find(
+      (b) => b.textContent?.trim() === "Watch video",
+    );
+    expect(watchBtn).toBeTruthy();
+    await act(async () => {
+      watchBtn!.click();
+    });
+    expect(container.textContent).toContain("■ PLAYING · E01");
+    expect(container.textContent).toContain("Close video");
+
+    // Clicking Reveal anyway requests unshielded theories
+    const revealBtn = Array.from(container.querySelectorAll("button")).find(
+      (b) => b.textContent?.trim() === "Reveal anyway",
+    );
+    expect(revealBtn).toBeTruthy();
+    await act(async () => {
+      revealBtn!.click();
+    });
+    expect(apiMocks.getEpisodicSeries).toHaveBeenLastCalledWith("wrackline", {
+      revealSpoilers: true,
+      verdict: "all",
+    });
+
+    // Mobile 3-tab switcher toggles active section
+    const mobileTabs = Array.from(container.querySelectorAll<HTMLButtonElement>('.we-mobile-tabs [role="tab"]'));
+    expect(mobileTabs.map((t) => t.textContent?.trim())).toEqual(["Episodes", "Theories", "Poll & Recap"]);
+    await act(async () => {
+      mobileTabs[2]!.click();
+    });
+    expect(container.querySelector('.we-detail-sections')?.getAttribute("data-mobile-tab")).toBe("poll");
+  });
+
+  it("renders Weekly Episodes directory featured hero, dynamic genre filters, and status filters without duplicating featured series", async () => {
+    apiMocks.listEpisodicSeries.mockResolvedValue({
+      items: [
+        {
+          id: "ser_ash",
+          slug: "ashline-station",
+          creatorId: "p_other",
+          creatorStudioLabel: "Quiet Hours",
+          title: "ASHLINE STATION",
+          tagline: "The station went dark for nine minutes.",
+          description: "Orbital mystery series.",
+          genre: "Sci-Fi Mystery",
+          releaseSchedule: "Fridays, 6:00 PM EST",
+          typicalLengthMinutes: 25,
+          savesCarryOver: true,
+          accentColor: "#fcc800",
+          glintGameSlug: null,
+          seasons: [{ number: 1, title: "Season 1", status: "airing" }],
+          followerCount: 42,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          creator: { id: "p_other", handle: "kestrel", name: "Kestrel Lane" },
+          airedEpisodeCount: 3,
+          totalEpisodeCount: 5,
+          viewerCompletedCount: 2,
+          viewerHighestCompletedEpisodeNumber: 2,
+          latestAiredEpisode: {
+            id: "ep_3",
+            seasonNumber: 1,
+            episodeNumber: 3,
+            title: "The Second Manifest",
+            durationMinutes: 28,
+            airsAt: new Date(Date.now() - 2 * 86_400_000).toISOString(),
+            attachedVideo: {
+              id: "vid_3",
+              title: "The Second Manifest",
+              status: "ready",
+              durationSeconds: 200,
+              playbackUrl: "https://stream.mux.com/ash_ep3.m3u8",
+              thumbnailUrl: "https://image.mux.com/ash_ep3/thumbnail.jpg",
+            },
+          },
+          nextEpisode: {
+            id: "ep_4",
+            seasonNumber: 1,
+            episodeNumber: 4,
+            title: "Dead Reckoning",
+            airsAt: new Date(Date.now() + 3 * 86_400_000).toISOString(),
+          },
+          episodeTrack: [
+            { id: "e1", seasonNumber: 1, episodeNumber: 1, status: "aired", airsAt: new Date().toISOString(), completed: true },
+            { id: "e2", seasonNumber: 1, episodeNumber: 2, status: "aired", airsAt: new Date().toISOString(), completed: true },
+            { id: "e3", seasonNumber: 1, episodeNumber: 3, status: "aired", airsAt: new Date().toISOString(), completed: false },
+            { id: "e4", seasonNumber: 1, episodeNumber: 4, status: "scheduled", airsAt: new Date(Date.now() + 3 * 86_400_000).toISOString(), completed: false },
+          ],
+        },
+        {
+          id: "ser_ferry",
+          slug: "clockwork-ferry",
+          creatorId: "p_2",
+          creatorStudioLabel: "Tomas Games",
+          title: "CLOCKWORK FERRY",
+          tagline: "Harbor puzzle-box.",
+          description: "Mechanical river ferry.",
+          genre: "Tactical Puzzle",
+          releaseSchedule: "Tuesdays, 7:00 PM EST",
+          typicalLengthMinutes: 20,
+          savesCarryOver: true,
+          accentColor: "#38bdf8",
+          glintGameSlug: null,
+          seasons: [{ number: 1, title: "Season 1", status: "completed" }],
+          followerCount: 27,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          creator: { id: "p_2", handle: "tomas", name: "Tomas K." },
+          airedEpisodeCount: 3,
+          totalEpisodeCount: 3,
+          viewerCompletedCount: 3,
+          viewerHighestCompletedEpisodeNumber: 3,
+          latestAiredEpisode: null,
+          nextEpisode: null,
+          episodeTrack: [],
+        },
+      ],
+    });
+
+    await act(async () => {
+      root.render(
+        createElement(
+          MemoryRouter,
+          { initialEntries: ["/series"] },
+          createElement(Routes, null, createElement(Route, { path: "/series", element: createElement(EpisodicSeriesDirectoryPage) })),
+        ),
+      );
+    });
+
+    expect(container.querySelector(".we-featured")?.textContent).toContain("ASHLINE STATION");
+    expect(container.querySelector(".we-featured")?.textContent).toContain("Dead Reckoning");
+    expect(container.querySelector(".we-featured")?.textContent).toContain("THROUGH EP 2");
+    expect(container.querySelector(".we-dir-grid")?.textContent).toContain("CLOCKWORK FERRY");
+    expect(container.querySelector(".we-dir-grid")?.textContent).not.toContain("ASHLINE STATION");
+
+    // Dynamic genre filter derived from real series genres surfaces Ashline Station
+    const scifiTab = Array.from(container.querySelectorAll<HTMLButtonElement>('.we-filter-tab[role="tab"]')).find(
+      (b) => b.textContent?.trim() === "Sci-Fi Mystery",
+    );
+    expect(scifiTab).toBeTruthy();
+    await act(async () => {
+      scifiTab!.click();
+    });
+    expect(container.querySelector(".we-featured")).toBeNull();
+    expect(container.querySelector(".we-dir-grid")?.textContent).toContain("ASHLINE STATION");
+    expect(container.querySelector(".we-dir-grid")?.textContent).not.toContain("CLOCKWORK FERRY");
+
+    // Reset genre and filter by Complete status
+    const allGenresTab = Array.from(container.querySelectorAll<HTMLButtonElement>('.we-filter-tab[role="tab"]')).find(
+      (b) => b.textContent?.trim() === "All genres",
+    );
+    const completeTab = Array.from(container.querySelectorAll<HTMLButtonElement>('.we-filter-tab[role="tab"]')).find(
+      (b) => b.textContent?.trim() === "Complete",
+    );
+    await act(async () => {
+      allGenresTab!.click();
+      completeTab!.click();
+    });
+    expect(container.querySelector(".we-dir-grid")?.textContent).toContain("CLOCKWORK FERRY");
+    expect(container.querySelector(".we-dir-grid")?.textContent).not.toContain("ASHLINE STATION");
   });
 
   it("renders Launch a Creator Stream with no slug field, blank defaults, and Engine/AI/Art dropdowns supporting Other", async () => {
