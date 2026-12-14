@@ -6,11 +6,9 @@ import { BookOpen, BookmarkSimple, MagnifyingGlass, ArrowLeft, ArrowRight, Plus,
 import { useRelatedData } from "../app/data";
 import { PageFrame } from "../components/PageFrame";
 import {
-  BrowseCreatorPrompt,
   BrowseHeader,
   BrowseLayout,
-  BrowseToolbar,
-  FEW_RESULTS
+  BrowseToolbar
 } from "../components/browse/BrowseLayout";
 import { BrowseQuickFilters, type QuickFilter } from "../components/browse/BrowseFilters";
 import {
@@ -173,19 +171,10 @@ export function CourseCatalog({
           body="Self-paced courses with hands-on exercises."
           actions={
             person ? (
-              <>
-                <Link className="text-link" to="/workspace/learning/courses">
-                  My Learning
-                  <ArrowRight size={16} aria-hidden="true" />
-                </Link>
-                <button
-                  className="button"
-                  disabled={pending}
-                  onClick={() => void create()}
-                >
-                  {pending ? "Creating…" : "+ Create Course"}
-                </button>
-              </>
+              <Link className="text-link" to="/workspace/learning/courses">
+                My Learning
+                <ArrowRight size={16} aria-hidden="true" />
+              </Link>
             ) : undefined
           }
         />
@@ -317,26 +306,6 @@ export function CourseCatalog({
                   pageEmpty={!!state.data.total}
                 />
               ))}
-            {/* An empty, unfiltered catalog already offers Create Course in its empty state. */}
-            {person &&
-              state.data &&
-              !state.error &&
-              state.data.total < FEW_RESULTS &&
-              (state.data.total > 0 || !!(q || difficulty)) && (
-                <BrowseCreatorPrompt
-                  title="Teach what you know"
-                  body="Write a course for other creators. It stays a private draft until you publish it."
-                  action={
-                    <button
-                      className="button subtle"
-                      disabled={pending}
-                      onClick={() => void create()}
-                    >
-                      {pending ? "Creating…" : "+ Create Course"}
-                    </button>
-                  }
-                />
-              )}
             {state.data && (
               <PageNavigation
                 page={page}

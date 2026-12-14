@@ -10,12 +10,10 @@ import {
   BrowseFilterSection
 } from "../components/browse/BrowseFilters";
 import {
-  BrowseCreatorPrompt,
   BrowseHeader,
   BrowseLayout,
   BrowseToolbar,
-  BrowseFilterToggle,
-  FEW_RESULTS
+  BrowseFilterToggle
 } from "../components/browse/BrowseLayout";
 import {
   COMMITMENT_OPTIONS,
@@ -253,7 +251,6 @@ export function Discovery({ people = false }: { people?: boolean }) {
     }
     return hints.join(" ");
   })();
-  const signedIn = Boolean(data.session.profileId);
 
   const filteredProjects: Project[] = !people
     ? ((result?.items as Project[]) || []).filter(
@@ -496,22 +493,6 @@ export function Discovery({ people = false }: { people?: boolean }) {
           />
         </>
       )}
-      {!people &&
-        signedIn &&
-        result &&
-        !error &&
-        result.total < FEW_RESULTS &&
-        (result.total > 0 || filterCount > 0 || !!params.get("search")) && (
-          <BrowseCreatorPrompt
-            title="Post your own project"
-            body="Share what you're building and open roles when ready."
-            action={
-              <Link className="button subtle small" to="/projects/new">
-                + Post a project
-              </Link>
-            }
-          />
-        )}
     </div>
   );
 
@@ -534,13 +515,6 @@ export function Discovery({ people = false }: { people?: boolean }) {
             <div className="project-header-copy">
               <h1>Projects &amp; Recruiting</h1>
             </div>
-            {signedIn && (
-              <div className="project-header-actions">
-                <Link className="button small" to="/projects/new">
-                  + Post a project
-                </Link>
-              </div>
-            )}
           </header>
         )}
 

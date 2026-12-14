@@ -285,4 +285,29 @@ describe("Glint 4 Pillars Upgrade", () => {
     });
     expect(host.querySelector(".studio-code-block")?.textContent).toContain("room.onHostChange");
   });
+
+  it("keeps empty and mobile-only Glint Arcade views strictly player-facing with zero Glint Studio CTAs", async () => {
+    const emptyMobileHome: GlintHome = {
+      featured: null,
+      activeNow: [],
+      continuing: [],
+      multiplayer: [],
+      onSale: [],
+      trending: [],
+      rising: [],
+      topRated: [],
+      newest: [],
+      genres: [],
+      rows: [],
+      desktopOnlyCount: 1,
+    };
+
+    await render(<GlintHomeView home={emptyMobileHome} passBand={null} />);
+    expect(host.textContent).toContain("No mobile-playable games yet.");
+    expect(host.textContent).not.toContain("Open Glint Studio");
+    expect(host.textContent).not.toContain("Upload an HTML5 or WebGL ZIP");
+    expect(host.querySelector('a[href*="/studio"]')).toBeNull();
+    expect(host.textContent).toContain("Explore Discover");
+    expect(host.textContent).toContain("How Glint works");
+  });
 });

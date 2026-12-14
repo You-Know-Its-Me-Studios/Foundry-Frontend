@@ -562,9 +562,6 @@ article.market-order > .text-link {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-.market-master-detail .market-grid > .browse-creator-prompt {
-  border-radius: 0;
-}
 
 /* ---------- Marketplace Quick Inspector (Concept 10 & 7 Hairline Ledger) ---------- */
 .market-master-detail .market-inspector {

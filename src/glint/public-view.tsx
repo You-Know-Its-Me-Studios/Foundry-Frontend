@@ -560,16 +560,16 @@ function EmptyArcade({ passBand, desktopOnlyCount = 0 }: { passBand: ReactNode; 
             />
           </svg>
           <h1 id="glint-opening-title">
-            {desktopGamesLive ? "No mobile-playable games yet." : "The arcade floor is open."}
+            {desktopGamesLive ? "No mobile-playable games yet." : "No games published yet."}
           </h1>
           <p className="glint-lede">
             {desktopGamesLive
               ? `${desktopOnlyCount} ${desktopOnlyCount === 1 ? "desktop browser game is" : "desktop browser games are"} live on Glint right now. Open joinfoundry.xyz/glint on a desktop browser to play with keyboard, mouse, or controller.`
-              : "Upload an HTML5 or WebGL ZIP in Glint Studio to ship the first playable build with Brotli-11 delivery, cloud saves, and multiplayer rooms."}
+              : "Instant browser games with cloud saves, leaderboards, and multiplayer rooms will appear here as games go live."}
           </p>
           <div className="glint-actions">
-            <Link className="glint-button glint-button-accent glint-button-large" to={glintPath("/studio")}>
-              Open Glint Studio
+            <Link className="glint-button" to={foundryUrl("/discover")}>
+              Explore Discover
             </Link>
             <Link className="glint-button" to={glintPath("/help")}>
               How Glint works

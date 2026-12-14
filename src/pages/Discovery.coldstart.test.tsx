@@ -119,7 +119,7 @@ it("keeps signed-out Discovery headers clean without redundant auth or creator C
   expect(container.textContent).toContain("Responsive Owners Only (replied within 48 hours)");
   expect(container.textContent).not.toContain("overdue 48h SLA");
 
-  // Signed-in members keep creator posting actions on /projects and no "Create Your Profile" CTA on /people
+  // Signed-in members also get clean consumer browse pages without creator posting prompts
   mocks.person = { id: "me", name: "Builder", blockedIds: [] };
   mocks.sessionProfileId = "me";
   mocks.expansionResult.data = {
@@ -147,12 +147,11 @@ it("keeps signed-out Discovery headers clean without redundant auth or creator C
 
   mocks.expansionResult.data = { items: [], total: 0, page: 1, pageSize: 15 };
   await renderAt("/projects", createElement(Discovery, { people: false }));
-  expect(container.querySelector('.project-header-actions a[href="/projects/new"]')?.textContent).toContain(
-    "Post a project"
-  );
+  expect(container.querySelector(".project-header-actions")).toBeNull();
+  expect(container.textContent).not.toContain("Post a project");
 });
 
-it("gates Reset All on active filters, hides signed-in Marketplace header/empty actions when logged out, and keeps Publish a Product when signed in", async () => {
+it("gates Reset All on active filters and keeps Marketplace focused on buyers without creator selling prompts", async () => {
   await renderAt("/marketplace", createElement(Marketplace));
   const filterHeading = container.querySelector(".browse-filter-heading")!;
   expect(filterHeading.textContent).not.toContain("Reset All");
@@ -161,6 +160,7 @@ it("gates Reset All on active filters, hides signed-in Marketplace header/empty 
   expect(container.textContent).toContain("X-Ray clear only");
   expect(container.querySelector('.empty a[href="/learning/resources"]')).toBeNull();
   expect(container.textContent).not.toContain("Publish a Product");
+  expect(container.textContent).not.toContain("Sell on Foundry");
 
   await renderAt("/marketplace?pricing=free", createElement(Marketplace));
   expect(container.querySelector(".browse-filter-heading")?.textContent).toContain("Reset All");
@@ -168,12 +168,15 @@ it("gates Reset All on active filters, hides signed-in Marketplace header/empty 
   mocks.person = { id: "me", name: "Builder" };
   await renderAt("/marketplace", createElement(Marketplace));
   expect(container.querySelector(".market-header-actions")).not.toBeNull();
-  expect(
-    container.querySelector('.empty a[href="/workspace/marketplace/products/new"]')?.textContent
-  ).toBe("Publish a Product");
+  expect(container.querySelector('.market-header-actions a[href="/workspace/library"]')).not.toBeNull();
+  expect(container.querySelector('.market-header-actions a[href="/marketplace/cart"]')).not.toBeNull();
+  expect(container.textContent).not.toContain("Sell on Foundry");
+  expect(container.textContent).not.toContain("Publish a Product");
+  expect(container.textContent).not.toContain("List a Product");
+  expect(container.querySelector(".browse-creator-prompt")).toBeNull();
 });
 
-it("hides signed-in CourseCatalog actions when logged out and shows My Learning + Create Course when signed in", async () => {
+it("keeps CourseCatalog focused on learners without Create Course or Teach prompts", async () => {
   await renderAt("/learning/courses", createElement(CourseCatalog));
   expect(container.querySelector('a[href="/workspace/learning/courses"]')).toBeNull();
   expect(container.querySelector(".browse-header button")).toBeNull();
@@ -191,5 +194,8 @@ it("hides signed-in CourseCatalog actions when logged out and shows My Learning 
   expect(container.querySelector('a[href="/workspace/learning/courses"]')?.textContent).toContain(
     "My Learning"
   );
-  expect(container.querySelector(".browse-header button")?.textContent).toContain("Create Course");
+  expect(container.querySelector(".browse-header button")).toBeNull();
+  expect(container.textContent).not.toContain("Create Course");
+  expect(container.textContent).not.toContain("Teach what you know");
+  expect(container.querySelector(".browse-creator-prompt")).toBeNull();
 });

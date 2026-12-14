@@ -1,5 +1,5 @@
 import { Link } from "../components/ApplicationNavigation";
-import { ArrowRight, Plus } from "@/components/icons";
+import { ArrowRight } from "@/components/icons";
 import { homeCopy } from "./content";
 import "./home-flow.css";
 
@@ -44,16 +44,11 @@ export function HomeHeroView({
             <ArrowRight size={14} aria-hidden="true" />
           </Link>
         )}
-        <Link className="front-hero-secondary" to={signedOut ? "/glint" : "/projects/new"}>
-          {signedOut ? (
-            "Glint Arcade"
-          ) : (
-            <>
-              <Plus size={13} aria-hidden="true" />
-              New Project
-            </>
-          )}
-        </Link>
+        {signedOut && (
+          <Link className="front-hero-secondary" to="/glint">
+            Glint Arcade
+          </Link>
+        )}
       </div>
     </section>
   );

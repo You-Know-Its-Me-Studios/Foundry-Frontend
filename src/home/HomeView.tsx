@@ -777,9 +777,6 @@ export function HomeView({
             </nav>
           </div>
           <div className="front-band-links">
-            <Link className="front-quiet-link" to="/marketplace/sell">
-              Sell
-            </Link>
             <Link className="front-quiet-link" to="/marketplace">
               All listings <ArrowRight size={13} aria-hidden="true" />
             </Link>
@@ -850,9 +847,6 @@ export function HomeView({
         ) : (
           <div className="front-market-honest-bar">
             <p className="front-live-honest">No listings published yet.</p>
-            <Link className="front-quiet-link" to="/marketplace/sell">
-              Sell <ArrowRight size={13} aria-hidden="true" />
-            </Link>
           </div>
         )}
       </section>
@@ -883,9 +877,6 @@ export function HomeView({
           <div className="front-band-links">
             <Link className="front-quiet-link" to="/glint/rooms">
               Rooms
-            </Link>
-            <Link className="front-quiet-link" to="/glint/studio">
-              Studio
             </Link>
             <Link className="front-quiet-link" to="/glint">
               All games <ArrowRight size={13} aria-hidden="true" />

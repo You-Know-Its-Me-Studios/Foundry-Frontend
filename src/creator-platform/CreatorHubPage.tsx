@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { useApp } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
 import { SponsoredSlot } from "../components/SponsoredSlot";
 import { CreatorShell, formatCountdownParts } from "./CreatorShell";
@@ -122,7 +121,6 @@ function resolveBuilderThumb(
 }
 
 export function CreatorHubPage() {
-  const { data } = useApp();
   const [feed, setFeed] = useState<WatchFeedResponse>(EMPTY_WATCH);
   const [category, setCategory] = useState<string>("all");
   const [query, setQuery] = useState("");
@@ -345,13 +343,6 @@ export function CreatorHubPage() {
       <div className="cp-container fw-page">
         <div className="fw-header-row">
           <h1 className="cp-display cp-display-xl fw-page-title">Watch</h1>
-          {data.session.profileId && (
-            <div className="cp-row">
-              <Link to="/workspace/channel" className="cp-btn cp-btn-primary cp-btn-sm">
-                Upload / Go Live
-              </Link>
-            </div>
-          )}
         </div>
 
         <div className="fw-filter-bar">

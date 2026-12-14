@@ -844,35 +844,6 @@
   justify-content: center;
   padding-top: 2px;
 }
-/* Few results: compact creator prompt spanning grid columns. */
-.commerce-marketplace-page .market-grid > .browse-creator-prompt {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 20px;
-  margin: 0;
-  padding: 14px 16px;
-  border: 1px solid var(--line);
-  border-radius: 0;
-  background: var(--surface-1);
-}
-.commerce-marketplace-page .market-grid > .browse-creator-prompt > div {
-  display: grid;
-  gap: 4px;
-}
-.commerce-marketplace-page .market-grid > .browse-creator-prompt h2 {
-  margin: 0;
-  font: 600 16px/1.2 var(--font-display);
-}
-.commerce-marketplace-page .market-grid > .browse-creator-prompt p {
-  max-width: 56ch;
-  margin: 0;
-  color: var(--ink-2);
-  font-size: 13px;
-  line-height: 1.45;
-}
 .market-wishlist {
   flex: none;
 }

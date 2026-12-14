@@ -306,8 +306,7 @@ export function GlintJamsPage() {
               <div className="toolkit-divider">
                 <strong style={{ fontSize: 15 }}>Submissions Open Soon</strong>
                 <p className="muted" style={{ margin: "4px 0 0", fontSize: 14 }}>
-                  Prepare your browser build in{" "}
-                  <Link to={glintUrl("/studio")}>Glint Studio</Link> before kickoff.
+                  Submissions and playable entries will open when the jam begins.
                 </p>
               </div>
             ) : status.phase === "voting" || status.phase === "ended" ? (
@@ -321,21 +320,10 @@ export function GlintJamsPage() {
                     : "Submissions and voting are closed. All entries remain playable in the browser below."}
                 </p>
               </div>
-            ) : person ? (
+            ) : person && ownedGames.length > 0 ? (
               <div className="toolkit-divider">
                 <strong style={{ fontSize: 15 }}>Submit Your Browser Game</strong>
-                {ownedGames.length === 0 ? (
-                  <div className="toolkit-empty">
-                    <p>
-                      Publish a browser build in Glint Studio to enter this jam and earn the{" "}
-                      <strong>{detail.jam.badgeTitle}</strong> badge.
-                    </p>
-                    <Link className="button subtle small" to={glintUrl("/studio")}>
-                      Open Glint Studio
-                    </Link>
-                  </div>
-                ) : (
-                  <form
+                <form
                     className="toolkit-stack"
                     style={{ gap: 12 }}
                     onSubmit={e => {
@@ -375,31 +363,8 @@ export function GlintJamsPage() {
                       </button>
                     </div>
                   </form>
-                )}
               </div>
-            ) : (
-              <div
-                className="toolkit-divider"
-                style={{
-                  display: "flex",
-                  flexWrap: "wrap",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: 12
-                }}
-              >
-                <div style={{ flex: "1 1 260px", minWidth: 0 }}>
-                  <strong style={{ fontSize: 15 }}>Submit a Browser Game or Vote</strong>
-                  <p className="muted" style={{ margin: "4px 0 0", fontSize: 14 }}>
-                    Create a free account to submit a game, vote on entries, and earn the{" "}
-                    <strong>{detail.jam.badgeTitle}</strong> badge.
-                  </p>
-                </div>
-                <Link className="button small" to={registerUrl}>
-                  Create a free account to submit or vote
-                </Link>
-              </div>
-            )}
+            ) : null}
             {notice && <p className="info-box" style={{ margin: 0 }}>{notice}</p>}
             <ErrorBox error={task.error} />
           </section>
@@ -625,13 +590,6 @@ export function GlintJamsPage() {
         <BrowseHeader
           title="Glint Game Jams"
           body="Timed browser game jams with countdowns, peer rating queues, and playable archives."
-          actions={
-            person ? (
-              <Link className="button small" to={glintUrl("/studio/jams")}>
-                Host a Game Jam
-              </Link>
-            ) : undefined
-          }
         />
 
         {list.length > 0 && (

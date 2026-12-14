@@ -1916,10 +1916,8 @@
 
   /* Marketplace: remove redundant category pill wall, render crisp 2-up 16:9 product grid */
   .front-band-head.front-band-head-inline .front-cat-links,
-  .front-band-head.front-band-head-inline .front-band-links a[href="/marketplace/sell"],
   .front-glint-band .front-band-head .front-mono-label,
-  .front-glint-band .front-band-links a[href="/glint/rooms"],
-  .front-glint-band .front-band-links a[href="/glint/studio"] {
+  .front-glint-band .front-band-links a[href="/glint/rooms"] {
     display: none;
   }
 

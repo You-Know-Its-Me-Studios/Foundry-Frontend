@@ -5,7 +5,6 @@ import { OwnerResponsiveness } from "../member-tools/RecruitmentTools";
 import { ContributorTrackRecord, OwnerReliability } from "../member-tools/Reliability";
 import { OverlapBar } from "../components/OverlapBar";
 import { PageFrame } from "../components/PageFrame";
-import { BrowseCreatorPrompt } from "../components/browse/BrowseLayout";
 import "./foundry-details.css";
 import { BrowseReturn } from "../components/BrowseReturn";
 import { ScopedData, useRouteData } from "../app/data";
@@ -837,17 +836,6 @@ export function PersonDetail() {
           )}
         </aside>
       </div>
-      {!actor && !appLoading && (
-        <BrowseCreatorPrompt
-          title="Create your Foundry profile & 3D business card"
-          body="Publish work samples, export a local PDF or Word resume, and design a 3D digital business card."
-          action={
-            <Link className="button" to="/business-card">
-              Open Card Studio <ArrowRight size={17} aria-hidden="true" />
-            </Link>
-          }
-        />
-      )}
       {invite && <InviteModal person={profile} onClose={() => setInvite(false)} />}{" "}
       {block && (
         <Confirm

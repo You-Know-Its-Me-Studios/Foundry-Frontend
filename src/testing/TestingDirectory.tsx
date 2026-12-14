@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { ArrowRight, Bell, Check, Clock, Eye, MagnifyingGlass, Plus } from "@/components/icons";
+import { ArrowRight, Bell, Check, Clock, Eye, MagnifyingGlass } from "@/components/icons";
 import { useApp, usePerson } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
 import { PageFrame } from "../components/PageFrame";
@@ -220,10 +220,6 @@ export function TestingDirectory() {
                 My Tests
                 <ArrowRight size={14} aria-hidden="true" />
               </Link>
-              <Link className="button small" to="/testing/new">
-                <Plus size={15} aria-hidden="true" />
-                Post a Build
-              </Link>
             </div>
           )}
         </header>
@@ -417,10 +413,8 @@ export function TestingDirectory() {
                 title="No matching test requests"
                 body={
                   filter !== "all" || appliedQuery
-                    ? "Clear your filters or check back when creators post new builds."
-                    : person
-                      ? "No open test requests right now. Post a free community test or a direct-pay build."
-                      : "No open test requests right now."
+                    ? "Clear your filters or check back when new builds open for testing."
+                    : "No open test requests right now."
                 }
                 action={
                   filter !== "all" || appliedQuery ? (

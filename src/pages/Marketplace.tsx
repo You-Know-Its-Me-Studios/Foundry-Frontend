@@ -12,13 +12,12 @@ import {
 import { PackageXRayBadge } from "../components/BrandMarks";
 import { useRelatedData } from "../app/data";
 import { useExpansion } from "../app/expansion";
-import { usePerson, useWorkspaceSummary } from "../app/state";
+import { usePerson } from "../app/state";
 import { PageFrame } from "../components/PageFrame";
 import {
   BrowseChoices as MultiSelect,
   BrowseFilterSection
 } from "../components/browse/BrowseFilters";
-import { BrowseCreatorPrompt, FEW_RESULTS } from "../components/browse/BrowseLayout";
 import { ActiveFilters } from "../components/LiveControls";
 import { Field, Empty } from "../components/ui";
 import { DataState } from "../components/ExpansionUI";
@@ -56,30 +55,8 @@ const CATEGORY_TABS: readonly CategoryTab[] = [
   { id: "free", label: "Free", pricing: "free" }
 ];
 
-function MarketplaceCreatorPrompt() {
-  const person = usePerson(),
-    { workspace, workspaceLoading } = useWorkspaceSummary();
-  if (!person || workspaceLoading || !workspace) return null;
-  const ownsStore = !!workspace?.ownedStoreCount;
-  return (
-    <BrowseCreatorPrompt
-      title="List your tools or assets"
-      body="Publish a game, tool, or asset."
-      action={
-        <Link
-          className="button subtle small"
-          to={ownsStore ? "/workspace/marketplace/products/new" : "/marketplace/sell"}
-        >
-          {ownsStore ? "List a Product" : "Sell on Foundry"}
-        </Link>
-      }
-    />
-  );
-}
-
 export function Marketplace() {
-  const { workspace } = useWorkspaceSummary(),
-    person = usePerson();
+  const person = usePerson();
   const cart = useExpansion(`market-cart-summary:${person?.id}`, () => market.cart(), {
     enabled: !!person
   });
@@ -152,8 +129,6 @@ export function Marketplace() {
     !!get("agents").length ||
     !!get("windows").length;
   const cartCount = cart.data?.items.length || 0;
-  const creatorPrompt =
-    state.data && !state.error && state.data.total < FEW_RESULTS ? <MarketplaceCreatorPrompt /> : null;
   const page = (n: number) => {
     const next = new URLSearchParams(params);
     if (n > 1) next.set("page", String(n));
@@ -170,16 +145,6 @@ export function Marketplace() {
         </div>
         {person && (
           <div className="market-header-actions">
-            <Link
-              className="button subtle small"
-              to={workspace?.managedStoreCount ? "/workspace/storefront" : "/marketplace/sell"}
-            >
-              {workspace?.ownedStoreCount
-                ? "Your Storefront"
-                : workspace?.managedStoreCount
-                  ? "Managed Storefronts"
-                  : "Sell on Foundry"}
-            </Link>
             <Link className="button subtle small" to="/workspace/library">
               <Books size={15} aria-hidden="true" />
               Library
@@ -471,10 +436,6 @@ export function Marketplace() {
                     >
                       Reset Filters
                     </button>
-                  ) : person ? (
-                    <Link className="button" to="/workspace/marketplace/products/new">
-                      Publish a Product
-                    </Link>
                   ) : undefined
                 }
               />
@@ -484,11 +445,9 @@ export function Marketplace() {
                 creators={creators.data?.profiles || []}
                 wishlistedIds={state.data.wishlistedIds || []}
                 onSaved={state.refresh}
-                after={creatorPrompt}
               />
             ))}
         </DataState>
-        {state.data && !state.data.items.length && params.size > 0 && creatorPrompt}
         {state.data && (
           <PageNavigation
             page={state.data.page}

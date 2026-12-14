@@ -53,11 +53,6 @@
   line-height: 1.2;
   letter-spacing: 0;
 }
-.app-content[data-application][data-layout] .foundry-page .browse-creator-prompt h2 {
-  font-size: 20px;
-  line-height: 1.2;
-  letter-spacing: 0;
-}
 .app-content[data-application][data-layout] .foundry-page .browse-results .empty h2 {
   font-size: 20px;
   line-height: 1.2;
@@ -1388,38 +1383,6 @@
 .browse-results > .browse-actions {
   padding: 0;
 }
-/* A builder's next step under sparse results: a ruled block hanging from a 2px ink rule, its
- * invitation on the left and the action on the right. */
-.browse-creator-prompt {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 20px 40px;
-  margin-top: 32px;
-  padding: 20px 0 0;
-  border: 0;
-  border-top: 2px solid var(--ink);
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-.browse-creator-prompt > div {
-  flex: 1 1 420px;
-  min-width: 0;
-}
-.browse-creator-prompt h2 {
-  margin: 0;
-  font: 600 20px/1.2 var(--display);
-  letter-spacing: 0;
-}
-.browse-creator-prompt p {
-  max-width: 62ch;
-  margin: 8px 0 0;
-  color: var(--muted);
-  font-size: 16px;
-  line-height: 1.5;
-}
 .browse-page .pagination {
   padding-block: 24px;
 }
@@ -1525,8 +1488,7 @@
  * one scrolling line, the sort menu takes a full row when there is no Filters button, and the
  * authoring buttons and prompts wait for a larger screen. */
 @media (max-width: 719px) {
-  .browse-learning-page .browse-mobile-hide-create,
-  .browse-learning-page .browse-creator-prompt {
+  .browse-learning-page .browse-mobile-hide-create {
     display: none;
   }
   .browse-learning-page .browse-header {
