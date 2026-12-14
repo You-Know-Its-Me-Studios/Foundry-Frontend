@@ -5,7 +5,7 @@ import { expansionServices, useExpansion } from "../app/expansion";
 import { usePerson } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
 import { DataState, PurchaseButton, dollars } from "../components/ExpansionUI";
-import { MembershipChangeButton, UsageWarnings, safeTaskReturn } from "../components/MembershipTools";
+import { AnnualUpgradeButton, MembershipChangeButton, UsageWarnings, safeTaskReturn } from "../components/MembershipTools";
 import { PageFrame } from "../components/PageFrame";
 import { BrowseHeader } from "../components/browse/BrowseLayout";
 import type { CatalogTier, MembershipBenefits } from "../domain/expansion";
@@ -224,7 +224,29 @@ export function Pricing() {
   const fullAccess = !!person && state.data?.fullAccess === true;
   const glintPassInfo = state.data?.glintPass;
   const storageAddon = p?.recurringAddons?.["addon-storage-250"];
-  const sale = fullAccess || !(current && current.tier !== "free") ? state.data?.membershipSale : undefined;
+  const rawSale = state.data?.membershipSale;
+  const annualIntro = state.data?.annualIntroOffer;
+  const isActiveMonthly =
+    !!current &&
+    !fullAccess &&
+    current.tier !== "free" &&
+    current.plan === "monthly" &&
+    current.status === "active";
+  const sale =
+    fullAccess || !(current && current.tier !== "free")
+      ? rawSale
+      : isActiveMonthly && rawSale?.periods.includes("annual")
+        ? { ...rawSale, periods: ["annual" as const] }
+        : undefined;
+  const showAnnualIntro =
+    !!annualIntro?.eligible &&
+    !fullAccess &&
+    !(current && current.plan === "annual");
+  const showSaleBanner =
+    !!sale &&
+    (!showAnnualIntro ||
+      sale.periods.includes("monthly") ||
+      sale.percent > (annualIntro?.percent ?? 0));
   const tierList = useMemo(
     () =>
       !tiers
@@ -250,6 +272,17 @@ export function Pricing() {
         <Link className="button subtle" to={person ? "/workspace" : "/register?app=foundry"}>
           {person ? "Open Workspace" : "Create Account"} <ArrowRight size={17} aria-hidden="true" />
         </Link>
+      );
+    }
+    if (isActiveMonthly && annual && (plan.id === "pro" || plan.id === "studio")) {
+      return (
+        <AnnualUpgradeButton
+          tier={plan.id}
+          currentTier={current.tier}
+          eligibleForIntro={Boolean(annualIntro?.eligible)}
+          className={plan.id === "pro" || planParam === plan.id ? "button" : "button subtle"}
+          onUpgraded={() => void state.refresh()}
+        />
       );
     }
     if (fullAccess || (current && current.tier === plan.id)) {
@@ -279,11 +312,18 @@ export function Pricing() {
       <div className="billing-toggle" role="group" aria-label="Billing period">
         <button type="button" className={!annual ? "selected" : ""} aria-pressed={!annual} onClick={() => selectBillingPeriod(false)}>Monthly</button>
         <button type="button" className={annual ? "selected" : ""} aria-pressed={annual} onClick={() => selectBillingPeriod(true)}>
-          Annual <span className="commerce-pricing-save">Save 2 months</span>
+          Annual{" "}
+          <span className="commerce-pricing-save">
+            {showAnnualIntro ? `${annualIntro!.percent}% off 1st year` : "Save 2 months"}
+          </span>
         </button>
       </div>
       <p className="muted">
-        {annual ? "Billed yearly (2 months free). Cancel before renewal." : "Billed monthly. Cancel before renewal."}
+        {annual
+          ? showAnnualIntro
+            ? "Take 50% off your first yearly subscription on Pro or Studio. Renews at standard annual rates."
+            : "Billed yearly (2 months free). Cancel before renewal."
+          : "Billed monthly. Cancel before renewal."}
       </p>
     </div>
   );
@@ -310,9 +350,17 @@ export function Pricing() {
                 <p className="info-box">Your account has full Studio access, including Glint Pass. <Link to="/workspace/billing?tab=plan">Manage billing</Link>.</p>
               )}
               {current && current.tier !== "free" && !fullAccess && (
-                <p className="info-box">You are on <strong>{current.name || current.tier}</strong> (Glint Pass included). <Link to="/workspace/billing">Manage your membership</Link>.</p>
+                <p className="info-box">You are on <strong>{current.name || current.tier}</strong>{current.plan ? ` (${current.plan})` : ""} (Glint Pass included). <Link to="/workspace/billing">Manage your membership</Link>.</p>
               )}
-              {sale && <p className="info-box commerce-membership-sale"><strong>{sale.percent}% off</strong> the first payment of {saleScope(sale)}.</p>}
+              {showAnnualIntro && (
+                <p className="info-box commerce-annual-intro">
+                  <strong>Take {annualIntro!.percent}% off your first yearly subscription</strong> on Pro or Studio.{" "}
+                  {isActiveMonthly
+                    ? "Switch to annual now and any unused time from your current month is automatically prorated off your upgrade."
+                    : "Applies automatically at checkout for your first year, then renews at standard annual rates."}
+                </p>
+              )}
+              {showSaleBanner && sale && <p className="info-box commerce-membership-sale"><strong>{sale.percent}% off</strong> the first payment of {saleScope(sale)}.</p>}
               {requestedFeatureDef && <p className="info-box"><strong>{requestedFeatureDef.title}:</strong> {requestedFeatureDef.description}</p>}
             </div>
 
@@ -320,8 +368,20 @@ export function Pricing() {
               {tierList.map(plan => {
                 const regular = annual ? plan.annual : plan.monthly;
                 const monthlyEq = annual && plan.id !== "free" ? Math.round(plan.annual / 12) : undefined;
-                const saleAmount = plan.id !== "free" && sale?.firstPayment
-                  ? sale.firstPayment[plan.id as PaidTierId]?.[annual ? "annual" : "monthly"]
+                const adminSaleAmount =
+                  plan.id !== "free" && sale?.firstPayment
+                    ? sale.firstPayment[plan.id as PaidTierId]?.[annual ? "annual" : "monthly"]
+                    : undefined;
+                const introAmount =
+                  annual && showAnnualIntro && (plan.id === "pro" || plan.id === "studio")
+                    ? annualIntro?.firstPayment?.[plan.id]
+                    : undefined;
+                // Never stack discounts: show the single lowest first-payment price (highest discount).
+                const discountedCandidates = [adminSaleAmount, introAmount].filter(
+                  (v): v is number => typeof v === "number" && v < regular
+                );
+                const saleAmount = discountedCandidates.length
+                  ? Math.min(...discountedCandidates)
                   : undefined;
                 const isCurrent = current?.tier === plan.id;
                 const isHighlighted = planParam === plan.id || (!planParam && plan.id === "pro");

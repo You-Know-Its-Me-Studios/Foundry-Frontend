@@ -18,7 +18,7 @@ import { useApp, usePerson, useTask } from "../app/state";
 import { request } from "../services/api";
 import { Link } from "../components/ApplicationNavigation";
 import { DataState, dollars, label, recordPath } from "../components/ExpansionUI";
-import { UsageWarnings, safeTaskReturn } from "../components/MembershipTools";
+import { AnnualUpgradeButton, UsageWarnings, safeTaskReturn } from "../components/MembershipTools";
 import { PageNavigation } from "../components/PageNavigation";
 import { DIRECT_PAYMENTS_NOTE } from "../content/seller-payments";
 import { TabPanel, Tabs } from "../components/Tabs";
@@ -312,7 +312,23 @@ export function Billing({ embedded = false }: { embedded?: boolean }) {
                             </p>
                           </div>
                         )}
+                        {sub.status === "active" && sub.plan === "monthly" && !a.entitlements.fullAccess && (
+                          <p className="small muted">
+                            {a.annualIntroOffer?.eligible
+                              ? "Take 50% off your first yearly subscription. Unused time from your current month is automatically prorated off today's charge."
+                              : "Switch to annual billing anytime and unused time from your current month is automatically prorated off your upgrade."}
+                          </p>
+                        )}
                         <div className="actions">
+                          {sub.status === "active" && sub.plan === "monthly" && !a.entitlements.fullAccess && (
+                            <AnnualUpgradeButton
+                              tier={sub.fundedTerms?.membership?.benefits.id === "studio" ? "studio" : "pro"}
+                              currentTier={sub.fundedTerms?.membership?.benefits.id || "pro"}
+                              eligibleForIntro={Boolean(a.annualIntroOffer?.eligible)}
+                              className="button small"
+                              onUpgraded={() => void state.refresh()}
+                            />
+                          )}
                           <Link className="button subtle small" to="/pricing">
                             Compare Memberships
                           </Link>

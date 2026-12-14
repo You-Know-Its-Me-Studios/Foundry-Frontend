@@ -21,6 +21,8 @@ vi.mock("../components/ExpansionUI", () => ({
   dollars: (cents: number) => `$${(cents / 100).toFixed(2)}`
 }));
 vi.mock("../components/MembershipTools", () => ({
+  AnnualUpgradeButton: ({ tier, eligibleForIntro }: { tier: string; eligibleForIntro?: boolean }) =>
+    createElement("button", { "data-annual-upgrade": tier }, eligibleForIntro ? `Upgrade to ${tier} Annual (50% off)` : `Upgrade to ${tier} Annual`),
   MembershipChangeButton: ({ tier }: { tier: string }) => createElement("button", {}, `Switch to ${tier}`),
   UsageWarnings: () => null,
   safeTaskReturn: () => "/"
@@ -232,4 +234,61 @@ it("defaults to Annual billing, supports Monthly toggle, applies sales accuratel
   const toggle = host.querySelector(".commerce-compare-toggle") as HTMLButtonElement;
   await act(async () => toggle.click());
   expect(host.querySelector(".commerce-wide-compare table")?.textContent).toContain("License Key API");
+});
+
+it("shows 50% first-year annual intro to eligible users, hides it once claimed, never stacks, and exposes prorated annual upgrade for monthly subscribers", async () => {
+  const introOffer = {
+    eligible: true,
+    percent: 50,
+    tiers: ["pro", "studio"],
+    firstPayment: { pro: 9500, studio: 19500 }
+  };
+
+  // 1. Eligible guest/new user sees 50% off Pro ($95) and Studio ($195) without fake limited-time copy or add-on discounts
+  pricing.value = optionAData(null, { annualIntroOffer: introOffer });
+  await render();
+  expect(annualToggle().textContent).toContain("50% off 1st year");
+  expect(host.querySelector(".commerce-annual-intro")?.textContent).toContain("Take 50% off your first yearly subscription");
+  expect(host.textContent?.toLowerCase()).not.toContain("limited time");
+  expect(host.textContent).not.toContain("—");
+  expect(card("Pro").querySelector("s")?.textContent).toContain("$190.00");
+  expect(card("Pro").textContent).toContain("$95.00");
+  expect(card("Studio").querySelector("s")?.textContent).toContain("$390.00");
+  expect(card("Studio").textContent).toContain("$195.00");
+  // Add-ons remain full price
+  expect(host.querySelector("#addon-storage-250")?.textContent).toContain("$100.00");
+  expect(host.querySelector("#standalone-glint-pass")?.textContent).toContain("$29.99");
+
+  // 2. Never stacks with a smaller Admin sale (50% wins over 20%), and yields to a larger Admin sale (60% wins over 50%)
+  pricing.value = optionAData(studioAnnualSale, { annualIntroOffer: introOffer });
+  await render();
+  expect(card("Studio").textContent).toContain("$195.00");
+  expect(host.querySelector(".commerce-membership-sale")).toBeNull();
+
+  pricing.value = optionAData(
+    { percent: 60, tiers: ["studio"], periods: ["annual"], firstPayment: { studio: { annual: 15600 } } },
+    { annualIntroOffer: introOffer }
+  );
+  await render();
+  expect(card("Studio").textContent).toContain("$156.00");
+
+  // 3. Active monthly subscriber (eligible) sees prorated AnnualUpgradeButton with 50% off on both Pro and Studio
+  person.value = { id: "p_monthly", handle: "dev" };
+  pricing.value = optionAData(null, {
+    annualIntroOffer: introOffer,
+    membership: { tier: "pro", name: "Pro", premium: true, platformFeeBps: 500, plan: "monthly", status: "active" }
+  });
+  await render();
+  expect(card("Pro").querySelector('button[data-annual-upgrade="pro"]')?.textContent).toContain("50% off");
+  expect(card("Studio").querySelector('button[data-annual-upgrade="studio"]')?.textContent).toContain("50% off");
+
+  // 4. Already-claimed user sees standard annual pricing (no 50% intro banner) and prorated-only annual upgrade button
+  pricing.value = optionAData(null, {
+    annualIntroOffer: { eligible: false, percent: 50, tiers: ["pro", "studio"], firstPayment: {} },
+    membership: { tier: "pro", name: "Pro", premium: true, platformFeeBps: 500, plan: "monthly", status: "active" }
+  });
+  await render();
+  expect(host.querySelector(".commerce-annual-intro")).toBeNull();
+  expect(card("Pro").querySelector("s")).toBeNull();
+  expect(card("Pro").querySelector('button[data-annual-upgrade="pro"]')?.textContent).not.toContain("50% off");
 });

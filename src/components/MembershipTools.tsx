@@ -475,3 +475,220 @@ export function MembershipChangeButton({
     </>
   );
 }
+
+export type AnnualUpgradePreview = {
+  tier: "pro" | "studio";
+  tierName: string;
+  currentTier: string;
+  currentPlan: "monthly";
+  annualPriceCents: number;
+  firstYearIntroApplied: boolean;
+  discountPercent: number;
+  discountCode: string | null;
+  discountCents: number;
+  prorationCreditCents: number;
+  estimatedTaxCents: number;
+  subtotalBeforeTaxCents: number;
+  amountDueNowCents: number;
+  renewalPriceCents: number;
+  prorationDate: number;
+  nextRenewalAt: string;
+};
+
+export function AnnualUpgradeButton({
+  tier,
+  currentTier,
+  eligibleForIntro,
+  className = "button",
+  label,
+  onUpgraded
+}: {
+  tier: "pro" | "studio";
+  currentTier?: string;
+  eligibleForIntro?: boolean;
+  className?: string;
+  label?: string;
+  onUpgraded?: () => void;
+}) {
+  const tierDisplay = tier === "studio" ? "Studio" : "Pro";
+  const isSameTier = currentTier === tier;
+  const [preview, setPreview] = useState<AnnualUpgradePreview>();
+  const [done, setDone] = useState<{ amountPaidCents: number; nextRenewalAt: string }>();
+  const [error, setError] = useState<Error>();
+  const [busy, setBusy] = useState(false);
+  const client = useRef(crypto.randomUUID());
+  const { account, refresh, toast } = useApp();
+  const confirmation = usePurchaseConfirmationState();
+
+  const money = (value: number) =>
+    new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(value / 100);
+
+  const run = async (work: () => Promise<void>) => {
+    setBusy(true);
+    setError(undefined);
+    try {
+      await work();
+    } catch (cause) {
+      setError(
+        cause instanceof Error ? cause : new Error("Could not complete the annual upgrade.")
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const buttonLabel =
+    label ||
+    (eligibleForIntro
+      ? isSameTier
+        ? `Switch to ${tierDisplay} Annual (50% off)`
+        : `Upgrade to ${tierDisplay} Annual (50% off)`
+      : isSameTier
+        ? `Switch to ${tierDisplay} Annual`
+        : `Upgrade to ${tierDisplay} Annual`);
+
+  return (
+    <>
+      <button
+        type="button"
+        className={className}
+        disabled={busy}
+        onClick={() =>
+          void run(async () => {
+            client.current = crypto.randomUUID();
+            const value = await request<AnnualUpgradePreview>(
+              `/commerce/annual-upgrade?tier=${tier}`
+            );
+            confirmation.reset();
+            setDone(undefined);
+            setPreview(value);
+          })
+        }
+      >
+        {busy && !preview ? "Calculating proration..." : buttonLabel}
+      </button>
+      {!preview && <ErrorBox error={error} />}
+      {preview && (
+        <Modal
+          title={`${isSameTier ? "Switch" : "Upgrade"} to ${tierDisplay} Annual`}
+          onClose={() => {
+            if (!busy) {
+              setPreview(undefined);
+              setDone(undefined);
+            }
+          }}
+        >
+          {done ? (
+            <div style={{ display: "grid", gap: 12 }}>
+              <p role="status">
+                Your membership is now <strong>{tierDisplay} Annual</strong>. Paid{" "}
+                <strong>{money(done.amountPaidCents)}</strong> today. Next renewal is on{" "}
+                <strong>{new Date(done.nextRenewalAt).toLocaleDateString()}</strong> at{" "}
+                {money(preview.renewalPriceCents)}/year before tax.
+              </p>
+              <div className="actions">
+                <button
+                  type="button"
+                  className="button"
+                  onClick={() => {
+                    setPreview(undefined);
+                    setDone(undefined);
+                  }}
+                >
+                  Done
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div style={{ display: "grid", gap: 14 }}>
+              <p>
+                Your plan switches immediately to <strong>{tierDisplay} Annual</strong>. Any unused
+                time from your current monthly period is credited off today's charge.
+              </p>
+              <dl className="compact-definition">
+                <div>
+                  <dt>{tierDisplay} Annual (base yearly price)</dt>
+                  <dd>{money(preview.annualPriceCents)}</dd>
+                </div>
+                {preview.discountCents > 0 && (
+                  <div>
+                    <dt>
+                      {preview.firstYearIntroApplied
+                        ? "First-year annual offer (50% off)"
+                        : `Membership discount (${preview.discountPercent}% off)`}
+                    </dt>
+                    <dd>-{money(preview.discountCents)}</dd>
+                  </div>
+                )}
+                {preview.prorationCreditCents > 0 && (
+                  <div>
+                    <dt>Unused monthly time credit (prorated)</dt>
+                    <dd>-{money(preview.prorationCreditCents)}</dd>
+                  </div>
+                )}
+                {preview.estimatedTaxCents > 0 && (
+                  <div>
+                    <dt>Estimated tax</dt>
+                    <dd>{money(preview.estimatedTaxCents)}</dd>
+                  </div>
+                )}
+                <div>
+                  <dt>
+                    <strong>Total due today</strong>
+                  </dt>
+                  <dd>
+                    <strong>{money(preview.amountDueNowCents)}</strong>
+                  </dd>
+                </div>
+              </dl>
+              <p className="small muted">
+                Renews automatically at {money(preview.renewalPriceCents)}/year before tax on{" "}
+                {new Date(preview.nextRenewalAt).toLocaleDateString()} until you cancel in Billing.
+              </p>
+              <PurchaseConfirmationBox
+                state={confirmation}
+                itemTitle={`${tierDisplay} Annual`}
+                priceLabel={`${money(preview.amountDueNowCents)} today, then ${money(preview.renewalPriceCents)}/year before tax`}
+                accountEmail={account?.email}
+                recurring
+                renewalLabel={`I agree to switch immediately to ${tierDisplay} Annual for ${money(preview.amountDueNowCents)} today (charged to my card on file) and renew automatically at ${money(preview.renewalPriceCents)}/year before tax on ${new Date(preview.nextRenewalAt).toLocaleDateString()} until I cancel in Billing.`}
+              />
+              <button
+                type="button"
+                className="button"
+                disabled={busy || !confirmation.isReady({ recurring: true })}
+                onClick={() =>
+                  void run(async () => {
+                    const result = await request<{
+                      upgraded: true;
+                      amountPaidCents: number;
+                      nextRenewalAt: string;
+                    }>("/commerce/annual-upgrade", "POST", {
+                      tier,
+                      clientId: client.current,
+                      prorationDate: preview.prorationDate,
+                      amountDueNowCents: preview.amountDueNowCents,
+                      purchaseConfirmation: confirmation.buildPayload({ recurring: true })
+                    });
+                    setDone({
+                      amountPaidCents: result.amountPaidCents,
+                      nextRenewalAt: result.nextRenewalAt
+                    });
+                    toast?.(`Switched to ${tierDisplay} Annual.`);
+                    void refresh();
+                    onUpgraded?.();
+                  })
+                }
+              >
+                {busy
+                  ? "Charging card on file..."
+                  : `Pay ${money(preview.amountDueNowCents)} & Switch to Annual`}
+              </button>
+              <ErrorBox error={error} />
+            </div>
+          )}
+        </Modal>
+      )}
+    </>
+  );
+}

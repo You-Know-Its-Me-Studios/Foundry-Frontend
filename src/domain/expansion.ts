@@ -744,6 +744,12 @@ export interface CommerceAccount {
   taxCodeOptions?: { id: string; label: string }[];
   refunds: RefundRequest[];
   pricing: PricingConfig;
+  annualIntroOffer?: {
+    eligible: boolean;
+    percent: number;
+    tiers: ("pro" | "studio")[];
+    firstPayment: Partial<Record<"pro" | "studio", number>>;
+  };
   mode: PaymentMode;
   entitlements: Entitlements;
   subscription: Subscription | null;
@@ -891,6 +897,8 @@ export interface ExpansionServices {
         name?: string;
         premium: boolean;
         platformFeeBps: number;
+        plan?: "monthly" | "annual" | null;
+        status?: Subscription["status"] | null;
         customConfig?: CustomPlanConfig;
       } | null;
       pricing: PricingConfig;
@@ -939,6 +947,13 @@ export interface ExpansionServices {
         firstPayment: Partial<
           Record<Exclude<CatalogTier, "free">, Partial<Record<"monthly" | "annual", number>>>
         >;
+      } | null;
+      /** Always-on 50% off first-year annual intro offer for accounts that have never held a yearly plan. */
+      annualIntroOffer?: {
+        eligible: boolean;
+        percent: number;
+        tiers: ("pro" | "studio")[];
+        firstPayment: Partial<Record<"pro" | "studio", number>>;
       } | null;
       /** Whether Alloy's Amity AI provider is currently connected and billable. */
       amityAvailable?: boolean;
