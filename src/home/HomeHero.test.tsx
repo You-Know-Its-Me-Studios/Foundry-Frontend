@@ -479,7 +479,7 @@ it("renders personalized For You controls, Continue Playing rail, dynamic sectio
   }
 });
 
-it("marks mobile-only deduplication and signed-in hero chrome flags cleanly without changing desktop sections", async () => {
+it("never hijacks Discover or filtered tabs with a live spotlight and marks mobile deduplication flags cleanly", async () => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   const host = document.createElement("div"),
     root = createRoot(host);
@@ -492,6 +492,16 @@ it("marks mobile-only deduplication and signed-in hero chrome flags cleanly with
           {},
           createElement(HomeView, {
             start: "/workspace",
+            discoverSpotlight: {
+              kind: "live",
+              id: "stream-1",
+              title: "Rustbelt Drift Day 4",
+              subtitle: "Rustbelt Drift · Mira Sol",
+              eyebrow: "Live Now",
+              ctaLabel: "Watch",
+              to: "/live/rustbelt-drift",
+              isLive: true
+            },
             continuePlaying: [
               {
                 id: "game-1",
@@ -501,6 +511,17 @@ it("marks mobile-only deduplication and signed-in hero chrome flags cleanly with
                 priceLabel: "Free"
               }
             ],
+            marketplaceState: {
+              status: "populated",
+              items: [
+                {
+                  id: "prod-1",
+                  title: "Admin RBAC UI Pack",
+                  priceLabel: "Free",
+                  categoryLabel: "Templates"
+                }
+              ]
+            },
             glintState: {
               status: "populated",
               items: [
@@ -512,6 +533,18 @@ it("marks mobile-only deduplication and signed-in hero chrome flags cleanly with
                   priceLabel: "Free",
                   creatorName: "Josh Bradford",
                   loadsFast: true
+                }
+              ]
+            },
+            coursesState: {
+              status: "populated",
+              items: [
+                {
+                  id: "course-1",
+                  title: "Claude Code Hooks",
+                  difficulty: "Beginner",
+                  priceLabel: "Free",
+                  instructorName: "Josh Bradford"
                 }
               ]
             },
@@ -530,8 +563,7 @@ it("marks mobile-only deduplication and signed-in hero chrome flags cleanly with
                   queuedPitchCount: 0
                 }
               ]
-            },
-            marketplaceState: { status: "empty" }
+            }
           })
         )
       )
@@ -540,9 +572,11 @@ it("marks mobile-only deduplication and signed-in hero chrome flags cleanly with
     expect(
       host.querySelector(".front-lead-copy.front-hero")?.getAttribute("data-signed-in-default")
     ).toBe("true");
-    expect(
-      host.querySelector(".front-hero-stage")?.getAttribute("data-duplicates-live-band")
-    ).toBe("true");
+    // Live broadcast never hijacks the spotlight; falls back to Marketplace and flags mobile deduplication.
+    const stage = host.querySelector(".front-hero-stage");
+    expect(stage?.textContent).not.toContain("Rustbelt Drift");
+    expect(stage?.textContent).toContain("Admin RBAC UI Pack");
+    expect(stage?.getAttribute("data-duplicates-band")).toBe("true");
     expect(
       host.querySelector(".front-glint-band")?.getAttribute("data-duplicates-continue")
     ).toBe("true");
@@ -554,11 +588,26 @@ it("marks mobile-only deduplication and signed-in hero chrome flags cleanly with
     ).not.toBeNull();
     expect(host.querySelector(".front-glint-meta-extra")?.textContent).toContain("Loads Fast");
 
-    // Switching to Glint Arcade filter exposes the Glint band and marks Continue Playing as duplicate for mobile.
-    const arcadeBtn = [...host.querySelectorAll<HTMLButtonElement>(".front-filter-pill")].find(
-      btn => btn.textContent?.includes("Glint Arcade")
-    );
-    await act(async () => arcadeBtn!.click());
+    // Filtering to Marketplace, Glint Arcade, or Courses removes the top spotlight completely.
+    const clickFilter = async (label: string) => {
+      const btn = [...host.querySelectorAll<HTMLButtonElement>(".front-filter-pill")].find(el =>
+        el.textContent?.includes(label)
+      );
+      expect(btn).toBeDefined();
+      await act(async () => btn!.click());
+    };
+
+    await clickFilter("Marketplace");
+    expect(host.querySelector(".front-hero-stage")).toBeNull();
+    expect(host.textContent).not.toContain("Rustbelt Drift");
+
+    await clickFilter("Courses");
+    expect(host.querySelector(".front-hero-stage")).toBeNull();
+    expect(host.textContent).not.toContain("Rustbelt Drift");
+
+    await clickFilter("Glint Arcade");
+    expect(host.querySelector(".front-hero-stage")).toBeNull();
+    expect(host.textContent).not.toContain("Rustbelt Drift");
     expect(
       host.querySelector(".front-glint-band")?.getAttribute("data-duplicates-continue")
     ).toBeNull();

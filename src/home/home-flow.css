@@ -1585,7 +1585,7 @@
     padding-bottom: 12px;
   }
 
-  .front-lead:has(.front-mode-switch):not(:has(.front-hero-stage:not([data-duplicates-live-band="true"]))) {
+  .front-lead:has(.front-mode-switch):not(:has(.front-hero-stage:not([data-duplicates-band="true"]))) {
     padding-bottom: 0;
     border-bottom: 0;
   }
@@ -1602,7 +1602,7 @@
 
   /* Bottom navigation already exposes Workspace and Projects for signed-in mobile users */
   .front-lead-copy.front-hero[data-signed-in-default="true"],
-  .front-hero-stage[data-duplicates-live-band="true"],
+  .front-hero-stage[data-duplicates-band="true"],
   .front-glint-band[data-duplicates-continue="true"] {
     display: none;
   }

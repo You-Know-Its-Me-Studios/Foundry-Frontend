@@ -25,12 +25,12 @@ export const PUBLIC_METRIC_THRESHOLD = 25;
 type DiscoverFilter = "all" | "marketplace" | "glint" | "projects" | "testing" | "live" | "courses";
 
 const DEFAULT_SECTION_ORDER: DiscoverSectionKey[] = [
-  "live",
-  "projects",
-  "testing",
   "marketplace",
   "glint",
+  "projects",
+  "testing",
   "courses",
+  "live",
   "creators"
 ];
 
@@ -330,7 +330,6 @@ export function HomeView({
     ? rawLiveSessions
     : rawLiveSessions.filter(item => item.kind !== "build-together");
   const hasActiveBroadcast = liveSessions.some(item => item.status === "live");
-  const activeLiveSession = liveSessions.find(item => item.status === "live") || liveSessions[0];
   const marketItems = marketplaceState.status === "populated" ? marketplaceState.items : [];
   const glintItems = glintState.status === "populated" ? glintState.items : [];
   const courseItems = coursesState.status === "populated" ? coursesState.items : [];
@@ -344,56 +343,66 @@ export function HomeView({
   const hasCoursesContent = courseItems.length > 0;
   const effectiveHero = hero || <HomeHeroView start={start} />;
 
-  // Resolve compact top Spotlight (explicit personalized spotlight -> live -> Glint -> Marketplace).
+  // Merge provided personalized sectionOrder with defaults so every active section renders cleanly
+  const orderedKeys: DiscoverSectionKey[] = sectionOrder?.length
+    ? [
+        ...sectionOrder,
+        ...DEFAULT_SECTION_ORDER.filter(key => !sectionOrder.includes(key))
+      ]
+    : DEFAULT_SECTION_ORDER;
+
+  const glintSpotlight: DiscoverSpotlight | null =
+    glintItems.length > 0
+      ? {
+          kind: "glint",
+          id: glintItems[0].id,
+          title: glintItems[0].title,
+          subtitle: [glintItems[0].genreLabel, glintItems[0].priceLabel, glintItems[0].creatorName]
+            .filter(Boolean)
+            .join(" · "),
+          eyebrow: "Glint Arcade",
+          ctaLabel: "Play",
+          to: `/glint/games/${encodeURIComponent(glintItems[0].slug)}`,
+          coverMediaId: glintItems[0].coverMediaId,
+          coverMedia: glintItems[0].coverMedia
+        }
+      : null;
+
+  const marketSpotlight: DiscoverSpotlight | null =
+    marketItems.length > 0
+      ? {
+          kind: "marketplace",
+          id: marketItems[0].id,
+          title: marketItems[0].title,
+          subtitle: [marketItems[0].categoryLabel, marketItems[0].priceLabel]
+            .filter(Boolean)
+            .join(" · "),
+          eyebrow: marketItems[0].categoryLabel,
+          ctaLabel: "View",
+          to: `/marketplace/products/${encodeURIComponent(marketItems[0].id)}`,
+          coverUrl: marketItems[0].coverUrl,
+          coverMediaId: marketItems[0].coverMediaId,
+          coverMedia: marketItems[0].coverMedia
+        }
+      : null;
+
+  const primarySection = orderedKeys[0];
+  const fallbackSpotlight: DiscoverSpotlight | null =
+    primarySection === "glint"
+      ? glintSpotlight || marketSpotlight
+      : primarySection === "marketplace"
+        ? marketSpotlight || glintSpotlight
+        : glintSpotlight || marketSpotlight;
+
+  // Never hijack Discover with a live broadcast spotlight; users go to Live & Play when they want live content.
   const resolvedSpotlight: DiscoverSpotlight | null =
     discoverSpotlight !== undefined
-      ? discoverSpotlight
-      : activeLiveSession
-        ? {
-            kind: "live",
-            id: activeLiveSession.id,
-            title: activeLiveSession.title,
-            subtitle: `${activeLiveSession.projectTitle} · ${activeLiveSession.hostName}`,
-            eyebrow:
-              activeLiveSession.status === "live"
-                ? "Live"
-                : activeLiveSession.status === "scheduled"
-                  ? "Upcoming"
-                  : liveKindBadge(activeLiveSession),
-            ctaLabel: activeLiveSession.status === "live" ? "Watch" : "Open",
-            to: activeLiveSession.to || `/live/${encodeURIComponent(activeLiveSession.slug)}`,
-            isLive: activeLiveSession.status === "live"
-          }
-        : glintItems.length > 0
-          ? {
-              kind: "glint",
-              id: glintItems[0].id,
-              title: glintItems[0].title,
-              subtitle: [glintItems[0].genreLabel, glintItems[0].priceLabel, glintItems[0].creatorName]
-                .filter(Boolean)
-                .join(" · "),
-              eyebrow: "Glint Arcade",
-              ctaLabel: "Play",
-              to: `/glint/games/${encodeURIComponent(glintItems[0].slug)}`,
-              coverMediaId: glintItems[0].coverMediaId,
-              coverMedia: glintItems[0].coverMedia
-            }
-          : marketItems.length > 0
-            ? {
-                kind: "marketplace",
-                id: marketItems[0].id,
-                title: marketItems[0].title,
-                subtitle: [marketItems[0].categoryLabel, marketItems[0].priceLabel]
-                  .filter(Boolean)
-                  .join(" · "),
-                eyebrow: marketItems[0].categoryLabel,
-                ctaLabel: "View",
-                to: `/marketplace/products/${encodeURIComponent(marketItems[0].id)}`,
-                coverUrl: marketItems[0].coverUrl,
-                coverMediaId: marketItems[0].coverMediaId,
-                coverMedia: marketItems[0].coverMedia
-              }
-            : null;
+      ? discoverSpotlight && discoverSpotlight.kind !== "live"
+        ? discoverSpotlight
+        : discoverSpotlight === null
+          ? null
+          : fallbackSpotlight
+      : fallbackSpotlight;
 
   const filterOptions: Array<{ key: DiscoverFilter; label: string; count?: number }> = [
     { key: "all", label: "Everything" },
@@ -441,22 +450,29 @@ export function HomeView({
     resolvedFilter === "all" &&
     (creatorsState ? creatorItems.length > 0 : peopleState.status !== "empty");
 
+  const showSpotlight = Boolean(resolvedSpotlight && resolvedFilter === "all");
   const showContinuePlaying =
     continuePlaying.length > 0 && (resolvedFilter === "all" || resolvedFilter === "glint");
-  const spotlightGlintId = resolvedSpotlight?.kind === "glint" ? resolvedSpotlight.id : null;
+  const spotlightGlintId =
+    showSpotlight && resolvedSpotlight?.kind === "glint" ? resolvedSpotlight.id : null;
   const continueDuplicatesSpotlight = Boolean(
     spotlightGlintId &&
       continuePlaying.length > 0 &&
       continuePlaying.every(game => game.id === spotlightGlintId)
   );
-  const spotlightDuplicatesLiveBand = Boolean(
-    resolvedSpotlight?.kind === "live" &&
-      showLive &&
-      liveSessions.slice(0, 4).some(stream => stream.id === resolvedSpotlight.id)
-  );
   const continueVisibleIds = new Set(continuePlaying.slice(0, 4).map(game => game.id));
   const glintPreviewLimit = resolvedFilter === "glint" ? 6 : 4;
   const visibleGlintItems = glintItems.slice(0, glintPreviewLimit);
+  const spotlightDuplicatesBand = Boolean(
+    showSpotlight &&
+      resolvedSpotlight &&
+      ((resolvedSpotlight.kind === "marketplace" &&
+        showMarketplace &&
+        marketItems.slice(0, 4).some(item => item.id === resolvedSpotlight.id)) ||
+        (resolvedSpotlight.kind === "glint" &&
+          showGlintBand &&
+          visibleGlintItems.some(game => game.id === resolvedSpotlight.id)))
+  );
   const glintDuplicatesContinue = Boolean(
     resolvedFilter === "all" &&
       showContinuePlaying &&
@@ -486,14 +502,6 @@ export function HomeView({
       signalChips.push(`${signals.playCount} played`);
     }
   }
-
-  // Merge provided personalized sectionOrder with defaults so every active section renders cleanly
-  const orderedKeys: DiscoverSectionKey[] = sectionOrder?.length
-    ? [
-        ...sectionOrder,
-        ...DEFAULT_SECTION_ORDER.filter(key => !sectionOrder.includes(key))
-      ]
-    : DEFAULT_SECTION_ORDER;
 
   const renderLiveSection = () => {
     if (!showLive) return null;
@@ -1152,7 +1160,7 @@ export function HomeView({
   return (
     <div className="foundry-home-page">
       <div className="front-sheet">
-        <div className={`front-lead${resolvedSpotlight ? "" : " is-single"}`}>
+        <div className={`front-lead${showSpotlight ? "" : " is-single"}`}>
           <div className="front-lead-primary">
             {effectiveHero}
 
@@ -1213,11 +1221,11 @@ export function HomeView({
             </div>
           </div>
 
-          {resolvedSpotlight && (
+          {showSpotlight && resolvedSpotlight && (
             <aside
               className="front-hero-stage"
               data-surface={resolvedSpotlight.kind === "glint" ? "glint" : undefined}
-              data-duplicates-live-band={spotlightDuplicatesLiveBand ? "true" : undefined}
+              data-duplicates-band={spotlightDuplicatesBand ? "true" : undefined}
               aria-label={`Featured ${resolvedSpotlight.eyebrow}`}
             >
               <Link className="front-stage-card front-spotlight-compact" to={resolvedSpotlight.to}>
