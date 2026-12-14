@@ -265,7 +265,7 @@ export interface PartnerOffer extends RecordBase {
   relatedResources?: LearningResource[];
 }
 export interface PromotionInventory extends RecordBase {
-  placement: "project-discovery" | "learning" | "people";
+  placement: "project-discovery" | "learning" | "people" | "marketplace" | "watch";
   billing: "cpc" | "cpm" | "flat";
   unitPrice: number;
   capacity: number;

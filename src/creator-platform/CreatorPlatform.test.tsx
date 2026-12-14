@@ -20,6 +20,16 @@ vi.mock("../app/state", () => ({
   useWorkspaceSummary: () => ({ workspace: undefined, workspaceLoading: false }),
 }));
 
+vi.mock("../app/expansion", () => ({
+  useExpansion: () => ({ data: undefined, loading: false, error: undefined, refresh: vi.fn(), update: vi.fn() }),
+  expansionServices: {
+    promotion: {
+      placements: vi.fn(async () => []),
+      event: vi.fn(async () => ({ billable: false, cost: 0 })),
+    },
+  },
+}));
+
 vi.mock("../alloy/unread", () => ({
   useAlloyUnread: () => 0,
   useAlloyUnreadError: () => undefined,
@@ -1702,5 +1712,184 @@ describe("Creator Platform frontend surfaces", () => {
     } finally {
       mockSession.profileId = "p_owner";
     }
+  });
+
+  it("renders boosted pitches, PASS badges, and Showdown direct Station Backing controls", async () => {
+    apiMocks.getCreatorStream.mockResolvedValue({
+      stream: {
+        id: "str_boost_1",
+        slug: "boost-live",
+        hostId: "p_other_host",
+        title: "Shader Live",
+        projectTitle: "Prism",
+        description: "Building live.",
+        engine: "Godot 4",
+        aiTool: "",
+        artTool: "",
+        dayDurationHours: 4,
+        status: "live",
+        activePitchId: null,
+        activePitchStartedAt: null,
+        pinnedNotice: "",
+        startedAt: new Date().toISOString(),
+        endedAt: null,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      },
+      host: { id: "p_other_host", handle: "otherhost", name: "Other Host" },
+      isHost: false,
+      activePitch: null,
+      pitches: [
+        {
+          id: "pitch_b1",
+          streamId: "str_boost_1",
+          authorId: "p_fan",
+          authorHandle: "fan1",
+          authorName: "Fan One",
+          body: "Add grappling hook",
+          status: "queued",
+          voteCount: 3,
+          boostCents: 500,
+          boostCount: 1,
+          viewerVoted: false,
+          createdAt: new Date().toISOString(),
+          startedAt: null,
+          shippedAt: null,
+          buildMinutes: null,
+        },
+      ],
+      shipped: [],
+      messages: [
+        {
+          id: "msg_pass_1",
+          streamId: "str_boost_1",
+          authorId: "p_pass",
+          authorHandle: "passfan",
+          authorName: "Pass Fan",
+          role: "viewer",
+          kind: "chat",
+          body: "Hype stream!",
+          pitchId: null,
+          authorIsMember: false,
+          authorHasPass: true,
+          createdAt: new Date().toISOString(),
+        },
+      ],
+      support: {
+        paymentsConfigured: true,
+        tippingEnabled: true,
+        creatorPayoutReady: true,
+        tipLimits: { minCents: 200, maxCents: 50000, maxMessageLength: 280 },
+        membershipPlan: null,
+        viewerMembership: null,
+        recentTips: [],
+        tipCount: 0,
+        tipTotalCents: 0,
+      },
+    });
+
+    await act(async () => {
+      root.render(
+        createElement(
+          MemoryRouter,
+          { key: "stream-boost", initialEntries: ["/live/boost-live"] },
+          createElement(
+            Routes,
+            null,
+            createElement(Route, { path: "/live/:slug", element: createElement(CreatorStreamDetailPage) }),
+          ),
+        ),
+      );
+    });
+
+    // Live Chat shows PASS badge
+    expect(container.textContent).toContain("@passfan");
+    expect(container.querySelector(".cwm-badge-pass")?.textContent).toBe("PASS");
+
+    // Switch to Pitch Board and verify $5 BOOSTED badge + Boost button
+    const pitchTab = Array.from(container.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Pitch Board"),
+    ) as HTMLButtonElement;
+    await act(async () => {
+      pitchTab.click();
+    });
+    expect(container.textContent).toContain("$5 BOOSTED");
+    expect(container.textContent).toContain("Boost");
+
+    // Showdown Station Backing + PASS badge
+    apiMocks.getShowdown.mockResolvedValue({
+      showdown: {
+        id: "sd_back_1",
+        slug: "back-arena",
+        number: 20,
+        hostId: "p_other_host",
+        theme: "DIRECT BACKING",
+        subtitle: "Zero escrow station backing",
+        durationMinutes: 60,
+        votingDurationSeconds: 120,
+        status: "live",
+        startedAt: new Date().toISOString(),
+        endsAt: new Date(Date.now() + 20 * 60_000).toISOString(),
+        votingEndsAt: null,
+        builders: [
+          {
+            slot: 1,
+            profileId: "p_station_1",
+            name: "Station Dev",
+            handle: "stationdev",
+            gameTitle: "Dash Spire",
+            gamePitch: "Fast dasher",
+            engine: "Godot 4",
+            aiStack: [],
+            accentColor: "#fcc800",
+          },
+        ],
+        twists: [],
+        winnerSlot: null,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      },
+      isHost: false,
+      twistTallies: {},
+      finalVote: { sealed: true, total: 0, counts: null, viewerChoice: null },
+      messages: [
+        {
+          id: "amsg_pass_1",
+          showdownId: "sd_back_1",
+          authorId: "p_pass",
+          authorHandle: "passfan",
+          authorName: "Pass Fan",
+          role: "viewer",
+          kind: "chat",
+          authorHasPass: true,
+          body: "Go Station 01!",
+          createdAt: new Date().toISOString(),
+        },
+      ],
+      backing: {
+        stationBackingCents: { "1": 1000 },
+        stationPayoutReady: { "1": true },
+        hostPayoutReady: true,
+        totalBackedCents: 1000,
+      },
+    });
+
+    await act(async () => {
+      root.render(
+        createElement(
+          MemoryRouter,
+          { key: "sd-back", initialEntries: ["/showdowns/back-arena"] },
+          createElement(
+            Routes,
+            null,
+            createElement(Route, { path: "/showdowns/:slug", element: createElement(ShowdownArenaDetailPage) }),
+          ),
+        ),
+      );
+    });
+
+    expect(container.querySelector(".sd-badge-pass")?.textContent).toBe("PASS");
+    expect(container.textContent).toContain("$10 backed");
+    expect(container.textContent).toContain("Back");
   });
 });

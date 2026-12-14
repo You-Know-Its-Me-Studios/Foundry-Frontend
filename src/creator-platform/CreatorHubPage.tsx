@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useApp } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
+import { SponsoredSlot } from "../components/SponsoredSlot";
 import { CreatorShell, formatCountdownParts } from "./CreatorShell";
 import { BUILD_TOGETHER_ENABLED } from "./featureFlags";
+import { formatSupportDollars } from "../video/monetizationApi";
 import {
   VIDEO_CATEGORY_OPTIONS,
   formatDuration,
@@ -399,6 +401,7 @@ export function CreatorHubPage() {
         </div>
 
         {error && <div className="cp-error">{error}</div>}
+        <SponsoredSlot placement="watch" />
 
         {hasLiveNow && (
           <section className="fw-section" aria-label="Live now">
@@ -626,6 +629,13 @@ export function CreatorHubPage() {
                         {v.source === "stream_replay" && (
                           <span className="fw-badge-replay fw-mono">REPLAY</span>
                         )}
+                        {v.accessMode === "ticket" && v.ticketPriceCents ? (
+                          <span className="fw-badge-ticket fw-mono">
+                            {formatSupportDollars(v.ticketPriceCents)} TICKET
+                          </span>
+                        ) : v.accessMode === "members" ? (
+                          <span className="fw-badge-ticket fw-mono">MEMBERS</span>
+                        ) : null}
                         {v.durationSeconds ? (
                           <span className="fv-thumb-duration">{formatDuration(v.durationSeconds)}</span>
                         ) : null}

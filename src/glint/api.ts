@@ -231,9 +231,17 @@ export type GlintMe = ({ signedIn: false } | { signedIn: true; profile: GlintPro
 export type GlintQuote = { id: string; total: number; subtotal: number; discount?: number; tax: number; immediateConsent: string; acceptanceText: string; expiresAt: string; refundPolicy: { title: string; text: string } | null };
 export type GlintPassOffer = { available: boolean; monthly: number; annual: number };
 export type GlintPassStatus =
-  | { active: false; includedVia?: null; standaloneActive?: false }
+  | {
+      active: false;
+      adFreeVideo?: boolean;
+      chatPerks?: boolean;
+      includedVia?: null;
+      standaloneActive?: false;
+    }
   | {
       active: boolean;
+      adFreeVideo?: boolean;
+      chatPerks?: boolean;
       includedVia?: string | null;
       standaloneActive?: boolean;
       status?: string;

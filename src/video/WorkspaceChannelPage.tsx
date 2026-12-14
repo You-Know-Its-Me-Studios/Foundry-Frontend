@@ -10,11 +10,17 @@ import {
   resolveSelectWithOther,
 } from "../creator-platform/CreatorToolOptions";
 import { FoundryVideoPlayer } from "./FoundryVideoPlayer";
+import { useConfirmSupportCheckout } from "./CreatorSupportControls";
 import {
+  createSpotlightBoostCheckout,
   formatSupportDollars,
+  getMySpotlightBoosts,
   getStudioMonetization,
   startCreatorPayoutOnboarding,
   updateStudioMembershipPlan,
+  type MySpotlightsResponse,
+  type SpotlightBoostTierId,
+  type SpotlightPlacement,
   type StudioMonetizationResponse,
 } from "./monetizationApi";
 import {
@@ -35,6 +41,7 @@ import {
   type CreatorVideoItem,
   type PinnedItemKind,
   type StudioStateResponse,
+  type VideoAccessMode,
   type VideoCategory,
   type VideoVisibility,
 } from "./api";
@@ -53,6 +60,19 @@ export function WorkspaceChannelPage() {
   })();
   const [state, setState] = useState<StudioStateResponse | null>(null);
   const [monetization, setMonetization] = useState<StudioMonetizationResponse | null>(null);
+  const [spotlights, setSpotlights] = useState<MySpotlightsResponse | null>(null);
+  const [spotlightForm, setSpotlightForm] = useState<{
+    selectedKey: string;
+    placement: SpotlightPlacement;
+    tierId: SpotlightBoostTierId;
+    summary: string;
+  }>({
+    selectedKey: "",
+    placement: "project-discovery",
+    tierId: "7d",
+    summary: "",
+  });
+  const [spotlightBusy, setSpotlightBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<StudioTab>(initialTab);
   const [error, setError] = useState<string | null>(null);
@@ -73,6 +93,9 @@ export function WorkspaceChannelPage() {
     description: string;
     category: VideoCategory;
     visibility: VideoVisibility;
+    accessMode: VideoAccessMode;
+    ticketPriceDollars: string;
+    membersIncluded: boolean;
     tags: string;
     linkedGameSlug: string;
     linkedProductId: string;
@@ -81,6 +104,9 @@ export function WorkspaceChannelPage() {
     description: "",
     category: "devlog",
     visibility: "public",
+    accessMode: "free",
+    ticketPriceDollars: "5",
+    membersIncluded: true,
     tags: "",
     linkedGameSlug: "",
     linkedProductId: "",
@@ -97,7 +123,18 @@ export function WorkspaceChannelPage() {
     description: string;
     category: VideoCategory;
     visibility: VideoVisibility;
-  }>({ title: "", description: "", category: "devlog", visibility: "public" });
+    accessMode: VideoAccessMode;
+    ticketPriceDollars: string;
+    membersIncluded: boolean;
+  }>({
+    title: "",
+    description: "",
+    category: "devlog",
+    visibility: "public",
+    accessMode: "free",
+    ticketPriceDollars: "5",
+    membersIncluded: true,
+  });
 
   // Live stream key & routing state
   const [liveBusy, setLiveBusy] = useState(false);
@@ -122,9 +159,10 @@ export function WorkspaceChannelPage() {
 
   const load = useCallback(async (opts?: { background?: boolean }) => {
     try {
-      const [res, mon] = await Promise.all([
+      const [res, mon, spot] = await Promise.all([
         getVideoStudioState(),
         opts?.background ? Promise.resolve(null) : getStudioMonetization().catch(() => null),
+        opts?.background ? Promise.resolve(null) : getMySpotlightBoosts().catch(() => null),
       ]);
       setState(res);
       if (!opts?.background || !hydratedFormsRef.current) {
@@ -146,6 +184,18 @@ export function WorkspaceChannelPage() {
           perksText: mon.membershipPlan.perks.join("\n"),
         });
       }
+      if (spot) {
+        setSpotlights(spot);
+        setSpotlightForm((prev) => {
+          if (prev.selectedKey || spot.boostable.length === 0) return prev;
+          const first = spot.boostable[0];
+          return {
+            ...prev,
+            selectedKey: `${first.targetKind}:${first.targetId}`,
+            placement: first.defaultPlacement,
+          };
+        });
+      }
       if (!opts?.background) setError(null);
     } catch (err: unknown) {
       if (!opts?.background) {
@@ -159,6 +209,21 @@ export function WorkspaceChannelPage() {
   useEffect(() => {
     load();
   }, [load]);
+
+  const handleCheckoutConfirmed = useCallback(
+    (msg: string) => {
+      toast?.(msg);
+      void load();
+    },
+    [load, toast],
+  );
+  const handleCheckoutError = useCallback(
+    (msg: string) => {
+      toast?.(msg);
+    },
+    [toast],
+  );
+  useConfirmSupportCheckout(handleCheckoutConfirmed, handleCheckoutError);
 
   // Real-time SSE updates: auto-refreshes immediately when OBS connects/disconnects,
   // a VOD replay finishes processing, or a Showdown invite arrives.
@@ -214,11 +279,26 @@ export function WorkspaceChannelPage() {
         .map((t) => t.trim())
         .filter(Boolean)
         .slice(0, 8);
+      const ticketPriceCents =
+        uploadForm.accessMode === "ticket"
+          ? Math.round((Number(uploadForm.ticketPriceDollars) || 0) * 100)
+          : null;
+      if (
+        uploadForm.accessMode === "ticket" &&
+        (!ticketPriceCents || ticketPriceCents < 300 || ticketPriceCents > 50_000)
+      ) {
+        toast?.("Ticketed workshops require a price between $3 and $500.");
+        setUploading(false);
+        return;
+      }
       const created = await createStudioDirectUpload({
         title: uploadForm.title.trim(),
         description: uploadForm.description.trim(),
         category: uploadForm.category,
         visibility: uploadForm.visibility,
+        accessMode: uploadForm.accessMode,
+        ...(uploadForm.accessMode === "ticket" ? { ticketPriceCents } : {}),
+        membersIncluded: uploadForm.membersIncluded,
         tags,
         linkedGameSlug: uploadForm.linkedGameSlug || null,
         linkedProductId: uploadForm.linkedProductId || null,
@@ -238,6 +318,9 @@ export function WorkspaceChannelPage() {
         description: "",
         category: "devlog",
         visibility: "public",
+        accessMode: "free",
+        ticketPriceDollars: "5",
+        membersIncluded: true,
         tags: "",
         linkedGameSlug: "",
         linkedProductId: "",
@@ -259,13 +342,35 @@ export function WorkspaceChannelPage() {
       description: v.description,
       category: v.category,
       visibility: v.visibility,
+      accessMode: v.accessMode ?? "free",
+      ticketPriceDollars: v.ticketPriceCents ? String(Math.round(v.ticketPriceCents / 100)) : "5",
+      membersIncluded: v.membersIncluded ?? true,
     });
   }
 
   async function handleSaveVideoEdit(e: React.FormEvent, videoId: string) {
     e.preventDefault();
+    const ticketPriceCents =
+      editDraft.accessMode === "ticket"
+        ? Math.round((Number(editDraft.ticketPriceDollars) || 0) * 100)
+        : null;
+    if (
+      editDraft.accessMode === "ticket" &&
+      (!ticketPriceCents || ticketPriceCents < 300 || ticketPriceCents > 50_000)
+    ) {
+      toast?.("Ticketed workshops require a price between $3 and $500.");
+      return;
+    }
     try {
-      await updateStudioVideo(videoId, editDraft);
+      await updateStudioVideo(videoId, {
+        title: editDraft.title,
+        description: editDraft.description,
+        category: editDraft.category,
+        visibility: editDraft.visibility,
+        accessMode: editDraft.accessMode,
+        ticketPriceCents,
+        membersIncluded: editDraft.membersIncluded,
+      });
       setEditingVideoId(null);
       toast?.("Video updated.");
       await load();
@@ -476,6 +581,31 @@ export function WorkspaceChannelPage() {
       toast?.(err instanceof Error ? err.message : "Could not save Channel Membership settings.");
     } finally {
       setSavingPlan(false);
+    }
+  }
+
+  async function handleLaunchSpotlight(e: React.FormEvent) {
+    e.preventDefault();
+    const item = spotlights?.boostable.find(
+      (entry) => `${entry.targetKind}:${entry.targetId}` === spotlightForm.selectedKey,
+    );
+    if (!item) {
+      toast?.("Choose a published item to boost.");
+      return;
+    }
+    setSpotlightBusy(true);
+    try {
+      const res = await createSpotlightBoostCheckout({
+        targetKind: item.targetKind,
+        targetId: item.targetId,
+        placement: spotlightForm.placement,
+        tierId: spotlightForm.tierId,
+        ...(spotlightForm.summary.trim() ? { summary: spotlightForm.summary.trim() } : {}),
+      });
+      window.location.assign(res.checkoutUrl);
+    } catch (err: unknown) {
+      toast?.(err instanceof Error ? err.message : "Could not start Launch Boost checkout.");
+      setSpotlightBusy(false);
     }
   }
 
@@ -920,7 +1050,48 @@ export function WorkspaceChannelPage() {
                       <option value="private">Private (only you)</option>
                     </select>
                   </div>
+                  <div className="fv-field">
+                    <label className="fv-label" htmlFor="fv-upload-access">Viewer access</label>
+                    <select
+                      id="fv-upload-access"
+                      className="fv-select"
+                      value={uploadForm.accessMode}
+                      onChange={(e) =>
+                        setUploadForm({ ...uploadForm, accessMode: e.target.value as VideoAccessMode })
+                      }
+                    >
+                      <option value="free">Free for everyone</option>
+                      <option value="members">Channel Members only</option>
+                      <option value="ticket">Paid Ticket / Workshop ($3-$500)</option>
+                    </select>
+                  </div>
+                  {uploadForm.accessMode === "ticket" && (
+                    <div className="fv-field">
+                      <label className="fv-label" htmlFor="fv-upload-ticket-price">Ticket price (USD)</label>
+                      <input
+                        id="fv-upload-ticket-price"
+                        type="number"
+                        min={3}
+                        max={500}
+                        step="1"
+                        className="fv-input"
+                        value={uploadForm.ticketPriceDollars}
+                        onChange={(e) => setUploadForm({ ...uploadForm, ticketPriceDollars: e.target.value })}
+                      />
+                    </div>
+                  )}
                 </div>
+
+                {uploadForm.accessMode === "ticket" && (
+                  <label className="fv-checkbox-row">
+                    <input
+                      type="checkbox"
+                      checked={uploadForm.membersIncluded}
+                      onChange={(e) => setUploadForm({ ...uploadForm, membersIncluded: e.target.checked })}
+                    />
+                    <span>Include free for active Channel Members (requires Stripe payouts ready)</span>
+                  </label>
+                )}
 
                 <div className="fv-field">
                   <label className="fv-label" htmlFor="fv-upload-desc">Description</label>
@@ -1059,6 +1230,34 @@ export function WorkspaceChannelPage() {
                                 <option value="unlisted">Unlisted</option>
                                 <option value="private">Private</option>
                               </select>
+                              <select
+                                className="fv-select"
+                                style={{ width: "auto" }}
+                                aria-label="Video access mode"
+                                value={editDraft.accessMode}
+                                onChange={(e) =>
+                                  setEditDraft({ ...editDraft, accessMode: e.target.value as VideoAccessMode })
+                                }
+                              >
+                                <option value="free">Free</option>
+                                <option value="members">Members Only</option>
+                                <option value="ticket">Paid Ticket</option>
+                              </select>
+                              {editDraft.accessMode === "ticket" && (
+                                <input
+                                  type="number"
+                                  min={3}
+                                  max={500}
+                                  step="1"
+                                  className="fv-input"
+                                  style={{ width: 96 }}
+                                  aria-label="Ticket price in USD"
+                                  value={editDraft.ticketPriceDollars}
+                                  onChange={(e) =>
+                                    setEditDraft({ ...editDraft, ticketPriceDollars: e.target.value })
+                                  }
+                                />
+                              )}
                               <button type="submit" className="fv-btn fv-btn-primary fv-btn-sm">Save</button>
                               <button
                                 type="button"
@@ -1068,6 +1267,18 @@ export function WorkspaceChannelPage() {
                                 Cancel
                               </button>
                             </div>
+                            {editDraft.accessMode === "ticket" && (
+                              <label className="fv-checkbox-row">
+                                <input
+                                  type="checkbox"
+                                  checked={editDraft.membersIncluded}
+                                  onChange={(e) =>
+                                    setEditDraft({ ...editDraft, membersIncluded: e.target.checked })
+                                  }
+                                />
+                                <span>Channel Members watch included</span>
+                              </label>
+                            )}
                           </form>
                         ) : (
                           <div className="fv-stack-sm" style={{ gap: 4 }}>
@@ -1075,6 +1286,13 @@ export function WorkspaceChannelPage() {
                               <strong>{v.title}</strong>
                               <span className="fv-pill">{v.status}</span>
                               <span className="fv-pill">{v.visibility}</span>
+                              {v.accessMode === "ticket" && v.ticketPriceCents ? (
+                                <span className="fv-pill fv-pill-accent">
+                                  Ticket · {formatSupportDollars(v.ticketPriceCents)}
+                                </span>
+                              ) : v.accessMode === "members" ? (
+                                <span className="fv-pill fv-pill-accent">Members Only</span>
+                              ) : null}
                               {v.source === "stream_replay" && <span className="fv-pill fv-pill-accent">Replay</span>}
                             </div>
                             <div className="fv-mono fv-muted" style={{ fontSize: 12 }}>
@@ -1320,6 +1538,36 @@ export function WorkspaceChannelPage() {
                           {monetization.summary.sprintPledgesCount} paid pledge{monetization.summary.sprintPledgesCount === 1 ? "" : "s"}
                         </span>
                       </div>
+                      <div className="fv-stat-box">
+                        <span className="fv-stat-label">Gifted Subs</span>
+                        <span className="fv-stat-value">
+                          {formatSupportDollars(monetization.summary.giftsGrossCents ?? 0)}
+                        </span>
+                        <span className="fv-muted" style={{ fontSize: 11.5 }}>
+                          {monetization.summary.giftsCount ?? 0} gifted sub
+                          {(monetization.summary.giftsCount ?? 0) === 1 ? "" : "s"}
+                        </span>
+                      </div>
+                      <div className="fv-stat-box">
+                        <span className="fv-stat-label">Live Boosts &amp; Showdowns</span>
+                        <span className="fv-stat-value">
+                          {formatSupportDollars(monetization.summary.liveInteractionsGrossCents ?? 0)}
+                        </span>
+                        <span className="fv-muted" style={{ fontSize: 11.5 }}>
+                          {monetization.summary.liveInteractionsCount ?? 0} interaction
+                          {(monetization.summary.liveInteractionsCount ?? 0) === 1 ? "" : "s"}
+                        </span>
+                      </div>
+                      <div className="fv-stat-box">
+                        <span className="fv-stat-label">Workshop Tickets</span>
+                        <span className="fv-stat-value">
+                          {formatSupportDollars(monetization.summary.ticketsGrossCents ?? 0)}
+                        </span>
+                        <span className="fv-muted" style={{ fontSize: 11.5 }}>
+                          {monetization.summary.ticketsCount ?? 0} ticket
+                          {(monetization.summary.ticketsCount ?? 0) === 1 ? "" : "s"}
+                        </span>
+                      </div>
                     </div>
 
                     {!monetization.payout.ready && (
@@ -1434,7 +1682,161 @@ export function WorkspaceChannelPage() {
                 </div>
               </form>
 
-              {monetization && (monetization.recentTips.length > 0 || monetization.members.length > 0 || monetization.recentSprintPledges.length > 0) && (
+              {spotlights && (
+                <section className="fv-studio-panel" aria-label="Self-Serve Launch Boosts">
+                  <div className="fv-studio-head">
+                    <div>
+                      <h2 className="fv-h2">Launch Boosts &amp; Spotlight Slots</h2>
+                      <p className="fv-muted" style={{ margin: "4px 0 0", fontSize: 13 }}>
+                        Feature your published Glint game, Marketplace product, project, or video across Foundry. Clearly labeled Sponsored with live impression and click tracking.
+                      </p>
+                    </div>
+                  </div>
+
+                  {spotlights.boostable.length === 0 ? (
+                    <p className="fv-muted" style={{ margin: 0, fontSize: 13 }}>
+                      Publish a project, Glint game, Marketplace item, or public video to unlock self-serve Spotlight placements.
+                    </p>
+                  ) : (
+                    <form className="fv-stack-sm" onSubmit={handleLaunchSpotlight}>
+                      <div className="fv-form-grid">
+                        <div className="fv-field">
+                          <label className="fv-label" htmlFor="fv-spot-item">Item to feature</label>
+                          <select
+                            id="fv-spot-item"
+                            className="fv-select"
+                            value={spotlightForm.selectedKey}
+                            onChange={(e) => {
+                              const nextKey = e.target.value;
+                              const match = spotlights.boostable.find(
+                                (b) => `${b.targetKind}:${b.targetId}` === nextKey,
+                              );
+                              setSpotlightForm((prev) => ({
+                                ...prev,
+                                selectedKey: nextKey,
+                                placement: match?.defaultPlacement ?? prev.placement,
+                              }));
+                            }}
+                          >
+                            {spotlights.boostable.map((item) => (
+                              <option
+                                key={`${item.targetKind}:${item.targetId}`}
+                                value={`${item.targetKind}:${item.targetId}`}
+                              >
+                                [{item.targetKind.toUpperCase()}] {item.title}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div className="fv-field">
+                          <label className="fv-label" htmlFor="fv-spot-placement">Placement slot</label>
+                          <select
+                            id="fv-spot-placement"
+                            className="fv-select"
+                            value={spotlightForm.placement}
+                            onChange={(e) =>
+                              setSpotlightForm((prev) => ({
+                                ...prev,
+                                placement: e.target.value as SpotlightPlacement,
+                              }))
+                            }
+                          >
+                            <option value="project-discovery">Discover Projects</option>
+                            <option value="marketplace">Marketplace</option>
+                            <option value="watch">Live &amp; Play Watch</option>
+                            <option value="learning">Courses &amp; Learning</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div className="fv-field">
+                        <span className="fv-label">Intro pricing tier</span>
+                        <div className="fv-row">
+                          {(["3d", "7d", "14d"] as const).map((tierKey) => {
+                            const tier = spotlights.tiers[tierKey];
+                            if (!tier) return null;
+                            return (
+                              <button
+                                key={tierKey}
+                                type="button"
+                                className={`fv-btn fv-btn-sm ${spotlightForm.tierId === tierKey ? "fv-btn-primary" : ""}`}
+                                onClick={() => setSpotlightForm((prev) => ({ ...prev, tierId: tierKey }))}
+                              >
+                                {tier.label} · {formatSupportDollars(tier.amountCents)}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <div className="fv-field">
+                        <label className="fv-label" htmlFor="fv-spot-summary">Short pitch (optional)</label>
+                        <input
+                          id="fv-spot-summary"
+                          className="fv-input"
+                          maxLength={180}
+                          placeholder="One-line highlight shown on the Sponsored card"
+                          value={spotlightForm.summary}
+                          onChange={(e) =>
+                            setSpotlightForm((prev) => ({ ...prev, summary: e.target.value }))
+                          }
+                        />
+                      </div>
+
+                      <div className="fv-row">
+                        <button
+                          type="submit"
+                          className="fv-btn fv-btn-primary fv-btn-sm"
+                          disabled={spotlightBusy || !spotlights.paymentsConfigured}
+                        >
+                          {spotlightBusy
+                            ? "Opening Stripe..."
+                            : `Boost for ${formatSupportDollars(spotlights.tiers[spotlightForm.tierId]?.amountCents ?? 900)}`}
+                        </button>
+                        {!spotlights.paymentsConfigured && (
+                          <span className="fv-muted" style={{ fontSize: 12 }}>
+                            Stripe checkout is not configured in this environment.
+                          </span>
+                        )}
+                      </div>
+                    </form>
+                  )}
+
+                  {spotlights.boosts.length > 0 && (
+                    <div className="fv-stack-sm" style={{ marginTop: 12 }}>
+                      <span className="fv-label">Your Launch Boosts ({spotlights.boosts.length})</span>
+                      {spotlights.boosts.map((b) => (
+                        <div key={b.id} className="fv-support-ledger-row">
+                          <div className="fv-stack-sm" style={{ gap: 2 }}>
+                            <div className="fv-row">
+                              <strong>{b.title}</strong>
+                              <span className={`fv-pill ${b.status === "active" ? "fv-pill-accent" : ""}`}>
+                                {b.status}
+                              </span>
+                              <span className="fv-pill">{b.placement}</span>
+                            </div>
+                            <span className="fv-mono fv-muted" style={{ fontSize: 12 }}>
+                              {b.impressions.toLocaleString("en-US")} views · {b.clicks.toLocaleString("en-US")} clicks
+                              {b.endsAt ? ` · ends ${new Date(b.endsAt).toLocaleDateString()}` : ""}
+                            </span>
+                          </div>
+                          <span className="fv-mono" style={{ fontSize: 12.5 }}>
+                            {formatSupportDollars(b.amountCents)}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              )}
+
+              {monetization &&
+                (monetization.recentTips.length > 0 ||
+                  monetization.members.length > 0 ||
+                  monetization.recentSprintPledges.length > 0 ||
+                  (monetization.recentGifts?.length ?? 0) > 0 ||
+                  (monetization.recentTickets?.length ?? 0) > 0) && (
                 <section className="fv-studio-panel">
                   <h2 className="fv-h2">Recent Support Activity</h2>
                   {monetization.members.length > 0 && (
@@ -1448,8 +1850,44 @@ export function WorkspaceChannelPage() {
                             <span className="fv-pill fv-pill-accent">{m.planTitle}</span>
                           </div>
                           <span className="fv-mono" style={{ fontSize: 12.5 }}>
-                            {formatSupportDollars(m.priceCents)}/mo · {m.cancelAtPeriodEnd ? "Ending" : m.status}
+                            {m.giftedByHandle
+                              ? `Gifted by @${m.giftedByHandle}`
+                              : `${formatSupportDollars(m.priceCents)}/mo · ${m.cancelAtPeriodEnd ? "Ending" : m.status}`}
                           </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {(monetization.recentGifts?.length ?? 0) > 0 && (
+                    <div className="fv-stack-sm">
+                      <span className="fv-label">Gifted Channel Subs ({monetization.recentGifts!.length})</span>
+                      {monetization.recentGifts!.map((g) => (
+                        <div key={g.id} className="fv-support-ledger-row">
+                          <div className="fv-row">
+                            <strong>{g.gifterName}</strong>
+                            <span className="fv-mono fv-muted" style={{ fontSize: 12 }}>@{g.gifterHandle}</span>
+                            <span className="fv-muted" style={{ fontSize: 12 }}>
+                              gifted {g.quantity} sub{g.quantity === 1 ? "" : "s"}
+                            </span>
+                          </div>
+                          <span className="fv-pill fv-pill-accent">{formatSupportDollars(g.totalCents)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {(monetization.recentTickets?.length ?? 0) > 0 && (
+                    <div className="fv-stack-sm">
+                      <span className="fv-label">Workshop Ticket Sales ({monetization.recentTickets!.length})</span>
+                      {monetization.recentTickets!.map((tk) => (
+                        <div key={tk.id} className="fv-support-ledger-row">
+                          <div className="fv-row">
+                            <strong>{tk.buyerName}</strong>
+                            <span className="fv-mono fv-muted" style={{ fontSize: 12 }}>@{tk.buyerHandle}</span>
+                            <Link to={`/watch/${encodeURIComponent(tk.videoId)}`} className="fv-back-link">
+                              {tk.videoTitle}
+                            </Link>
+                          </div>
+                          <span className="fv-pill fv-pill-accent">{formatSupportDollars(tk.amountCents)}</span>
                         </div>
                       ))}
                     </div>

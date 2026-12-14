@@ -4,6 +4,7 @@ import { Link } from "../components/ApplicationNavigation";
 import {
   cancelChannelMembership,
   confirmMonetizationCheckout,
+  createChannelGiftCheckout,
   createChannelMembershipCheckout,
   createTipCheckout,
   formatSupportDollars,
@@ -13,6 +14,17 @@ import {
 import "./video.css";
 
 const PRESET_TIP_CENTS = [500, 1000, 2500];
+const GIFT_QUANTITIES: readonly (1 | 5 | 10)[] = [1, 5, 10];
+const CHECKOUT_STATUS_PARAMS = [
+  "support_status",
+  "membership_status",
+  "backing_status",
+  "gift_status",
+  "boost_status",
+  "interaction_status",
+  "ticket_status",
+  "spotlight_status",
+] as const;
 
 export function useConfirmSupportCheckout(onConfirmed: (message: string) => void, onError: (message: string) => void) {
   const location = useLocation();
@@ -22,15 +34,10 @@ export function useConfirmSupportCheckout(onConfirmed: (message: string) => void
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const sessionId = params.get("checkout_session_id");
-    const cancelled =
-      params.get("support_status") === "cancelled" ||
-      params.get("membership_status") === "cancelled" ||
-      params.get("backing_status") === "cancelled";
+    const cancelled = CHECKOUT_STATUS_PARAMS.some((k) => params.get(k) === "cancelled");
 
     if (cancelled) {
-      params.delete("support_status");
-      params.delete("membership_status");
-      params.delete("backing_status");
+      for (const k of CHECKOUT_STATUS_PARAMS) params.delete(k);
       const nextSearch = params.toString();
       navigate(`${location.pathname}${nextSearch ? `?${nextSearch}` : ""}`, { replace: true });
       return;
@@ -45,6 +52,16 @@ export function useConfirmSupportCheckout(onConfirmed: (message: string) => void
           onConfirmed(`Tip of ${formatSupportDollars(res.amountCents)} confirmed. Thank you for supporting this creator.`);
         } else if (res.kind === "channel_membership" && res.status === "active") {
           onConfirmed("Channel Membership is active. Your Member badge is now live.");
+        } else if (res.kind === "channel_gift" && res.status === "paid") {
+          onConfirmed(`Gifted Channel Memberships (${formatSupportDollars(res.amountCents)}) delivered.`);
+        } else if (res.kind === "pitch_boost" && res.status === "paid") {
+          onConfirmed(`Pitch Boost (${formatSupportDollars(res.amountCents)}) is live at the top of the queue.`);
+        } else if (res.kind === "showdown_interaction" && res.status === "paid") {
+          onConfirmed(`Arena support (${formatSupportDollars(res.amountCents)}) posted live.`);
+        } else if (res.kind === "video_ticket" && res.status === "paid") {
+          onConfirmed(`Workshop ticket (${formatSupportDollars(res.amountCents)}) unlocked. Enjoy watching!`);
+        } else if (res.kind === "spotlight_boost" && res.status === "paid") {
+          onConfirmed(`Launch Boost (${formatSupportDollars(res.amountCents)}) is now live on Foundry.`);
         } else if (res.kind === "sprint_pledge" && res.status === "paid") {
           onConfirmed(`Sprint pledge of ${formatSupportDollars(res.amountCents)} confirmed. Backer voting is unlocked.`);
         } else {
@@ -56,9 +73,7 @@ export function useConfirmSupportCheckout(onConfirmed: (message: string) => void
       })
       .finally(() => {
         params.delete("checkout_session_id");
-        params.delete("support_status");
-        params.delete("membership_status");
-        params.delete("backing_status");
+        for (const k of CHECKOUT_STATUS_PARAMS) params.delete(k);
         const nextSearch = params.toString();
         navigate(`${location.pathname}${nextSearch ? `?${nextSearch}` : ""}`, { replace: true });
       });
@@ -70,6 +85,8 @@ interface CreatorSupportActionsProps {
   creatorName: string;
   targetKind: CreatorTipTargetKind;
   targetId: string;
+  streamSlug?: string;
+  showdownSlug?: string;
   isOwner: boolean;
   signedIn: boolean;
   support: PublicSupportSummary | null | undefined;
@@ -83,6 +100,8 @@ export function CreatorSupportActions({
   creatorName,
   targetKind,
   targetId,
+  streamSlug,
+  showdownSlug,
   isOwner,
   signedIn,
   support,
@@ -90,10 +109,12 @@ export function CreatorSupportActions({
   onNotice,
   onError,
 }: CreatorSupportActionsProps) {
-  const [openPanel, setOpenPanel] = useState<"tip" | "membership" | null>(null);
+  const [openPanel, setOpenPanel] = useState<"tip" | "membership" | "gift" | null>(null);
   const [selectedCents, setSelectedCents] = useState<number>(500);
   const [customDollars, setCustomDollars] = useState<string>("");
   const [message, setMessage] = useState("");
+  const [giftQty, setGiftQty] = useState<1 | 5 | 10>(1);
+  const [giftRecipient, setGiftRecipient] = useState("");
   const [busy, setBusy] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
 
@@ -101,6 +122,7 @@ export function CreatorSupportActions({
   const canTip = support.tippingEnabled;
   const plan = support.membershipPlan;
   const viewerMem = support.viewerMembership;
+  const canGift = Boolean(plan && (support.giftSupported ?? true));
   if (!canTip && !plan && !viewerMem) return null;
 
   const effectiveCents = customDollars.trim()
@@ -145,6 +167,27 @@ export function CreatorSupportActions({
     }
   }
 
+  async function handleSendGift(e: React.FormEvent) {
+    e.preventDefault();
+    setLocalError(null);
+    setBusy(true);
+    try {
+      const cleanRecipient = giftRecipient.trim().replace(/^@/, "");
+      const res = await createChannelGiftCheckout(creatorHandle, {
+        quantity: giftQty,
+        ...(giftQty === 1 && cleanRecipient ? { recipientHandle: cleanRecipient } : {}),
+        ...(streamSlug ? { streamSlug } : {}),
+        ...(showdownSlug ? { showdownSlug } : {}),
+      });
+      window.location.assign(res.checkoutUrl);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Could not start gift checkout.";
+      setLocalError(msg);
+      onError?.(msg);
+      setBusy(false);
+    }
+  }
+
   async function handleCancelRenewal() {
     if (!viewerMem) return;
     setLocalError(null);
@@ -177,6 +220,19 @@ export function CreatorSupportActions({
             }}
           >
             Tip
+          </button>
+        )}
+        {canGift && (
+          <button
+            type="button"
+            className="fv-btn fv-btn-sm"
+            aria-expanded={openPanel === "gift"}
+            onClick={() => {
+              setLocalError(null);
+              setOpenPanel((prev) => (prev === "gift" ? null : "gift"));
+            }}
+          >
+            Gift Subs
           </button>
         )}
         {viewerMem && viewerMem.status === "active" ? (
@@ -276,6 +332,64 @@ export function CreatorSupportActions({
         </div>
       )}
 
+      {openPanel === "gift" && plan && (
+        <div className="fv-support-panel" role="region" aria-label={`Gift channel memberships for ${creatorName}`}>
+          <div className="fv-row-between">
+            <strong>Gift {creatorName} Channel Subs</strong>
+            <button type="button" className="fv-btn fv-btn-sm" onClick={() => setOpenPanel(null)}>
+              Close
+            </button>
+          </div>
+          {!signedIn ? (
+            <div className="fv-row-between">
+              <span className="fv-muted" style={{ fontSize: 13 }}>
+                Sign in to gift 30-day Channel Memberships via Stripe.
+              </span>
+              <Link to="/sign-in" className="fv-btn fv-btn-primary fv-btn-sm">
+                Sign in
+              </Link>
+            </div>
+          ) : (
+            <form className="fv-stack-sm" onSubmit={handleSendGift}>
+              <div className="fv-row">
+                {GIFT_QUANTITIES.map((qty) => (
+                  <button
+                    key={qty}
+                    type="button"
+                    className={`fv-btn fv-btn-sm ${giftQty === qty ? "fv-btn-primary" : ""}`}
+                    onClick={() => setGiftQty(qty)}
+                  >
+                    {qty} Sub{qty === 1 ? "" : "s"} · {formatSupportDollars(plan.priceCents * qty)}
+                  </button>
+                ))}
+              </div>
+              {giftQty === 1 && (
+                <input
+                  type="text"
+                  maxLength={60}
+                  className="fv-input"
+                  aria-label="Recipient @handle (optional)"
+                  placeholder="Optional @handle (leave blank to drop to an active viewer)"
+                  value={giftRecipient}
+                  onChange={(e) => setGiftRecipient(e.target.value)}
+                />
+              )}
+              {localError && <div className="fv-error">{localError}</div>}
+              <div className="fv-row-between">
+                <span className="fv-muted" style={{ fontSize: 12 }}>
+                  One-time 30-day memberships (no auto-renewal). Drops into live chat.
+                </span>
+                <button type="submit" className="fv-btn fv-btn-primary fv-btn-sm" disabled={busy}>
+                  {busy
+                    ? "Opening Stripe..."
+                    : `Gift ${giftQty} Sub${giftQty === 1 ? "" : "s"} (${formatSupportDollars(plan.priceCents * giftQty)})`}
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
+      )}
+
       {openPanel === "membership" && (
         <div className="fv-support-panel" role="region" aria-label={`${creatorName} Channel Membership`}>
           {viewerMem && viewerMem.status === "active" ? (
@@ -287,14 +401,17 @@ export function CreatorSupportActions({
                 </button>
               </div>
               <div className="fv-mono fv-muted" style={{ fontSize: 12.5 }}>
-                {formatSupportDollars(viewerMem.priceCents)}/mo ·{" "}
-                {viewerMem.cancelAtPeriodEnd ? "Renewal turned off" : "Active monthly membership"}
+                {viewerMem.giftedByHandle
+                  ? `Gifted by @${viewerMem.giftedByHandle} · 30-day membership (no auto-renewal)`
+                  : `${formatSupportDollars(viewerMem.priceCents)}/mo · ${
+                      viewerMem.cancelAtPeriodEnd ? "Renewal turned off" : "Active monthly membership"
+                    }`}
                 {viewerMem.currentPeriodEnd
                   ? ` · Period ends ${new Date(viewerMem.currentPeriodEnd).toLocaleDateString()}`
                   : ""}
               </div>
               {localError && <div className="fv-error">{localError}</div>}
-              {!viewerMem.cancelAtPeriodEnd && (
+              {!viewerMem.cancelAtPeriodEnd && !viewerMem.giftedByHandle && (
                 <div className="fv-row">
                   <button
                     type="button"

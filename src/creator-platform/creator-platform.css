@@ -7580,3 +7580,66 @@ button.cp-btn.cp-btn-amber:disabled {
     white-space: normal;
   }
 }
+
+.cwm-badge-boost,
+.cwm-badge-gift,
+.cwm-badge-pass,
+.sd-badge-pass,
+.sd-badge-highlight,
+.sd-backed-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.cwm-badge-boost,
+.sd-badge-highlight,
+.sd-backed-pill {
+  background: var(--cp-accent-tint);
+  border: 1px solid var(--cp-accent-border);
+  color: var(--cp-accent-text);
+}
+
+.cwm-badge-gift {
+  background: color-mix(in srgb, var(--cp-success) 18%, var(--cp-surface-2));
+  border: 1px solid color-mix(in srgb, var(--cp-success) 50%, var(--cp-border));
+  color: var(--cp-success);
+}
+
+.cwm-badge-pass,
+.sd-badge-pass {
+  background: color-mix(in srgb, var(--accent) 20%, var(--cp-surface-2));
+  border: 1px solid var(--cp-accent-border);
+  color: var(--cp-accent-text);
+}
+
+.cwm-chat-boost,
+.cwm-chat-gift,
+.sd-chat-highlight {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--cp-accent-border);
+  background: var(--cp-accent-tint);
+}
+
+.cwm-chat-gift,
+.sd-chat-highlight.is-gift {
+  border-color: color-mix(in srgb, var(--cp-success) 50%, var(--cp-border));
+  background: color-mix(in srgb, var(--cp-success) 10%, var(--cp-surface));
+}
+
+.cwm-boost-picker,
+.sd-back-popover {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+  font-size: 11.5px;
+}

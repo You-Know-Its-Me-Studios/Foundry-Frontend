@@ -7,6 +7,7 @@ import {
   CreatorSupportActions,
   useConfirmSupportCheckout,
 } from "../video/CreatorSupportControls";
+import { createPitchBoostCheckout, formatSupportDollars } from "../video/monetizationApi";
 import { FoundryVideoPlayer } from "../video/FoundryVideoPlayer";
 import { formatDuration } from "../video/api";
 import {
@@ -645,6 +646,8 @@ export function CreatorStreamDetailPage() {
   const [showHostControls, setShowHostControls] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [boostingPitchId, setBoostingPitchId] = useState<string | null>(null);
+  const [boostBusy, setBoostBusy] = useState(false);
   const [seekTarget, setSeekTarget] = useState<{ seconds: number; reqId: number } | null>(null);
   const playerSectionRef = useRef<HTMLDivElement | null>(null);
 
@@ -699,6 +702,26 @@ export function CreatorStreamDetailPage() {
   );
   const handleSupportError = useCallback((msg: string) => setError(msg), []);
   useConfirmSupportCheckout(handleSupportConfirmed, handleSupportError);
+
+  async function handleBoostPitch(amountCents: number, pitchId?: string) {
+    if (!slug) return;
+    if (!pitchId && pitchInput.trim().length < 4) {
+      setError("Enter a pitch idea (at least 4 characters) to boost.");
+      return;
+    }
+    setBoostBusy(true);
+    setError(null);
+    try {
+      const res = await createPitchBoostCheckout(slug, {
+        ...(pitchId ? { pitchId } : { body: pitchInput.trim() }),
+        amountCents,
+      });
+      window.location.assign(res.checkoutUrl);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Could not start Pitch Boost checkout.");
+      setBoostBusy(false);
+    }
+  }
 
   async function handleSubmitPitch(e: React.FormEvent) {
     e.preventDefault();
@@ -790,7 +813,16 @@ export function CreatorStreamDetailPage() {
   }
 
   const stream = detail?.stream;
-  const visibleMessages = (detail?.messages ?? []).filter((m) => (!pitchesOnlyChat ? true : m.kind === "pitch"));
+  const visibleMessages = (detail?.messages ?? []).filter((m) =>
+    !pitchesOnlyChat ? true : m.kind === "pitch" || m.kind === "boost",
+  );
+  const canBoostPitches = Boolean(
+    detail &&
+      !detail.isHost &&
+      data.session.profileId &&
+      detail.support?.tippingEnabled &&
+      stream?.status !== "ended",
+  );
   const pitchVoteMap = new Map((detail?.pitches ?? []).map((p) => [p.id, p]));
   const topPitch = detail?.pitches[0] ?? null;
   const shippedChrono = detail ? [...detail.shipped].reverse() : [];
@@ -848,11 +880,29 @@ export function CreatorStreamDetailPage() {
                       <span className="cp-mono cwm-vote-num">{p.voteCount}</span>
                     </button>
                     <div className="cwm-pitch-content">
-                      {isNextUp && <span className="cwm-badge-gold">NEXT UP</span>}
+                      <div className="cp-row" style={{ gap: 6, flexWrap: "wrap" }}>
+                        {isNextUp && <span className="cwm-badge-gold">NEXT UP</span>}
+                        {(p.boostCents ?? 0) > 0 && (
+                          <span className="cwm-badge-boost cp-mono">
+                            {formatSupportDollars(p.boostCents!)} BOOSTED
+                          </span>
+                        )}
+                      </div>
                       <div className="cwm-pitch-body">{p.body}</div>
                       <div className="cwm-pitch-meta cp-mono">
                         <span>@{p.authorHandle}</span>
                         {age && <span>· {age}</span>}
+                        {canBoostPitches && (
+                          <button
+                            type="button"
+                            className="cwm-inline-action"
+                            onClick={() =>
+                              setBoostingPitchId((prev) => (prev === p.id ? null : p.id))
+                            }
+                          >
+                            {boostingPitchId === p.id ? "Cancel" : "Boost"}
+                          </button>
+                        )}
                         {detail.isHost && (
                           <button
                             type="button"
@@ -863,6 +913,22 @@ export function CreatorStreamDetailPage() {
                           </button>
                         )}
                       </div>
+                      {boostingPitchId === p.id && canBoostPitches && (
+                        <div className="cwm-boost-picker">
+                          <span className="cp-mono cwm-subtle">Boost pitch:</span>
+                          {[100, 300, 500].map((amt) => (
+                            <button
+                              key={amt}
+                              type="button"
+                              className="cp-btn cp-btn-sm cp-btn-primary"
+                              disabled={boostBusy}
+                              onClick={() => handleBoostPitch(amt, p.id)}
+                            >
+                              {formatSupportDollars(amt)}
+                            </button>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   </div>
                 );
@@ -873,19 +939,37 @@ export function CreatorStreamDetailPage() {
 
         <div className="cwm-rail-composer">
           {data.session.profileId ? (
-            <form onSubmit={handleSubmitPitch} className="cwm-composer-form">
-              <input
-                className="cwm-composer-input"
-                maxLength={200}
-                aria-label={`Pitch a feature for ${detail.host.name}`}
-                placeholder={`Pitch a small feature for ${detail.host.name}`}
-                value={pitchInput}
-                onChange={(e) => setPitchInput(e.target.value)}
-              />
-              <button type="submit" className="cp-btn cp-btn-primary cp-btn-sm">
-                Pitch
-              </button>
-            </form>
+            <div className="cp-stack-sm" style={{ gap: 6 }}>
+              <form onSubmit={handleSubmitPitch} className="cwm-composer-form">
+                <input
+                  className="cwm-composer-input"
+                  maxLength={200}
+                  aria-label={`Pitch a feature for ${detail.host.name}`}
+                  placeholder={`Pitch a small feature for ${detail.host.name}`}
+                  value={pitchInput}
+                  onChange={(e) => setPitchInput(e.target.value)}
+                />
+                <button type="submit" className="cp-btn cp-btn-primary cp-btn-sm">
+                  Pitch
+                </button>
+              </form>
+              {canBoostPitches && (
+                <div className="cwm-boost-picker">
+                  <span className="cp-mono cwm-subtle">Or highlight at top:</span>
+                  {[100, 300, 500].map((amt) => (
+                    <button
+                      key={amt}
+                      type="button"
+                      className="cp-btn cp-btn-sm"
+                      disabled={boostBusy || pitchInput.trim().length < 4}
+                      onClick={() => handleBoostPitch(amt)}
+                    >
+                      Boost {formatSupportDollars(amt)}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           ) : (
             <Link to="/sign-in" className="cp-btn cp-btn-sm" style={{ width: "100%" }}>
               Sign in to pitch or upvote
@@ -960,6 +1044,24 @@ export function CreatorStreamDetailPage() {
                   </div>
                   <div className="cwm-chat-card-text">{msg.body}</div>
                 </div>
+              ) : msg.kind === "boost" ? (
+                <div key={msg.id} className="cwm-chat-boost">
+                  <div className="cp-row-between">
+                    <span className="cwm-badge-boost cp-mono">
+                      BOOSTED PITCH {msg.tipAmountCents ? formatMoneyCents(msg.tipAmountCents) : ""}
+                    </span>
+                    <span className="cp-mono cwm-subtle">@{msg.authorHandle}</span>
+                  </div>
+                  <div className="cwm-chat-card-text">{msg.body}</div>
+                </div>
+              ) : msg.kind === "gift" ? (
+                <div key={msg.id} className="cwm-chat-gift">
+                  <div className="cp-row-between">
+                    <span className="cwm-badge-gift cp-mono">GIFTED SUBS</span>
+                    <span className="cp-mono cwm-subtle">@{msg.authorHandle}</span>
+                  </div>
+                  <div className="cwm-chat-card-text">{msg.body}</div>
+                </div>
               ) : msg.kind === "pitch" ? (
                 <div key={msg.id} className="cwm-chat-pitch">
                   <div className="cwm-chat-pitch-main">
@@ -994,6 +1096,7 @@ export function CreatorStreamDetailPage() {
                       </strong>{" "}
                       {msg.role === "host" && <span className="cwm-badge-host">HOST</span>}{" "}
                       {msg.authorIsMember && <span className="cwm-badge-member">MEMBER</span>}{" "}
+                      {msg.authorHasPass && <span className="cwm-badge-pass">PASS</span>}{" "}
                       <span className="cwm-chat-text">{msg.body}</span>
                     </>
                   )}
@@ -1376,6 +1479,7 @@ export function CreatorStreamDetailPage() {
                         creatorName={detail.host.name}
                         targetKind="stream"
                         targetId={stream.slug}
+                        streamSlug={stream.slug}
                         isOwner={detail.isHost}
                         signedIn={Boolean(data.session.profileId)}
                         support={detail.support}
@@ -1434,6 +1538,7 @@ export function CreatorStreamDetailPage() {
                           creatorName={detail.host.name}
                           targetKind="stream"
                           targetId={stream.slug}
+                          streamSlug={stream.slug}
                           isOwner={detail.isHost}
                           signedIn={Boolean(data.session.profileId)}
                           support={detail.support}

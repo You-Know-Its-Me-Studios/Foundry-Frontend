@@ -78,6 +78,9 @@ export interface CreatorStreamPitch {
   body: string;
   status: "queued" | "building" | "shipped" | "dismissed";
   voteCount: number;
+  boostCents?: number;
+  boostCount?: number;
+  lastBoostedAt?: string | null;
   viewerVoted: boolean;
   createdAt: string;
   startedAt: string | null;
@@ -106,11 +109,12 @@ export interface CreatorStreamMessage {
   authorHandle: string;
   authorName: string;
   role: "viewer" | "host" | "system";
-  kind: "chat" | "pitch" | "announcement" | "tip";
+  kind: "chat" | "pitch" | "announcement" | "tip" | "boost" | "gift";
   body: string;
   pitchId: string | null;
   tipAmountCents?: number | null;
   authorIsMember?: boolean;
+  authorHasPass?: boolean;
   createdAt: string;
 }
 
@@ -282,8 +286,19 @@ export interface ShowdownMessage {
   authorHandle: string;
   authorName: string;
   role: "viewer" | "host" | "system";
+  kind?: "chat" | "system" | "twist_pitch" | "station_back" | "gift";
+  amountCents?: number | null;
+  stationSlot?: 1 | 2 | 3 | 4 | null;
+  authorHasPass?: boolean;
   body: string;
   createdAt: string;
+}
+
+export interface ShowdownBackingSummary {
+  stationBackingCents: Record<string, number>;
+  stationPayoutReady: Record<string, boolean>;
+  hostPayoutReady: boolean;
+  totalBackedCents: number;
 }
 
 export interface ShowdownDetail {
@@ -302,6 +317,7 @@ export interface ShowdownDetail {
     viewerChoice: number | null;
   };
   messages: ShowdownMessage[];
+  backing?: ShowdownBackingSummary;
 }
 
 // ============================================================================

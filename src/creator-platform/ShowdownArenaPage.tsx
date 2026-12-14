@@ -3,6 +3,11 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useApp } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
 import { CreatorShell, formatCountdownParts } from "./CreatorShell";
+import { useConfirmSupportCheckout } from "../video/CreatorSupportControls";
+import {
+  createShowdownInteractionCheckout,
+  formatSupportDollars,
+} from "../video/monetizationApi";
 import { FoundryVideoPlayer } from "../video/FoundryVideoPlayer";
 import {
   AI_STACK_OPTIONS,
@@ -642,7 +647,7 @@ export function ShowdownDirectoryPage() {
                             <span>{sd.viewerCount.toLocaleString("en-US")} watching</span>
                           )}
                           <span>
-                            {activeBuilders.length} {activeBuilders.length === 1 ? "builder" : "builders"} locked
+                            {activeBuilders.length} {activeBuilders.length === 1 ? "creator" : "creators"} locked
                           </span>
                           <span>
                             {sd.twists.length} {sd.twists.length === 1 ? "twist" : "twists"}
@@ -1045,6 +1050,8 @@ export function ShowdownArenaDetailPage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [inviteBusy, setInviteBusy] = useState(false);
+  const [backingSlot, setBackingSlot] = useState<1 | 2 | 3 | 4 | null>(null);
+  const [interactionBusy, setInteractionBusy] = useState(false);
   const [showApplyForm, setShowApplyForm] = useState(false);
   const [applyForm, setApplyForm] = useState({
     gameTitle: "",
@@ -1099,6 +1106,16 @@ export function ShowdownArenaDetailPage() {
     if (!slug) return;
     return subscribeCreatorEvents(`/creator-platform/showdowns/${encodeURIComponent(slug)}/events`, load);
   }, [slug, load]);
+
+  const handleCheckoutConfirmed = useCallback(
+    (msg: string) => {
+      setNotice(msg);
+      load();
+    },
+    [load],
+  );
+  const handleCheckoutError = useCallback((msg: string) => setError(msg), []);
+  useConfirmSupportCheckout(handleCheckoutConfirmed, handleCheckoutError);
 
   const sd = detail?.showdown ?? null;
   const shouldTick = sd?.status === "live" || sd?.status === "voting";
@@ -1172,6 +1189,44 @@ export function ShowdownArenaDetailPage() {
       load();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Could not send arena message.");
+    }
+  }
+
+  async function handleSuperPitchTwist(amountCents: number) {
+    if (!slug) return;
+    if (twistPitch.trim().length < 4) {
+      setError("Enter a curveball pitch (at least 4 characters) first.");
+      return;
+    }
+    setInteractionBusy(true);
+    setError(null);
+    try {
+      const res = await createShowdownInteractionCheckout(slug, {
+        mode: "twist_pitch",
+        body: twistPitch.trim(),
+        amountCents,
+      });
+      window.location.assign(res.checkoutUrl);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Could not start Super-Pitch checkout.");
+      setInteractionBusy(false);
+    }
+  }
+
+  async function handleBackStation(slot: 1 | 2 | 3 | 4, amountCents: number) {
+    if (!slug) return;
+    setInteractionBusy(true);
+    setError(null);
+    try {
+      const res = await createShowdownInteractionCheckout(slug, {
+        mode: "station_back",
+        slot,
+        amountCents,
+      });
+      window.location.assign(res.checkoutUrl);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Could not start Station Backing checkout.");
+      setInteractionBusy(false);
     }
   }
 
@@ -1490,7 +1545,7 @@ export function ShowdownArenaDetailPage() {
             <thead>
               <tr>
                 <th>STN</th>
-                <th>BUILDER</th>
+                <th>CREATOR</th>
                 <th>GAME</th>
                 <th>STACK</th>
                 <th>STATUS</th>
@@ -1562,17 +1617,58 @@ export function ShowdownArenaDetailPage() {
                       </div>
                     </td>
                     <td>
-                      <span
-                        className={`cp-mono sd-status-tag ${
-                          isWinner
-                            ? "is-winner"
-                            : builder.liveStatus === "live"
-                              ? "is-live"
-                              : ""
-                        }`}
-                      >
-                        {status}
-                      </span>
+                      <div className="cp-row" style={{ gap: 6, flexWrap: "wrap" }}>
+                        <span
+                          className={`cp-mono sd-status-tag ${
+                            isWinner
+                              ? "is-winner"
+                              : builder.liveStatus === "live"
+                                ? "is-live"
+                                : ""
+                          }`}
+                        >
+                          {status}
+                        </span>
+                        {(detail?.backing?.stationBackingCents?.[String(builder.slot)] ?? 0) > 0 && (
+                          <span className="sd-backed-pill cp-mono">
+                            {formatSupportDollars(detail!.backing!.stationBackingCents[String(builder.slot)]!)} backed
+                          </span>
+                        )}
+                        {data.session.profileId &&
+                          sd.status !== "completed" &&
+                          builder.profileId !== data.session.profileId &&
+                          detail?.backing?.stationPayoutReady?.[String(builder.slot)] && (
+                            <button
+                              type="button"
+                              className="cp-btn cp-btn-sm"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setBackingSlot((prev) => (prev === builder.slot ? null : builder.slot));
+                              }}
+                            >
+                              {backingSlot === builder.slot ? "Close" : "Back"}
+                            </button>
+                          )}
+                      </div>
+                      {backingSlot === builder.slot && (
+                        <div
+                          className="sd-back-popover"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <span className="cp-mono sd-subtle-text">Back @{builder.handle} directly:</span>
+                          {[200, 500, 1000].map((amt) => (
+                            <button
+                              key={amt}
+                              type="button"
+                              className="cp-btn cp-btn-sm cp-btn-primary"
+                              disabled={interactionBusy}
+                              onClick={() => handleBackStation(builder.slot, amt)}
+                            >
+                              {formatSupportDollars(amt)}
+                            </button>
+                          ))}
+                        </div>
+                      )}
                     </td>
                   </tr>
                 );
@@ -2651,18 +2747,36 @@ export function ShowdownArenaDetailPage() {
                           No twist vote is open right now. Suggest a curveball for the next mark.
                         </p>
                         {data.session.profileId ? (
-                          <form onSubmit={handlePitchTwist} className="sd-pitch-twist-form">
-                            <input
-                              className="cp-input"
-                              maxLength={180}
-                              placeholder="e.g. Reverse gravity for 10 minutes"
-                              value={twistPitch}
-                              onChange={(e) => setTwistPitch(e.target.value)}
-                            />
-                            <button type="submit" className="cp-btn cp-btn-primary cp-btn-sm">
-                              Pitch
-                            </button>
-                          </form>
+                          <div className="cp-stack-sm" style={{ gap: 8 }}>
+                            <form onSubmit={handlePitchTwist} className="sd-pitch-twist-form">
+                              <input
+                                className="cp-input"
+                                maxLength={180}
+                                placeholder="e.g. Reverse gravity for 10 minutes"
+                                value={twistPitch}
+                                onChange={(e) => setTwistPitch(e.target.value)}
+                              />
+                              <button type="submit" className="cp-btn cp-btn-primary cp-btn-sm">
+                                Pitch
+                              </button>
+                            </form>
+                            {!detail.isHost && detail.backing?.hostPayoutReady && (
+                              <div className="cwm-boost-picker">
+                                <span className="cp-mono sd-subtle-text">Super-Pitch to Arena Chat:</span>
+                                {[200, 500].map((amt) => (
+                                  <button
+                                    key={amt}
+                                    type="button"
+                                    className="cp-btn cp-btn-sm"
+                                    disabled={interactionBusy || twistPitch.trim().length < 4}
+                                    onClick={() => handleSuperPitchTwist(amt)}
+                                  >
+                                    {formatSupportDollars(amt)}
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+                          </div>
                         ) : (
                           <div className="sd-subtle-text" style={{ fontSize: 12.5 }}>
                             <Link to="/sign-in" className="cp-link-accent">
@@ -2734,28 +2848,45 @@ export function ShowdownArenaDetailPage() {
                           No arena messages yet.
                         </p>
                       ) : (
-                        detail.messages.map((m) => (
-                          <div key={m.id} className="sd-chat-line">
-                            {m.role === "system" ? (
-                              <div className="sd-chat-system cp-mono">{m.body}</div>
-                            ) : (
-                              <>
-                                <div className="sd-chat-author-row">
-                                  <strong
-                                    className="cp-mono"
-                                    style={{
-                                      color: m.role === "host" ? "var(--cp-accent-text)" : "var(--cp-ink)",
-                                    }}
-                                  >
-                                    @{m.authorHandle}
-                                  </strong>
-                                  {m.role === "host" && <span className="sd-badge-host cp-mono">HOST</span>}
-                                </div>
-                                <div className="sd-chat-body">{m.body}</div>
-                              </>
-                            )}
-                          </div>
-                        ))
+                        detail.messages.map((m) =>
+                          m.kind === "twist_pitch" || m.kind === "station_back" || m.kind === "gift" ? (
+                            <div key={m.id} className={`sd-chat-highlight is-${m.kind}`}>
+                              <div className="cp-row-between">
+                                <span className="sd-badge-highlight cp-mono">
+                                  {m.kind === "twist_pitch"
+                                    ? `SUPER-PITCH${m.amountCents ? ` · ${formatSupportDollars(m.amountCents)}` : ""}`
+                                    : m.kind === "station_back"
+                                      ? `STATION 0${m.stationSlot ?? ""} BACKED${m.amountCents ? ` · ${formatSupportDollars(m.amountCents)}` : ""}`
+                                      : "GIFTED SUBS"}
+                                </span>
+                                <span className="cp-mono sd-subtle-text">@{m.authorHandle}</span>
+                              </div>
+                              <div className="sd-chat-body">{m.body}</div>
+                            </div>
+                          ) : (
+                            <div key={m.id} className="sd-chat-line">
+                              {m.role === "system" ? (
+                                <div className="sd-chat-system cp-mono">{m.body}</div>
+                              ) : (
+                                <>
+                                  <div className="sd-chat-author-row">
+                                    <strong
+                                      className="cp-mono"
+                                      style={{
+                                        color: m.role === "host" ? "var(--cp-accent-text)" : "var(--cp-ink)",
+                                      }}
+                                    >
+                                      @{m.authorHandle}
+                                    </strong>
+                                    {m.role === "host" && <span className="sd-badge-host cp-mono">HOST</span>}
+                                    {m.authorHasPass && <span className="sd-badge-pass cp-mono">PASS</span>}
+                                  </div>
+                                  <div className="sd-chat-body">{m.body}</div>
+                                </>
+                              )}
+                            </div>
+                          ),
+                        )
                       )}
                     </div>
 

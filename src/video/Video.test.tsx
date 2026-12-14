@@ -83,6 +83,10 @@ const monetizationMocks = vi.hoisted(() => ({
   startCreatorPayoutOnboarding: vi.fn(),
   createTipCheckout: vi.fn(),
   createChannelMembershipCheckout: vi.fn(),
+  createChannelGiftCheckout: vi.fn(),
+  createVideoTicketCheckout: vi.fn(),
+  getMySpotlightBoosts: vi.fn(),
+  createSpotlightBoostCheckout: vi.fn(),
   cancelChannelMembership: vi.fn(),
   confirmMonetizationCheckout: vi.fn(),
 }));
@@ -117,6 +121,24 @@ beforeEach(() => {
   document.body.appendChild(container);
   root = createRoot(container);
   vi.clearAllMocks();
+  monetizationMocks.getMySpotlightBoosts.mockResolvedValue({
+    paymentsConfigured: true,
+    tiers: {
+      "3d": { id: "3d", label: "3 Days", durationDays: 3, amountCents: 500 },
+      "7d": { id: "7d", label: "7 Days", durationDays: 7, amountCents: 900 },
+      "14d": { id: "14d", label: "14 Days", durationDays: 14, amountCents: 1500 },
+    },
+    boosts: [],
+    boostable: [
+      {
+        targetKind: "video",
+        targetId: "vid_demo",
+        title: "Voxel Water Physics Breakdown",
+        summary: "Devlog showcase",
+        defaultPlacement: "watch",
+      },
+    ],
+  });
   monetizationMocks.getStudioMonetization.mockResolvedValue({
     payout: {
       ready: true,
@@ -838,5 +860,106 @@ describe("Native Foundry Video pages (Watch, Channel, Workspace Channel Studio)"
     });
     expect(videoMocks.deleteStudioVideo).toHaveBeenCalledWith("vid_recorded_1");
     expect(appStateMocks.toast).toHaveBeenCalledWith("Video deleted.");
+  });
+
+  it("renders Ticketed Workshop paywall when viewerHasAccess is false and shows Gift Subs + Launch Boosts", async () => {
+    videoMocks.getVideoDetail.mockResolvedValue({
+      video: {
+        id: "vid_paid_1",
+        ownerId: "p_other",
+        channelId: "chan_other",
+        source: "upload",
+        status: "ready",
+        errorMessage: null,
+        title: "Full Shader Pipeline Workshop",
+        description: "90-minute deep dive.",
+        tags: ["Shaders"],
+        category: "tutorial",
+        visibility: "public",
+        accessMode: "ticket",
+        ticketPriceCents: 900,
+        membersIncluded: true,
+        viewerHasAccess: false,
+        durationSeconds: 5400,
+        aspectRatio: "16:9",
+        playbackUrl: null,
+        thumbnailUrl: "https://image.mux.com/pb_paid/thumbnail.jpg",
+        linkedStreamSlug: null,
+        linkedGameSlug: null,
+        linkedProductId: null,
+        linkedProjectId: null,
+        viewCount: 12,
+        commentCount: 0,
+        expiresAt: null,
+        createdAt: "2026-12-13T12:00:00.000Z",
+        updatedAt: "2026-12-13T12:00:00.000Z",
+        publishedAt: "2026-12-13T12:00:00.000Z",
+        creator: { id: "p_other", handle: "mira", name: "Mira", channelTitle: "Mira Dev" },
+      },
+      isOwner: false,
+      channel: {
+        id: "chan_other",
+        ownerId: "p_other",
+        handle: "mira",
+        name: "Mira",
+        title: "Mira Dev",
+        description: "Indie dev workshops.",
+        liveStatus: "offline",
+        livePlaybackUrl: null,
+        activeStreamSlug: null,
+        followers: 15,
+        viewerFollows: false,
+        pinnedItem: null,
+      },
+      comments: [],
+      related: [],
+      support: {
+        paymentsConfigured: true,
+        tippingEnabled: true,
+        creatorPayoutReady: true,
+        tipLimits: { minCents: 200, maxCents: 50000, maxMessageLength: 280 },
+        membershipPlan: {
+          enabled: true,
+          title: "Workshop Member",
+          description: "All workshops included",
+          priceCents: 500,
+          perks: ["Workshop access"],
+          activeMemberCount: 4,
+        },
+        viewerMembership: null,
+        giftSupported: true,
+        giftQuantities: [1, 5, 10],
+        recentGifts: [],
+        recentTips: [],
+        tipCount: 0,
+        tipTotalCents: 0,
+      },
+    });
+
+    await act(async () => {
+      root.render(
+        createElement(
+          MemoryRouter,
+          { initialEntries: ["/watch/vid_paid_1"] },
+          createElement(Routes, null, createElement(Route, { path: "/watch/:id", element: createElement(WatchVideoPage) })),
+        ),
+      );
+    });
+
+    expect(container.querySelector("video")).toBeNull();
+    expect(container.textContent).toContain("TICKETED WORKSHOP · $9");
+    expect(container.textContent).toContain("Unlock for $9");
+    expect(container.textContent).toContain("Gift Subs");
+
+    // Clicking Gift Subs reveals 1 / 5 / 10 sub options
+    const giftBtn = Array.from(container.querySelectorAll("button")).find((b) =>
+      b.textContent?.trim() === "Gift Subs",
+    ) as HTMLButtonElement;
+    await act(async () => {
+      giftBtn.click();
+    });
+    expect(container.textContent).toContain("1 Sub · $5");
+    expect(container.textContent).toContain("5 Subs · $25");
+    expect(container.textContent).toContain("10 Subs · $50");
   });
 });

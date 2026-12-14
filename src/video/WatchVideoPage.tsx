@@ -8,6 +8,7 @@ import {
   RecentTipsStrip,
   useConfirmSupportCheckout,
 } from "./CreatorSupportControls";
+import { createVideoTicketCheckout, formatSupportDollars } from "./monetizationApi";
 import { FoundryVideoPlayer } from "./FoundryVideoPlayer";
 import {
   deleteVideoComment,
@@ -48,6 +49,7 @@ export function WatchVideoPage() {
   const [commentBody, setCommentBody] = useState("");
   const [posting, setPosting] = useState(false);
   const [followBusy, setFollowBusy] = useState(false);
+  const [ticketBusy, setTicketBusy] = useState(false);
 
   const load = useCallback(async () => {
     if (!id) return;
@@ -112,6 +114,19 @@ export function WatchVideoPage() {
       setError(err instanceof Error ? err.message : "Could not update follow state.");
     } finally {
       setFollowBusy(false);
+    }
+  }
+
+  async function handleBuyTicket() {
+    if (!detail) return;
+    setTicketBusy(true);
+    setError(null);
+    try {
+      const res = await createVideoTicketCheckout(detail.video.id);
+      window.location.assign(res.checkoutUrl);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Could not start ticket checkout.");
+      setTicketBusy(false);
     }
   }
 
@@ -184,30 +199,93 @@ export function WatchVideoPage() {
         ) : (
           <div className="fv-watch-layout">
             <div className="fv-watch-main">
-              <FoundryVideoPlayer
-                src={video.playbackUrl}
-                poster={video.thumbnailUrl}
-                title={video.title}
-                onPlayStarted={handlePlayStarted}
-                emptyTitle={
-                  video.status === "processing" || video.status === "uploading"
-                    ? "Processing video"
-                    : video.status === "errored"
-                      ? "Video failed to process"
-                      : "Video unavailable"
-                }
-                emptyDescription={
-                  video.errorMessage ||
-                  (video.status === "processing"
-                    ? "Adaptive HLS playback is being prepared. Check back shortly."
-                    : "This video cannot be played right now.")
-                }
-              />
+              {video.viewerHasAccess === false && video.status === "ready" ? (
+                <div className="fv-paywall-stage" role="region" aria-label="Unlock video">
+                  {video.thumbnailUrl && (
+                    <img
+                      src={video.thumbnailUrl}
+                      alt=""
+                      aria-hidden="true"
+                      className="fv-paywall-backdrop"
+                    />
+                  )}
+                  <div className="fv-paywall-card">
+                    <span className="fv-pill fv-pill-accent">
+                      {video.accessMode === "members"
+                        ? "CHANNEL MEMBERS ONLY"
+                        : `TICKETED WORKSHOP · ${formatSupportDollars(video.ticketPriceCents ?? 0)}`}
+                    </span>
+                    <h2 className="fv-h2" style={{ margin: "6px 0 0" }}>
+                      {video.accessMode === "members"
+                        ? `Members-only video by ${channel.title}`
+                        : `Unlock "${video.title}"`}
+                    </h2>
+                    <p className="fv-muted" style={{ margin: 0, fontSize: 13.5, maxWidth: 460 }}>
+                      {video.accessMode === "members"
+                        ? `Join ${channel.title}'s Channel Membership below to watch this video.`
+                        : video.membersIncluded !== false && detail.support?.membershipPlan
+                          ? `One-time ticket paid directly to ${channel.title} via Stripe, or join their Channel Membership below to watch included.`
+                          : `One-time ticket paid directly to ${channel.title} via Stripe for permanent replay access.`}
+                    </p>
+                    <div className="fv-row" style={{ marginTop: 8 }}>
+                      {video.accessMode === "ticket" && video.ticketPriceCents ? (
+                        data.session.profileId ? (
+                          <button
+                            type="button"
+                            className="fv-btn fv-btn-primary"
+                            disabled={ticketBusy}
+                            onClick={handleBuyTicket}
+                          >
+                            {ticketBusy
+                              ? "Opening Stripe..."
+                              : `Unlock for ${formatSupportDollars(video.ticketPriceCents)}`}
+                          </button>
+                        ) : (
+                          <Link to="/sign-in" className="fv-btn fv-btn-primary">
+                            Sign in to unlock ({formatSupportDollars(video.ticketPriceCents)})
+                          </Link>
+                        )
+                      ) : !data.session.profileId ? (
+                        <Link to="/sign-in" className="fv-btn fv-btn-primary">
+                          Sign in to join channel
+                        </Link>
+                      ) : null}
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <FoundryVideoPlayer
+                  src={video.playbackUrl}
+                  poster={video.thumbnailUrl}
+                  title={video.title}
+                  onPlayStarted={handlePlayStarted}
+                  emptyTitle={
+                    video.status === "processing" || video.status === "uploading"
+                      ? "Processing video"
+                      : video.status === "errored"
+                        ? "Video failed to process"
+                        : "Video unavailable"
+                  }
+                  emptyDescription={
+                    video.errorMessage ||
+                    (video.status === "processing"
+                      ? "Adaptive HLS playback is being prepared. Check back shortly."
+                      : "This video cannot be played right now.")
+                  }
+                />
+              )}
 
               <div className="fv-watch-header">
                 <h1 className="fv-watch-title">{video.title}</h1>
                 <div className="fv-row">
                   <span className="fv-pill">{video.category}</span>
+                  {video.accessMode === "ticket" && video.ticketPriceCents ? (
+                    <span className="fv-pill fv-pill-accent">
+                      Ticket · {formatSupportDollars(video.ticketPriceCents)}
+                    </span>
+                  ) : video.accessMode === "members" ? (
+                    <span className="fv-pill fv-pill-accent">Members Only</span>
+                  ) : null}
                   {video.source === "stream_replay" && <span className="fv-pill fv-pill-accent">Stream Replay</span>}
                   {video.visibility !== "public" && <span className="fv-pill">{video.visibility}</span>}
                   <span className="fv-mono fv-muted" style={{ fontSize: 12 }}>

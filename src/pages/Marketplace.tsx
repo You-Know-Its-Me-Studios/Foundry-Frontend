@@ -22,6 +22,7 @@ import { BrowseCreatorPrompt, FEW_RESULTS } from "../components/browse/BrowseLay
 import { ActiveFilters } from "../components/LiveControls";
 import { Field, Empty } from "../components/ui";
 import { DataState } from "../components/ExpansionUI";
+import { SponsoredSlot } from "../components/SponsoredSlot";
 import { marketLabel } from "../components/MarketplaceUI";
 import { MarketplaceDirectory } from "../components/MarketplaceDirectory";
 import { PageNavigation } from "../components/PageNavigation";
@@ -443,6 +444,8 @@ export function Marketplace() {
             aiFilter: "AI Policy"
           }}
         />
+
+        <SponsoredSlot placement="marketplace" categories={activeCategories} />
 
         <DataState
           loading={state.loading}

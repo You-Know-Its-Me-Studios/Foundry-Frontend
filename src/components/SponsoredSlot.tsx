@@ -8,7 +8,7 @@ export function SponsoredSlot({
   categories = [],
   disciplines = []
 }: {
-  placement: "learning" | "people" | "project-discovery";
+  placement: "learning" | "people" | "project-discovery" | "marketplace" | "watch";
   categories?: string[];
   disciplines?: string[];
 }) {

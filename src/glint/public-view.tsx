@@ -992,6 +992,10 @@ export function PassIncluded() {
         </li>
         <li>
           <Check size={18} aria-hidden="true" />
+          PASS badge in Code with Me Live Chat and Showdowns Arena Chat
+        </li>
+        <li>
+          <Check size={18} aria-hidden="true" />
           Covers browser build hosting and multiplayer relays
         </li>
         <li>
@@ -1026,6 +1030,7 @@ export function PassDetails() {
           </thead>
           <tbody>
             <tr><th scope="row">Free games</th><td>15 min / month</td><td>5 hours / month</td><td>Unlimited</td></tr>
+            <tr><th scope="row">Live &amp; Arena Chat badge</th><td>-</td><td>-</td><td>PASS badge</td></tr>
             <tr><th scope="row">Cloud saves &amp; leaderboards</th><td>Migrates on sign-in</td><td>Included</td><td>Included</td></tr>
             <tr><th scope="row">Demos of paid games</th><td>15 minutes each</td><td>15 minutes each</td><td>15 minutes each</td></tr>
             <tr><th scope="row">Paid games</th><td>Sign in required</td><td>Separate purchase</td><td>Separate purchase</td></tr>

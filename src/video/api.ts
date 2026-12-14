@@ -10,6 +10,7 @@ import type { PublicSupportSummary } from "./monetizationApi";
 
 export type VideoCategory = "devlog" | "gameplay" | "tutorial" | "showcase" | "replay" | "other";
 export type VideoVisibility = "public" | "unlisted" | "private";
+export type VideoAccessMode = "free" | "ticket" | "members";
 export type VideoStatus = "uploading" | "processing" | "ready" | "errored" | "removed";
 export type LiveChannelStatus = "offline" | "live" | "reconnecting" | "errored";
 export type LiveRouteKind = "code_with_me" | "showdown";
@@ -44,6 +45,10 @@ export interface CreatorVideoItem {
   tags: string[];
   category: VideoCategory;
   visibility: VideoVisibility;
+  accessMode?: VideoAccessMode;
+  ticketPriceCents?: number | null;
+  membersIncluded?: boolean;
+  viewerHasAccess?: boolean;
   durationSeconds: number | null;
   aspectRatio: string | null;
   playbackUrl: string | null;
@@ -403,6 +408,9 @@ export function createStudioDirectUpload(payload: {
   description?: string;
   category?: VideoCategory;
   visibility?: VideoVisibility;
+  accessMode?: VideoAccessMode;
+  ticketPriceCents?: number | null;
+  membersIncluded?: boolean;
   tags?: string[];
   linkedGameSlug?: string | null;
   linkedProductId?: string | null;
@@ -431,6 +439,9 @@ export function updateStudioVideo(
     description?: string;
     category?: VideoCategory;
     visibility?: VideoVisibility;
+    accessMode?: VideoAccessMode;
+    ticketPriceCents?: number | null;
+    membersIncluded?: boolean;
     tags?: string[];
   },
 ) {
