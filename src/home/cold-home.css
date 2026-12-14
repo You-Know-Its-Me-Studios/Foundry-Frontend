@@ -335,7 +335,7 @@
 
 .foundry-cold-home .front-flywheel-boil {
   filter: url(#foundry-flywheel-boil-0);
-  animation: foundry-flywheel-boil 0.42s steps(1, end) infinite;
+  animation: foundry-flywheel-boil 0.54s steps(1, end) infinite;
 }
 
 @keyframes foundry-flywheel-boil {

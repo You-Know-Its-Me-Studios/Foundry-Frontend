@@ -46,7 +46,7 @@ export function FoundryFlywheel({
             >
               <feTurbulence
                 type="fractalNoise"
-                baseFrequency="0.022"
+                baseFrequency="0.016"
                 numOctaves={2}
                 seed={3}
                 result="n"
@@ -54,7 +54,7 @@ export function FoundryFlywheel({
               <feDisplacementMap
                 in="SourceGraphic"
                 in2="n"
-                scale={3.6}
+                scale={1.4}
                 xChannelSelector="R"
                 yChannelSelector="G"
                 result="d"
@@ -70,7 +70,7 @@ export function FoundryFlywheel({
             >
               <feTurbulence
                 type="fractalNoise"
-                baseFrequency="0.022"
+                baseFrequency="0.016"
                 numOctaves={2}
                 seed={11}
                 result="n"
@@ -78,7 +78,7 @@ export function FoundryFlywheel({
               <feDisplacementMap
                 in="SourceGraphic"
                 in2="n"
-                scale={3.6}
+                scale={1.4}
                 xChannelSelector="R"
                 yChannelSelector="G"
                 result="d"
@@ -94,7 +94,7 @@ export function FoundryFlywheel({
             >
               <feTurbulence
                 type="fractalNoise"
-                baseFrequency="0.022"
+                baseFrequency="0.016"
                 numOctaves={2}
                 seed={27}
                 result="n"
@@ -102,7 +102,7 @@ export function FoundryFlywheel({
               <feDisplacementMap
                 in="SourceGraphic"
                 in2="n"
-                scale={3.6}
+                scale={1.4}
                 xChannelSelector="R"
                 yChannelSelector="G"
                 result="d"
@@ -165,38 +165,54 @@ export function FoundryFlywheel({
               <path className="fw-ln fw-dash" d="M163 300L215 300" />
               <path className="fw-ln" d="M207 295.9L215 300L207 304.1" />
             </g>
+          </g>
 
-            {/* Hand-drawn node circles */}
+          {/* Crisp unboiled circle fills underneath the boiled hand-inked strokes */}
+          <g className="front-flywheel-fills">
             <g className={`fw-nd ${on("alloy")}`}>
               <circle className="fw-fill" cx={300} cy={90} r={66} />
+            </g>
+            <g className={`fw-nd ${on("live")}`}>
+              <circle className="fw-fill" cx={510} cy={300} r={66} />
+            </g>
+            <g className={`fw-nd ${on("pass")}`}>
+              <circle className="fw-fill" cx={300} cy={510} r={66} />
+            </g>
+            <g className={`fw-nd ${on("creator")}`}>
+              <circle className="fw-fill" cx={90} cy={300} r={66} />
+            </g>
+            <g className={`fw-nd fw-hub ${on("core")}`}>
+              <circle className="fw-fill" cx={300} cy={300} r={78} />
+            </g>
+          </g>
+
+          {/* Subtle line-boiled outlines on top */}
+          <g className="front-flywheel-boil">
+            <g className={`fw-nd ${on("alloy")}`}>
               <path
                 className="fw-ln"
                 d="M267 32.8A66 66 0 0 1 333.6 148.3A68.6 68.6 0 1 1 285.7 22.9"
               />
             </g>
             <g className={`fw-nd ${on("live")}`}>
-              <circle className="fw-fill" cx={510} cy={300} r={66} />
               <path
                 className="fw-ln"
                 d="M518 234.5A66 66 0 0 1 501.8 366.8A68.6 68.6 0 1 1 539 237.8"
               />
             </g>
             <g className={`fw-nd ${on("pass")}`}>
-              <circle className="fw-fill" cx={300} cy={510} r={66} />
               <path
                 className="fw-ln"
                 d="M345.8 462.5A66 66 0 0 1 253.2 558.4A68.6 68.6 0 1 1 360.6 477.8"
               />
             </g>
             <g className={`fw-nd ${on("creator")}`}>
-              <circle className="fw-fill" cx={90} cy={300} r={66} />
               <path
                 className="fw-ln"
                 d="M155.2 289.7A66 66 0 0 1 23.5 310.5A68.6 68.6 0 1 1 157.8 310.7"
               />
             </g>
             <g className={`fw-nd fw-hub ${on("core")}`}>
-              <circle className="fw-fill" cx={300} cy={300} r={78} />
               <path
                 className="fw-ln"
                 d="M240.2 249.9A78 78 0 0 1 360.7 350.9A80.4 80.4 0 1 1 259.8 230.4"

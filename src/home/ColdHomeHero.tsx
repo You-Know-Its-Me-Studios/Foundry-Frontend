@@ -52,12 +52,12 @@ export function ColdHomeHero({
 
       <ul className="front-hero-facts" aria-label="Foundry core terms">
         <li>
-          <span>Collaborator seats</span>
-          <b>$0</b>
+          <span>Teammates</span>
+          <b>Free to invite</b>
         </li>
         <li>
           <span>Playtesting</span>
-          <b>Free, no Foundry cut</b>
+          <b>Free or paid, no Foundry cut</b>
         </li>
         <li>
           <span>Creator payout</span>
