@@ -333,7 +333,7 @@ function buildCel(index: number): FlywheelCel {
   };
 }
 
-/** 3 distinct hand-traced animation cels cycled at ~4.4 fps, like classic cel animation. */
+/** 3 distinct hand-traced animation cels cycled at ~3.3 fps, like classic cel animation. */
 const FLYWHEEL_CELS: readonly FlywheelCel[] = [buildCel(0), buildCel(1), buildCel(2)];
 
 export function FoundryFlywheel({
@@ -360,7 +360,7 @@ export function FoundryFlywheel({
     if (motion?.matches) return;
     const timer = window.setInterval(() => {
       setCelIndex(prev => (prev + 1) % FLYWHEEL_CELS.length);
-    }, 227);
+    }, 303);
     const onMotionChange = (event: MediaQueryListEvent) => {
       if (event.matches) window.clearInterval(timer);
     };
