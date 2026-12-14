@@ -143,7 +143,7 @@ describe("Creator Platform frontend surfaces", () => {
         );
       });
       await act(async () => {
-        vi.runAllTimers();
+        await vi.advanceTimersByTimeAsync(300);
       });
     } finally {
       vi.useRealTimers();
@@ -159,6 +159,7 @@ describe("Creator Platform frontend surfaces", () => {
     expect(container.textContent).toContain("Micro-Sprints");
     expect(container.textContent).toContain("Your Channel");
     expect(container.querySelector(".fv-pill-live")).toBeNull();
+    expect(container.querySelector(".fw-badge-live")).toBeNull();
     expect(container.querySelector(".cp-pill-live")).toBeNull();
     expect(container.textContent).toContain("In Development");
     expect(container.textContent).toContain("Nothing live or uploaded yet");
@@ -235,11 +236,94 @@ describe("Creator Platform frontend surfaces", () => {
           creator: { id: "p_owner", handle: "kei", name: "Kei Amano", channelTitle: "Kei Builds" },
         },
       ],
-      showdowns: [],
+      showdowns: [
+        {
+          id: "sd_watch_1",
+          slug: "one-button-boss",
+          number: 47,
+          hostId: "p_owner",
+          theme: "One Button",
+          subtitle: "Single-key boss rush",
+          durationMinutes: 90,
+          votingDurationSeconds: 180,
+          status: "live",
+          startedAt: new Date().toISOString(),
+          endsAt: new Date(Date.now() + 40 * 60_000).toISOString(),
+          votingEndsAt: null,
+          builders: [
+            {
+              slot: 1,
+              profileId: "p_owner",
+              name: "Kei Amano",
+              handle: "kei",
+              gameTitle: "Iron Jaw",
+              gamePitch: "Parry boss",
+              engine: "Godot 4",
+              aiStack: [],
+              accentColor: "#fcc800",
+              inviteStatus: "accepted",
+              liveStatus: "live",
+              liveThumbnailUrl: "https://image.mux.com/live_pb_1/thumbnail.jpg",
+            },
+          ],
+          twists: [],
+          winnerSlot: null,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        },
+      ],
       buildTogether: [],
-      sprints: [],
-      series: [],
-      counts: { liveNow: 1, videos: 1, showdowns: 0, buildTogether: 0, sprints: 0, series: 0 },
+      sprints: [
+        {
+          id: "sp_watch_1",
+          slug: "pocket-synth",
+          creatorId: "p_owner",
+          studioName: "Kei Builds",
+          category: "Tool",
+          title: "Pocket Synth Toy",
+          tagline: "7-day synth tool",
+          durationDays: 7,
+          goalCents: 10000,
+          raisedCents: 6200,
+          backerCount: 186,
+          pledgeTiersCents: [0, 500],
+          startsAt: new Date().toISOString(),
+          unlocksAt: new Date(Date.now() + 4 * 86_400_000).toISOString(),
+          status: "active",
+          streamSlug: null,
+          deliverableSummary: "Synth app",
+          deliverableUrl: null,
+          milestones: [],
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          creator: { id: "p_owner", handle: "kei", name: "Kei Amano" },
+        },
+      ],
+      series: [
+        {
+          id: "sr_watch_1",
+          slug: "lighthouse-keepers",
+          creatorId: "p_owner",
+          creatorStudioLabel: "Kei Builds",
+          title: "Lighthouse Keepers",
+          tagline: "Weekly narrative puzzle",
+          description: "Mystery series",
+          genre: "Narrative puzzle",
+          releaseSchedule: "Weekly · Thu",
+          typicalLengthMinutes: 25,
+          savesCarryOver: true,
+          accentColor: "#fcc800",
+          glintGameSlug: null,
+          seasons: [{ number: 1, title: "Season 1", status: "airing" }],
+          followerCount: 40,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          creator: { id: "p_owner", handle: "kei", name: "Kei Amano" },
+          airedEpisodeCount: 14,
+          totalEpisodeCount: 15,
+        },
+      ],
+      counts: { liveNow: 2, videos: 1, showdowns: 1, buildTogether: 0, sprints: 1, series: 1 },
     });
 
     vi.useFakeTimers();
@@ -254,17 +338,23 @@ describe("Creator Platform frontend surfaces", () => {
         );
       });
       await act(async () => {
-        vi.runAllTimers();
+        await vi.advanceTimersByTimeAsync(300);
       });
     } finally {
       vi.useRealTimers();
     }
 
-    expect(container.querySelector(".fv-pill-live")).toBeTruthy();
-    expect(container.textContent).toContain("LIVE NOW");
-    expect(container.textContent).toContain("Tidewater");
+    expect(container.querySelector(".fw-badge-live")).toBeTruthy();
+    expect(container.textContent).toContain("Live now");
+    expect(container.textContent).toContain("2 ON AIR");
+    expect(container.textContent).toContain("Writing the tide shader");
+    expect(container.textContent).toContain("Showdown #47");
     expect(container.textContent).toContain("Procedural Lighting Devlog #1");
     expect(container.textContent).toContain("42 views");
+    expect(container.textContent).toContain("WEEKLY EPISODES");
+    expect(container.textContent).toContain("EP 14");
+    expect(container.textContent).toContain("MICRO-SPRINTS");
+    expect(container.textContent).toContain("62%");
     expect(container.textContent).not.toContain("Nothing live or uploaded yet");
   });
 

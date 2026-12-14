@@ -227,12 +227,23 @@ export interface WatchLiveItem {
   playbackUrl: string | null;
   thumbnailUrl: string | null;
   startedAt: string | null;
+  viewerCount?: number;
 }
+
+export type WatchShowdownItem = Omit<CreatorShowdown, "builders"> & {
+  viewerCount?: number;
+  finalVoteCount?: number;
+  builders: (CreatorShowdown["builders"][number] & {
+    liveThumbnailUrl?: string | null;
+  })[];
+};
+
+export type WatchSort = "newest" | "views" | "oldest";
 
 export interface WatchFeedResponse {
   liveNow: WatchLiveItem[];
   videos: CreatorVideoItem[];
-  showdowns: CreatorShowdown[];
+  showdowns: WatchShowdownItem[];
   buildTogether: BuildTogetherRoom[];
   sprints: CreatorSprintSummary[];
   series: EpisodicSeriesSummary[];
@@ -256,10 +267,11 @@ export function formatDuration(seconds: number | null | undefined): string {
   return `${m}:${String(s).padStart(2, "0")}`;
 }
 
-export function getWatchFeed(params: { category?: string; q?: string } = {}) {
+export function getWatchFeed(params: { category?: string; q?: string; sort?: WatchSort } = {}) {
   const qs = new URLSearchParams();
   if (params.category && params.category !== "all") qs.set("category", params.category);
   if (params.q && params.q.trim()) qs.set("q", params.q.trim());
+  if (params.sort && params.sort !== "newest") qs.set("sort", params.sort);
   const suffix = qs.toString() ? `?${qs.toString()}` : "";
   return request<WatchFeedResponse>(`/video/watch${suffix}`);
 }
