@@ -10,6 +10,18 @@
   --fl-signal: var(--accent, #fcc800);
   --fl-key: var(--on-accent, #141418);
   --fl-tally: var(--live-signal, #fc5810);
+  --fl-boil: url(#fleeting-boil-loader-0);
+  --fl-boil-xs: url(#fleeting-boil-loader-xs-0);
+}
+
+:root[data-boil-frame="1"] {
+  --fl-boil: url(#fleeting-boil-loader-1);
+  --fl-boil-xs: url(#fleeting-boil-loader-xs-1);
+}
+
+:root[data-boil-frame="2"] {
+  --fl-boil: url(#fleeting-boil-loader-2);
+  --fl-boil-xs: url(#fleeting-boil-loader-xs-2);
 }
 
 :root,
@@ -61,11 +73,11 @@
 }
 
 .foundry-loading-icon:not(.foundry-loading-icon--still) {
-  filter: url(#fleeting-boil-loader);
+  filter: var(--fl-boil);
 }
 
 .foundry-loading-icon--compact:not(.foundry-loading-icon--still) {
-  filter: url(#fleeting-boil-loader-xs);
+  filter: var(--fl-boil-xs);
 }
 
 .foundry-loading-icon--light {
@@ -204,7 +216,7 @@
 }
 
 .foundry-sequencer:not([data-motion="reduced"]) .foundry-sequencer__track {
-  filter: url(#fleeting-boil-loader);
+  filter: var(--fl-boil);
 }
 
 .foundry-sequencer__lamp {
@@ -510,15 +522,17 @@ html[data-page-loading] .foundry-footer {
 }
 
 /* ---------- Reduced Motion ---------- */
-:root[data-debug-reduced-motion="reduce"] .foundry-loading-icon,
-:root[data-debug-reduced-motion="reduce"] .foundry-sequencer__track {
-  filter: none;
+:root[data-debug-reduced-motion="reduce"],
+:root[data-debug-reduced-motion="reduce"][data-boil-frame] {
+  --fl-boil: none;
+  --fl-boil-xs: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .foundry-loading-icon,
-  .foundry-sequencer__track {
-    filter: none;
+  :root,
+  :root[data-boil-frame] {
+    --fl-boil: none;
+    --fl-boil-xs: none;
   }
   .foundry-loading-icon .fli-tile {
     animation: none;
@@ -547,9 +561,10 @@ html[data-page-loading] .foundry-footer {
 
 /* ---------- Forced Colors (Windows High Contrast) ---------- */
 @media (forced-colors: active) {
-  .foundry-loading-icon,
-  .foundry-sequencer__track {
-    filter: none;
+  :root,
+  :root[data-boil-frame] {
+    --fl-boil: none;
+    --fl-boil-xs: none;
   }
   .foundry-sequencer__track {
     forced-color-adjust: none;

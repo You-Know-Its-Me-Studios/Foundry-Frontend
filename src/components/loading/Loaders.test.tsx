@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeEach, expect, it } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { BlockLoader, InlineLoader, PageLoader, PageLoadingScope, SectionLoader } from "./Loaders";
 import { DataState } from "../ExpansionUI";
 
@@ -92,37 +92,52 @@ it("holds the page through dependent reads and retains content on refresh", asyn
 });
 
 it("renders the Block Sequencer and Module Shuffle loaders without legacy glow filters", async () => {
-  await act(async () =>
-    root.render(
-      <>
-        <PageLoader label="Opening Alloy…" />
-        <SectionLoader label="Loading activity…" />
-        <BlockLoader label="Loading sidebar…" />
-        <InlineLoader label="Saving…" size={16} />
-      </>
-    )
-  );
-  // PageLoader mounts the 16-pad Block Sequencer track (decorative inside Wide's status region).
-  expect(container.querySelectorAll(".foundry-sequencer")).toHaveLength(1);
-  expect(container.querySelectorAll(".foundry-sequencer__pad")).toHaveLength(16);
-  expect(container.querySelectorAll(".foundry-sequencer__lamp")).toHaveLength(1);
+  vi.useFakeTimers();
+  try {
+    await act(async () =>
+      root.render(
+        <>
+          <PageLoader label="Opening Alloy…" />
+          <SectionLoader label="Loading activity…" />
+          <BlockLoader label="Loading sidebar…" />
+          <InlineLoader label="Saving…" size={16} />
+        </>
+      )
+    );
+    // PageLoader mounts the 16-pad Block Sequencer track (decorative inside Wide's status region).
+    expect(container.querySelectorAll(".foundry-sequencer")).toHaveLength(1);
+    expect(container.querySelectorAll(".foundry-sequencer__pad")).toHaveLength(16);
+    expect(container.querySelectorAll(".foundry-sequencer__lamp")).toHaveLength(1);
 
-  // Narrow fallback inside PageLoader + SectionLoader + BlockLoader + compact InlineLoader.
-  const icons = container.querySelectorAll("svg.foundry-loading-icon");
-  expect(icons).toHaveLength(4);
-  expect(container.querySelectorAll("svg.foundry-loading-icon--compact")).toHaveLength(1);
+    // Narrow fallback inside PageLoader + SectionLoader + BlockLoader + compact InlineLoader.
+    const icons = container.querySelectorAll("svg.foundry-loading-icon");
+    expect(icons).toHaveLength(4);
+    expect(container.querySelectorAll("svg.foundry-loading-icon--compact")).toHaveLength(1);
 
-  // Old aurora Light Ribbon, cyan Comet, circular CSS spinner, and blur filters are completely gone.
-  expect(container.querySelector(".foundry-ribbon-svg")).toBeNull();
-  expect(container.querySelector(".foundry-comet-svg")).toBeNull();
-  expect(container.querySelector(".foundry-spinner")).toBeNull();
-  expect(container.querySelector("feGaussianBlur")).toBeNull();
+    // Old aurora Light Ribbon, cyan Comet, circular CSS spinner, and blur filters are completely gone.
+    expect(container.querySelector(".foundry-ribbon-svg")).toBeNull();
+    expect(container.querySelector(".foundry-comet-svg")).toBeNull();
+    expect(container.querySelector(".foundry-spinner")).toBeNull();
+    expect(container.querySelector("feGaussianBlur")).toBeNull();
 
-  // Slight hand-inked line boil filters are mounted while loaders are active.
-  const loaderBoil = document.getElementById("fleeting-boil-loader");
-  const compactBoil = document.getElementById("fleeting-boil-loader-xs");
-  expect(loaderBoil).not.toBeNull();
-  expect(compactBoil).not.toBeNull();
-  expect(loaderBoil?.querySelector("feDisplacementMap")?.getAttribute("scale")).toBe("1.05");
-  expect(compactBoil?.querySelector("feDisplacementMap")?.getAttribute("scale")).toBe("0.65");
+    // Hand-inked 3-frame line boil filters are mounted and cycle data-boil-frame while loaders are active.
+    for (const frame of [0, 1, 2]) {
+      const loaderBoil = document.getElementById(`fleeting-boil-loader-${frame}`);
+      const compactBoil = document.getElementById(`fleeting-boil-loader-xs-${frame}`);
+      expect(loaderBoil).not.toBeNull();
+      expect(compactBoil).not.toBeNull();
+      expect(loaderBoil?.querySelector("feDisplacementMap")?.getAttribute("scale")).toBe("3.2");
+      expect(compactBoil?.querySelector("feDisplacementMap")?.getAttribute("scale")).toBe("2.2");
+    }
+    const startFrame = Number(document.documentElement.dataset.boilFrame);
+    expect([0, 1, 2]).toContain(startFrame);
+    vi.advanceTimersByTime(170);
+    expect(document.documentElement.dataset.boilFrame).toBe(String((startFrame + 1) % 3));
+    vi.advanceTimersByTime(170);
+    expect(document.documentElement.dataset.boilFrame).toBe(String((startFrame + 2) % 3));
+    await act(async () => root.render(null));
+    expect(document.documentElement.dataset.boilFrame).toBeUndefined();
+  } finally {
+    vi.useRealTimers();
+  }
 });
