@@ -32,7 +32,7 @@ const STATION_ACCENTS = ["#fcc800", "#fc5810", "#22c55e", "#38bdf8"] as const;
 const OPTION_LETTERS = ["A", "B", "C", "D", "E", "F"] as const;
 
 type DirectoryFilter = "all" | "live" | "voting" | "scheduled" | "completed";
-type ArenaRailTab = "vote" | "chat" | "lineup";
+type ArenaRailTab = "chat" | "vote" | "lineup";
 
 function useConditionalClockTick(active: boolean, intervalMs = 1000): number {
   const [now, setNow] = useState(() => Date.now());
@@ -986,7 +986,7 @@ export function ShowdownArenaDetailPage() {
   const [layout, setLayout] = useState<"focus" | "all">("focus");
   const [focusedSlot, setFocusedSlot] = useState<number>(1);
   const [audioSlot, setAudioSlot] = useState<number | "muted">(1);
-  const [railTab, setRailTab] = useState<ArenaRailTab>("vote");
+  const [railTab, setRailTab] = useState<ArenaRailTab>("chat");
   const [hostControlsOpen, setHostControlsOpen] = useState(true);
   const [chatBody, setChatBody] = useState("");
   const [twistPitch, setTwistPitch] = useState("");
@@ -2292,8 +2292,18 @@ export function ShowdownArenaDetailPage() {
               </div>
 
               {/* Sticky Full-Height Right Rail: Non-Competing Twist/Final Vote + Arena Chat */}
-              <aside className="sd-right-rail" aria-label="Showdown voting and arena chat">
+              <aside className="sd-right-rail" aria-label="Arena chat and showdown voting">
                 <div className="sd-rail-tabs" role="tablist">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={railTab === "chat"}
+                    className={`sd-rail-tab ${railTab === "chat" ? "is-active" : ""}`}
+                    onClick={() => setRailTab("chat")}
+                  >
+                    <span>Arena Chat</span>
+                    <span className="sd-rail-tab-count cp-mono">{detail.messages.length}</span>
+                  </button>
                   <button
                     type="button"
                     role="tab"
@@ -2305,16 +2315,6 @@ export function ShowdownArenaDetailPage() {
                       <span className="sd-live-sq" aria-hidden="true" />
                     )}
                     <span>{voteTabLabel}</span>
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={railTab === "chat"}
-                    className={`sd-rail-tab ${railTab === "chat" ? "is-active" : ""}`}
-                    onClick={() => setRailTab("chat")}
-                  >
-                    <span>Arena Chat</span>
-                    <span className="sd-rail-tab-count cp-mono">{detail.messages.length}</span>
                   </button>
                   <button
                     type="button"

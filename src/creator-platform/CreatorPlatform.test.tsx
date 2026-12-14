@@ -452,14 +452,16 @@ describe("Creator Platform frontend surfaces", () => {
     });
     expect(container.querySelector(".cp-arena-allfour")).toBeTruthy();
 
-    const chatTab = Array.from(container.querySelectorAll<HTMLButtonElement>('button[role="tab"]')).find((b) =>
-      b.textContent?.includes("Arena Chat"),
-    );
-    expect(chatTab).toBeTruthy();
-    await act(async () => {
-      chatTab!.click();
-    });
+    const railTabs = Array.from(container.querySelectorAll<HTMLButtonElement>('.sd-rail-tabs button[role="tab"]'));
+    expect(railTabs[0]?.textContent).toContain("Arena Chat");
+    expect(railTabs[0]?.getAttribute("aria-selected")).toBe("true");
+    expect(railTabs[1]?.textContent).toContain("Pitch a Twist");
     expect(container.querySelector('input[placeholder="Say something to the arena"]')).toBeTruthy();
+
+    await act(async () => {
+      railTabs[1]!.click();
+    });
+    expect(railTabs[1]?.getAttribute("aria-selected")).toBe("true");
   });
 
   it("renders Showdowns directory with single host CTA, live hero quad, voting replays, completed winner share, and working status filters", async () => {
