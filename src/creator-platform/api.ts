@@ -584,13 +584,22 @@ export const voteShowdownFinal = (slug: string, slot: 1 | 2 | 3 | 4) =>
   request<{ ok: true }>(`/creator-platform/showdowns/${encodeURIComponent(slug)}/final-vote`, "POST", { slot });
 export const controlShowdown = (
   slug: string,
-  action: "open-twist" | "lock-twist" | "tools-down" | "reveal-winner" | "reopen-live",
+  action: "start-live" | "open-twist" | "lock-twist" | "tools-down" | "reveal-winner" | "reopen-live",
   twistId?: string,
 ) =>
   request<{ showdown: CreatorShowdown }>(
     `/creator-platform/showdowns/${encodeURIComponent(slug)}/control`,
     "POST",
     twistId ? { action, twistId } : { action },
+  );
+export const updateShowdownStation = (
+  slug: string,
+  payload: { slot?: 1 | 2 | 3 | 4; aiStack: string[] },
+) =>
+  request<{ builder: ShowdownBuilder }>(
+    `/creator-platform/showdowns/${encodeURIComponent(slug)}/station`,
+    "PATCH",
+    payload,
   );
 export const postShowdownMessage = (slug: string, body: string) =>
   request<{ message: ShowdownMessage }>(

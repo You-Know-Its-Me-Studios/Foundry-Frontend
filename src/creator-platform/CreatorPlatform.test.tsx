@@ -43,6 +43,7 @@ const apiMocks = vi.hoisted(() => ({
   getCreatorPlatformOverview: vi.fn(),
   listCreatorStreams: vi.fn(),
   createCreatorStream: vi.fn(),
+  updateCreatorStream: vi.fn(),
   listShowdowns: vi.fn(),
   listBuildTogetherRooms: vi.fn(),
   listEpisodicSeries: vi.fn(),
@@ -61,6 +62,7 @@ const apiMocks = vi.hoisted(() => ({
   respondShowdownInvite: vi.fn(),
   applyToShowdown: vi.fn(),
   inviteShowdownBuilder: vi.fn(),
+  updateShowdownStation: vi.fn(),
   backCreatorSprint: vi.fn(),
 }));
 
@@ -426,6 +428,10 @@ describe("Creator Platform frontend surfaces", () => {
     expect(container.textContent).toContain("LINEUP");
     expect(container.textContent).toContain("Pitch a Twist");
     expect(container.textContent).not.toContain("MATCH RULES");
+    expect(container.textContent).not.toContain("Apply for open slot");
+    expect(container.textContent).not.toContain("APPLY FOR SLOT");
+    expect(container.querySelector(".sd-now-playhead")).toBeTruthy();
+    expect(container.querySelector(".sd-now-playhead")?.textContent).toContain("NOW ·");
 
     const stationOneBtn = container.querySelector<HTMLButtonElement>(
       'button[aria-label="Audio Station 01 Mira Okafor"]',
@@ -480,7 +486,7 @@ describe("Creator Platform frontend surfaces", () => {
           startedAt: new Date(Date.now() - 20 * 60_000).toISOString(),
           endsAt: new Date(Date.now() + 70 * 60_000).toISOString(),
           votingEndsAt: null,
-          openSlots: [4],
+          openSlots: [],
           viewerCount: 18,
           builders: [
             {
@@ -496,6 +502,51 @@ describe("Creator Platform frontend surfaces", () => {
               inviteStatus: "accepted",
               liveStatus: "live",
               liveThumbnailUrl: "https://image.mux.com/live1/thumbnail.jpg",
+            },
+          ],
+          twists: [],
+          winnerSlot: null,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        },
+        {
+          id: "sd_dir_sched",
+          slug: "no-text-allowed",
+          number: 13,
+          hostId: "p_other",
+          theme: "NO TEXT ALLOWED",
+          subtitle: "Tell the whole story without text.",
+          durationMinutes: 90,
+          votingDurationSeconds: 180,
+          status: "scheduled",
+          startedAt: new Date(Date.now() + 86_400_000).toISOString(),
+          endsAt: null,
+          votingEndsAt: null,
+          openSlots: [3, 4],
+          builders: [
+            {
+              slot: 1,
+              profileId: "p_1",
+              name: "Kestrel",
+              handle: "kestrel_dev",
+              gameTitle: "Mute Beacon",
+              gamePitch: "Shutters only",
+              engine: "Godot 4",
+              aiStack: [],
+              accentColor: "#fcc800",
+              inviteStatus: "accepted",
+            },
+            {
+              slot: 2,
+              profileId: "p_2",
+              name: "Mira Sol",
+              handle: "mira_sol",
+              gameTitle: "Signpost",
+              gamePitch: "Gestures only",
+              engine: "Phaser 3",
+              aiStack: [],
+              accentColor: "#fc5810",
+              inviteStatus: "accepted",
             },
           ],
           twists: [],
@@ -602,8 +653,10 @@ describe("Creator Platform frontend surfaces", () => {
     );
     expect(hostButtons.length).toBe(1);
     expect(container.textContent).toContain("ONE-BUTTON BOSS RUSH");
-    expect(container.textContent).toContain("STATION 04 · OPEN");
+    expect(container.textContent).not.toContain("STATION 04 · OPEN");
     expect(container.textContent).toContain("18 watching");
+    expect(container.textContent).toContain("NO TEXT ALLOWED");
+    expect(container.textContent).toContain("2 OPEN SLOTS");
     expect(container.textContent).toContain("ZERO-G VAULT HEIST");
     expect(container.textContent).toContain("5 sealed votes");
     expect(container.textContent).toContain("TEN-SECOND DUNGEON");
@@ -1231,9 +1284,9 @@ describe("Creator Platform frontend surfaces", () => {
         subtitle: "Invert gravity mid-air.",
         durationMinutes: 60,
         votingDurationSeconds: 150,
-        status: "live",
-        startedAt: new Date().toISOString(),
-        endsAt: new Date(Date.now() + 30 * 60_000).toISOString(),
+        status: "scheduled",
+        startedAt: null,
+        endsAt: null,
         votingEndsAt: null,
         builders: [
           {
@@ -1317,6 +1370,7 @@ describe("Creator Platform frontend surfaces", () => {
     });
 
     expect(container.textContent).toContain("You are invited to Station 02");
+    expect(container.textContent).toContain("Lock roster & start live");
     expect(container.textContent).toContain("PENDING STATION APPLICATIONS (1)");
     expect(container.textContent).toContain("Pulse Drift");
     expect(container.textContent).toContain("INVITE BUILDER BY @HANDLE (2 OPEN SLOTS)");

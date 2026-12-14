@@ -160,8 +160,8 @@ export function CreatorStreamDirectoryPage() {
         projectTitle: form.projectTitle,
         description: form.description,
         engine: resolvedEngine,
-        aiTool: resolvedAiTool,
-        artTool: resolvedArtTool,
+        aiTool: resolvedAiTool === "None" ? "" : resolvedAiTool,
+        artTool: resolvedArtTool === "None" ? "" : resolvedArtTool,
         ...(hours ? { dayDurationHours: hours } : {}),
       });
       navigate(`/live/${encodeURIComponent(res.stream.slug)}`);
@@ -245,7 +245,7 @@ export function CreatorStreamDirectoryPage() {
                 value={form.aiTool}
                 otherValue={form.aiToolOther}
                 options={AI_STACK_OPTIONS}
-                placeholder="Select AI stack"
+                placeholder="No AI (optional, change anytime)"
                 otherPlaceholder="Enter AI tool or stack"
                 onChange={(value) => setForm({ ...form, aiTool: value })}
                 onOtherChange={(value) => setForm({ ...form, aiToolOther: value })}
@@ -639,6 +639,9 @@ export function CreatorStreamDetailPage() {
   const [pitchInput, setPitchInput] = useState("");
   const [chatInput, setChatInput] = useState("");
   const [shipSummary, setShipSummary] = useState("");
+  const [hostAiTool, setHostAiTool] = useState("");
+  const [hostAiOther, setHostAiOther] = useState("");
+  const [aiSaving, setAiSaving] = useState(false);
   const [showHostControls, setShowHostControls] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -655,6 +658,17 @@ export function CreatorStreamDetailPage() {
     getCreatorStream(slug, sort)
       .then((res) => {
         setDetail(res);
+        const currentAi = res.stream.aiTool.trim();
+        if (!currentAi) {
+          setHostAiTool("None");
+          setHostAiOther("");
+        } else if ((AI_STACK_OPTIONS as readonly string[]).includes(currentAi)) {
+          setHostAiTool(currentAi);
+          setHostAiOther("");
+        } else {
+          setHostAiTool("__other__");
+          setHostAiOther(currentAi);
+        }
       })
       .catch((err: unknown) => setError(err instanceof Error ? err.message : "Could not load stream."));
   }, [slug, sort]);
@@ -754,6 +768,24 @@ export function CreatorStreamDetailPage() {
       load();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Could not end stream.");
+    }
+  }
+
+  async function handleUpdateAiTool(e: React.FormEvent) {
+    e.preventDefault();
+    if (!detail) return;
+    const resolved = resolveSelectWithOther(hostAiTool, hostAiOther);
+    const nextAiTool = !resolved || resolved === "None" ? "" : resolved;
+    setAiSaving(true);
+    setError(null);
+    try {
+      await updateCreatorStream(slug, { aiTool: nextAiTool });
+      setNotice(nextAiTool ? `Live AI stack updated to ${nextAiTool}.` : "AI tools cleared (streaming without AI).");
+      load();
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Could not update AI tool.");
+    } finally {
+      setAiSaving(false);
     }
   }
 
@@ -1191,6 +1223,51 @@ export function CreatorStreamDetailPage() {
                     )}
                   </div>
                 </form>
+                {stream.status !== "ended" && (
+                  <form
+                    className="cp-form-grid"
+                    style={{ marginTop: 12, paddingTop: 12, borderTop: "1px solid var(--cp-border)" }}
+                    onSubmit={handleUpdateAiTool}
+                  >
+                    <SelectWithOtherField
+                      label="AI tools (optional, turn on or off anytime)"
+                      value={hostAiTool}
+                      otherValue={hostAiOther}
+                      options={AI_STACK_OPTIONS}
+                      placeholder="No AI"
+                      otherPlaceholder="Enter AI tool or stack"
+                      onChange={(value) => setHostAiTool(value)}
+                      onOtherChange={(value) => setHostAiOther(value)}
+                    />
+                    <div className="cp-field" style={{ display: "flex", alignItems: "flex-end", gap: 8 }}>
+                      <button type="submit" className="cp-btn cp-btn-sm cp-btn-primary" disabled={aiSaving}>
+                        {aiSaving ? "Saving..." : "Update AI status"}
+                      </button>
+                      {stream.aiTool && (
+                        <button
+                          type="button"
+                          className="cp-btn cp-btn-sm cp-btn-ghost"
+                          disabled={aiSaving}
+                          onClick={async () => {
+                            setAiSaving(true);
+                            setError(null);
+                            try {
+                              await updateCreatorStream(slug, { aiTool: "" });
+                              setNotice("AI tools turned off (streaming without AI).");
+                              load();
+                            } catch (err: unknown) {
+                              setError(err instanceof Error ? err.message : "Could not clear AI tool.");
+                            } finally {
+                              setAiSaving(false);
+                            }
+                          }}
+                        >
+                          Turn off AI
+                        </button>
+                      )}
+                    </div>
+                  </form>
+                )}
               </div>
             )}
 

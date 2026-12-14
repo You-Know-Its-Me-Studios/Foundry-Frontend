@@ -20,6 +20,7 @@ import {
   postShowdownMessage,
   respondShowdownInvite,
   subscribeCreatorEvents,
+  updateShowdownStation,
   voteShowdownFinal,
   voteShowdownTwist,
   type CreatorShowdown,
@@ -83,23 +84,37 @@ function formatHmsClock(targetIso: string | null, nowMs: number) {
   };
 }
 
-function formatElapsedMatch(startedAt: string | null, durationMinutes: number, nowMs: number) {
+function formatElapsedMatch(
+  startedAt: string | null,
+  endsAt: string | null,
+  durationMinutes: number,
+  nowMs: number,
+) {
   const totalSec = Math.max(60, durationMinutes * 60);
-  if (!startedAt) {
-    return {
-      elapsedLabel: "00:00",
-      totalLabel: `${String(durationMinutes).padStart(2, "0")}:00`,
-      progressPct: 0,
-    };
+  const totalLabel = `${String(durationMinutes).padStart(2, "0")}:00`;
+  let elapsedSec = 0;
+  let remainingSec = totalSec;
+
+  if (endsAt && Number.isFinite(Date.parse(endsAt))) {
+    remainingSec = Math.max(0, Math.floor((Date.parse(endsAt) - nowMs) / 1000));
+    elapsedSec = Math.max(0, Math.min(totalSec, totalSec - remainingSec));
+  } else if (startedAt && Number.isFinite(Date.parse(startedAt))) {
+    const rawElapsed = Math.floor((nowMs - Date.parse(startedAt)) / 1000);
+    elapsedSec = Math.max(0, Math.min(totalSec, rawElapsed));
+    remainingSec = Math.max(0, totalSec - elapsedSec);
   }
-  const rawElapsedSec = Math.floor((nowMs - Date.parse(startedAt)) / 1000);
-  const clamped = Math.max(0, Math.min(totalSec, Number.isFinite(rawElapsedSec) ? rawElapsedSec : 0));
-  const mins = Math.floor(clamped / 60);
-  const secs = clamped % 60;
+
+  const mins = Math.floor(elapsedSec / 60);
+  const secs = elapsedSec % 60;
+  const remMins = Math.floor(remainingSec / 60);
+  const remSecs = remainingSec % 60;
+  const progressPct = Math.min(100, Math.max(0, (elapsedSec / totalSec) * 100));
   return {
     elapsedLabel: `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`,
-    totalLabel: `${String(durationMinutes).padStart(2, "0")}:00`,
-    progressPct: Math.min(100, Math.max(0, Math.round((clamped / totalSec) * 100))),
+    remainingLabel: `${String(remMins).padStart(2, "0")}:${String(remSecs).padStart(2, "0")}`,
+    totalLabel,
+    progressPct,
+    overtime: Boolean(endsAt) && remainingSec === 0,
   };
 }
 
@@ -131,14 +146,25 @@ function activeBuildersFor(sd: CreatorShowdown): ShowdownBuilder[] {
 }
 
 function openSlotsFor(sd: CreatorShowdown): (1 | 2 | 3 | 4)[] {
+  if (sd.status !== "scheduled") return [];
   if (Array.isArray(sd.openSlots)) return sd.openSlots;
   const occupied = new Set(activeBuildersFor(sd).map((b) => b.slot));
   return ALL_STATION_SLOTS.filter((slot) => !occupied.has(slot));
 }
 
 function stationSlotsFor(sd: CreatorShowdown): { slot: 1 | 2 | 3 | 4; builder: ShowdownBuilder | null }[] {
-  const bySlot = new Map(activeBuildersFor(sd).map((b) => [b.slot, b]));
+  const active = activeBuildersFor(sd);
+  if (sd.status !== "scheduled") {
+    return active.map((builder) => ({ slot: builder.slot, builder }));
+  }
+  const bySlot = new Map(active.map((b) => [b.slot, b]));
   return ALL_STATION_SLOTS.map((slot) => ({ slot, builder: bySlot.get(slot) ?? null }));
+}
+
+function playheadAlignClass(progressPct: number): string {
+  if (progressPct <= 10) return "is-align-left";
+  if (progressPct >= 90) return "is-align-right";
+  return "";
 }
 
 function beatPositionPct(minuteMark: number, durationMinutes: number): number {
@@ -179,6 +205,7 @@ export function ShowdownDirectoryPage() {
     theme: "",
     subtitle: "",
     durationMinutes: "",
+    launchMode: "scheduled" as "scheduled" | "live",
   });
   const [stations, setStations] = useState<BuilderDraft[]>([emptyBuilderDraft(), emptyBuilderDraft()]);
 
@@ -231,6 +258,7 @@ export function ShowdownDirectoryPage() {
         theme: form.theme,
         subtitle: form.subtitle,
         durationMinutes: Number(form.durationMinutes) || 90,
+        status: form.launchMode,
         builders,
         twists: [
           {
@@ -239,7 +267,7 @@ export function ShowdownDirectoryPage() {
             options: [
               { title: "Reverse it", description: "Flip the core mechanic backwards." },
               { title: "One button", description: "Playable with a single key." },
-              { title: "AI blackout", description: "Five minutes, AI tools off." },
+              { title: "Two-color palette", description: "Restrict the entire game to two colors." },
             ],
           },
           {
@@ -342,6 +370,19 @@ export function ShowdownDirectoryPage() {
                   onChange={(e) => setForm({ ...form, subtitle: e.target.value })}
                 />
               </div>
+              <div className="cp-field">
+                <label className="cp-label">Start mode</label>
+                <select
+                  className="cp-select"
+                  value={form.launchMode}
+                  onChange={(e) =>
+                    setForm({ ...form, launchMode: e.target.value === "live" ? "live" : "scheduled" })
+                  }
+                >
+                  <option value="scheduled">Pre-match lobby (allow invites &amp; open-slot applications)</option>
+                  <option value="live">Start live immediately (locks roster right away)</option>
+                </select>
+              </div>
             </div>
 
             <div className="cp-stack-sm" style={{ marginTop: 12, marginBottom: 14 }}>
@@ -409,7 +450,7 @@ export function ShowdownDirectoryPage() {
                       value={st.ai}
                       otherValue={st.aiOther}
                       options={AI_STACK_OPTIONS}
-                      placeholder="Select AI stack"
+                      placeholder="No AI (optional, change anytime)"
                       otherPlaceholder="Enter AI tool or stack"
                       onChange={(value) => updateStation(idx, { ai: value })}
                       onOtherChange={(value) => updateStation(idx, { aiOther: value })}
@@ -506,10 +547,9 @@ export function ShowdownDirectoryPage() {
               const sd = featuredLive;
               const arenaHref = `/showdowns/${encodeURIComponent(sd.slug)}`;
               const activeBuilders = activeBuildersFor(sd);
-              const openSlots = openSlotsFor(sd);
               const slots = stationSlotsFor(sd);
               const clock = formatHmsClock(sd.endsAt, nowMs);
-              const elapsed = formatElapsedMatch(sd.startedAt, sd.durationMinutes, nowMs);
+              const elapsed = formatElapsedMatch(sd.startedAt, sd.endsAt, sd.durationMinutes, nowMs);
               const activeTwist = sd.twists.find((t) => t.status === "voting") ?? null;
               const twistClock = formatHmsClock(activeTwist?.votingClosesAt ?? null, nowMs);
 
@@ -548,23 +588,38 @@ export function ShowdownDirectoryPage() {
                       <div className="sd-mini-beats">
                         <div className="sd-mini-beats-labels cp-mono">
                           <span>{sd.durationMinutes}:00</span>
-                          <span>00:00 · TOOLS DOWN</span>
+                          <span className={elapsed.overtime ? "sd-accent-text" : "sd-live-text"}>
+                            {elapsed.overtime ? "WAITING FOR TOOLS DOWN" : `NOW · ${elapsed.remainingLabel} LEFT`}
+                          </span>
+                          <span>00:00</span>
                         </div>
                         <div className="sd-mini-beats-track">
                           <span className="sd-mini-beats-fill" style={{ width: `${elapsed.progressPct}%` }} />
                           <span className="sd-beat-dot is-start" style={{ left: "0%" }} aria-hidden="true" />
-                          {sd.twists.map((t) => (
-                            <span
-                              key={t.id}
-                              className={`sd-beat-dot ${
-                                t.status === "voting" ? "is-voting" : t.status === "locked" ? "is-done" : ""
-                              }`}
-                              style={{ left: `${beatPositionPct(t.minuteMark, sd.durationMinutes)}%` }}
-                              title={`Twist ${t.order} (${t.minuteMark}:00)`}
-                              aria-hidden="true"
-                            />
-                          ))}
+                          {sd.twists.map((t) => {
+                            const pct = beatPositionPct(t.minuteMark, sd.durationMinutes);
+                            return (
+                              <span
+                                key={t.id}
+                                className={`sd-beat-dot ${
+                                  t.status === "voting"
+                                    ? "is-voting"
+                                    : t.status === "locked" || elapsed.progressPct >= pct
+                                      ? "is-done"
+                                      : ""
+                                }`}
+                                style={{ left: `${pct}%` }}
+                                title={`Twist ${t.order} (${t.minuteMark}:00)`}
+                                aria-hidden="true"
+                              />
+                            );
+                          })}
                           <span className="sd-beat-dot is-final" style={{ left: "100%" }} aria-hidden="true" />
+                          <span
+                            className={`sd-now-pin ${elapsed.overtime ? "is-overtime" : ""}`}
+                            style={{ left: `${elapsed.progressPct}%` }}
+                            aria-hidden="true"
+                          />
                         </div>
                         {sd.twists.length > 0 && (
                           <div className="sd-mini-beats-twists cp-mono">
@@ -586,15 +641,12 @@ export function ShowdownDirectoryPage() {
                           {typeof sd.viewerCount === "number" && sd.viewerCount > 0 && (
                             <span>{sd.viewerCount.toLocaleString("en-US")} watching</span>
                           )}
-                          <span>{activeBuilders.length}/4 builders</span>
+                          <span>
+                            {activeBuilders.length} {activeBuilders.length === 1 ? "builder" : "builders"} locked
+                          </span>
                           <span>
                             {sd.twists.length} {sd.twists.length === 1 ? "twist" : "twists"}
                           </span>
-                          {openSlots.length > 0 && (
-                            <span className="sd-accent-text">
-                              {openSlots.length} open {openSlots.length === 1 ? "slot" : "slots"}
-                            </span>
-                          )}
                         </div>
                         <Link to={arenaHref} className="cp-btn cp-btn-primary sd-hero-cta">
                           Enter arena &rarr;
@@ -602,7 +654,7 @@ export function ShowdownDirectoryPage() {
                       </div>
                     </div>
 
-                    <div className="sd-hero-quad">
+                    <div className="sd-hero-quad" data-count={slots.length}>
                       {slots.map(({ slot, builder }) => {
                         if (!builder) {
                           return (
@@ -1007,6 +1059,9 @@ export function ShowdownArenaDetailPage() {
     engine: "",
     engineOther: "",
   });
+  const [stationAiChoice, setStationAiChoice] = useState("None");
+  const [stationAiOther, setStationAiOther] = useState("");
+  const [stationAiBusy, setStationAiBusy] = useState(false);
 
   const load = useCallback(() => {
     if (!slug) return;
@@ -1021,6 +1076,17 @@ export function ShowdownArenaDetailPage() {
           if (prev === "muted") return prev;
           return res.showdown.builders.some((b) => b.slot === prev) ? prev : firstSlot;
         });
+        const currentTool = res.viewerBuilder?.aiStack?.[0]?.trim() ?? "";
+        if (!currentTool) {
+          setStationAiChoice("None");
+          setStationAiOther("");
+        } else if ((AI_STACK_OPTIONS as readonly string[]).includes(currentTool)) {
+          setStationAiChoice(currentTool);
+          setStationAiOther("");
+        } else {
+          setStationAiChoice("__other__");
+          setStationAiOther(currentTool);
+        }
       })
       .catch((err: unknown) => setError(err instanceof Error ? err.message : "Could not load showdown."));
   }, [slug]);
@@ -1059,7 +1125,7 @@ export function ShowdownArenaDetailPage() {
   }
 
   async function handleControl(
-    action: "open-twist" | "lock-twist" | "tools-down" | "reveal-winner" | "reopen-live",
+    action: "start-live" | "open-twist" | "lock-twist" | "tools-down" | "reveal-winner" | "reopen-live",
     twistId?: string,
   ) {
     setError(null);
@@ -1073,6 +1139,26 @@ export function ShowdownArenaDetailPage() {
       load();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Could not run host action.");
+    }
+  }
+
+  async function handleUpdateStationAi(nextStack: string[]) {
+    if (!viewerBuilder) return;
+    setStationAiBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      await updateShowdownStation(slug, { slot: viewerBuilder.slot, aiStack: nextStack });
+      setNotice(
+        nextStack.length > 0
+          ? `Station 0${viewerBuilder.slot} AI tools updated to ${nextStack.join(", ")}.`
+          : `Station 0${viewerBuilder.slot} switched to No AI.`,
+      );
+      load();
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Could not update station AI tools.");
+    } finally {
+      setStationAiBusy(false);
     }
   }
 
@@ -1199,7 +1285,7 @@ export function ShowdownArenaDetailPage() {
     }
   }
 
-  const openSlots = detail?.openSlots ?? (sd ? openSlotsFor(sd) : []);
+  const openSlots = sd?.status === "scheduled" ? (detail?.openSlots ?? openSlotsFor(sd)) : [];
   const pendingApplicants = (detail?.applicants ?? []).filter((a) => a.status === "pending");
   const viewerBuilder = detail?.viewerBuilder ?? null;
   const viewerApplicant = detail?.viewerApplicant ?? null;
@@ -1213,11 +1299,11 @@ export function ShowdownArenaDetailPage() {
   const clockTarget = sd?.status === "live" ? sd.endsAt : sd?.status === "voting" ? sd.votingEndsAt : null;
   const clock = formatCountdownParts(clockTarget, nowMs);
   const twistClock = formatHmsClock(activeTwist?.votingClosesAt ?? null, nowMs);
-  const elapsed = sd ? formatElapsedMatch(sd.startedAt, sd.durationMinutes, nowMs) : null;
+  const elapsed = sd ? formatElapsedMatch(sd.startedAt, sd.endsAt, sd.durationMinutes, nowMs) : null;
 
   const canApplyForOpenSlot =
     Boolean(sd) &&
-    sd!.status !== "completed" &&
+    sd!.status === "scheduled" &&
     openSlots.length > 0 &&
     !detail?.isHost &&
     (!viewerBuilder || viewerBuilder.inviteStatus === "declined") &&
@@ -1263,54 +1349,87 @@ export function ShowdownArenaDetailPage() {
         : sd.status === "scheduled"
           ? 0
           : elapsed.progressPct;
+    const isLiveOvertime = sd.status === "live" && elapsed.overtime;
+    const orderedTwists = [...sd.twists].sort((a, b) => b.minuteMark - a.minuteMark);
+    const nextUpcomingTwist =
+      sd.status === "live" && !isLiveOvertime
+        ? orderedTwists.find((t) => beatPositionPct(t.minuteMark, sd.durationMinutes) > progressPct) ?? null
+        : null;
 
     return (
       <section className={`sd-beats-card ${compact ? "is-compact" : ""}`} aria-label="Match beats timeline">
         <div className="sd-beats-head cp-mono">
           <span>MATCH BEATS</span>
-          <span className="sd-subtle-text">
+          <span className={isLiveOvertime ? "sd-accent-text" : "sd-subtle-text"}>
             {sd.status === "live"
-              ? `ELAPSED ${elapsed.elapsedLabel} / ${elapsed.totalLabel}`
+              ? isLiveOvertime
+                ? "00:00 LEFT · WAITING FOR TOOLS DOWN"
+                : `ELAPSED ${elapsed.elapsedLabel} / ${elapsed.totalLabel} · ${elapsed.remainingLabel} LEFT`
               : sd.status === "scheduled"
-                ? `00:00 / ${elapsed.totalLabel}`
+                ? `00:00 / ${elapsed.totalLabel} · NOT STARTED`
                 : `${elapsed.totalLabel} BUILD COMPLETE`}
           </span>
         </div>
-        <div className="sd-beats-track">
-          <span className="sd-beats-fill" style={{ width: `${progressPct}%` }} />
-          <span className="sd-beat-dot is-start" style={{ left: "0%" }} aria-hidden="true" />
-          {sd.twists.map((t) => (
+        <div className={`sd-beats-track-wrap ${sd.status === "live" ? "has-playhead" : ""}`}>
+          <div className="sd-beats-track">
+            <span className="sd-beats-fill" style={{ width: `${progressPct}%` }} />
+            <span className="sd-beat-dot is-start" style={{ left: "0%" }} aria-hidden="true" />
+            {sd.twists.map((t) => {
+              const pct = beatPositionPct(t.minuteMark, sd.durationMinutes);
+              const passed = progressPct >= pct;
+              return (
+                <span
+                  key={t.id}
+                  className={`sd-beat-dot ${
+                    t.status === "voting" ? "is-voting" : t.status === "locked" || passed ? "is-done" : ""
+                  }`}
+                  style={{ left: `${pct}%` }}
+                  aria-hidden="true"
+                />
+              );
+            })}
             <span
-              key={t.id}
-              className={`sd-beat-dot ${
-                t.status === "voting" ? "is-voting" : t.status === "locked" ? "is-done" : ""
+              className={`sd-beat-dot is-final ${
+                sd.status === "voting" || sd.status === "completed" || isLiveOvertime ? "is-active" : ""
               }`}
-              style={{ left: `${beatPositionPct(t.minuteMark, sd.durationMinutes)}%` }}
+              style={{ left: "100%" }}
               aria-hidden="true"
             />
-          ))}
-          <span
-            className={`sd-beat-dot is-final ${sd.status === "voting" || sd.status === "completed" ? "is-active" : ""}`}
-            style={{ left: "100%" }}
-            aria-hidden="true"
-          />
+            {sd.status === "live" && (
+              <div
+                className={`sd-now-playhead ${playheadAlignClass(progressPct)} ${isLiveOvertime ? "is-overtime" : ""}`}
+                style={{ left: `${progressPct}%` }}
+                aria-label={`Current match position: ${elapsed.elapsedLabel} elapsed`}
+              >
+                <span className="sd-now-badge cp-mono">
+                  {isLiveOvertime ? "00:00 · TOOLS DOWN" : `NOW · ${elapsed.elapsedLabel}`}
+                </span>
+                <span className="sd-now-needle" aria-hidden="true" />
+              </div>
+            )}
+          </div>
         </div>
         <div className="sd-beats-cols">
-          <div className="sd-beat-col">
+          <div className={`sd-beat-col ${sd.status === "scheduled" ? "is-current-phase" : ""}`}>
             <div className="cp-mono sd-beat-mark is-start">{sd.durationMinutes}:00 · GO</div>
-            <div className="sd-beat-detail">Theme revealed</div>
+            <div className="sd-beat-detail">
+              {sd.status === "scheduled" ? "Pre-match lobby" : "Theme revealed"}
+            </div>
           </div>
           {sd.twists.map((t) => {
             const winnerOpt = t.options.find((o) => o.id === t.winningOptionId);
             const tClock = formatHmsClock(t.votingClosesAt, nowMs);
+            const isCurrent =
+              sd.status === "live" && (t.status === "voting" || nextUpcomingTwist?.id === t.id);
             return (
-              <div key={t.id} className="sd-beat-col">
+              <div key={t.id} className={`sd-beat-col ${isCurrent ? "is-current-phase" : ""}`}>
                 <div
                   className={`cp-mono sd-beat-mark ${
                     t.status === "voting" ? "is-voting" : t.status === "locked" ? "is-done" : ""
                   }`}
                 >
                   {t.minuteMark}:00 · TWIST {t.order}
+                  {isCurrent && <span className="sd-phase-tag">NEXT</span>}
                 </div>
                 <div className="sd-beat-detail">
                   {winnerOpt
@@ -1324,20 +1443,28 @@ export function ShowdownArenaDetailPage() {
               </div>
             );
           })}
-          <div className="sd-beat-col is-end">
+          <div
+            className={`sd-beat-col is-end ${
+              sd.status === "voting" || isLiveOvertime || (sd.status === "live" && !nextUpcomingTwist)
+                ? "is-current-phase"
+                : ""
+            }`}
+          >
             <div
               className={`cp-mono sd-beat-mark is-final ${
-                sd.status === "voting" || sd.status === "completed" ? "is-active" : ""
+                sd.status === "voting" || sd.status === "completed" || isLiveOvertime ? "is-active" : ""
               }`}
             >
               00:00 · TOOLS DOWN
             </div>
             <div className="sd-beat-detail">
-              {sd.status === "voting"
-                ? "Sealed final vote open"
-                : sd.status === "completed"
-                  ? "Final tally unsealed"
-                  : "Sealed final vote opens"}
+              {isLiveOvertime
+                ? "Time up · waiting for host lock"
+                : sd.status === "voting"
+                  ? "Sealed final vote open"
+                  : sd.status === "completed"
+                    ? "Final tally unsealed"
+                    : "Sealed final vote opens"}
             </div>
           </div>
         </div>
@@ -1429,9 +1556,9 @@ export function ShowdownArenaDetailPage() {
                     <td>
                       <div className="sd-lineup-stack cp-mono">
                         <span>{builder.engine}</span>
-                        {builder.aiStack.length > 0 && (
-                          <span className="sd-subtle-text">{builder.aiStack.join(", ")}</span>
-                        )}
+                        <span className="sd-subtle-text">
+                          {builder.aiStack.length > 0 ? builder.aiStack.join(", ") : "No AI"}
+                        </span>
                       </div>
                     </td>
                     <td>
@@ -1566,8 +1693,8 @@ export function ShowdownArenaDetailPage() {
               </div>
             </header>
 
-            {/* Invited Builder Accept / Decline Banner */}
-            {viewerBuilder?.inviteStatus === "invited" && sd.status !== "completed" && (
+            {/* Invited Builder Accept / Decline Banner (scheduled pre-match lobby only) */}
+            {viewerBuilder?.inviteStatus === "invited" && sd.status === "scheduled" && (
               <div className="cp-card cp-card-accent sd-context-bar">
                 <div className="cp-row-between" style={{ flexWrap: "wrap", gap: 10 }}>
                   <div>
@@ -1601,27 +1728,62 @@ export function ShowdownArenaDetailPage() {
               </div>
             )}
 
-            {/* Confirmed Builder OBS Routing Hint */}
+            {/* Confirmed Builder OBS Routing Hint & Optional AI Tools Toggle */}
             {viewerBuilder?.inviteStatus === "accepted" &&
-              viewerBuilder.liveStatus !== "live" &&
-              sd.status !== "completed" && (
-                <div className="cp-card sd-context-bar">
-                  <div className="cp-row-between" style={{ flexWrap: "wrap", gap: 10 }}>
-                    <div>
-                      <span className="cp-kicker">STATION 0{viewerBuilder.slot} CONFIRMED</span>
-                      <div className="cp-muted" style={{ fontSize: 12.5, marginTop: 2 }}>
-                        Start streaming in OBS, then route your broadcast to Station 0{viewerBuilder.slot} from Channel Studio.
+              (sd.status === "scheduled" || sd.status === "live") && (
+                <div className="cp-card sd-context-bar sd-builder-tools-bar">
+                  {viewerBuilder.liveStatus !== "live" && (
+                    <div className="cp-row-between" style={{ flexWrap: "wrap", gap: 10 }}>
+                      <div>
+                        <span className="cp-kicker">STATION 0{viewerBuilder.slot} CONFIRMED</span>
+                        <div className="cp-muted" style={{ fontSize: 12.5, marginTop: 2 }}>
+                          Start streaming in OBS, then route your broadcast to Station 0{viewerBuilder.slot} from Channel Studio.
+                        </div>
                       </div>
+                      <Link to="/workspace/channel?tab=live" className="cp-btn cp-btn-primary cp-btn-sm">
+                        Go to Channel Studio
+                      </Link>
                     </div>
-                    <Link to="/workspace/channel?tab=live" className="cp-btn cp-btn-primary cp-btn-sm">
-                      Go to Channel Studio
-                    </Link>
-                  </div>
+                  )}
+                  <form
+                    className="sd-station-ai-row"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const resolved = resolveSelectWithOther(stationAiChoice, stationAiOther);
+                      void handleUpdateStationAi(!resolved || resolved === "None" ? [] : [resolved]);
+                    }}
+                  >
+                    <SelectWithOtherField
+                      label={`Station 0${viewerBuilder.slot} AI tools (optional, turn on or off anytime)`}
+                      value={stationAiChoice}
+                      otherValue={stationAiOther}
+                      options={AI_STACK_OPTIONS}
+                      placeholder="No AI"
+                      otherPlaceholder="Enter AI tool"
+                      onChange={(value) => setStationAiChoice(value)}
+                      onOtherChange={(value) => setStationAiOther(value)}
+                    />
+                    <div className="sd-station-ai-actions">
+                      <button type="submit" className="cp-btn cp-btn-sm cp-btn-primary" disabled={stationAiBusy}>
+                        {stationAiBusy ? "Saving..." : "Update AI status"}
+                      </button>
+                      {viewerBuilder.aiStack.length > 0 && (
+                        <button
+                          type="button"
+                          className="cp-btn cp-btn-sm cp-btn-ghost"
+                          disabled={stationAiBusy}
+                          onClick={() => void handleUpdateStationAi([])}
+                        >
+                          Turn off AI
+                        </button>
+                      )}
+                    </div>
+                  </form>
                 </div>
               )}
 
-            {/* Applicant Pending / Declined Status */}
-            {sd.status !== "completed" &&
+            {/* Applicant Pending / Declined Status (pre-match lobby only) */}
+            {sd.status === "scheduled" &&
               !detail.isHost &&
               (!viewerBuilder || viewerBuilder.inviteStatus === "declined") &&
               (viewerApplicant?.status === "pending" || viewerApplicant?.status === "declined") && (
@@ -1721,6 +1883,15 @@ export function ShowdownArenaDetailPage() {
                 <div className="cp-row-between" style={{ flexWrap: "wrap", gap: 8 }}>
                   <span className="cp-kicker">HOST ARENA CONTROLS</span>
                   <div className="cp-row" style={{ flexWrap: "wrap", gap: 6 }}>
+                    {sd.status === "scheduled" && (
+                      <button
+                        type="button"
+                        className="cp-btn cp-btn-sm cp-btn-primary"
+                        onClick={() => handleControl("start-live")}
+                      >
+                        Lock roster &amp; start live
+                      </button>
+                    )}
                     {sd.status === "live" && activeTwist && (
                       <button
                         type="button"
@@ -1762,7 +1933,7 @@ export function ShowdownArenaDetailPage() {
                         Unseal tally &amp; announce winner
                       </button>
                     )}
-                    {sd.status !== "live" && (
+                    {(sd.status === "voting" || sd.status === "completed") && (
                       <button
                         type="button"
                         className="cp-btn cp-btn-sm cp-btn-ghost"
@@ -1774,7 +1945,7 @@ export function ShowdownArenaDetailPage() {
                   </div>
                 </div>
 
-                {sd.status !== "completed" && (pendingApplicants.length > 0 || openSlots.length > 0) && (
+                {sd.status === "scheduled" && (pendingApplicants.length > 0 || openSlots.length > 0) && (
                   <div
                     className="cp-stack-sm"
                     style={{ marginTop: 12, paddingTop: 12, borderTop: "1px solid var(--cp-border)" }}
@@ -1950,7 +2121,7 @@ export function ShowdownArenaDetailPage() {
 
                   <span className="cp-mono sd-subtle-text sd-stage-live-count">
                     {sd.status === "live"
-                      ? `${liveStationCount} OF 4 STATIONS LIVE`
+                      ? `${liveStationCount} OF ${activeBuilders.length} STATIONS LIVE`
                       : sd.status === "voting" || sd.status === "completed"
                         ? `${replayStationCount} OF ${activeBuilders.length} REPLAYS READY`
                         : `${activeBuilders.length} OF 4 STATIONS`}
@@ -2236,7 +2407,11 @@ export function ShowdownArenaDetailPage() {
                 )}
 
                 {/* Mobile 4-Station Switcher Strip */}
-                <div className="sd-mobile-stations" aria-label="Switch active station">
+                <div
+                  className="sd-mobile-stations"
+                  style={{ "--sd-slot-count": Math.max(1, allSlots.length) } as React.CSSProperties}
+                  aria-label="Switch active station"
+                >
                   {allSlots.map(({ slot, builder }) => {
                     if (!builder) {
                       return (

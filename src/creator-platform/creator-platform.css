@@ -3252,6 +3252,101 @@ button.cp-btn.cp-btn-amber:disabled {
   margin: 4px 0;
 }
 
+.sd-beats-track-wrap {
+  padding: 2px 0;
+}
+
+.sd-beats-track-wrap.has-playhead {
+  padding-top: 26px;
+}
+
+.sd-now-pin {
+  position: absolute;
+  top: 50%;
+  width: 3px;
+  height: 14px;
+  transform: translate(-50%, -50%);
+  background: var(--cp-ink);
+  border: 1px solid var(--cp-accent);
+  z-index: 4;
+}
+
+.sd-now-pin.is-overtime {
+  background: var(--cp-accent);
+}
+
+.sd-now-playhead {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.sd-now-badge {
+  position: absolute;
+  bottom: 11px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 6px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  background: var(--cp-accent);
+  color: var(--cp-on-accent);
+  border: 1px solid var(--cp-accent);
+}
+
+.sd-now-playhead.is-align-left .sd-now-badge {
+  left: 0;
+  transform: translateX(0);
+}
+
+.sd-now-playhead.is-align-right .sd-now-badge {
+  left: auto;
+  right: 0;
+  transform: translateX(0);
+}
+
+.sd-now-playhead.is-overtime .sd-now-badge {
+  background: var(--cp-live);
+  border-color: var(--cp-live);
+  color: #ffffff;
+}
+
+.sd-now-needle {
+  width: 3px;
+  height: 16px;
+  background: var(--cp-accent);
+  box-shadow: 0 0 0 1px var(--cp-ground);
+}
+
+.sd-now-playhead.is-overtime .sd-now-needle {
+  background: var(--cp-live);
+}
+
+.sd-beat-col.is-current-phase {
+  padding-left: 8px;
+  border-left: 2px solid var(--cp-accent);
+}
+
+.sd-phase-tag {
+  display: inline-flex;
+  margin-left: 6px;
+  padding: 1px 4px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  background: var(--cp-accent-tint);
+  border: 1px solid var(--cp-accent-border);
+  color: var(--cp-accent-text);
+  vertical-align: middle;
+}
+
 .sd-mini-beats-fill,
 .sd-beats-fill {
   position: absolute;
@@ -3327,6 +3422,18 @@ button.cp-btn.cp-btn-amber:disabled {
   gap: 1px;
   background: var(--cp-border);
   min-width: 0;
+}
+
+.sd-hero-quad[data-count="1"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.sd-hero-quad[data-count="3"] > :last-child {
+  grid-column: span 2;
+}
+
+.sd-hero-quad[data-count="3"] > :last-child .sd-quad-media {
+  aspect-ratio: 21 / 7;
 }
 
 .sd-quad-tile {
@@ -3978,6 +4085,31 @@ button.cp-btn.cp-btn-amber:disabled {
 
 .sd-context-bar {
   margin: 0;
+}
+
+.sd-builder-tools-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sd-station-ai-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sd-station-ai-row .cp-field {
+  flex: 1 1 240px;
+  margin: 0;
+}
+
+.sd-station-ai-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 /* Main 2-Col Arena Grid */
@@ -5004,7 +5136,7 @@ button.cp-btn.cp-btn-amber:disabled {
   }
   .sd-mobile-stations {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--sd-slot-count, 4), minmax(0, 1fr));
     gap: 6px;
     min-width: 0;
   }
