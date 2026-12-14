@@ -11,6 +11,7 @@ import {
 import { safeApplicationDestination } from "../domain/application";
 import { isGlintHostname } from "../domain/origins";
 import { bindPendingSave, clearPendingSave } from "../domain/pending-library-save";
+import { writeMemberHint } from "../app/sessionHint";
 import { clearAccountRefundIntents } from "./refundIntent";
 import { ServiceError, type ErrorCode, type Profile } from "../domain/models";
 import { announceUsageLimit, parseUsageLimit } from "../usage/events";
@@ -726,6 +727,7 @@ export const authClient = {
   async logout() {
     const application = currentApplication();
     await request("/auth/logout", "POST", undefined, { application });
+    writeMemberHint(false);
     setRealDebugCapable(false);
     setClientPreviewOverrides(null);
     clearPendingSave();
@@ -737,7 +739,10 @@ export const authClient = {
       `/auth/devices/${encodeURIComponent(id)}/logout`,
       "POST"
     );
-    if (result.current) broadcastLogout([currentApplication()]);
+    if (result.current) {
+      writeMemberHint(false);
+      broadcastLogout([currentApplication()]);
+    }
     return result;
   },
   async signOutAllDevices() {
@@ -745,6 +750,7 @@ export const authClient = {
     const result = await request<{ current: boolean }>("/auth/devices/logout-all", "POST", {
       confirmed: true
     });
+    writeMemberHint(false);
     broadcastSecurityRevocation(profileId);
     return result;
   },

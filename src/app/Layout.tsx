@@ -30,6 +30,7 @@ import { ContentLoading, ErrorBox, RequireSession } from "../components/ui";
 import { layoutFamily } from "../domain/layout-family";
 import { RouteDataProvider, RoutePages, useRouteData } from "./data";
 import { useExpansion } from "./expansion";
+import { readMemberHint } from "./sessionHint";
 import { useApp, useNotificationSummary, usePerson, useWorkspaceSummary } from "./state";
 
 import { useAlloyUnread, useAlloyUnreadError } from "../alloy/unread";
@@ -187,9 +188,10 @@ function FoundryLayout() {
   const isHomeCanvas = isHome || isDiscover;
   const signedIn = !!person && !mfaChallenge;
   const hasRailSession = (!!account || !!person) && !mfaChallenge;
+  const pendingMemberHome = isHome && appLoading && !publicPresentation && readMemberHint();
   const previewLanding =
     isHome && new URLSearchParams(location.search).get("preview") === "landing";
-  const coldLanding = isHome && (!hasRailSession || previewLanding);
+  const coldLanding = isHome && ((!hasRailSession && !pendingMemberHome) || previewLanding);
 
   const liveSummary = useExpansion(
     "shell:live-count",

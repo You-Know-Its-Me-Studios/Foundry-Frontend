@@ -1,12 +1,13 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { ArrowRight } from "@/components/icons";
 import { Link } from "../components/ApplicationNavigation";
 import { RelatedData, useRouteData } from "../app/data";
 import { useExpansion } from "../app/expansion";
+import { readMemberHint } from "../app/sessionHint";
 import { useApp, usePerson } from "../app/state";
 import { ErrorBox, PersonCard, ProjectCard } from "../components/ui";
-import { SectionLoader } from "../components/loading/Loaders";
+import { PageLoader, SectionLoader } from "../components/loading/Loaders";
 import { authenticationPath } from "../domain/application";
 import { isRecruitingRole, weeklySummary } from "../domain/collaboration";
 import { homeProjects } from "../domain/home";
@@ -164,12 +165,18 @@ function ColdRoleRow({ project, role }: { project: Project; role: Role }) {
  *   Cold Marketing Homepage (no left siderail, clear product overview).
  * - Signed-in members get the personalized Discover hub inside the collapsible left siderail. */
 export function Home() {
-  const { account, mfaChallenge, publicPresentation } = useApp();
+  const { account, appLoading, mfaChallenge, publicPresentation } = useApp();
   const person = usePerson();
   const location = useLocation();
   const previewLanding = new URLSearchParams(location.search).get("preview") === "landing";
   const signedIn = (!!account || !!person) && !mfaChallenge && !publicPresentation;
-  if (!signedIn || previewLanding) {
+  if (previewLanding) {
+    return <ColdHomeLanding />;
+  }
+  if (appLoading && !publicPresentation && readMemberHint()) {
+    return <PageLoader label="Loading Discover…" />;
+  }
+  if (!signedIn) {
     return <ColdHomeLanding />;
   }
   return <DiscoverLanding />;
@@ -314,6 +321,10 @@ function DiscoverLanding() {
   const person = usePerson();
   const route = useRouteData();
   const [feedMode, setFeedMode] = useState<"auto" | "preview">("auto");
+  const lastFeedRef = useRef<{
+    actorKey: string;
+    data: Awaited<ReturnType<typeof discoverApi.getFeed>>;
+  } | null>(null);
 
   const start =
     person && !mfaChallenge
@@ -348,7 +359,16 @@ function DiscoverLanding() {
     { enabled: Boolean(publicPresentation) }
   );
 
-  const feed = discover.data;
+  const actorKey = person?.id || "anon";
+  if (discover.data) {
+    lastFeedRef.current = { actorKey, data: discover.data };
+  }
+  const feed =
+    discover.data || (lastFeedRef.current?.actorKey === actorKey ? lastFeedRef.current.data : undefined);
+
+  if (!publicPresentation && !feed && discover.loading) {
+    return <PageLoader label="Loading Discover…" />;
+  }
 
   // Fallback route projects (used during SSR or when interactive feed has not hydrated yet).
   const featuredRouteProjects = homeProjects(

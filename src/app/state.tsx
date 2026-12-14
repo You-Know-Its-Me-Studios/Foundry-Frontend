@@ -1,4 +1,5 @@
 import { PageResourceCache, resourceEntity, resourceReferences } from "./resources";
+import { writeMemberHint } from "./sessionHint";
 import { clearAccountRefundIntents } from "../services/refundIntent";
 import type { PublicSnapshot } from "./publicSnapshot";
 import { useFleetingBoil } from "./fleetingBoil";
@@ -182,6 +183,12 @@ export function AppProvider({
         void resources.invalidate(key => resources.hasPublicSeed(key));
       installed.current = next;
       initialPresentation.current = false;
+      if (next) {
+        const isMember = Boolean(
+          (next.session.account || next.data.session.profileId) && !next.session.mfaChallenge
+        );
+        writeMemberHint(isMember);
+      }
       setBootstrap(next);
     },
     [resources, application]
@@ -510,6 +517,7 @@ export function AppProvider({
       setNotificationSummaryError(undefined);
       summaryRun.current = undefined;
       if (event.type === "foundry-session-expired") {
+        writeMemberHint(false);
         const now = Date.now();
         if (now - lastExpiryAt > 15_000) expiryCycles = 0;
         if (wasSignedIn) {

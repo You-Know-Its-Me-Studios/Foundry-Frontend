@@ -488,3 +488,27 @@ it("keeps SSR HomeDocument markup clean without flashing a blank people loader",
   expect(server.querySelector(".front-flywheel")).not.toBeNull();
   expect(server.querySelector(".front-suites-band")).not.toBeNull();
 });
+
+it("shows the Foundry page loader instead of flashing the Cold Marketing Home page while a returning signed-in member loads Discover", async () => {
+  const { writeMemberHint } = await import("../app/sessionHint");
+  writeMemberHint(true);
+  try {
+    mocks.app.appLoading = true;
+    mocks.app.account = null;
+    mocks.app.person = undefined;
+    await render("/");
+    expect(container.querySelector(".foundry-cold-home")).toBeNull();
+    expect(container.querySelector(".foundry-loader-page")?.textContent).toContain("Loading Discover");
+
+    // Once session loads and Discover feed is still fetching, Discover keeps showing the page loader.
+    mocks.app.appLoading = false;
+    mocks.app.account = { id: "acct-1" };
+    mocks.app.person = { id: "member" };
+    mocks.discover = { data: undefined, loading: true, error: undefined, refresh: vi.fn() };
+    await render("/");
+    expect(container.querySelector(".foundry-cold-home")).toBeNull();
+    expect(container.querySelector(".foundry-loader-page")?.textContent).toContain("Loading Discover");
+  } finally {
+    writeMemberHint(false);
+  }
+});

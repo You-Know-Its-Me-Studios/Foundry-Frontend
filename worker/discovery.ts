@@ -15,6 +15,7 @@ import { PublicPageDocument } from "./PublicDocument";
 import { loadAllPublicPages } from "../src/app/publicPages";
 import { legalContactEmail, supportContactEmail, policyContactText } from "../src/content/legal-contact";
 import { emptyPublicView, publicResourceKey, PUBLIC_SNAPSHOT_ID, type PublicSnapshot } from "../src/app/publicSnapshot";
+import { hasMemberHintCookie } from "../src/app/sessionHint";
 import { brandedTitle } from "../src/domain/page-title";
 import { publicRedirect, publicRedirectResponse } from "./public-redirect";
 import { publicReadHeaders } from "./edge-identity";
@@ -1127,7 +1128,24 @@ export const publicStructuredData = (url: URL, page: PageContent | undefined, ro
 export async function discoveryDocument(request: Request, env: Env, response: Response): Promise<Response> {
   const url = new URL(request.url);
   if (!["GET", "HEAD"].includes(request.method) || !response.headers.get("Content-Type")?.includes("text/html")) return response;
-  const resolved = await resolvePublicPage(request, env);
+  // Returning signed-in members loading `/` go straight into Discover; serve the app shell
+  // without flashing the anonymous cold marketing homepage HTML ahead of session bootstrap.
+  const memberHomeShell =
+    url.pathname === "/" &&
+    url.searchParams.get("preview") !== "landing" &&
+    hasMemberHintCookie(request.headers.get("Cookie"));
+  const resolved = memberHomeShell
+    ? {
+        page: {
+          path: "/",
+          title: informationMetadata["/"].title,
+          description: informationMetadata["/"].description,
+          html: "",
+          shellOnly: true,
+        },
+        status: 200,
+      }
+    : await resolvePublicPage(request, env);
   const page = resolved.page;
   const status = resolved.status === 200 ? response.status : resolved.status;
   if (page?.redirect) return publicRedirectResponse(page.redirect, request.url);
