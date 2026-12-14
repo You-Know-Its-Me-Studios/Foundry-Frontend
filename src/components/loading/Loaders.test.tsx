@@ -117,5 +117,12 @@ it("renders the Block Sequencer and Module Shuffle loaders without legacy glow f
   expect(container.querySelector(".foundry-comet-svg")).toBeNull();
   expect(container.querySelector(".foundry-spinner")).toBeNull();
   expect(container.querySelector("feGaussianBlur")).toBeNull();
-  expect(document.getElementById("fleeting-boil-lg")).toBeNull();
+
+  // Slight hand-inked line boil filters are mounted while loaders are active.
+  const loaderBoil = document.getElementById("fleeting-boil-loader");
+  const compactBoil = document.getElementById("fleeting-boil-loader-xs");
+  expect(loaderBoil).not.toBeNull();
+  expect(compactBoil).not.toBeNull();
+  expect(loaderBoil?.querySelector("feDisplacementMap")?.getAttribute("scale")).toBe("1.05");
+  expect(compactBoil?.querySelector("feDisplacementMap")?.getAttribute("scale")).toBe("0.65");
 });

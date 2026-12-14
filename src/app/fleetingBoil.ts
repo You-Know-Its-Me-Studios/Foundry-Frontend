@@ -1,6 +1,6 @@
 import { useLayoutEffect } from "react";
 
-/** A subtle hand-inked line boil for a few short-lived brand moments only: the full-page loader,
+/** A subtle hand-inked line boil for a few short-lived brand moments only: loading animations,
  * toasts, the Not Found page's mark and the footer wordmark on hover. The SVG filters animate only
  * while at least one of them is active and never with reduced motion; there is no setting for it.
  * Everyday interface surfaces must not reference these filters. */
@@ -11,7 +11,9 @@ const FRAME_MS = 1000 / 6;
 const FILTERS = [
   ["fleeting-boil", "0.04", "1", "1.4"],
   ["fleeting-boil-md", "0.03", "1", "1.5"],
-  ["fleeting-boil-lg", "0.022", "2", "1.8"]
+  ["fleeting-boil-lg", "0.022", "2", "1.8"],
+  ["fleeting-boil-loader", "0.045", "1", "1.05"],
+  ["fleeting-boil-loader-xs", "0.07", "1", "0.65"]
 ] as const;
 
 let activeCount = 0;
@@ -32,7 +34,7 @@ function filters(target: Document) {
   for (const [id, frequency, octaves, scale] of FILTERS) {
     const filter = target.createElementNS(NS, "filter");
     filter.id = id;
-    for (const [name, value] of [["x", "-10%"], ["y", "-10%"], ["width", "120%"], ["height", "120%"]])
+    for (const [name, value] of [["x", "-12%"], ["y", "-12%"], ["width", "124%"], ["height", "124%"]])
       filter.setAttribute(name, value);
     const turbulence = target.createElementNS(NS, "feTurbulence");
     turbulence.setAttribute("type", "fractalNoise");
@@ -57,8 +59,10 @@ function filters(target: Document) {
 function sync(target: Document) {
   const view = target.defaultView;
   if (!view) return;
-  reducedMotion ??= view.matchMedia("(prefers-reduced-motion: reduce)");
-  const run = activeCount > 0 && !reducedMotion.matches;
+  if (!reducedMotion && typeof view.matchMedia === "function") {
+    reducedMotion = view.matchMedia("(prefers-reduced-motion: reduce)");
+  }
+  const run = activeCount > 0 && !reducedMotion?.matches;
   if (run && timer === undefined) {
     timer = view.setInterval(() => {
       frame = (frame + 1) % SEEDS.length;

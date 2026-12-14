@@ -3,6 +3,7 @@
  * Three studio modules shuffle counter-clockwise through a 2x2 rack, one slide at a time.
  */
 import type * as React from "react";
+import { useFleetingBoil } from "../../app/fleetingBoil";
 import "./loaders.css";
 
 export type FoundryLoadingIconTone = "light" | "dark";
@@ -43,6 +44,7 @@ export function FoundryLoadingIcon({
   className,
   ...rest
 }: FoundryLoadingIconProps) {
+  useFleetingBoil(!still);
   const classes = [
     "foundry-loading-icon",
     tone && `foundry-loading-icon--${tone}`,

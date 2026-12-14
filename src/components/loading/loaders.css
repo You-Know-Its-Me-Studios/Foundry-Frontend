@@ -57,6 +57,15 @@
   display: inline-block;
   flex: none;
   vertical-align: middle;
+  overflow: visible;
+}
+
+.foundry-loading-icon:not(.foundry-loading-icon--still) {
+  filter: url(#fleeting-boil-loader);
+}
+
+.foundry-loading-icon--compact:not(.foundry-loading-icon--still) {
+  filter: url(#fleeting-boil-loader-xs);
 }
 
 .foundry-loading-icon--light {
@@ -192,6 +201,10 @@
   gap: 8px;
   width: 100%;
   height: 14px;
+}
+
+.foundry-sequencer:not([data-motion="reduced"]) .foundry-sequencer__track {
+  filter: url(#fleeting-boil-loader);
 }
 
 .foundry-sequencer__lamp {
@@ -497,7 +510,16 @@ html[data-page-loading] .foundry-footer {
 }
 
 /* ---------- Reduced Motion ---------- */
+:root[data-debug-reduced-motion="reduce"] .foundry-loading-icon,
+:root[data-debug-reduced-motion="reduce"] .foundry-sequencer__track {
+  filter: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .foundry-loading-icon,
+  .foundry-sequencer__track {
+    filter: none;
+  }
   .foundry-loading-icon .fli-tile {
     animation: none;
   }
@@ -525,6 +547,10 @@ html[data-page-loading] .foundry-footer {
 
 /* ---------- Forced Colors (Windows High Contrast) ---------- */
 @media (forced-colors: active) {
+  .foundry-loading-icon,
+  .foundry-sequencer__track {
+    filter: none;
+  }
   .foundry-sequencer__track {
     forced-color-adjust: none;
   }

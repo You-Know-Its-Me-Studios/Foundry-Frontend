@@ -6,6 +6,7 @@
  * vermilion downbeat lamp. Pure CSS motion lives in loaders.css.
  */
 import type * as React from "react";
+import { useFleetingBoil } from "../../app/fleetingBoil";
 import "./loaders.css";
 
 export type FoundryLoaderTheme = "light" | "dark";
@@ -44,6 +45,7 @@ export function FoundryLoadingHorizontal({
   style,
   ...rest
 }: FoundryLoadingHorizontalProps) {
+  useFleetingBoil(!reducedMotion);
   const vars: LoaderStyle = { ...style };
   if (width !== undefined) {
     vars["--fl-width"] = typeof width === "number" ? `${width}px` : width;
