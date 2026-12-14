@@ -205,7 +205,7 @@
   margin: 0;
 }
 .project-content .detail-section {
-  scroll-margin-top: 90px;
+  scroll-margin-top: calc(var(--site-header-height, 49px) + var(--project-section-nav-height, 45px) + 20px);
 }
 
 .portfolio-step {

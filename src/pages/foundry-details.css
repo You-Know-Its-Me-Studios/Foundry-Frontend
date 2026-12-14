@@ -81,6 +81,9 @@
     top: calc(var(--site-header-height, 49px) + 20px);
     align-self: start;
   }
+  .project-detail-page .project-sidebar {
+    top: calc(var(--site-header-height, 49px) + var(--project-section-nav-height, 45px) + 20px);
+  }
 }
 /* Under 1032px the side column wraps beneath the main column and takes its width. */
 @media (max-width: 1031px) {
@@ -286,12 +289,14 @@
 .project-detail-page .project-heading > .info-box {
   margin: 0;
 }
-/* The section tabs: 44px text tabs with a 3px ember underline. */
+/* The section tabs: 44px text tabs with a 3px ember underline, sticking cleanly under the top bar. */
 .project-detail-page > .project-section-navigation {
-  position: static;
+  position: sticky;
+  top: var(--site-header-height, 49px);
+  z-index: 20;
   margin: 0;
   border: 0;
-  background: none;
+  background: var(--bg);
   isolation: isolate;
 }
 .project-detail-page .project-section-navigation > .container {

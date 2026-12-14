@@ -8,9 +8,10 @@
   border-radius: 0;
   background: var(--bg);
 }
-/* Only the site header and the active writing toolbar stick while writing. */
+/* The site header, section tabs, and active writing toolbar stack cleanly while scrolling. */
 .course-authoring-workspace {
-  --course-editor-toolbar-top: var(--site-header-height, 49px);
+  --course-editor-tabs-height: 0px;
+  --course-editor-toolbar-top: calc(var(--site-header-height, 49px) + var(--course-editor-tabs-height, 0px));
   min-width: 0;
   width: 100%;
   color: var(--text);
@@ -473,7 +474,11 @@
   overflow-wrap: anywhere;
 }
 .course-editor-tabs {
+  position: sticky;
+  top: var(--site-header-height, 49px);
+  z-index: 15;
   margin: 0;
+  background: var(--bg);
 }
 .course-workspace-sidebar[hidden] {
   display: none;

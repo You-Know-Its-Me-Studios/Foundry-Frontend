@@ -1446,11 +1446,16 @@
 
 /* Workspace tabs & tables */
 .testing-tabs {
+  position: sticky;
+  top: var(--site-header-height, 49px);
+  z-index: 15;
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   border-bottom: 1px solid var(--line);
-  padding-bottom: 10px;
+  padding: 8px 0 10px;
+  margin-top: -8px;
+  background: var(--surface-1);
 }
 
 .testing-tab {

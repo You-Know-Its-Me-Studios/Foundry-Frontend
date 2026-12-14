@@ -50,6 +50,7 @@ import "./foundry-learning.css";
 import "./course-authoring.css";
 import { SellingRequirements, sellingRequirementsOf } from "../components/SellingRequirements";
 import { trackWorkflow } from "../app/siteActivity";
+import { useSyncStickyHeight } from "../app/stickyMeasure";
 import { PageLoader } from "../components/loading/Loaders";
 
 /** Two editor tabs. The course page and publishing share the first; older "publish" links
@@ -143,9 +144,15 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
     alive = useRef(true),
     lock = useRef(false),
     form = useRef<HTMLDivElement>(null),
+    tabsRef = useRef<HTMLElement>(null),
     validation = useRef(0),
     latest = useRef(editor.form),
     pickerRef = useRef(picker);
+  const resolveCourseWorkspace = useCallback(
+    (el: HTMLElement) => el.closest<HTMLElement>(".course-authoring-workspace"),
+    []
+  );
+  useSyncStickyHeight(tabsRef, "--course-editor-tabs-height", resolveCourseWorkspace);
   latest.current = editor.form;
   pickerRef.current = picker;
   const uploading = uploads.size > 0,
@@ -862,7 +869,7 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
         )}
       </header>
       <AssetEditorShell rail={courseRail}>
-        <nav className="tab-bar course-editor-tabs" aria-label="Course Editor">
+        <nav ref={tabsRef} className="tab-bar course-editor-tabs" aria-label="Course Editor">
           {areas.map(({ id: areaId, label }) => (
             <button
               key={areaId}

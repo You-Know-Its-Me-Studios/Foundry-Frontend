@@ -1,3 +1,5 @@
+import { useCallback, useRef } from "react";
+import { useSyncStickyHeight } from "../app/stickyMeasure";
 import { OwnerResponsiveness } from "../member-tools/RecruitmentTools";
 import { SaveOpportunity } from "../member-tools/Organizer";
 import { useRecruitment } from "../components/useRecruitment";
@@ -49,6 +51,12 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
   const { data } = useApp(),
     location = useLocation(),
     person = usePerson();
+  const sectionNavRef = useRef<HTMLDivElement>(null);
+  const resolveProjectPage = useCallback(
+    (el: HTMLElement) => el.closest<HTMLElement>(".project-detail-page"),
+    []
+  );
+  useSyncStickyHeight(sectionNavRef, "--project-section-nav-height", resolveProjectPage);
   const p = data.projects.find(project => project.id === projectId)!;
   const roles = data.roles.filter(role => role.projectId === p.id);
   const recruitment = useRecruitment(p);
@@ -145,7 +153,7 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
           )}
         </PassageLinks>
       </div>
-      <div className="project-section-navigation">
+      <div ref={sectionNavRef} className="project-section-navigation">
         <div className="container">
           <nav className="anchor-nav folder-anchor-nav" aria-label="Project Sections">
             {[

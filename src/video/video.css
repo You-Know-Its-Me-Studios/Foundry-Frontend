@@ -336,11 +336,15 @@
 }
 
 .fv-tabs {
+  position: sticky;
+  top: var(--site-header-height, 49px);
+  z-index: 15;
   display: flex;
   flex-wrap: wrap;
   gap: 2px;
   border-bottom: 1px solid var(--line);
   margin-bottom: 16px;
+  background: var(--ground, var(--bg));
 }
 
 .fv-tab {

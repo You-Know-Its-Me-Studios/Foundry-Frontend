@@ -85,6 +85,16 @@
   gap: 12px;
   flex-wrap: wrap;
 }
+.section-navigation {
+  position: sticky;
+  top: var(--site-header-height, 49px);
+  z-index: 15;
+  background: var(--bg);
+}
+.asset-rail-main > .section-navigation,
+.asset-rail-main > .section-navigation .section-navigation-strip {
+  margin-bottom: 0;
+}
 .section-navigation-strip {
   display: flex;
   flex-wrap: wrap;

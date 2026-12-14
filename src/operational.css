@@ -108,7 +108,14 @@
   font: 600 16px/1.4 var(--body);
 }
 .section-navigation {
+  position: sticky;
+  top: var(--site-header-height, 49px);
+  z-index: 15;
   margin-bottom: 16px;
+  background: var(--bg);
+}
+.asset-rail-main > .section-navigation {
+  margin-bottom: 0;
 }
 .section-navigation-strip {
   display: flex;

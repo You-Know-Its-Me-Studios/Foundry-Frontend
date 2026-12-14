@@ -19,7 +19,7 @@ export function useSyncStickyHeight(
     let last = -1;
     const apply = () => {
       const rect = element.getBoundingClientRect();
-      const next = Math.ceil(rect.height);
+      const next = Math.round(rect.height * 100) / 100;
       if (next <= 0 || next === last) return;
       last = next;
       target.style.setProperty(cssVar, `${next}px`);

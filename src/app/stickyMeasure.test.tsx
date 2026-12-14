@@ -63,7 +63,7 @@ describe("useSyncStickyHeight", () => {
     await act(async () => {
       root.render(createElement(HeaderProbe));
     });
-    expect(document.documentElement.style.getPropertyValue("--site-header-height")).toBe("50px");
+    expect(document.documentElement.style.getPropertyValue("--site-header-height")).toBe("49.2px");
 
     measuredHeight = 64;
     await act(async () => {

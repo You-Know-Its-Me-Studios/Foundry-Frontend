@@ -471,6 +471,13 @@
   color: var(--ink);
 }
 
+.glint-library .glint-tabs {
+  position: sticky;
+  top: var(--glint-bar-height);
+  z-index: 10;
+  background: var(--ground);
+}
+
 /* A segmented control (Monthly or Annual): the chosen option sits on surface-2 inside a strong line. */
 .glint-switch {
   display: inline-flex;
@@ -4974,8 +4981,10 @@
   line-height: 1.4;
 }
 .asset-rail-main .studio-sections {
-  position: static;
   margin-bottom: 0;
+}
+.asset-rail-main .studio-tab-panel {
+  padding-top: 0;
 }
 .asset-rail-main .studio-entry-body > :is(p, ul, ol, form, fieldset, details, .glint-field, .glint-upload, .glint-shots, .glint-facts, .glint-table-wrap, .glint-sdk-list, .glint-meter-bar, .glint-note, .glint-form-error, .rating-questions, .glint-ai-disclosure-editor, .studio-preflight-card),
 .asset-rail-main .studio-preflight-card {
@@ -4985,7 +4994,7 @@
 .studio-sections {
   position: sticky;
   top: var(--glint-bar-height);
-  z-index: 10;
+  z-index: 15;
   display: flex;
   gap: 0 24px;
   margin-bottom: -32px;
@@ -5022,13 +5031,10 @@
   border-bottom-color: var(--accent-text);
   color: var(--ink);
 }
-/* On a phone every tab is in view: the row wraps and scrolls with the sheet. */
+/* On a phone keep the tab row compact and horizontally scrollable while sticking under the header. */
 @media (max-width: 767px) {
   .studio-sections {
-    position: static;
-    flex-wrap: wrap;
     gap: 0 20px;
-    overflow-x: visible;
   }
 }
 /* Something on that tab needs attention. */
