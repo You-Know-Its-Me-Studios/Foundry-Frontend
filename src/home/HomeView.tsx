@@ -449,6 +449,30 @@ export function HomeView({
       continuePlaying.length > 0 &&
       continuePlaying.every(game => game.id === spotlightGlintId)
   );
+  const spotlightDuplicatesLiveBand = Boolean(
+    resolvedSpotlight?.kind === "live" &&
+      showLive &&
+      liveSessions.slice(0, 4).some(stream => stream.id === resolvedSpotlight.id)
+  );
+  const continueVisibleIds = new Set(continuePlaying.slice(0, 4).map(game => game.id));
+  const glintPreviewLimit = resolvedFilter === "glint" ? 6 : 4;
+  const visibleGlintItems = glintItems.slice(0, glintPreviewLimit);
+  const glintDuplicatesContinue = Boolean(
+    resolvedFilter === "all" &&
+      showContinuePlaying &&
+      !continueDuplicatesSpotlight &&
+      !hasGlintTicker &&
+      visibleGlintItems.length > 0 &&
+      visibleGlintItems.every(game => continueVisibleIds.has(game.id))
+  );
+  const continueDuplicatesGlintFilter = Boolean(
+    resolvedFilter === "glint" &&
+      showGlintBand &&
+      continuePlaying.length > 0 &&
+      continuePlaying
+        .slice(0, 4)
+        .every(game => visibleGlintItems.some(glintGame => glintGame.id === game.id))
+  );
 
   // Compact factual signal chips for personalized returning users
   const signalChips: string[] = [];
@@ -474,7 +498,11 @@ export function HomeView({
   const renderLiveSection = () => {
     if (!showLive) return null;
     return (
-      <section key="live" className="front-band" aria-labelledby="front-live-play-heading">
+      <section
+        key="live"
+        className="front-band front-live-band"
+        aria-labelledby="front-live-play-heading"
+      >
         <header className="front-band-head">
           <div className="front-band-title-wrap">
             {hasActiveBroadcast && <span className="front-live-dot" aria-hidden="true" />}
@@ -493,6 +521,9 @@ export function HomeView({
                 Build Together <ArrowRight size={13} aria-hidden="true" />
               </Link>
             )}
+            <Link className="front-quiet-link front-mobile-only-link" to="/creator">
+              All live <ArrowRight size={13} aria-hidden="true" />
+            </Link>
           </div>
         </header>
 
@@ -822,12 +853,13 @@ export function HomeView({
 
   const renderGlintSection = () => {
     if (!showGlintBand) return null;
-    const limit = resolvedFilter === "glint" ? 6 : 4;
+    const limit = glintPreviewLimit;
     return (
       <section
         key="glint"
         className="front-band front-glint-band"
         data-surface="glint"
+        data-duplicates-continue={glintDuplicatesContinue ? "true" : undefined}
         aria-labelledby="front-glint-heading"
       >
         <header className="front-band-head">
@@ -918,13 +950,15 @@ export function HomeView({
               <strong className="front-glint-feature-title">{glintItems[0].title}</strong>
               <div className="front-glint-foot">
                 <span className="front-glint-meta">
-                  {[
-                    glintItems[0].priceLabel,
-                    glintItems[0].creatorName,
-                    glintItems[0].loadsFast ? "Loads Fast" : null
-                  ]
+                  {[glintItems[0].priceLabel, glintItems[0].creatorName]
                     .filter(Boolean)
                     .join(" · ")}
+                  {glintItems[0].loadsFast && (
+                    <span className="front-glint-meta-extra">
+                      {glintItems[0].priceLabel || glintItems[0].creatorName ? " · " : ""}
+                      Loads Fast
+                    </span>
+                  )}
                 </span>
                 <span className="front-glint-play">
                   <Play size={10} weight="fill" aria-hidden="true" />
@@ -1183,6 +1217,7 @@ export function HomeView({
             <aside
               className="front-hero-stage"
               data-surface={resolvedSpotlight.kind === "glint" ? "glint" : undefined}
+              data-duplicates-live-band={spotlightDuplicatesLiveBand ? "true" : undefined}
               aria-label={`Featured ${resolvedSpotlight.eyebrow}`}
             >
               <Link className="front-stage-card front-spotlight-compact" to={resolvedSpotlight.to}>
@@ -1241,6 +1276,7 @@ export function HomeView({
             className="front-continue-strip"
             data-surface="glint"
             data-duplicates-spotlight={continueDuplicatesSpotlight ? "true" : undefined}
+            data-duplicates-glint-filter={continueDuplicatesGlintFilter ? "true" : undefined}
             aria-label="Continue playing"
           >
             <div className="front-continue-head">

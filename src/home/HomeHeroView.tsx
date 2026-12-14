@@ -13,9 +13,14 @@ export function HomeHeroView({
 }) {
   const signedOut = start.startsWith("/register");
   const mfaPending = start.startsWith("/sign-in/mfa");
+  const signedInDefault = !signedOut && !mfaPending && !resumeDraft;
 
   return (
-    <section className="front-lead-copy front-hero" aria-labelledby="foundry-hero-title">
+    <section
+      className="front-lead-copy front-hero"
+      data-signed-in-default={signedInDefault ? "true" : undefined}
+      aria-labelledby="foundry-hero-title"
+    >
       <div className="front-hero-text">
         <h1 id="foundry-hero-title">{homeCopy.headline}</h1>
       </div>

@@ -478,3 +478,95 @@ it("renders personalized For You controls, Continue Playing rail, dynamic sectio
     host.remove();
   }
 });
+
+it("marks mobile-only deduplication and signed-in hero chrome flags cleanly without changing desktop sections", async () => {
+  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+  const host = document.createElement("div"),
+    root = createRoot(host);
+  document.body.append(host);
+  try {
+    await act(async () =>
+      root.render(
+        createElement(
+          MemoryRouter,
+          {},
+          createElement(HomeView, {
+            start: "/workspace",
+            continuePlaying: [
+              {
+                id: "game-1",
+                slug: "voltbreach",
+                title: "VoltBreach",
+                genreLabel: "Arcade",
+                priceLabel: "Free"
+              }
+            ],
+            glintState: {
+              status: "populated",
+              items: [
+                {
+                  id: "game-1",
+                  slug: "voltbreach",
+                  title: "VoltBreach",
+                  genreLabel: "Arcade",
+                  priceLabel: "Free",
+                  creatorName: "Josh Bradford",
+                  loadsFast: true
+                }
+              ]
+            },
+            liveState: {
+              status: "populated",
+              items: [
+                {
+                  id: "stream-1",
+                  slug: "rustbelt-drift",
+                  title: "Rustbelt Drift Day 4",
+                  projectTitle: "Rustbelt Drift",
+                  status: "live",
+                  hostName: "Mira Sol",
+                  engine: "Phaser 3",
+                  shippedCount: 0,
+                  queuedPitchCount: 0
+                }
+              ]
+            },
+            marketplaceState: { status: "empty" }
+          })
+        )
+      )
+    );
+
+    expect(
+      host.querySelector(".front-lead-copy.front-hero")?.getAttribute("data-signed-in-default")
+    ).toBe("true");
+    expect(
+      host.querySelector(".front-hero-stage")?.getAttribute("data-duplicates-live-band")
+    ).toBe("true");
+    expect(
+      host.querySelector(".front-glint-band")?.getAttribute("data-duplicates-continue")
+    ).toBe("true");
+    expect(
+      host.querySelector(".front-continue-strip")?.getAttribute("data-duplicates-glint-filter")
+    ).toBeNull();
+    expect(
+      host.querySelector('.front-live-band a.front-mobile-only-link[href="/creator"]')
+    ).not.toBeNull();
+    expect(host.querySelector(".front-glint-meta-extra")?.textContent).toContain("Loads Fast");
+
+    // Switching to Glint Arcade filter exposes the Glint band and marks Continue Playing as duplicate for mobile.
+    const arcadeBtn = [...host.querySelectorAll<HTMLButtonElement>(".front-filter-pill")].find(
+      btn => btn.textContent?.includes("Glint Arcade")
+    );
+    await act(async () => arcadeBtn!.click());
+    expect(
+      host.querySelector(".front-glint-band")?.getAttribute("data-duplicates-continue")
+    ).toBeNull();
+    expect(
+      host.querySelector(".front-continue-strip")?.getAttribute("data-duplicates-glint-filter")
+    ).toBe("true");
+  } finally {
+    await act(async () => root.unmount());
+    host.remove();
+  }
+});
