@@ -152,8 +152,8 @@ function PassManagement() {
   const [busy, setBusy] = useState(false);
   const [confirmResume, setConfirmResume] = useState(false);
   const confirmation = usePurchaseConfirmationState();
-  if (pass.loading && !pass.value) return <GlintLoader label="Loading Glint Pass…" />;
-  if (pass.error || !pass.value) return <GlintError message={pass.error || "Glint Pass couldn't load."} retry={pass.retry} />;
+  if (pass.loading && !pass.value) return <GlintLoader label="Loading Player Pass…" />;
+  if (pass.error || !pass.value) return <GlintError message={pass.error || "Player Pass couldn't load."} retry={pass.retry} />;
   const { status } = pass.value;
   const act = async (work: () => Promise<unknown>, done?: string) => {
     setBusy(true);
@@ -172,8 +172,8 @@ function PassManagement() {
   };
   const card = () => act(async () => window.location.assign((await glintApi.passCard()).url));
   return (
-    <section className="glint-card" id="glint-pass" aria-label="Glint Pass">
-      <h2>Glint Pass</h2>
+    <section className="glint-card" id="glint-pass" aria-label="Player Pass">
+      <h2>Player Pass</h2>
       {"plan" in status && status.plan && status.active ? (
         <>
           {status.includedVia && (
@@ -182,13 +182,13 @@ function PassManagement() {
             </p>
           )}
           <p>
-            <strong>Glint Pass</strong>
+            <strong>Player Pass</strong>
             {status.amount != null && <> · <span className="glint-num">{dollars(status.amount)}</span> a {status.plan === "annual" ? "year" : "month"}</>}
           </p>
           {status.periodEnd && (
             <p className="glint-muted">{status.cancelAtPeriodEnd ? `Ends ${longDate(status.periodEnd)}. You keep unmetered free play until then.` : `Renews ${longDate(status.periodEnd)}.`}</p>
           )}
-          {status.status === "past_due" && <p className="glint-form-error">Your last payment didn't go through. Update your card to keep Glint Pass.</p>}
+          {status.status === "past_due" && <p className="glint-form-error">Your last payment didn't go through. Update your card to keep Player Pass.</p>}
           <div className="glint-actions">
             <button type="button" className="glint-button" disabled={busy} onClick={card}>Change card</button>
             {status.cancelAtPeriodEnd ? (
@@ -202,11 +202,11 @@ function PassManagement() {
                     setConfirmResume(true);
                   }}
                 >
-                  Keep Glint Pass
+                  Keep Player Pass
                 </button>
               )
             ) : (
-              <button type="button" className="glint-button" disabled={busy} onClick={() => act(() => glintApi.cancelPass(), "Glint Pass will end at the end of this billing period.")}>Cancel Glint Pass</button>
+              <button type="button" className="glint-button" disabled={busy} onClick={() => act(() => glintApi.cancelPass(), "Player Pass will end at the end of this billing period.")}>Cancel Player Pass</button>
             )}
           </div>
           {status.cancelAtPeriodEnd && confirmResume && (
@@ -214,7 +214,7 @@ function PassManagement() {
               <PurchaseConfirmationBox
                 state={confirmation}
                 variant="glint"
-                itemTitle={`Glint Pass (${status.plan === "annual" ? "Annual" : "Monthly"})`}
+                itemTitle={`Player Pass (${status.plan === "annual" ? "Annual" : "Monthly"})`}
                 priceLabel={
                   status.amount != null
                     ? `${dollars(status.amount)}/${status.plan === "annual" ? "year" : "month"} plus tax`
@@ -238,7 +238,7 @@ function PassManagement() {
                           renewalAccepted: true,
                           ...(payload.deviceFingerprint ? { deviceFingerprint: payload.deviceFingerprint } : {})
                         }),
-                      "Glint Pass will keep renewing."
+                      "Player Pass will keep renewing."
                     );
                   }}
                 >
@@ -262,10 +262,10 @@ function PassManagement() {
       ) : status.active && status.includedVia ? (
         <>
           <p>
-            <strong>Glint Pass</strong> · Included with Foundry
+            <strong>Player Pass</strong> · Included with Foundry
           </p>
           <p className="glint-muted">
-            Unmetered play on every free Glint game is included with your Foundry membership ({status.includedVia}). No separate Glint Pass subscription is needed.
+            Unmetered play on every free Glint game, ad-free viewing, and live chat perks are included with your Foundry membership ({status.includedVia}). No separate Player Pass subscription is needed.
           </p>
           <div className="glint-actions">
             <a className="glint-button" href={foundryUrl("/workspace/billing")}>
@@ -275,8 +275,8 @@ function PassManagement() {
         </>
       ) : (
         <>
-          <p className="glint-muted">Hosting browser builds costs money. Glint Pass covers server costs for unmetered free-game play.</p>
-          <Link className="glint-button glint-button-accent" to={glintPath("/glint-pass")}>See Glint Pass</Link>
+          <p className="glint-muted">Hosting browser builds costs money. Player Pass covers server costs for unmetered free-game play, ad-free viewing, and live chat perks.</p>
+          <Link className="glint-button glint-button-accent" to={glintPath("/glint-pass")}>See Player Pass</Link>
         </>
       )}
     </section>
@@ -316,7 +316,7 @@ function Purchases() {
 const ACCOUNT_SECTIONS = [
   ["controller", "Controller"],
   ["profile", "Glint Display Name"],
-  ["glint-pass", "Glint Pass"],
+  ["glint-pass", "Player Pass"],
   ["purchases", "Purchases"],
   ["foundry-settings", "Foundry Account & Security"],
   ["sign-out", "Sign out"],

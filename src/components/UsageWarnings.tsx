@@ -38,6 +38,8 @@ export type FeatureId =
 export type FeatureDefinition = {
   id: string;
   minimum: string;
+  suites?: ("suite-creator" | "suite-alloy" | "suite-live")[];
+  playerPass?: boolean;
   category?: string;
   title: string;
   description: string;
@@ -49,33 +51,70 @@ export const tool = <T,>(path: string, method = "GET", body?: unknown) =>
 export type UpgradeFeatureKey = FeatureId | "storage" | "project-bids" | "introductions" | "products";
 
 export interface FeaturePricingMeta {
-  tierId: "pro" | "studio";
-  tierName: "Pro" | "Studio";
+  tierId: "suite-creator" | "suite-alloy" | "suite-live" | "player-pass" | "complete";
+  tierName: "Creator Suite" | "Alloy Suite" | "Live Suite" | "Player Pass" | "Foundry Complete";
   tierPrice: string;
   anchorText: string;
 }
 
-const STUDIO_FEATURES: readonly string[] = [
+const ALLOY_SUITE_FEATURES: readonly string[] = [
+  "amity",
+  "amity-studio-memory",
+  "mcp-power-tools",
   "team-radar",
   "project-clearance",
-  "client-review-portals"
+  "client-review-portals",
+  "project-bids",
+  "introductions"
 ];
+
+const LIVE_SUITE_FEATURES: readonly string[] = ["scheduled-posts"];
 
 export function featurePricingMeta(
   feature: UpgradeFeatureKey,
-  definition?: Pick<FeatureDefinition, "minimum">
+  definition?: Pick<FeatureDefinition, "minimum" | "suites" | "playerPass">
 ): FeaturePricingMeta {
-  const min = definition?.minimum;
-  const tierId: "pro" | "studio" =
-    min === "studio" || STUDIO_FEATURES.includes(feature) ? "studio" : "pro";
-  const tierName = tierId === "studio" ? "Studio" : "Pro";
-  const tierPrice = tierId === "studio" ? "$39/mo" : "$19/mo";
-  const anchorText = `Included with ${tierName} (${tierPrice})`;
+  if (feature === "glint-pass-included" || definition?.playerPass) {
+    return {
+      tierId: "player-pass",
+      tierName: "Player Pass",
+      tierPrice: "$3.99/mo",
+      anchorText: "Included with Player Pass ($3.99/mo) or Foundry Complete ($39/mo)"
+    };
+  }
+  const suites = definition?.suites;
+  if (suites?.includes("suite-alloy") || ALLOY_SUITE_FEATURES.includes(feature)) {
+    return {
+      tierId: "suite-alloy",
+      tierName: "Alloy Suite",
+      tierPrice: "$15/mo",
+      anchorText: "Included with Alloy Suite ($15/mo) or Foundry Complete ($39/mo)"
+    };
+  }
+  if (
+    (suites?.includes("suite-live") && !suites?.includes("suite-creator")) ||
+    LIVE_SUITE_FEATURES.includes(feature)
+  ) {
+    return {
+      tierId: "suite-live",
+      tierName: "Live Suite",
+      tierPrice: "$15/mo",
+      anchorText: "Included with Live Suite ($15/mo) or Foundry Complete ($39/mo)"
+    };
+  }
+  if (feature === "storage") {
+    return {
+      tierId: "complete",
+      tierName: "Foundry Complete",
+      tierPrice: "$39/mo",
+      anchorText: "Expand storage with Creator Suite, Alloy Suite, Foundry Complete, or +250 GB R2 Storage"
+    };
+  }
   return {
-    tierId,
-    tierName,
-    tierPrice,
-    anchorText
+    tierId: "suite-creator",
+    tierName: "Creator Suite",
+    tierPrice: "$15/mo",
+    anchorText: "Included with Creator Suite ($15/mo) or Foundry Complete ($39/mo)"
   };
 }
 
@@ -97,6 +136,7 @@ export function UpgradeLink({
   const meta = featurePricingMeta(feature);
   const query = new URLSearchParams({
     feature,
+    ...(meta.tierId.startsWith("suite-") ? { suite: meta.tierId } : {}),
     returnTo: location.pathname + location.search + location.hash
   });
   const resolvedClass = className || (variant === "primary" ? "button" : "button subtle small");
@@ -190,12 +230,12 @@ export function UsageWarnings({ metric }: { metric?: string }) {
                 )}
                 {isBids && (
                   <UpgradeLink feature="project-bids" variant="primary" className="button small">
-                    Pro ($19/mo)
+                    Alloy Suite ($15/mo)
                   </UpgradeLink>
                 )}
                 {!isBids && !isStorage && (
                   <UpgradeLink feature="storage" variant="primary" className="button small">
-                    Compare Plans
+                    Compare Suites
                   </UpgradeLink>
                 )}
               </span>

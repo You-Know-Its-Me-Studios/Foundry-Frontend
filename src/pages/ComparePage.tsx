@@ -56,7 +56,7 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
     rows: [
       {
         capability: "Platform fee on paid sales",
-        foundry: "10% flat on Free, 5% on Pro ($19/mo or $190/yr), 3% on Studio ($39/mo or $390/yr). No per-sale surcharge.",
+        foundry: "10% flat on Free, 5% with Creator Suite ($15/mo or $150/yr), 3% with Foundry Complete ($39/mo or $390/yr). No per-sale surcharge.",
         alternative: "Open revenue share chosen by creator (0% to 30%, default 10%)."
       },
       {
@@ -104,12 +104,12 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
       {
         question: "How does Glint free play time work for players?",
         answer:
-          "Hosting browser builds and multiplayer relays costs money. Signed-out guests get 15 minutes per month on free Glint games, free verified Foundry accounts get 5 hours per month with persistent cloud saves and achievements, and Glint Pass ($3.99/mo or $29.99/yr standalone, or included with Pro and Studio) unlocks unmetered free-game play. Paid games are one-time purchases kept permanently."
+          "Hosting browser builds and multiplayer relays costs money. Signed-out guests get 15 minutes per month on free Glint games, free verified Foundry accounts get 5 hours per month with persistent cloud saves and achievements, and Player Pass ($3.99/mo or $29.99/yr standalone, or included with Foundry Complete) unlocks unmetered free-game play, ad-free viewing, and live chat perks. Paid games are one-time purchases kept permanently."
       },
       {
         question: "Does Foundry take a flat per-transaction fee like $0.50 on top of the percentage?",
         answer:
-          "No. Foundry charges a flat percentage (10% Free, 5% Pro, 3% Studio) with no $0.50 platform surcharge. Standard Stripe processing fees apply separately through Stripe Connect."
+          "No. Foundry charges a flat percentage (10% Free, 5% Creator Suite, 3% Foundry Complete) with no $0.50 platform surcharge. Standard Stripe processing fees apply separately through Stripe Connect."
       }
     ],
     primaryCta: { label: "Explore Glint Arcade", to: glintUrl("/") },
@@ -121,17 +121,17 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
     title: "Foundry Marketplace vs Gumroad for Indie Dev Tools & Assets",
     eyebrow: "Platform Comparison · Fees & Trust",
     answerIntro:
-      "Gumroad charges 10% plus $0.50 per direct sale (or 30% through Gumroad Discover) and acts as Merchant of Record for global sales tax. Foundry Marketplace charges 10% flat with zero $0.50 surcharge on Free, drops to 5% on Pro ($19/mo) or 3% on Studio ($39/mo) via unified Stripe Connect payouts, and runs Package X-Ray static inspection on every release.",
+      "Gumroad charges 10% plus $0.50 per direct sale (or 30% through Gumroad Discover) and acts as Merchant of Record for global sales tax. Foundry Marketplace charges 10% flat with zero $0.50 surcharge on Free, drops to 5% with Creator Suite ($15/mo) or 3% with Foundry Complete ($39/mo) via unified Stripe Connect payouts, and runs Package X-Ray static inspection on every release.",
     competitorName: "Gumroad",
     rows: [
       {
         capability: "Platform fee on direct sales",
-        foundry: "Free: 10% flat (no $0.50 fee). Pro ($19/mo or $190/yr): 5%. Studio ($39/mo or $390/yr): 3%.",
+        foundry: "Free: 10% flat (no $0.50 fee). Creator Suite ($15/mo or $150/yr): 5%. Foundry Complete ($39/mo or $390/yr): 3%.",
         alternative: "10% + $0.50 per direct sale; 30% on sales originating from Gumroad Discover."
       },
       {
         capability: "Fee on a $5 digital tool or asset pack",
-        foundry: "$0.50 Foundry fee on Free (10%), $0.25 on Pro (5%), $0.15 on Studio (3%), plus Stripe processing.",
+        foundry: "$0.50 Foundry fee on Free (10%), $0.25 with Creator Suite (5%), $0.15 with Foundry Complete (3%), plus Stripe processing.",
         alternative: "$1.00 Gumroad fee (10% + $0.50) plus payment processing."
       },
       {
@@ -146,7 +146,7 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
       },
       {
         capability: "Developer commerce features",
-        foundry: "Project Team Licenses, interactive 3D/audio/texture previews, auto-issued License Key API, bundles with Complete-the-Collection credit, and signed HMAC webhooks (Pro+).",
+        foundry: "Project Team Licenses, interactive 3D/audio/texture previews, auto-issued License Key API, bundles with Complete-the-Collection credit, and signed HMAC webhooks (Creator Suite / Foundry Complete).",
         alternative: "Built-in license key generation, memberships, email broadcasts, and broad consumer audience."
       },
       {
@@ -157,7 +157,7 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
     ],
     chooseFoundry: [
       "You sell low-to-mid priced dev tools ($3 to $25) where Gumroad's $0.50 surcharge and 30% Discover cut eat your margin.",
-      "You cross $380/mo in sales ($317/mo on annual billing), where Foundry Pro ($19/mo at 5% fee) pays for itself purely on fee savings.",
+      "You cross $300/mo in sales ($250/mo on annual billing), where Creator Suite ($15/mo at 5% fee) pays for itself purely on fee savings.",
       "Your buyers are technical creators who want Package X-Ray inspection, SHA-256 verification, and clear AI disclosures before installing."
     ],
     chooseAlternative: [
@@ -168,12 +168,12 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
       {
         question: "At what monthly sales volume does upgrading Foundry plans save money?",
         answer:
-          "Compared to Foundry Free (10%), Pro ($19/mo at 5%) breaks even at $380/mo in sales on platform fees alone ($317/mo on annual billing), and Studio ($39/mo at 3%) beats Pro above $1,000/mo ($834/mo annual)."
+          "Compared to Foundry Free (10%), Creator Suite ($15/mo at 5%) breaks even at $300/mo in sales on platform fees alone ($250/mo on annual billing), and Foundry Complete ($39/mo at 3%) beats Creator Suite above $1,200/mo ($1,000/mo annual)."
       },
       {
         question: "Does Foundry charge a higher discovery cut like Gumroad Discover's 30%?",
         answer:
-          "No. Whether a buyer arrives from your link, Foundry search, or our public MCP server, your platform fee stays the exact same flat tier rate (10% Free, 5% Pro, or 3% Studio)."
+          "No. Whether a buyer arrives from your link, Foundry search, or our public MCP server, your platform fee stays the exact same flat tier rate (10% Free, 5% Creator Suite, or 3% Foundry Complete)."
       },
       {
         question: "Is Foundry Merchant of Record?",
@@ -190,7 +190,7 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
     title: "Foundry Business Card & Link Hub vs Linktree for Developers",
     eyebrow: "Platform Comparison · Developer Presence",
     answerIntro:
-      "Linktree is a fast general link-in-bio page with a free tier for basic links. Foundry includes a free unified creator hub (/people/:handle) with basic Link-in-Bio links, a free 3D Business Card Studio with live QR, vCard, and 300-DPI print PDF export, and a free local PDF/Word resume builder. Pro ($19/mo) adds click analytics, a custom-domain white-label portfolio, NDA vaults, and Hire Me lead capture.",
+      "Linktree is a fast general link-in-bio page with a free tier for basic links. Foundry includes a free unified creator hub (/people/:handle) with basic Link-in-Bio links, a free 3D Business Card Studio with live QR, vCard, and 300-DPI print PDF export, and a free local PDF/Word resume builder. Creator Suite ($15/mo) and Foundry Complete ($39/mo) add click analytics, a custom-domain white-label portfolio, NDA vaults, and Hire Me lead capture.",
     competitorName: "Linktree",
     rows: [
       {
@@ -200,12 +200,12 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
       },
       {
         capability: "Link-in-Bio analytics & custom branding",
-        foundry: "Basic links are free on your Foundry profile; Pro ($19/mo) adds privacy-safe click analytics and custom-domain white-label portfolio hosting.",
+        foundry: "Basic links are free on your Foundry profile; Creator Suite ($15/mo) adds privacy-safe click analytics and custom-domain white-label portfolio hosting.",
         alternative: "Included on Free (basic) and paid plans ($5 to $24/mo) for deeper theming and analytics."
       },
       {
         capability: "Dedicated portfolio & NDA work",
-        foundry: "Pro ($19/mo): custom-domain white-label portfolio with SSL, Hire Me lead form, and passcode-gated NDA vaults.",
+        foundry: "Creator Suite ($15/mo): custom-domain white-label portfolio with SSL, Hire Me lead form, and passcode-gated NDA vaults.",
         alternative: "Not included; requires a separate portfolio host."
       },
       {
@@ -231,7 +231,7 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
       {
         question: "Is Foundry's Link-in-Bio free or paid?",
         answer:
-          "Basic Link-in-Bio links on your unified Foundry profile, the 3D Business Card Studio (live share link, QR, vCard, and print PDF), free Proofline, and the Local PDF/Word Resume Builder are free. Click analytics, custom-domain white-label Portfolio hosting, NDA Vaults, and Hire Me lead forms are included in Pro ($19/mo)."
+          "Basic Link-in-Bio links on your unified Foundry profile, the 3D Business Card Studio (live share link, QR, vCard, and print PDF), free Proofline, and the Local PDF/Word Resume Builder are free. Click analytics, custom-domain white-label Portfolio hosting, NDA Vaults, and Hire Me lead forms are included in Creator Suite ($15/mo) and Foundry Complete ($39/mo)."
       },
       {
         question: "Can I try the 3D Business Card Studio without creating an account?",
@@ -321,7 +321,7 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
     rows: [
       {
         capability: "Core workspace pricing",
-        foundry: "Free forever at $0 per collaborator seat for Rooms, DMs, Kanban Boards, Workbench visual diffs, Pinned Decisions, 10 MB attachments, and 50+ MCP agent tools. Pro ($19/mo) adds Scheduled Pulse Posts.",
+        foundry: "Free forever at $0 per collaborator seat for Rooms, DMs, Kanban Boards, Workbench visual diffs, Pinned Decisions, 10 MB attachments, and 50+ MCP agent tools. Live Suite ($15/mo) adds Scheduled Pulse Posts.",
         alternative: "Free for chat and voice; Nitro ($9.99/mo per user) or Server Boosts for larger uploads and custom perks."
       },
       {
@@ -346,7 +346,7 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
       },
       {
         capability: "External client & publisher reviews",
-        foundry: "Studio ($39/mo) adds passcode-optional Client Review Portals so clients approve builds without an account.",
+        foundry: "Alloy Suite ($15/mo) and Foundry Complete ($39/mo) add passcode-optional Client Review Portals so clients approve builds without an account.",
         alternative: "Clients must create a Discord account and join a private channel."
       }
     ],
@@ -363,7 +363,7 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
       {
         question: "Is Alloy free for indie teams?",
         answer:
-          "Yes. Alloy Pulse, DMs, Hubs, Rooms, Kanban Boards, Workbench iteration reviews, 10 MB attachments, and 50+ MCP workspace tools are included on Foundry Free at $0 per collaborator seat. Pro ($19/mo) adds Scheduled Pulse Posts, and Studio ($39/mo) adds Client Review Portals."
+          "Yes. Alloy Pulse, DMs, Hubs, Rooms, Kanban Boards, Workbench iteration reviews, 10 MB attachments, and 50+ MCP workspace tools are included on Foundry Free at $0 per collaborator seat. Live Suite ($15/mo) adds Scheduled Pulse Posts, and Alloy Suite ($15/mo) or Foundry Complete ($39/mo) adds Client Review Portals."
       },
       {
         question: "Can we keep Discord for players and use Alloy for development?",
@@ -495,7 +495,7 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
       {
         capability: "Creator platform & team workflow",
         foundry:
-          "Connected to Foundry's creator platform (Free $0, Pro $19/mo, Studio $39/mo): 1-click bug export to $0/seat Alloy Hub Kanban boards, Glint publishing, Marketplace storefronts, and 50+ MCP agent tools.",
+          "Connected to Foundry's creator platform (Free $0, modular Suites $15/mo each, Foundry Complete $39/mo): 1-click bug export to $0/seat Alloy Hub Kanban boards, Glint publishing, Marketplace storefronts, and 50+ MCP agent tools.",
         alternative:
           "Standalone research/playtest platforms with integrations into Jira, Slack, Trello, or Figma depending on plan tier."
       }

@@ -344,7 +344,7 @@ function PortfolioExtrasPanel({
           <h2>White-Label, NDA Vault &amp; Hire Me Leads</h2>
           <p className="toolkit-card-sub">
             Configure visitor access, branding, and client inquiry capture for{" "}
-            <strong>{portfolioTitle}</strong>. Included in Pro and Studio.
+            <strong>{portfolioTitle}</strong>. Included in Creator Suite and Foundry Complete.
           </p>
         </div>
         <div className="toolkit-row-actions">
@@ -591,13 +591,13 @@ function PortfolioPublishing() {
             <div className="toolkit-card-head">
               <div>
                 <p className="eyebrow" style={{ margin: "0 0 6px" }}>
-                  Pro &amp; Studio
+                  Creator Suite &amp; Foundry Complete
                 </p>
                 <h2>Custom-Domain White-Label Portfolio, NDA Vault &amp; Hire Me Leads</h2>
                 <p className="toolkit-card-sub">
                   Your Foundry profile hub, basic Link-in-Bio, and external portfolio link are free.
-                  Upgrade to Pro ($19/mo) for custom-domain white-label portfolios, passcode-gated
-                  NDA vaults, and Hire Me lead capture.
+                  Add Creator Suite ($15/mo) or Foundry Complete ($39/mo) for custom-domain
+                  white-label portfolios, passcode-gated NDA vaults, and Hire Me lead capture.
                 </p>
               </div>
               <div className="toolkit-row-actions">

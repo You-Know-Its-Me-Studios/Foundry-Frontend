@@ -98,7 +98,7 @@ Each pane is a separate player (Player 1, Player 2 and so on) with its own SDK c
 | Pause / Resume | Pauses with reason `host_overlay`, then resumes. |
 | + Spawn Player | Opens another pane. Its `getPendingInviteCode()` returns the most recent room code, so a game that joins pending invites joins that room. |
 | Drop Room Host | Closes the current host's connection to test host migration. |
-| Mode | Switches the meter between Free (5h/mo), Demo (15m), Owned and Glint Pass, firing `sdk.meter.onUpdate`. |
+| Mode | Switches the meter between Free (5h/mo), Demo (15m), Owned and Player Pass, firing `sdk.meter.onUpdate`. |
 | Latency | Adds 0, 60 or 150 ms to room messages. |
 | Signed-in | Whether panes opened from now on start signed in. |
 | Clear Saves | Empties the Emulator's saves. |

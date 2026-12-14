@@ -63,7 +63,7 @@ export function applicationHostRedirect(request: Request): Response | undefined 
     return new Response(null, { status: 308, headers: { Location: target.href, "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } });
   }
 }
-const GLINT_DESCRIPTION = "Free and paid indie games that play in your browser, plus Glint Pass.";
+const GLINT_DESCRIPTION = "Free and paid indie games that play in your browser, plus Player Pass.";
 const GLINT_META_PATH = /^\/(?:$|search$|glint-pass$|help$|jams(?:\/[a-z0-9_-]{1,80})?$|games\/[a-z0-9-]{3,48}(?:\/play)?$|creators\/[a-zA-Z0-9_.-]{1,60}$|genres\/[a-z0-9-]+$)/;
 const SAFE_IMAGE_PATH = /^\/presentation-images\/[a-zA-Z0-9_-]{1,160}\/[a-f0-9]{32}\/\d{1,4}\.webp$/;
 const escapeAttribute = (value: string) => value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

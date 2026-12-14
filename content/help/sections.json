@@ -29,7 +29,7 @@
     {
       "id": "glint",
       "title": "Glint",
-      "description": "Browser games, multiplayer rooms, jams, Glint Pass, and publishing with Glint Studio.",
+      "description": "Browser games, multiplayer rooms, jams, Player Pass, and publishing with Glint Studio.",
       "groups": [
         { "title": "Playing Games", "articles": ["playing-games", "glint-pass-and-buying", "content-ratings-and-identity", "troubleshooting"] },
         { "title": "Glint Studio", "articles": ["create-a-game", "upload-a-build", "ratings-and-publishing", "achievements-and-leaderboards", "analytics-and-payouts"] }

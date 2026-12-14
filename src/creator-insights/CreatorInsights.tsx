@@ -469,8 +469,8 @@ export function CreatorAnalytics({ actionsTarget }: { actionsTarget?: HTMLElemen
                 <h3>Unlock 366-Day Trends, Funnels &amp; Bookkeeping CSVs</h3>
                 <p className="small muted">
                   Your Free account includes basic aggregate views, downloads, and follower totals
-                  above. Upgrade to Pro ($19/mo) for 366-day date-range charts, conversion funnels,
-                  and tax/bookkeeping CSV exports.
+                  above. Add Creator Suite or Live Suite ($15/mo), or Foundry Complete ($39/mo),
+                  for 366-day date-range charts, conversion funnels, and tax/bookkeeping CSV exports.
                 </p>
                 <UpgradeLink feature="advanced-reporting" />
               </section>
@@ -585,13 +585,13 @@ export function CreatorAnalytics({ actionsTarget }: { actionsTarget?: HTMLElemen
                 onClick={() => setTab(tab.id)}
               >
                 {tab.title}
-                {tab.pro && !isPro ? <small>Pro</small> : null}
+                {tab.pro && !isPro ? <small>Suite</small> : null}
               </button>
             ))}
         </nav>
         {needsPro && !isPro ? (
           <section className="creator-analytics-lock">
-            <h3>{tabs.find(tab => tab.id === activeTab)?.title} is included with Pro and Studio</h3>
+            <h3>{tabs.find(tab => tab.id === activeTab)?.title} is included with Creator Suite, Live Suite, or Foundry Complete</h3>
             <UpgradeLink feature="advanced-reporting" />
           </section>
         ) : (

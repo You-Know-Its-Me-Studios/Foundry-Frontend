@@ -101,7 +101,7 @@ Outside Glint, `Glint.init()` still resolves, with a standalone fallback, so the
 npx @foundry-ykims/foundry glint preview my-game
 ```
 
-Open `http://127.0.0.1:4173`. The Local Emulator serves your build from a separate local origin with Glint's production Content Security Policy, so anything that would break on Glint breaks here too. Its toolbar mutes, pauses and resumes the game, switches between free, demo, owned and Glint Pass modes, and spawns extra players. Add `--players 2` to open two panes for multiplayer. See [preview](/help/developers/glint-sdk-cli#preview).
+Open `http://127.0.0.1:4173`. The Local Emulator serves your build from a separate local origin with Glint's production Content Security Policy, so anything that would break on Glint breaks here too. Its toolbar mutes, pauses and resumes the game, switches between free, demo, owned and Player Pass modes, and spawns extra players. Add `--players 2` to open two panes for multiplayer. See [preview](/help/developers/glint-sdk-cli#preview).
 
 ## Validate the Build
 

@@ -252,7 +252,7 @@ describe("WorkspaceOverview", () => {
       "workspace-overview:alloy-hubs": [{ id: "hub-1", name: "Starlight Runner" }],
       "workspace-overview:pricing": {
         pricing: {},
-        membership: { tier: "pro", name: "Pro", premium: true, platformFeeBps: 500 }
+        membership: { tier: "complete", name: "Foundry Complete", premium: true, platformFeeBps: 300 }
       }
     };
     const Provider = mocks.appContext!.Provider;
@@ -286,8 +286,8 @@ describe("WorkspaceOverview", () => {
     expect(text).toContain("Active today");
     expect(text).toContain("Published");
     expect(text).toContain("Forge Works");
-    expect(text).toContain("95%");
-    expect(text).toContain("Foundry fee 5%");
+    expect(text).toContain("97%");
+    expect(text).toContain("Foundry fee 3%");
     expect(text).not.toContain("0% Foundry Fee");
     expect(text).toContain("Trusted");
     expect(text).toContain("dungeon-kit-v2.zip");

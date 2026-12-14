@@ -195,7 +195,7 @@ describe("GlintApp Kids Beta Flag & Locked Parent Gate Isolation", () => {
     expect(host.querySelector(".app-rail")).toBeNull();
     expect(host.querySelector(".glint-footer")).toBeNull();
     expect(host.textContent).not.toContain("Search Foundry");
-    expect(host.textContent).not.toContain("Glint Pass");
+    expect(host.textContent).not.toContain("Player Pass");
     expect(host.textContent).not.toContain("Marketplace");
     expect(host.textContent).not.toContain("Pricing");
   }, 15000);
@@ -330,7 +330,7 @@ describe("GlintApp Kids Beta Flag & Locked Parent Gate Isolation", () => {
       const primaryLabels = [...(arcadeRail?.querySelectorAll(".app-rail-scroll .app-rail-label") || [])].map(el =>
         el.textContent?.trim(),
       );
-      expect(primaryLabels).toEqual(["Games", "Rooms", "Jams", "Library", "Glint Pass"]);
+      expect(primaryLabels).toEqual(["Games", "Rooms", "Jams", "Library", "Player Pass"]);
       expect(arcadeRail?.querySelector('[aria-label="Genres"]')).toBeNull();
 
       const creatorsFoot = arcadeRail?.querySelector('.app-rail-foot [aria-label="For Creators"]');

@@ -534,7 +534,7 @@ export function PricingPayoutsTab({
           {draft.paid && (
             <p className="glint-muted">
               Players buy it once and keep it. Foundry's platform fee for your membership applies. Paid games are separate
-              purchases and aren't part of Glint Pass.
+              purchases and aren't part of Player Pass.
             </p>
           )}
           <div className="glint-actions">

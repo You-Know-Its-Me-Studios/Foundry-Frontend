@@ -804,20 +804,62 @@
   box-shadow: inset 0 0 0 1px var(--accent, transparent);
 }
 
+.pricing-page .commerce-pricing-grid.membership-pricing-grid.is-two-col {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
 .pricing-page .commerce-pricing-grid.membership-pricing-grid.is-four-col {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 18px;
 }
 .pricing-page .commerce-pricing-grid.membership-pricing-grid.is-four-col .commerce-plan {
-  display: grid;
-  grid-template-rows: subgrid;
-  grid-row: span 5;
-  align-items: start;
-  row-gap: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
   padding: 22px;
 }
+.pricing-page .commerce-pricing-grid.membership-pricing-grid.is-four-col .commerce-plan .commerce-plan-features {
+  flex: 1;
+}
+.pricing-page .commerce-pricing-grid.membership-pricing-grid.is-four-col .commerce-plan li {
+  font-size: 14px;
+  line-height: 1.45;
+}
 .pricing-page .commerce-pricing-grid.membership-pricing-grid.is-four-col .commerce-plan > :last-child {
-  align-self: end;
+  margin-top: auto;
+}
+.pricing-page .pricing-storage-card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 24px 28px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+}
+.pricing-page .pricing-storage-main {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 64ch;
+}
+.pricing-page .pricing-storage-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  flex: none;
+}
+.pricing-page .pricing-storage-cta .commerce-plan-price {
+  font: 700 32px/1.05 var(--display);
+}
+.pricing-page .pricing-storage-cta > :is(.button, form) {
+  width: auto;
+  margin-top: 0;
 }
 .pricing-page .commerce-plan.is-featured {
   border-color: var(--accent, var(--line-strong));
@@ -1080,12 +1122,25 @@
   .pricing-page .pricing-mode-bar {
     grid-template-columns: minmax(0, 1fr);
   }
+  .pricing-page .commerce-pricing-grid.membership-pricing-grid.is-two-col,
   .pricing-page .commerce-pricing-grid.membership-pricing-grid.is-four-col,
   .pricing-page .passes-section .commerce-pricing-grid.membership-pricing-grid.is-two-col,
   .pricing-page .commerce-fee-results.is-four-col,
   .pricing-page .custom-pack-grid,
   .pricing-page .custom-capacity-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .pricing-page .pricing-storage-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    padding: 20px;
+  }
+  .pricing-page .pricing-storage-cta {
+    align-items: stretch;
+  }
+  .pricing-page .pricing-storage-cta > :is(.button, form) {
+    width: 100%;
   }
   .pricing-page .commerce-pricing-grid.membership-pricing-grid.is-four-col .commerce-plan {
     display: flex;

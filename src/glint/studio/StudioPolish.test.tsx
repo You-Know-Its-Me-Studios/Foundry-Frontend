@@ -184,8 +184,8 @@ describe("Glint Studio Polish Regressions", () => {
     expect(confirmPublish).toBeTruthy();
     expect(confirmPublish!.disabled).toBe(true);
     expect(host.textContent).toContain("Save your Content Rating before publishing to Glint.");
-    expect(host.textContent).toContain("Free to play (does not earn from Glint Pass; set a price to earn)");
-    expect(host.textContent).not.toContain("Free (included in Glint Pass)");
+    expect(host.textContent).toContain("Free to play (does not earn from Player Pass; set a price to earn)");
+    expect(host.textContent).not.toContain("Free (included in Player Pass)");
 
     const tabLabels = [...host.querySelectorAll('[role="tablist"] [role="tab"]')].map(t =>
       t.textContent?.trim(),

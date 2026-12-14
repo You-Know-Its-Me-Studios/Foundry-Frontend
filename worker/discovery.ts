@@ -56,7 +56,7 @@ Public information may be indexed for search and retrieved by user-requested AI 
 
 ## About and Help
 - [About Foundry](${CANONICAL_ORIGIN}/about.md): Why Foundry exists, the four stages, who Foundry is built for, and the standards we enforce.
-- [Pricing & Plans](${CANONICAL_ORIGIN}/pricing): Free ($0, 10% fee, 5 GB), Pro ($19/mo or $190/yr, 5% fee, 100 GB, Glint Pass included), Studio ($39/mo or $390/yr, 3% fee, 250 GB), plus stackable +250 GB Storage ($10/mo).
+- [Pricing & Plans](${CANONICAL_ORIGIN}/pricing): Free ($0, 10% fee, 5 GB), Creator Suite ($15/mo, 5% Commerce fee, +100 GB), Alloy Suite ($15/mo, 400 Amity Deep credits, 75 apps, +100 GB), Live Suite ($15/mo, 5% Live fee, 1,200 min video), Player Pass ($3.99/mo), Foundry Complete ($39/mo or $390/yr, all 4 suites, 3% fee across Commerce & Live, 250 GB), plus stackable +250 GB Storage ($10/mo).
 - [Foundry Testing](${CANONICAL_ORIGIN}/testing): Merit-ranked human playtests and app checks with free options and direct Stripe payouts for Glint, web apps, TestFlight, and X-Ray inspected APKs/ZIPs.
 - [Foundry Blog](${CANONICAL_ORIGIN}/blog): Engineering guides on AI coding agents, MCP workflows, local LLMs, and game asset pipelines.
 - [How Foundry Works](${CANONICAL_ORIGIN}/help/foundry/how-it-works.md): Selling, building with Alloy, Proofline, and courses.
@@ -76,8 +76,8 @@ Public information may be indexed for search and retrieved by user-requested AI 
 
 ## Comparisons
 - [Foundry vs itch.io](${CANONICAL_ORIGIN}/compare/itch-io): Browser game hosting, multiplayer SDK, Package X-Ray, and transparent fees.
-- [Foundry vs Gumroad](${CANONICAL_ORIGIN}/compare/gumroad): Flat 10% free fee (no $0.50 surcharge), 5% Pro and 3% Studio tiers, and unified Stripe Connect payouts.
-- [Foundry vs Linktree for Developers](${CANONICAL_ORIGIN}/compare/linktree-for-developers): Free basic Link-in-Bio, 3D Business Card Studio, earned Proofline, and Pro white-label portfolios.
+- [Foundry vs Gumroad](${CANONICAL_ORIGIN}/compare/gumroad): Flat 10% free fee (no $0.50 surcharge), 5% Creator Suite and 3% Foundry Complete tiers, and unified Stripe Connect payouts.
+- [Foundry vs Linktree for Developers](${CANONICAL_ORIGIN}/compare/linktree-for-developers): Free basic Link-in-Bio, 3D Business Card Studio, earned Proofline, and Creator Suite white-label portfolios.
 - [Foundry vs presskit() / press kitty](${CANONICAL_ORIGIN}/compare/dopresskit-press-kitty): Free auto-compiled live project presskits, verified credits, and Markdown fact sheets.
 - [Foundry Alloy vs Discord for Game Teams](${CANONICAL_ORIGIN}/compare/discord-for-game-teams): Hubs, Kanban boards, visual Workbench build reviews, Pinned Decisions, and MCP file-scope locks.
 - [Foundry Testing vs testfi.app & getplaytests.dev](${CANONICAL_ORIGIN}/compare/playtesting-platforms): Free playtesting options and direct Stripe payouts with no Foundry cut, merit-ranked human testers, inline Glint draft launches, Package X-Ray binary scans, and 1-click Alloy Kanban export.
@@ -409,7 +409,7 @@ const WEDGE_PAGES: Record<string, {
     ],
     faq: [
       { question: "How do I connect Claude Code to Foundry MCP?", answer: "Run `claude mcp add --transport http foundry https://api.joinfoundry.xyz/mcp/public` for instant zero-auth access to 13 public tools, or use `https://api.joinfoundry.xyz/mcp` with OAuth for 50+ free member tools." },
-      { question: "Are Foundry MCP tools free?", answer: "Yes. All 13 tools on /mcp/public and 50+ member tools on /mcp (including Kanban card creation, Agent Context, file-scope locks, Glint Studio, and Marketplace release workflows) are included on Foundry Free. Pro and Studio add Studio Memory and release-note drafting." }
+      { question: "Are Foundry MCP tools free?", answer: "Yes. All 13 tools on /mcp/public and 50+ member tools on /mcp (including Kanban card creation, Agent Context, file-scope locks, Glint Studio, and Marketplace release workflows) are included on Foundry Free. Alloy Suite and Foundry Complete add Studio Memory and release-note drafting." }
     ]
   }
 };
@@ -432,48 +432,48 @@ const COMPARE_PAGES: Record<string, {
     points: [
       "Browser-first arcade (Glint): built-in multiplayer rooms with text and voice chat, cloud saves, achievements, leaderboards, controller remapping, and automatic 15-minute demos on paid games.",
       "Automated Package X-Ray security scanning and SHA-256 checksums on every Marketplace release and Glint build.",
-      "Transparent fees: flat 10% on Free (no $0.50 surcharge), 5% on Pro ($19/mo), and 3% on Studio ($39/mo), paid directly to your unified Stripe Connect account as seller of record.",
-      "Unlimited free and paid listings within your shared storage allowance (5 GB Free, 100 GB Pro, 250 GB Studio)."
+      "Transparent fees: flat 10% on Free (no $0.50 surcharge), 5% with Creator Suite ($15/mo), and 3% with Foundry Complete ($39/mo), paid directly to your unified Stripe Connect account as seller of record.",
+      "Unlimited free and paid listings within your shared storage allowance (5 GB Free, +100 GB with Creator or Alloy Suite, 250 GB Foundry Complete)."
     ],
     ctaLabel: "Explore Glint Browser Games",
     ctaHref: "/glint",
     faq: [
       { question: "Can I publish Godot, Unity WebGL, and Phaser games on Glint?", answer: "Yes. Export a self-contained HTML5/WebGL ZIP from Godot 4.3+, Unity WebGL, Phaser, Three.js, KAPLAY, or vanilla TypeScript using @foundry-ykims/foundry (@foundry-ykims/foundry/glint) and publish free in Glint Studio." },
-      { question: "How do fees compare between Foundry and itch.io?", answer: "Foundry charges a flat 10% fee on Free (5% Pro, 3% Studio) with unified Stripe Connect payouts, Package X-Ray inspection, License Key APIs (Pro+), free Glint Game Jams, and Alloy team Hubs. itch.io lets sellers pick open revenue share without bundled multiplayer SDK hosting or automated security X-Ray reports." }
+      { question: "How do fees compare between Foundry and itch.io?", answer: "Foundry charges a flat 10% fee on Free (5% Creator Suite, 3% Foundry Complete) with unified Stripe Connect payouts, Package X-Ray inspection, License Key APIs (Creator Suite+), free Glint Game Jams, and Alloy team Hubs. itch.io lets sellers pick open revenue share without bundled multiplayer SDK hosting or automated security X-Ray reports." }
     ]
   },
   "gumroad": {
     title: "Foundry Marketplace vs Gumroad: Lower Fees & Package X-Ray Security",
-    description: "Compare Foundry Marketplace against Gumroad: flat 10% fee on Free with zero $0.50 per-sale surcharge, 5% Pro and 3% Studio tiers, unified Stripe Connect payouts, and Package X-Ray file inspection.",
+    description: "Compare Foundry Marketplace against Gumroad: flat 10% fee on Free with zero $0.50 per-sale surcharge, 5% Creator Suite and 3% Foundry Complete rates, unified Stripe Connect payouts, and Package X-Ray file inspection.",
     competitor: "Gumroad",
-    summary: "Foundry Marketplace gives indie software, coding-agent tool, and game asset sellers a flat 10% free tier without Gumroad's $0.50 per-sale surcharge, dropping to 5% (Pro, $19/mo) or 3% (Studio, $39/mo), with unified Stripe payouts and automated Package X-Ray security reports.",
+    summary: "Foundry Marketplace gives indie software, coding-agent tool, and game asset sellers a flat 10% free tier without Gumroad's $0.50 per-sale surcharge, dropping to 5% (Creator Suite, $15/mo) or 3% (Foundry Complete, $39/mo), with unified Stripe payouts and automated Package X-Ray security reports.",
     points: [
       "No $0.50 per-transaction surcharge: Foundry Free is a flat 10% platform fee (plus standard Stripe processing), compared to Gumroad's 10% + $0.50 on direct sales and 30% on Discover sales.",
-      "Scale down to 5% on Pro ($19/mo) or 3% on Studio ($39/mo) with unlimited paid products within storage.",
+      "Scale down to 5% with Creator Suite ($15/mo) or 3% with Foundry Complete ($39/mo) with unlimited paid products within storage.",
       "Unified Stripe Connect payouts where you remain seller of record with zero platform payout holds.",
-      "Built-in Package X-Ray scanning, auto-issued License Key API and signed outbound webhooks (Pro+), and integrated team Hubs in Alloy."
+      "Built-in Package X-Ray scanning, auto-issued License Key API and signed outbound webhooks (Creator Suite / Foundry Complete), and integrated team Hubs in Alloy."
     ],
     ctaLabel: "Try Free Package X-Ray Scanner",
     ctaHref: "/try/package-xray",
     faq: [
-      { question: "Does Foundry take 30% on marketplace discovery sales like Gumroad Discover?", answer: "No. Foundry charges the same flat tier fee (10% Free, 5% Pro, or 3% Studio) whether a buyer arrives via your direct link or Foundry Marketplace search." },
+      { question: "Does Foundry take 30% on marketplace discovery sales like Gumroad Discover?", answer: "No. Foundry charges the same flat tier fee (10% Free, 5% Creator Suite, or 3% Foundry Complete) whether a buyer arrives via your direct link or Foundry Marketplace search." },
       { question: "Is there a limit on how many paid products I can sell on Foundry Free?", answer: "No. Every Foundry plan, including Free, supports unlimited free and paid products within your shared storage allowance." }
     ]
   },
   "linktree-for-developers": {
     title: "Foundry vs Linktree for Developers & Indie Game Creators",
-    description: "Compare Foundry against Linktree for developers: free basic Link-in-Bio, free 3D digital business cards, PDF/Word resume builder, earned Proofline, plus Pro click analytics and white-label portfolios.",
+    description: "Compare Foundry against Linktree for developers: free basic Link-in-Bio, free 3D digital business cards, PDF/Word resume builder, earned Proofline, plus Creator Suite click analytics and white-label portfolios.",
     competitor: "Linktree",
-    summary: "Instead of a generic list of outbound links, Foundry gives developers a free unified profile with basic Link-in-Bio, 3D Business Card Studio, local PDF/Word resume exporter, and earned Proofline, with click analytics and custom-domain NDA portfolios on Pro ($19/mo).",
+    summary: "Instead of a generic list of outbound links, Foundry gives developers a free unified profile with basic Link-in-Bio, 3D Business Card Studio, local PDF/Word resume exporter, and earned Proofline, with click analytics and custom-domain NDA portfolios in Creator Suite ($15/mo).",
     points: [
       "Free today: basic Link-in-Bio on your unified /people/:handle profile, 3D Digital Business Card Studio (/business-card) with QR sharing and vCard export, earned Proofline, and local PDF/Word resume export.",
-      "Pro ($19/mo) adds privacy-safe Link-in-Bio click analytics, custom-domain white-label portfolio with SSL, Hire Me lead capture, and passcode-gated NDA vaults.",
+      "Creator Suite ($15/mo) adds privacy-safe Link-in-Bio click analytics, custom-domain white-label portfolio with SSL, Hire Me lead capture, and passcode-gated NDA vaults.",
       "Automatically showcases your live Foundry projects, Marketplace storefront, and browser-playable Glint games in one connected profile."
     ],
     ctaLabel: "Try Free 3D Business Card Studio",
     ctaHref: "/business-card",
     faq: [
-      { question: "What is free on Foundry vs paid on Pro for developer links?", answer: "Basic Link-in-Bio links, your public Foundry profile, free Proofline, 3D Business Card Studio (/business-card), and local PDF/Word resume builder (/try/resume) are free. Click analytics, custom-domain white-label portfolio hosting, NDA vaults, and Hire Me leads are included in Pro ($19/mo)." },
+      { question: "What is free on Foundry vs paid in Creator Suite for developer links?", answer: "Basic Link-in-Bio links, your public Foundry profile, free Proofline, 3D Business Card Studio (/business-card), and local PDF/Word resume builder (/try/resume) are free. Click analytics, custom-domain white-label portfolio hosting, NDA vaults, and Hire Me leads are included in Creator Suite ($15/mo) and Foundry Complete ($39/mo)." },
       { question: "Can people save my contact info from a Foundry Business Card?", answer: "Yes. Every published Foundry Business Card includes a QR code and a one-tap vCard (.vcf) contact download." }
     ]
   },
@@ -503,7 +503,7 @@ const COMPARE_PAGES: Record<string, {
       "Included free on every Foundry account at $0 per collaborator seat: Hubs with Rooms, Threads, Kanban task boards, Workbench visual reviews, and 10 MB attachments.",
       "Pin feedback directly onto exact spots in images, spritesheets, audio waveforms, 3D models, code diffs, and playable browser builds.",
       "Keep key decisions and handoffs pinned so teammates and coding agents connected via Foundry MCP never lose context.",
-      "Pro ($19/mo) adds Scheduled Pulse Posts and Studio ($39/mo) adds Client & Publisher Review Portals."
+      "Live Suite ($15/mo) adds Scheduled Pulse Posts, and Alloy Suite ($15/mo) or Foundry Complete ($39/mo) adds Client & Publisher Review Portals."
     ],
     ctaLabel: "Connect Your Coding Agent via MCP",
     ctaHref: "/mcp",

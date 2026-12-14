@@ -13,7 +13,8 @@ export const MAX_PREVIEW_JSON_BYTES = 2048;
 
 export interface ServerPreviewOverrides {
   fullAccess?: boolean;
-  tier?: "free" | "pro" | "studio" | "solo" | "creator" | "plus" | "legacy";
+  tier?: "free" | "complete";
+  activeSuites?: ("suite-creator" | "suite-alloy" | "suite-live")[];
   subscriptionStatus?:
     | "none"
     | "active"
@@ -129,6 +130,9 @@ export function cleanServerOverrides(raw: ServerPreviewOverrides): ServerPreview
   const out: ServerPreviewOverrides = {};
   if (typeof raw.fullAccess === "boolean") out.fullAccess = raw.fullAccess;
   if (raw.tier) out.tier = raw.tier;
+  if (Array.isArray(raw.activeSuites) && raw.activeSuites.length > 0) {
+    out.activeSuites = [...new Set(raw.activeSuites)];
+  }
   if (raw.subscriptionStatus) out.subscriptionStatus = raw.subscriptionStatus;
   if (raw.sale && typeof raw.sale.active === "boolean") {
     out.sale = {
@@ -281,6 +285,7 @@ export function countAxisChanges(state: Pick<PreviewState, "server" | "client">)
   let plan = 0;
   if (s.fullAccess !== undefined) plan++;
   if (s.tier) plan++;
+  if (s.activeSuites?.length) plan += s.activeSuites.length;
   if (s.subscriptionStatus) plan++;
   if (s.sale) plan++;
   if (s.extraStoragePacks !== undefined) plan++;
@@ -340,12 +345,13 @@ export function countAxisChanges(state: Pick<PreviewState, "server" | "client">)
 
 const TIER_LABELS: Record<NonNullable<ServerPreviewOverrides["tier"]>, string> = {
   free: "Free",
-  pro: "Pro",
-  studio: "Studio",
-  solo: "Solo (Legacy)",
-  creator: "Creator (Legacy)",
-  plus: "Plus (Legacy)",
-  legacy: "Legacy"
+  complete: "Foundry Complete"
+};
+
+const SUITE_LABELS: Record<"suite-creator" | "suite-alloy" | "suite-live", string> = {
+  "suite-creator": "Creator Suite",
+  "suite-alloy": "Alloy Suite",
+  "suite-live": "Live Suite"
 };
 
 const RANK_LABELS: Record<NonNullable<ServerPreviewOverrides["testingRank"]>, string> = {
@@ -364,7 +370,7 @@ const PERSPECTIVE_LABELS: Record<NonNullable<ServerPreviewOverrides["perspective
 };
 
 const METER_LABELS: Record<NonNullable<ServerPreviewOverrides["glintMeter"]>, string> = {
-  pass: "Glint Pass",
+  pass: "Player Pass",
   guest_15m: "Guest 15m",
   unverified_15m: "Unverified 15m",
   free_5h: "5h Meter",
@@ -393,6 +399,9 @@ export function summarizePreview(state: Pick<PreviewState, "server" | "client">)
 
   if (s.tier) parts.push(TIER_LABELS[s.tier]);
   else if (s.fullAccess === false) parts.push("No Full Access");
+  if (s.activeSuites?.length) {
+    parts.push(...s.activeSuites.map(id => SUITE_LABELS[id]));
+  }
 
   if (s.subscriptionStatus && s.subscriptionStatus !== "active") {
     parts.push(`Sub: ${s.subscriptionStatus}`);

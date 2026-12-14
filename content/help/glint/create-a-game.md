@@ -52,8 +52,8 @@ If your build includes a glint.json manifest, Glint fills in the controls, orien
 
 In the **Pricing & Payouts** tab, games are free unless you choose **Paid**.
 
-- **Free games** can be played by anyone. Signed-out guests get 15 minutes a month to try games, free verified accounts get 5 hours a month, and Glint Pass subscribers play without a limit. You can't exempt your game from the monthly limit.
-- **Paid games** are one-time purchases priced in US dollars. Choose a refund policy from the standard Marketplace options (shown before checkout) and handle refund requests in Orders. Foundry's standard platform fee for your membership applies (see [Pricing](/pricing)). Paid games aren't included in Glint Pass.
+- **Free games** can be played by anyone. Signed-out guests get 15 minutes a month to try games, free verified accounts get 5 hours a month, and Player Pass subscribers play without a limit. You can't exempt your game from the monthly limit.
+- **Paid games** are one-time purchases priced in US dollars. Choose a refund policy from the standard Marketplace options (shown before checkout) and handle refund requests in Orders. Foundry's standard platform fee for your plan or suite applies (see [Pricing](/pricing)). Paid games aren't included in Player Pass.
 - **Demo**: a paid game gets a **Demo build** section in **Build & X-Ray**, where you can upload an optional demo that players can play for 15 minutes.
 
 To switch a published game between free and paid, unpublish it first.

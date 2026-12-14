@@ -78,7 +78,7 @@ export function MarketplaceProductTools({
               <p className="toolkit-card-sub">
                 Completed purchases of <strong>{productTitle || "this product"}</strong>{" "}
                 automatically issue a verifiable license key to the buyer&apos;s Library while your
-                Pro or Studio plan is active. Issue manual keys or notify buyers of new releases
+                Creator Suite or Foundry Complete plan is active. Issue manual keys or notify buyers of new releases
                 below.
               </p>
             </div>

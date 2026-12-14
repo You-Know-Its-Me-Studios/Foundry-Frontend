@@ -4,7 +4,7 @@ description: "How free play works on Glint: the 5 free hours each month, how act
 keywords: [free hours, free time, playtime, meter, time left, reset, visitor cookie, library, continue playing, star rating]
 ---
 
-Glint runs games in your browser with free monthly playtime, optional unlimited free play through Glint Pass, and 15-minute demos of paid games.
+Glint runs games in your browser with free monthly playtime, optional unlimited free play through Player Pass, and 15-minute demos of paid games.
 
 ## Free Hours Each Month
 
@@ -12,7 +12,7 @@ Playtime on free games is shared across all free games and resets on the 1st of 
 
 - **Signed out (guest):** 15 minutes of free play each month with no account required, tracked in your browser. Your saves and achievements carry over when you sign in.
 - **Free verified account:** 5 hours of free play every month across any device you sign in on, plus persistent cloud saves, achievements, leaderboards, a custom Glint display name, and 15-minute paid-game demos.
-- **Glint Pass:** Unlimited time on every free game.
+- **Player Pass:** Unlimited time on every free game, plus ad-free viewing and live chat perks.
 
 ## Where to See Your Time
 
@@ -35,26 +35,26 @@ Your browser reports your active time at most once a minute.
 
 ## What Doesn't Use Free Hours
 
-- **Glint Pass.** With Glint Pass, every free game is unlimited. See [Glint Pass](/help/glint/glint-pass-and-buying#glint-pass).
+- **Player Pass.** With Player Pass, every free game is unlimited. See [Player Pass](/help/glint/glint-pass-and-buying#player-pass).
 - **Games you own.** Once you buy a paid game, playing it never uses free hours, even if it later becomes free.
 - **Demos.** A demo has its own 15 minutes, separate from free hours.
 - **Your own games.** When you make games in Glint Studio, playing your own games, or games of a store you work on, is a preview and isn't timed.
 
-A creator can't make a free game unlimited for everyone. Only Glint Pass removes the limit.
+A creator can't make a free game unlimited for everyone. Only Player Pass removes the limit.
 
 ## When Your Free Hours Run Out
 
 When your time runs out, the game pauses briefly to sync your cloud saves, then closes:
 
-- **Signed out (15 minutes used):** Sign in with a free verified Foundry account for 5 hours every month (your guest saves and achievements carry over), or get Glint Pass for unlimited play.
-- **Signed in (5 hours used):** Get Glint Pass for unlimited free play, or wait for your hours to reset on the 1st.
+- **Signed out (15 minutes used):** Sign in with a free verified Foundry account for 5 hours every month (your guest saves and achievements carry over), or get Player Pass for unlimited play.
+- **Signed in (5 hours used):** Get Player Pass for unlimited free play, or wait for your hours to reset on the 1st.
 
 ## Demos of Paid Games
 
 A paid game can have a demo. Sign in with a free verified Foundry account and choose **Play 15-minute demo** on the game's page.
 
 - Each demo gives you 15 minutes of total playtime. That limit never resets, even if the creator uploads a new demo build.
-- Demo time is separate from your free hours, and Glint Pass doesn't extend it.
+- Demo time is separate from your free hours, and Player Pass doesn't extend it.
 - While you play, the bar above the game shows a countdown such as "Demo 12:34". Your Library shows the demo time left on each game.
 - Some demos end on their own at a point the creator chose, with "You've reached the end of this 15-minute demo."
 - When the time is up, Glint offers to sell you the full game, and the game's page says "You've used this game's 15-minute demo."

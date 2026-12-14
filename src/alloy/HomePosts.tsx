@@ -906,7 +906,7 @@ function formatScheduledTime(iso: string) {
 }
 
 /** Schedule a Pulse post and manage the member's scheduled queue. Rendered only when
- * `GET /api/alloy/home/scheduled` reports `entitled: true` (Pro or Studio). */
+ * `GET /api/alloy/home/scheduled` reports `entitled: true` (Live Suite or Foundry Complete). */
 function ScheduleMenu({
   draftText,
   tag,

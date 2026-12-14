@@ -608,31 +608,21 @@ export function AmityUsageScreen() {
                     Verify your account email to get 25 free Amity AI credits each month (Fast mode). Solo includes 300, Creator includes 400, and Studio includes 1,000 monthly credits with Fast and Deep modes.
                   </p>
                   <Link className="alloy-text-action" to={usage.upgradeHref}>
-                    Compare Solo, Creator &amp; Studio
+                    View Alloy Suite &amp; Foundry Complete
                   </Link>
                 </>
-              ) : usage.membership?.tier === "legacy" ? (
-                <p>Your legacy plan remains on its original Amity AI terms.</p>
               ) : usage.membership ? (
                 <>
                   <p>
-                    {usage.membership.tier === "solo"
-                      ? "Solo"
-                      : usage.membership.tier === "creator"
-                        ? "Creator"
-                        : usage.membership.tier === "studio"
-                          ? "Studio"
-                          : usage.membership.tier === "custom"
-                            ? "Custom Plan"
-                            : usage.membership.tier === "plus"
-                              ? "Plus"
-                              : usage.membership.tier === "pro"
-                                ? "Pro"
-                                : usage.membership.tier === "free"
-                                  ? "Free"
-                                  : usage.membership.tier}{" "}
+                    {usage.membership.tier === "complete"
+                      ? "Foundry Complete"
+                      : usage.membership.monthlyCredits >= 400
+                        ? "Alloy Suite"
+                        : usage.membership.tier === "free"
+                          ? "Free"
+                          : usage.membership.tier}{" "}
                     · {creditAmount(usage.membership.monthlyCredits)} credits per month ·{" "}
-                    {usage.membership.tier === "free" ? "Fast mode" : "Fast and Deep modes"}
+                    {usage.membership.monthlyCredits > 25 ? "Fast and Deep modes" : "Fast mode"}
                   </p>
                   <p>Included monthly credits do not roll over.</p>
                 </>

@@ -414,7 +414,7 @@ function PublishReviewModal({
             <dd>
               {game.price
                 ? dollars(game.price)
-                : "Free to play (does not earn from Glint Pass; set a price to earn)"}
+                : "Free to play (does not earn from Player Pass; set a price to earn)"}
             </dd>
           </div>
           <div>

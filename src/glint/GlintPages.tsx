@@ -966,7 +966,7 @@ function FreeMeter({ meter, onSignIn }: { meter: GlintFreeMeter; onSignIn: () =>
   if (meter.pass) {
     return (
       <section className="glint-meter" aria-label="Free play">
-        <p className="glint-eyebrow">Glint Pass</p>
+        <p className="glint-eyebrow">Player Pass</p>
         <h2 className="glint-meter-time">Unlimited free games</h2>
         <p className="glint-muted">Included with your Pass. Paid games are separate purchases.</p>
       </section>
@@ -997,7 +997,7 @@ function FreeMeter({ meter, onSignIn }: { meter: GlintFreeMeter; onSignIn: () =>
             Sign in for free
           </button>{" "}
           to get 5 hours every month, cloud saves, achievements, and leaderboards, or{" "}
-          <Link to={glintPath("/glint-pass")}>see Glint Pass</Link>.
+          <Link to={glintPath("/glint-pass")}>see Player Pass</Link>.
         </p>
       ) : meter.needsVerification ? (
         <p className="glint-muted">
@@ -1008,7 +1008,7 @@ function FreeMeter({ meter, onSignIn }: { meter: GlintFreeMeter; onSignIn: () =>
         <p className="glint-muted">
           {durationLabel(limit)} each month on free games. Resets{" "}
           {new Date(resetsAt).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })} (UTC).{" "}
-          <Link to={glintPath("/glint-pass")}>Get Glint Pass for unlimited free games</Link>
+          <Link to={glintPath("/glint-pass")}>Get Player Pass for unlimited free games</Link>
         </p>
       )}
     </section>
@@ -1213,7 +1213,7 @@ const HELP: { slug: string; title: string; body: string[]; guide?: string }[] = 
     body: [
       "Play any free game without an account for 15 minutes each month. Sign in with a free verified Foundry account for 5 hours every month, cloud saves, achievements, leaderboards, and a custom Glint display name. Hours reset on the 1st of the month (UTC).",
       "Only active play counts. The game's tab has to be open and focused, and you must have used the keyboard, mouse, touch or a controller in the last minute.",
-      "Glint Pass removes the limit on every free game. Games you bought before they became free don't use free hours either.",
+      "Player Pass removes the limit on every free game. Games you bought before they became free don't use free hours either.",
     ],
   },
   {
@@ -1221,7 +1221,7 @@ const HELP: { slug: string; title: string; body: string[]; guide?: string }[] = 
     title: "Demos",
     guide: "/help/glint/glint-pass-and-buying",
     body: [
-      "Paid games can include a 15-minute demo you can try right away without signing in (Adult 18+ games still require a verified adult account). Demos don't use your free hours, and Glint Pass doesn't extend them.",
+      "Paid games can include a 15-minute demo you can try right away without signing in (Adult 18+ games still require a verified adult account). Demos don't use your free hours, and Player Pass doesn't extend them.",
       "When the demo's time is up, buy the full game to keep playing.",
     ],
   },
@@ -1231,15 +1231,15 @@ const HELP: { slug: string; title: string; body: string[]; guide?: string }[] = 
     guide: "/help/glint/glint-pass-and-buying",
     body: [
       "A game you buy is yours to keep in your Library, with no time limit. Updates from the creator are included.",
-      "Paid games are separate purchases and aren't part of Glint Pass.",
+      "Paid games are separate purchases and aren't part of Player Pass.",
     ],
   },
   {
     slug: "glint-pass",
-    title: "Glint Pass",
+    title: "Player Pass",
     guide: "/help/glint/glint-pass-and-buying",
     body: [
-      "Glint Pass gives you unlimited time on every free game. Every paid Foundry membership includes Glint Pass, or you can hold it on its own alongside a Free account.",
+      "Player Pass gives you unlimited time on every free game, ad-free video and stream viewing, and live chat perks. Foundry Complete includes Player Pass, or you can hold it on its own alongside a Free account.",
     ],
   },
   {
@@ -1331,9 +1331,9 @@ export function GlintPassPage() {
     if (pass.value?.status.active) reload();
   }, [pass.value?.status.active, reload]);
 
-  if (pass.loading && !pass.value) return <GlintLoader label="Loading Glint Pass…" />;
+  if (pass.loading && !pass.value) return <GlintLoader label="Loading Player Pass…" />;
   if (pass.error || !pass.value)
-    return <GlintError message={pass.error || "Glint Pass couldn't load."} retry={pass.retry} />;
+    return <GlintError message={pass.error || "Player Pass couldn't load."} retry={pass.retry} />;
 
   const { offer, status } = pass.value;
   const amount = annual ? offer.annual : offer.monthly;
@@ -1371,7 +1371,7 @@ export function GlintPassPage() {
         {status.active ? (
           <section className="glint-pass-ticket" role="status">
             <p className="glint-eyebrow">{status.includedVia ? "Included with Foundry" : "Active"}</p>
-            <h2>{status.includedVia ? "Glint Pass is included with your plan" : "Glint Pass is active"}</h2>
+            <h2>{status.includedVia ? "Player Pass is included with your plan" : "Player Pass is active"}</h2>
             <p>
               {status.includedVia
                 ? `Unlimited time on free games (${status.includedVia}).`
@@ -1383,7 +1383,7 @@ export function GlintPassPage() {
               </a>
             ) : (
               <Link className="glint-button" to={`${glintPath("/account")}#glint-pass`}>
-                Manage Glint Pass
+                Manage Player Pass
               </Link>
             )}
           </section>
@@ -1414,7 +1414,7 @@ export function GlintPassPage() {
               !reviewing ? (
                 <PassReviewButton offer={offer} annual={annual} disabled={busy} onClick={openReview} />
               ) : (
-                <div className="glint-pass-confirm" role="region" aria-label="Confirm Glint Pass subscription">
+                <div className="glint-pass-confirm" role="region" aria-label="Confirm Player Pass subscription">
                   <p className="glint-muted">
                     Unlimited free-game access starts as soon as your payment is confirmed. Paid games
                     are separate purchases. Applicable tax is calculated at Stripe checkout. Review the{" "}
@@ -1425,11 +1425,11 @@ export function GlintPassPage() {
                   <PurchaseConfirmationBox
                     state={confirmation}
                     variant="glint"
-                    itemTitle={`Glint Pass (${annual ? "Annual" : "Monthly"})`}
+                    itemTitle={`Player Pass (${annual ? "Annual" : "Monthly"})`}
                     priceLabel={`${dollars(amount)}/${interval} plus tax`}
                     accountEmail={account?.email}
                     recurring
-                    renewalLabel={`I agree that Glint Pass renews automatically at ${dollars(amount)} plus applicable tax every ${interval} until I cancel anytime in Glint > Account > Cancel Glint Pass.`}
+                    renewalLabel={`I agree that Player Pass renews automatically at ${dollars(amount)} plus applicable tax every ${interval} until I cancel anytime in Glint > Account > Cancel Player Pass.`}
                   />
                   <div className="glint-actions">
                     <button

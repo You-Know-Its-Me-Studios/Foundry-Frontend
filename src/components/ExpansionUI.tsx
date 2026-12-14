@@ -14,7 +14,7 @@ import { resourceTypeLabel } from "../domain/learning";
 import { ArrowRight, ArrowUpRight } from "@/components/icons";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion, expansionServices } from "../app/expansion";
-import type { CommunityKind, CustomPlanConfig, LearningResource, OrderKind, Quote } from "../domain/expansion";
+import type { CommunityKind, LearningResource, OrderKind, Quote } from "../domain/expansion";
 import {
   ContentLoading,
   ErrorBox,
@@ -53,11 +53,11 @@ export const displayLabels: Record<string, string> = {
   advanced: "Advanced",
   free: "Free",
   paid: "Paid",
-  solo: "Solo",
+  "suite-creator": "Creator Suite",
+  "suite-alloy": "Alloy Suite",
+  "suite-live": "Live Suite",
   creator: "Creator",
   studio: "Studio",
-  plus: "Plus",
-  pro: "Pro",
   draft: "Draft",
   published: "Published",
   withdrawn: "Withdrawn",
@@ -338,7 +338,7 @@ export function ResourceCard({
             {r.access === "free"
               ? "Free"
               : r.plusIncluded
-                ? `${r.price.amount > 0 ? dollars(r.price.amount) + " · " : ""}Included with Pro & Studio`
+                ? `${r.price.amount > 0 ? dollars(r.price.amount) + " · " : ""}Included with Foundry Complete`
                 : dollars(r.price.amount)}
           </strong>
           <BrowseFacts
@@ -383,7 +383,7 @@ export function ResourceCard({
           {r.access === "free"
             ? "Free"
             : r.plusIncluded
-              ? `${r.price.amount > 0 ? dollars(r.price.amount) + " · " : ""}Included with Solo, Creator & Studio`
+              ? `${r.price.amount > 0 ? dollars(r.price.amount) + " · " : ""}Included with Foundry Complete`
               : dollars(r.price.amount)}
         </strong>
         <ArrowUpRight size={18} />
@@ -396,7 +396,6 @@ export function PurchaseButton({
   targetId,
   amount,
   seats,
-  customPlan,
   title = "Review Purchase",
   className = buttonVariants(),
   next,
@@ -406,7 +405,6 @@ export function PurchaseButton({
   targetId?: string;
   amount?: number;
   seats?: number;
-  customPlan?: CustomPlanConfig;
   title?: string;
   className?: string;
   /** Where a signed-out visitor returns after signing in; this page by default. */
@@ -435,7 +433,7 @@ export function PurchaseButton({
         `membership-return:${person?.id}`,
         JSON.stringify({
           path: safeTaskReturn(params.get("returnTo")),
-          tier: kind.startsWith("custom-") ? "custom" : targetId || "pro"
+          tier: kind.startsWith("custom-") ? "custom" : targetId || "complete"
         })
       );
     }
@@ -444,7 +442,6 @@ export function PurchaseButton({
       targetId,
       amount,
       ...(seats && seats > 1 ? { seats } : {}),
-      ...(customPlan ? { customPlan } : {}),
       ...(discount ? { discountCode: discount } : {})
     });
     setQuote(q);
@@ -452,10 +449,12 @@ export function PurchaseButton({
     confirmation.reset();
     setOpen(true);
   };
-  // Membership purchases preserve plan/interval query params across registration; all signed-out purchases start at sign-up.
+  // Membership and suite purchases preserve query params across registration; all signed-out purchases start at sign-up.
   const isMembershipPurchase =
     kind === "plus-monthly" ||
     kind === "plus-annual" ||
+    kind === "addon-monthly" ||
+    kind === "addon-annual" ||
     kind === "custom-monthly" ||
     kind === "custom-annual";
   const nowIso = new Date().toISOString();
@@ -466,11 +465,15 @@ export function PurchaseButton({
     let returnTarget = next ?? location.pathname + location.search;
     if (!next && isMembershipPurchase) {
       const returnUrl = new URL(location.pathname + location.search, "https://joinfoundry.xyz");
-      const planParam = kind.startsWith("custom-") ? "custom" : targetId;
-      if (planParam) returnUrl.searchParams.set("plan", planParam);
+      if (kind === "addon-monthly" || kind === "addon-annual") {
+        if (targetId) returnUrl.searchParams.set("suite", targetId);
+      } else {
+        const planParam = kind.startsWith("custom-") ? "custom" : targetId;
+        if (planParam) returnUrl.searchParams.set("plan", planParam);
+      }
       returnUrl.searchParams.set(
         "interval",
-        kind === "plus-annual" || kind === "custom-annual" ? "year" : "month"
+        kind === "plus-annual" || kind === "addon-annual" || kind === "custom-annual" ? "year" : "month"
       );
       returnTarget = returnUrl.pathname + returnUrl.search;
     }

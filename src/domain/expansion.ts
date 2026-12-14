@@ -437,84 +437,44 @@ export interface ListResult<T> {
   page: number;
   pageSize: number;
 }
-export type OptionATier = "free" | "pro" | "studio";
-export type PersonaTier = "free" | "solo" | "creator" | "studio";
-export type LegacyTier = "plus" | "pro";
-export type CatalogTier = OptionATier | PersonaTier | LegacyTier;
+export type ActiveTier = "free" | "complete";
+export type CatalogTier = ActiveTier;
 export type MembershipTier = CatalogTier | "custom";
-export type FeaturePackId = "pack-portfolio" | "pack-storefront" | "pack-gamedev" | "pack-team";
-export type RecurringAddonId =
-  | "addon-alloy-express"
-  | "addon-storage-50"
-  | "addon-storage-250"
-  | "addon-storage-1000"
-  | "addon-amity-400"
-  | "addon-amity-1000"
-  | "addon-studio-seat";
-export type OneTimePassKind =
-  | "bid-pack-15"
-  | "bid-pack-40"
-  | "pass-launch-sprint"
-  | "pass-hiring-sprint"
-  | "pass-game-jam"
-  | "pass-verified-trust"
-  | "pass-spotlight-7d";
+export type SuiteAddonId = "suite-creator" | "suite-alloy" | "suite-live";
+export type RecurringAddonId = SuiteAddonId | "addon-storage-250";
 
-export interface CustomPlanConfig {
-  packs: FeaturePackId[];
-  storageTier: "none" | "50" | "250" | "1000";
-  amityTier: "none" | "400" | "1000";
-  includeAlloyExpress: boolean;
-  includeGlintPass: boolean;
-}
-
-export interface FeaturePackDefinition {
-  id: FeaturePackId;
-  name: string;
-  tagline: string;
-  monthly: number;
-  annual: number;
-  features: string[];
-  introductions?: number;
-  paidProducts?: number | null;
-  productCommissionBps?: number;
+export interface VideoTierLimit {
+  maxStoredMinutes: number;
+  maxUploadMinutes: number;
+  maxLiveMinutesPerSession: number;
+  replayRetentionDays: number | null;
+  uploadQuality: "basic" | "plus";
 }
 
 export interface RecurringAddonDefinition {
   id: RecurringAddonId;
   name: string;
-  category: "alloy" | "storage" | "amity" | "seats";
+  category: "suite" | "storage";
+  tagline?: string;
   summary: string;
   monthly: number;
   annual: number;
   stackable: boolean;
+  annualIntroEligible?: boolean;
   includedInTiers: string[];
   features: string[];
   storageBytes: number;
   amityCredits: number;
   enablesDeepAmity: boolean;
-  requiresStudioOwner?: boolean;
-}
-
-export interface OneTimePassDefinition {
-  kind: OneTimePassKind;
-  name: string;
-  category: "bids" | "burst" | "glint" | "trust" | "promotion";
-  amount: number;
-  summary: string;
-  terms: string;
-  durationDays?: number;
-  permanent?: boolean;
-  credits?: number;
-  bids?: number;
-  amityCredits?: number;
-  features: string[];
+  introductions?: number;
+  commerceCommissionBps?: number | null;
+  liveCommissionBps?: number | null;
+  videoLimits?: VideoTierLimit | null;
 }
 
 export interface MembershipBenefits {
   purpose?: string;
   features?: string[];
-  customConfig?: CustomPlanConfig;
   id: MembershipTier;
   name: string;
   monthly: number;
@@ -532,7 +492,8 @@ export interface PricingConfig {
   featureMatrix?: {
     id: string;
     minimum: MembershipTier;
-    pack?: FeaturePackId;
+    suites?: SuiteAddonId[];
+    playerPass?: boolean;
     category?: string;
     title: string;
     description: string;
@@ -540,17 +501,10 @@ export interface PricingConfig {
   memberships?: Partial<Record<CatalogTier, MembershipBenefits>> & {
     free: MembershipBenefits;
   };
-  activeTiers?: readonly OptionATier[];
-  personaTiers?: readonly (OptionATier | PersonaTier)[];
-  featurePacks?: Record<FeaturePackId, FeaturePackDefinition>;
+  activeTiers?: readonly ActiveTier[];
+  personaTiers?: readonly ActiveTier[];
+  suites?: Record<SuiteAddonId, RecurringAddonDefinition>;
   recurringAddons?: Record<RecurringAddonId, RecurringAddonDefinition>;
-  oneTimePasses?: Record<OneTimePassKind, OneTimePassDefinition>;
-  customPlanCap?: {
-    studioMonthly: number;
-    studioAnnual: number;
-    nudgeThresholdMonthly: number;
-    nudgeThresholdAnnual: number;
-  };
   id: string;
   version: number;
   approved: boolean;
@@ -588,7 +542,6 @@ export type OrderKind =
   | "addon-annual"
   | "amity-pack-5"
   | "amity-pack-10"
-  | OneTimePassKind
   | "resource"
   | "course"
   | "product"
@@ -612,7 +565,6 @@ export interface Quote {
     introductionsPerMonth: number;
     membership?: MembershipTerms;
   };
-  customPlan?: CustomPlanConfig;
   addonId?: RecurringAddonId;
   summary?: string;
   taxCode?: string;
@@ -747,8 +699,10 @@ export interface CommerceAccount {
   annualIntroOffer?: {
     eligible: boolean;
     percent: number;
-    tiers: ("pro" | "studio")[];
-    firstPayment: Partial<Record<"pro" | "studio", number>>;
+    tiers: "complete"[];
+    addons?: SuiteAddonId[];
+    firstPayment: Partial<Record<"complete", number>>;
+    addonFirstPayment?: Partial<Record<SuiteAddonId, number>>;
   };
   mode: PaymentMode;
   entitlements: Entitlements;
@@ -893,13 +847,15 @@ export interface ExpansionServices {
     pricing(): Promise<{
       /** platformFeeBps is the signed-in member's current fee on their own paid sales. */
       membership?: {
-        tier: MembershipTier | "legacy";
+        tier: MembershipTier;
         name?: string;
         premium: boolean;
         platformFeeBps: number;
+        commerceFeeBps?: number;
+        liveFeeBps?: number;
+        activeSuiteIds?: SuiteAddonId[];
         plan?: "monthly" | "annual" | null;
         status?: Subscription["status"] | null;
-        customConfig?: CustomPlanConfig;
       } | null;
       pricing: PricingConfig;
       mode: PaymentMode;
@@ -927,19 +883,10 @@ export interface ExpansionServices {
           cancelAtPeriodEnd: boolean;
           quantity: number;
         }[];
-        activePasses: {
-          id: string;
-          kind: OneTimePassKind;
-          status: string;
-          creditsRemaining?: number;
-          expiresAt?: string;
-        }[];
-        assignedStudioSeat?: { id: string; ownerId: string; status: string } | null;
-        jamHostCredits: number;
-        spotlightCredits: number;
+        activeSuiteIds?: SuiteAddonId[];
+        extraStorageBytes?: number;
       } | null;
-      /** Discounted first payment of a new membership while a discount runs; only the plans and
-       * billing periods it covers have a first-payment price. */
+      /** Discounted first payment of a new Foundry Complete membership while a sale runs. */
       membershipSale?: {
         percent: number;
         tiers: Exclude<CatalogTier, "free">[];
@@ -948,12 +895,14 @@ export interface ExpansionServices {
           Record<Exclude<CatalogTier, "free">, Partial<Record<"monthly" | "annual", number>>>
         >;
       } | null;
-      /** Always-on 50% off first-year annual intro offer for accounts that have never held a yearly plan. */
+      /** Always-on 50% off first-year annual intro offer for first-time annual Foundry Complete and paid suites. */
       annualIntroOffer?: {
         eligible: boolean;
         percent: number;
-        tiers: ("pro" | "studio")[];
-        firstPayment: Partial<Record<"pro" | "studio", number>>;
+        tiers: "complete"[];
+        addons?: SuiteAddonId[];
+        firstPayment: Partial<Record<"complete", number>>;
+        addonFirstPayment?: Partial<Record<SuiteAddonId, number>>;
       } | null;
       /** Whether Alloy's Amity AI provider is currently connected and billable. */
       amityAvailable?: boolean;
@@ -969,7 +918,6 @@ export interface ExpansionServices {
       amount?: number;
       seats?: number;
       discountCode?: string;
-      customPlan?: CustomPlanConfig;
     }): Promise<Quote>;
     checkout(
       quoteId: string,

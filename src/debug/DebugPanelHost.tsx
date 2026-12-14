@@ -193,17 +193,27 @@ export default function DebugPanelHost() {
       sale: {
         active: true,
         percent: extra?.percent ?? prev.sale?.percent ?? 25,
-        tiers: extra?.tiers ?? prev.sale?.tiers ?? ["pro", "studio"],
+        tiers: extra?.tiers ?? prev.sale?.tiers ?? ["complete"],
         periods: extra?.periods ?? prev.sale?.periods ?? ["monthly", "annual"]
       }
     }));
   };
 
   const toggleSaleList = (field: "tiers" | "periods", item: string) => {
-    const current = s.sale?.[field] ?? (field === "tiers" ? ["pro", "studio"] : ["monthly", "annual"]);
+    const current = s.sale?.[field] ?? (field === "tiers" ? ["complete"] : ["monthly", "annual"]);
     const exists = current.includes(item);
     const next = exists ? current.filter(entry => entry !== item) : [...current, item];
     updateSale("active", { [field]: next.length ? next : [item] });
+  };
+
+  const toggleActiveSuite = (suiteId: "suite-creator" | "suite-alloy" | "suite-live") => {
+    previewStore.updateServer(prev => {
+      const current = prev.activeSuites || [];
+      const next = current.includes(suiteId)
+        ? current.filter(id => id !== suiteId)
+        : [...current, suiteId];
+      return { ...prev, activeSuites: next.length ? next : undefined };
+    });
   };
 
   const setFeatureOverride = (id: string, value: boolean | undefined) => {
@@ -345,12 +355,7 @@ export default function DebugPanelHost() {
                     >
                       <option value="">Real</option>
                       <option value="free">Free</option>
-                      <option value="pro">Pro</option>
-                      <option value="studio">Studio</option>
-                      <option value="solo">Solo (Grandfathered)</option>
-                      <option value="creator">Creator (Grandfathered)</option>
-                      <option value="plus">Plus (Grandfathered)</option>
-                      <option value="legacy">Legacy</option>
+                      <option value="complete">Foundry Complete</option>
                     </select>
                   </label>
 
@@ -380,9 +385,34 @@ export default function DebugPanelHost() {
                   </label>
                 </div>
 
+                <div className="dbg-subbox">
+                  <p className="dbg-subbox-title">Active Modular Suites</p>
+                  <div className="dbg-chip-row">
+                    {(
+                      [
+                        ["suite-creator", "Creator Suite"],
+                        ["suite-alloy", "Alloy Suite"],
+                        ["suite-live", "Live Suite"]
+                      ] as const
+                    ).map(([id, labelText]) => {
+                      const on = Boolean(s.activeSuites?.includes(id));
+                      return (
+                        <button
+                          key={id}
+                          type="button"
+                          className={`dbg-seg-btn ${on ? "dbg-seg-btn-active" : ""}`}
+                          onClick={() => toggleActiveSuite(id)}
+                        >
+                          {labelText}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
                 <div className="dbg-inline-grid">
                   <label className="dbg-field">
-                    <span className="dbg-field-label">Glint Pass</span>
+                    <span className="dbg-field-label">Player Pass</span>
                     <select
                       className="dbg-select"
                       value={s.glintPass || ""}
@@ -506,8 +536,8 @@ export default function DebugPanelHost() {
                         />
                       </label>
                       <div className="dbg-chip-row">
-                        {(["pro", "studio"] as const).map(tier => {
-                          const on = (s.sale?.tiers ?? ["pro", "studio"]).includes(tier);
+                        {(["complete"] as const).map(tier => {
+                          const on = (s.sale?.tiers ?? ["complete"]).includes(tier);
                           return (
                             <button
                               key={tier}
@@ -515,7 +545,7 @@ export default function DebugPanelHost() {
                               className={`dbg-seg-btn ${on ? "dbg-seg-btn-active" : ""}`}
                               onClick={() => toggleSaleList("tiers", tier)}
                             >
-                              Tier: {tier}
+                              Tier: Foundry Complete
                             </button>
                           );
                         })}
@@ -1001,7 +1031,7 @@ export default function DebugPanelHost() {
                     }
                   >
                     <option value="">Real</option>
-                    <option value="pass">Glint Pass (Unlimited)</option>
+                    <option value="pass">Player Pass (Unlimited)</option>
                     <option value="guest_15m">Guest (15m)</option>
                     <option value="unverified_15m">Unverified Email (15m)</option>
                     <option value="free_5h">Free (5h)</option>

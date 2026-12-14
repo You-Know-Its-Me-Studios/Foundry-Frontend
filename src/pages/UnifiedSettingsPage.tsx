@@ -79,7 +79,7 @@ const SECTIONS: readonly SectionDef[] = [
     id: "billing",
     label: "Billing & plans",
     shortLabel: "Billing",
-    summary: "Plan status, Glint Pass, Amity credits, Foundry fees, storage, and tax details.",
+    summary: "Plan status, suites, Player Pass, Amity credits, Foundry fees, storage, and tax details.",
     Icon: CreditCard
   },
   {

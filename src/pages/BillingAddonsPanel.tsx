@@ -18,15 +18,14 @@ type AddonsPayload = {
 };
 
 const ADDON_NAMES: Record<string, string> = {
-  "addon-storage-250": "+250 GB R2 Storage Pack",
-  // Legacy names retained strictly for read-only display of grandfathered active subscriptions.
-  "addon-storage-50": "+50 GB R2 Storage Pack (Legacy)",
-  "addon-storage-1000": "+1 TB R2 Storage Pack (Legacy)",
-  "addon-alloy-express": "Alloy Express (Legacy)",
-  "addon-amity-400": "Amity AI Add-On (Legacy)",
-  "addon-amity-1000": "Amity AI Add-On (Legacy)",
-  "addon-studio-seat": "Studio Seat (Legacy)"
+  "suite-creator": "Creator Suite",
+  "suite-alloy": "Alloy Suite",
+  "suite-live": "Live Suite",
+  "addon-storage-250": "+250 GB R2 Storage Pack"
 };
+
+const isSuiteId = (addonId: string) =>
+  addonId === "suite-creator" || addonId === "suite-alloy" || addonId === "suite-live";
 
 export function BillingAddonsPanel() {
   const person = usePerson();
@@ -41,29 +40,35 @@ export function BillingAddonsPanel() {
   if (!data || !Array.isArray(data.activeAddons)) return null;
 
   const activeAddons = data.activeAddons;
+  const activeSuites = activeAddons.filter(addon => isSuiteId(addon.addonId));
+  const activeStorage = activeAddons.filter(addon => !isSuiteId(addon.addonId));
 
   return (
     <section className="settings-band billing-addons-band" aria-labelledby="billing-addons-heading">
       <div className="settings-band-meta">
-        <h2 id="billing-addons-heading">Storage Add-Ons</h2>
+        <h2 id="billing-addons-heading">Active Suites &amp; Storage Add-Ons</h2>
         <p className="settings-band-desc">
-          Stackable +250 GB Cloudflare R2 storage packs ($10/mo or $100/yr). Collaborator seats are
-          $0 across every plan.
+          Modular Foundry suites ($15/mo or $150/yr each) and stackable +250 GB Cloudflare R2 storage packs ($10/mo or $100/yr). Collaborator seats are $0 across every plan.
         </p>
       </div>
       <div className="settings-band-body settings-card">
         <div className="settings-row">
           <div className="settings-row-main">
-            <strong>Active Storage Packs</strong>
+            <strong>Active Suites &amp; Packs</strong>
             <p className="small muted">
               {activeAddons.length === 0
-                ? "No extra storage packs active. Free includes 5 GB, Pro includes 100 GB, and Studio includes 250 GB."
-                : `${activeAddons.length} active storage ${activeAddons.length === 1 ? "pack" : "packs"} on your account.`}
+                ? "No active suites or storage packs. Free includes 5 GB, Creator or Alloy Suite adds +100 GB, and Foundry Complete includes 250 GB."
+                : `${activeSuites.length} active ${activeSuites.length === 1 ? "suite" : "suites"} and ${activeStorage.length} storage ${activeStorage.length === 1 ? "pack" : "packs"} on your account.`}
             </p>
           </div>
-          <Link className="button subtle small" to="/pricing#storage-addon">
-            Add +250 GB Storage
-          </Link>
+          <div className="actions">
+            <Link className="button subtle small" to="/pricing#modular-suites-heading">
+              Browse Suites
+            </Link>
+            <Link className="button subtle small" to="/pricing#storage-addon">
+              Add +250 GB Storage
+            </Link>
+          </div>
         </div>
 
         <ErrorBox error={task.error} />
@@ -92,7 +97,7 @@ export function BillingAddonsPanel() {
                     onClick={() =>
                       void task.run(async () => {
                         await request(`/commerce/addons/${encodeURIComponent(addon.id)}/cancel`, "POST");
-                        toast("Add-on renewal turned off.");
+                        toast(isSuiteId(addon.addonId) ? "Suite renewal turned off." : "Add-on renewal turned off.");
                         await state.refresh();
                       })
                     }

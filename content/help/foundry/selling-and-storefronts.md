@@ -55,7 +55,7 @@ Before your first paid product, you need to:
 
 Open **Store Settings**, then **Payouts & Legal**, and choose **Review Selling Requirements**. You can also start publishing a paid product and follow the steps shown. Your draft is kept while you finish. Buyers pay you directly through your own Stripe account; see [Payouts and Refunds](/help/foundry/payouts-and-refunds).
 
-Every Foundry membership, including Free, allows **unlimited free and paid products** within your shared storage allowance. Your membership sets the Foundry platform fee on each paid sale: **10%** flat on Free, **5%** on Pro ($19/mo), and **3%** on Studio ($39/mo). See [Pricing](/pricing) for current prices, fees and storage limits, and [Memberships and Storage](/help/foundry/memberships-and-storage).
+Every Foundry plan, including Free, allows **unlimited free and paid products** within your shared storage allowance. Your plan or suite sets the Foundry platform fee on each paid sale: **10%** flat on Free, **5%** with Creator Suite ($15/mo), and **3%** with Foundry Complete ($39/mo). See [Pricing](/pricing) for current prices, fees and storage limits, and [Memberships and Storage](/help/foundry/memberships-and-storage).
 
 ## Preorders
 
@@ -64,5 +64,5 @@ A preorder needs an announced release date within 180 days and a clear descripti
 ## Team, Promotions and Listings
 
 - **Team**: under Store Settings, invite verified members to manage products and answer support. Payment accounts, billing and refunds stay with the owner, and Foundry doesn't split payouts between collaborators.
-- **Promotions**: Creator and Studio members (or the Storefront Pack) can create discount codes, scheduled sales, same-storefront bundles, checkout order bumps, and pre-launch waitlists. On a lower plan, existing promotions keep applying and you can still pause them.
+- **Promotions**: Creator Suite and Foundry Complete members can create discount codes, scheduled sales, same-storefront bundles, checkout order bumps, and pre-launch waitlists. On Free, existing promotions keep applying and you can still pause them.
 - **Listing**: **View Live Product**, **Promote Product** or **Delist Product**. Delisting stops new sales and claims; existing buyers keep their files.

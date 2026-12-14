@@ -133,7 +133,7 @@ const FALLBACK_FEATURE_COPY: Partial<
     description: "Track 30-day page views and per-link click counts across your Link-in-Bio and creator hub.",
     highlights: [
       "Privacy-safe 30-day view and click totals without third-party trackers",
-      "Included with Pro ($19/mo) and Studio ($39/mo)"
+      "Included with Creator Suite ($15/mo) and Foundry Complete ($39/mo)"
     ]
   },
   "license-key-api": {
@@ -223,7 +223,7 @@ const FALLBACK_FEATURE_COPY: Partial<
     description: "Schedule Alloy Pulse posts for launch windows and email opt-in followers on publish.",
     highlights: [
       "Queue launch updates ahead of time for exact release windows",
-      "Included with Pro ($19/mo) and Studio ($39/mo)"
+      "Included with Live Suite ($15/mo) and Foundry Complete ($39/mo)"
     ]
   }
 };
@@ -348,19 +348,10 @@ export function MembershipChangeButton({
   tier,
   returnTo
 }: {
-  tier: "solo" | "creator" | "studio" | "plus" | "pro";
+  tier: "complete";
   returnTo: string;
 }) {
-  const tierDisplay =
-    tier === "solo"
-      ? "Solo"
-      : tier === "creator"
-        ? "Creator"
-        : tier === "studio"
-          ? "Studio"
-          : tier === "pro"
-            ? "Pro"
-            : "Plus";
+  const tierDisplay = "Foundry Complete";
   const [preview, setPreview] = useState<{
       amount: number;
       effectiveAt: string;
@@ -477,7 +468,7 @@ export function MembershipChangeButton({
 }
 
 export type AnnualUpgradePreview = {
-  tier: "pro" | "studio";
+  tier: "complete";
   tierName: string;
   currentTier: string;
   currentPlan: "monthly";
@@ -503,14 +494,14 @@ export function AnnualUpgradeButton({
   label,
   onUpgraded
 }: {
-  tier: "pro" | "studio";
+  tier: "complete";
   currentTier?: string;
   eligibleForIntro?: boolean;
   className?: string;
   label?: string;
   onUpgraded?: () => void;
 }) {
-  const tierDisplay = tier === "studio" ? "Studio" : "Pro";
+  const tierDisplay = "Foundry Complete";
   const isSameTier = currentTier === tier;
   const [preview, setPreview] = useState<AnnualUpgradePreview>();
   const [done, setDone] = useState<{ amountPaidCents: number; nextRenewalAt: string }>();

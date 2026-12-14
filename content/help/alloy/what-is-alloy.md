@@ -1,7 +1,7 @@
 ---
 title: "What Alloy Is"
 description: "Alloy is Foundry's messaging, team Hubs, and Pulse workspace. Learn how it fits into your Foundry account, how to open it, and what each membership includes."
-keywords: [alloy, messaging, chat, community, hubs, pulse, free plan, pro, studio, alloy access, sign out]
+keywords: [alloy, messaging, chat, community, hubs, pulse, free plan, alloy suite, live suite, foundry complete, alloy access, sign out]
 ---
 
 Alloy is the messaging, Hubs, and Pulse space inside Foundry. You use it to post on Pulse, message people directly, and work with teammates in Hubs. It lives at [/alloy](/alloy) (`joinfoundry.xyz/alloy`) under your Foundry account.
@@ -38,11 +38,11 @@ The search in the top bar (Ctrl+K, or Command+K on a Mac) finds messages, contri
 
 Alloy is included on every Foundry plan, including **Free**, with $0 per collaborator seat. Anyone can read Pulse, its posts and member profiles without signing in. Everything else needs a signed-in Foundry account with a verified email. See [Pricing](/pricing) for plan details on storage and Foundry tools.
 
-| | Free | Pro and Studio |
+| | Free | Alloy / Live Suite & Foundry Complete |
 | --- | --- | --- |
 | Read Pulse | Yes, even signed out | Yes |
-| Post, reply, fork, bookmark and follow on Pulse | Yes, with a verified email | Yes (plus scheduled Pulse posts) |
+| Post, reply, fork, bookmark and follow on Pulse | Yes, with a verified email | Yes (Live Suite & Complete add scheduled posts) |
 | Direct and group messages | Yes, in Alloy and in Foundry | Yes |
-| Create, explore and join Hubs (Rooms, Workbench, Kanban Board) | Yes (10 MB attachments) | Yes (10 MB attachments; Studio adds Client Review Portals) |
+| Create, explore and join Hubs (Rooms, Workbench, Kanban Board) | Yes (10 MB attachments) | Yes (10 MB attachments; Alloy Suite & Complete add Client Review Portals) |
 | Dashboard, Creators and Search | Yes | Yes |
-| Amity AI (when enabled) | Basic allowance | Pro/Studio allowance + Studio Memory |
+| Amity AI (when enabled) | 25 credits/mo (Fast mode) | 400 credits/mo on Alloy Suite, 1,000 on Complete (Fast & Deep + Studio Memory) |

@@ -145,7 +145,7 @@ export function breadcrumbsForPath(
       return [{ label: "Glint", href: "/glint" }, { label: "Library" }];
     }
     if (/^\/glint\/glint-pass(?:\/|$)/.test(path)) {
-      return [{ label: "Glint", href: "/glint" }, { label: "Glint Pass" }];
+      return [{ label: "Glint", href: "/glint" }, { label: "Player Pass" }];
     }
     return [{ label: "Glint", href: "/glint" }, { label: "Arcade" }];
   }

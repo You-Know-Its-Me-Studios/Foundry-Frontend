@@ -12,6 +12,7 @@ type SavingsReport = {
   note: string;
   comparisons: {
     tier: string;
+    name?: string;
     feeReduction: number;
     additionalSubscription: number;
     difference: number;
@@ -55,7 +56,7 @@ export function SellerSavings({ annual }: { annual: boolean }) {
       <p>Last 30 days: {dollars(state.data.productSales)} in paid product sales.</p>
       {state.data.comparisons.map(row => (
         <p key={row.tier}>
-          {row.tier.toUpperCase()}: {dollars(row.feeReduction)} less in platform fees on that sales
+          {row.name || row.tier.toUpperCase()}: {dollars(row.feeReduction)} less in platform fees on that sales
           volume, minus {dollars(row.additionalSubscription)} additional monthly-equivalent
           membership cost.{" "}
           {row.saves

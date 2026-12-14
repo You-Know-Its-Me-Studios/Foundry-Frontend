@@ -464,7 +464,7 @@ export function McpQuickstart() {
             <div>
               <h2 id="mcp-member-tools-heading">50+ Member Tools (/mcp)</h2>
               <p className="toolkit-card-sub">
-                Included free with any Foundry account. Optional Pro and Studio plans add Amity Studio Memory injection and
+                Included free with any Foundry account. Optional Alloy Suite ($15/mo) and Foundry Complete add Amity Studio Memory injection and
                 AI release-note drafting without paywalling core agent workflows.
               </p>
             </div>

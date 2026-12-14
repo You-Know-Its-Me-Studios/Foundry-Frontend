@@ -137,7 +137,7 @@ sdk.meter.onUpdate(cb: (state: MeterState) => void): Unsubscribe;
 | `free` | A free game, using the player's monthly free hours. | Seconds left this month |
 | `demo` | A paid game's demo. | Seconds left of the 15 minutes |
 | `owned` | The player owns the game. | `null` |
-| `pass` | The player has Glint Pass. | `null` |
+| `pass` | The player has Player Pass. | `null` |
 | `preview` | The game's creator or staff previewing, or standalone mode. | `null` |
 
 Glint sends updates while time is counting. Use them to warn the player before time runs out.

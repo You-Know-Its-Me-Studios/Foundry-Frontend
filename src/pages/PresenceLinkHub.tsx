@@ -252,7 +252,7 @@ export function PresenceLinkHub() {
                         gap: 8
                       }}
                     >
-                      <span>30-day click analytics are included in Pro ($19/mo).</span>
+                      <span>30-day click analytics are included in Creator Suite ($15/mo) and Foundry Complete.</span>
                       <UpgradeLink feature="link-hub-analytics">Unlock Click Analytics</UpgradeLink>
                     </div>
                   ) : !liveReady ? (

@@ -433,17 +433,17 @@ export function PassBandView({ pass }: { pass?: GlintPassState }) {
   if (!pass || pass.status.active) return null;
   const { offer } = pass;
   return (
-    <section className="glint-band" aria-label="Glint Pass">
+    <section className="glint-band" aria-label="Player Pass">
       <div className="glint-band-copy">
         <h2>Unmetered play on free games</h2>
         <p>
-          Hosting browser builds and multiplayer relays costs money. Glint Pass is{" "}
-          <span className="glint-num">{dollars(offer.monthly)}/month</span> (included with Pro and Studio) for unmetered free-game play.
+          Hosting browser builds and multiplayer relays costs money. Player Pass is{" "}
+          <span className="glint-num">{dollars(offer.monthly)}/month</span> (included with Foundry Complete) for unmetered free-game play, ad-free viewing, and live chat perks.
           Paid games are bought once directly from their creators.
         </p>
       </div>
       <Link className="glint-button" to={glintPath("/glint-pass")}>
-        See Glint Pass
+        See Player Pass
       </Link>
     </section>
   );
@@ -517,7 +517,7 @@ function Marquee({ game, genres }: { game: GlintCard; genres?: GlintGenre[] }) {
 const GLINT_TERMS = [
   ["As a guest", "15 minutes of play each month on any free game, without an account."],
   ["With a free account", "5 hours every month, with cloud saves, achievements and leaderboards."],
-  ["With Glint Pass", "No limit on free games. Paid games are separate purchases."],
+  ["With Player Pass", "No limit on free games, plus ad-free viewing and live chat perks. Paid games are separate purchases."],
 ] as const;
 
 /** The arcade before its first game (or on mobile when only desktop games are published). */
@@ -893,9 +893,9 @@ export function GlintCreatorView({
 export function PassHeader() {
   return (
     <header className="glint-pass-head">
-      <h1>Glint Pass</h1>
+      <h1>Player Pass</h1>
       <p className="glint-lede">
-        Unlimited browser play on free games. Included with Pro and Studio plans.
+        Unlimited browser play on free games, ad-free viewing, and live chat perks. Included with Foundry Complete.
       </p>
     </header>
   );
@@ -919,7 +919,7 @@ export function PassOfferView({
   const interval = annual ? "year" : "month";
   const annualSavings = Math.max(0, offer.monthly * 12 - offer.annual);
   return (
-    <section className="glint-pass-ticket glint-pass-offer" aria-label="Choose Glint Pass billing">
+    <section className="glint-pass-ticket glint-pass-offer" aria-label="Choose Player Pass billing">
       {notices}
       <div className="glint-switch" role="radiogroup" aria-label="Billing">
         <button
@@ -976,7 +976,7 @@ export function PassReviewButton({
       disabled={disabled || !offer.available}
       onClick={onClick}
     >
-      {offer.available ? `Review Glint Pass · ${dollars(amount)}/${interval}` : "Glint Pass isn't available right now"}
+      {offer.available ? `Review Player Pass · ${dollars(amount)}/${interval}` : "Player Pass isn't available right now"}
     </button>
   );
 }
@@ -1000,8 +1000,12 @@ export function PassIncluded() {
         </li>
         <li>
           <Check size={18} aria-hidden="true" />
+          Ad-free video and live stream viewing
+        </li>
+        <li>
+          <Check size={18} aria-hidden="true" />
           <span>
-            Included with <a href={foundryUrl("/pricing")}>Foundry Pro and Studio</a>, or standalone on Free
+            Included with <a href={foundryUrl("/pricing")}>Foundry Complete</a>, or standalone on Free
           </span>
         </li>
       </ul>
@@ -1009,23 +1013,23 @@ export function PassIncluded() {
   );
 }
 
-/** What Glint Pass means for a creator's free game, said the same way wherever it appears. */
+/** What Player Pass means for a creator's free game, said the same way wherever it appears. */
 export const GLINT_PASS_CREATOR_NOTE =
-  "Free games don't earn money from Glint Pass. Glint Pass pays for hosting free games and the tools behind Glint. To earn from a game, sell it.";
+  "Free games don't earn money from Player Pass. Player Pass pays for hosting free games and the tools behind Glint. To earn from a game, sell it.";
 
-/** How Glint Pass compares with playing as a guest or on a free account, and what it means for creators. */
+/** How Player Pass compares with playing as a guest or on a free account, and what it means for creators. */
 export function PassDetails() {
   return (
     <>
       <div className="glint-table-wrap">
         <table className="glint-table">
-          <caption className="sr-only">Guest, free account, and Glint Pass comparison</caption>
+          <caption className="sr-only">Guest, free account, and Player Pass comparison</caption>
           <thead>
             <tr>
               <th scope="col">Feature</th>
               <th scope="col">Guest</th>
               <th scope="col">Free account</th>
-              <th scope="col">Glint Pass</th>
+              <th scope="col">Player Pass</th>
             </tr>
           </thead>
           <tbody>
@@ -1348,7 +1352,7 @@ export function AccessActionView({
         <p className="glint-muted">
           {demoUsed
             ? "You've used this game's 15-minute demo. Paid games are separate purchases for online-only browser play."
-            : "One-time purchase for online-only browser play. Paid games are separate from Glint Pass."}
+            : "One-time purchase for online-only browser play. Paid games are separate from Player Pass."}
         </p>
       </div>
     );
@@ -1383,7 +1387,7 @@ export function AccessActionView({
                 Create free account (5h/month)
               </Link>
               <Link className="glint-button" to={glintPath("/glint-pass")}>
-                {monthlyLabel ? `Get Glint Pass · ${monthlyLabel}` : "See Glint Pass"}
+                {monthlyLabel ? `Get Player Pass · ${monthlyLabel}` : "See Player Pass"}
               </Link>
             </>
           ) : freeMeter.needsVerification ? (
@@ -1392,7 +1396,7 @@ export function AccessActionView({
             </Link>
           ) : (
             <Link className="glint-button glint-button-accent glint-button-large" to={glintPath("/glint-pass")}>
-              {monthlyLabel ? `Get Glint Pass · ${monthlyLabel}` : "See Glint Pass"}
+              {monthlyLabel ? `Get Player Pass · ${monthlyLabel}` : "See Player Pass"}
             </Link>
           )}
         </div>
@@ -1426,7 +1430,7 @@ export function AccessActionView({
         )}
       </div>
       <p className="glint-muted">
-        {freeMeter?.pass ? "Included with Glint Pass" : "Free to play"}
+        {freeMeter?.pass ? "Included with Player Pass" : "Free to play"}
       </p>
     </div>
   );

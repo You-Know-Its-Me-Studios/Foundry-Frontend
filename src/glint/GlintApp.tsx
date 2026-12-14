@@ -236,7 +236,7 @@ function glintLinks(unread: number, kidsBeta: boolean): AccountLinkGroup {
     label: "Glint",
     links: [
       { label: "Library", href: glintPath("/library"), Icon: Books },
-      { label: "Glint Pass", href: glintPath("/glint-pass"), Icon: Star },
+      { label: "Player Pass", href: glintPath("/glint-pass"), Icon: Star },
       { label: "Glint Account", href: glintPath("/account"), Icon: UserCircle },
       { label: "Glint Notifications", href: glintPath("/notifications"), Icon: Bell, count: unread },
       ...(kidsBeta ? [{ label: "Glint Kids (Parents)", href: glintPath("/kids/parent"), Icon: Smiley }] : [])
@@ -320,7 +320,7 @@ function useArcadeNavigation() {
     { href: glintPath("/rooms"), label: "Rooms", icon: glyph(UsersThree), current: at(/^\/rooms(?:\/|$)/.test(path), path === "/rooms") },
     { href: glintPath("/jams"), label: "Jams", icon: glyph(Star), current: at(/^\/jams(?:\/|$)/.test(path), path === "/jams") },
     { href: glintPath("/library"), label: "Library", icon: glyph(Books), current: at(/^\/library(?:\/|$)/.test(path), path === "/library") },
-    { href: glintPath("/glint-pass"), label: "Glint Pass", icon: glyph(CreditCard), current: at(path === "/glint-pass", true) }
+    { href: glintPath("/glint-pass"), label: "Player Pass", icon: glyph(CreditCard), current: at(path === "/glint-pass", true) }
   ];
   // Lean 4-tab phone bar; Jams and quiet For Creators links live inside More.
   const phoneTabs: ShellLinkItem[] = [
@@ -442,7 +442,7 @@ function GlintEmbeddedNav({
             to={glintPath("/glint-pass")}
           >
             <CreditCard size={15} aria-hidden="true" />
-            <span>Glint Pass</span>
+            <span>Player Pass</span>
           </Link>
           <Link
             className={`glint-embedded-tab${isStudio ? " is-active" : ""}`}
@@ -658,7 +658,7 @@ export function GlintApp({ embedded }: { embedded?: boolean } = {}) {
     if (glintSubpath === "/jams") return [{ label: "Glint", href: "/glint" }, { label: "Game Jams" }];
     if (glintSubpath.startsWith("/rooms")) return [{ label: "Glint", href: "/glint" }, { label: "Rooms" }];
     if (glintSubpath.startsWith("/library")) return [{ label: "Glint", href: "/glint" }, { label: "Library" }];
-    if (glintSubpath === "/glint-pass") return [{ label: "Glint", href: "/glint" }, { label: "Glint Pass" }];
+    if (glintSubpath === "/glint-pass") return [{ label: "Glint", href: "/glint" }, { label: "Player Pass" }];
     if (glintSubpath.startsWith("/studio/jams")) return [{ label: "Glint", href: "/glint" }, { label: "Studio & SDK", href: "/glint/studio" }, { label: "Game Jams" }];
     if (glintSubpath.startsWith("/studio/payouts") || glintSubpath.startsWith("/studio/orders") || glintSubpath.startsWith("/studio/storage")) {
       return [{ label: "Glint", href: "/glint" }, { label: "Studio & SDK", href: "/glint/studio" }, { label: "Sales & Payouts" }];

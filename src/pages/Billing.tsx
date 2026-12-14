@@ -202,7 +202,7 @@ export function Billing({ embedded = false }: { embedded?: boolean }) {
               <div className="settings-band-meta">
                 <h2 id="billing-membership-heading">Membership &amp; Usage</h2>
                 <p className="settings-band-desc">
-                  Your active Foundry plan, project applications, Glint Pass, and Amity AI credits.
+                  Your active Foundry plan, suites, project applications, Player Pass, and Amity AI credits.
                 </p>
               </div>
               <div className="settings-band-body">
@@ -217,7 +217,7 @@ export function Billing({ embedded = false }: { embedded?: boolean }) {
                       a.entitlements.fullAccess
                         ? "Full Access"
                         : a.entitlements.plus
-                          ? sub?.fundedTerms?.membership?.benefits.name || "Legacy Foundry Plus"
+                          ? sub?.fundedTerms?.membership?.benefits.name || "Foundry Complete"
                           : "Free"
                     }
                     status={
@@ -322,8 +322,8 @@ export function Billing({ embedded = false }: { embedded?: boolean }) {
                         <div className="actions">
                           {sub.status === "active" && sub.plan === "monthly" && !a.entitlements.fullAccess && (
                             <AnnualUpgradeButton
-                              tier={sub.fundedTerms?.membership?.benefits.id === "studio" ? "studio" : "pro"}
-                              currentTier={sub.fundedTerms?.membership?.benefits.id || "pro"}
+                              tier="complete"
+                              currentTier={sub.fundedTerms?.membership?.benefits.id || "complete"}
                               eligibleForIntro={Boolean(a.annualIntroOffer?.eligible)}
                               className="button small"
                               onUpgraded={() => void state.refresh()}
@@ -1203,7 +1203,7 @@ function GlintPassSummary() {
   const hasPrice = Boolean(activeAmount);
   return (
     <PricingCard
-      titleBadge={status?.active ? "Glint Pass" : "Glint Games"}
+      titleBadge={status?.active ? "Player Pass" : "Glint Games"}
       priceLabel={
         includedVia
           ? "Included"
@@ -1237,18 +1237,18 @@ function GlintPassSummary() {
       description={
         status?.active
           ? status.includedVia
-            ? `Included free with your ${status.includedVia} membership. Unlimited play on free Glint games.`
+            ? `Included with your ${status.includedVia} membership. Unlimited play on free Glint games, ad-free viewing, and live chat perks.`
             : status.cancelAtPeriodEnd
               ? "Auto-renewal is off. Unlimited free-game time stays active until your period ends."
-              : "Unlimited free-game play time on Glint across desktop and mobile."
-          : `Includes monthly free-game time on Glint. Upgrade to Glint Pass (${offerMonthlyLabel}) or any paid Foundry plan for unlimited play.`
+              : "Unlimited free-game play time on Glint, ad-free viewing, and live PASS chat perks."
+          : `Includes monthly free-game time on Glint. Add Player Pass (${offerMonthlyLabel}) or Foundry Complete for unlimited play.`
       }
       action={
         <GlintActionLink
           className="button subtle small"
           path={status?.active ? "/account" : "/glint-pass"}
         >
-          {status?.active ? "Manage Glint Pass" : "View Glint Pass"}{" "}
+          {status?.active ? "Manage Player Pass" : "View Player Pass"}{" "}
           <ArrowUpRight size={15} aria-hidden="true" />
         </GlintActionLink>
       }
@@ -1465,15 +1465,14 @@ function FoundryChargesTable({
   pricing?: {
     memberships?: Partial<
       Record<
-        "free" | "pro" | "studio" | "plus",
+        "free" | "complete",
         { productCommissionBps?: number; storageBytes?: number }
       >
     >;
   };
 }) {
   const freeTier = pricing?.memberships?.free;
-  const proTier = pricing?.memberships?.pro || pricing?.memberships?.plus;
-  const studioTier = pricing?.memberships?.studio;
+  const completeTier = pricing?.memberships?.complete;
   const formatPct = (bps: number | undefined, fallback: string) =>
     typeof bps === "number" ? `${bps / 100}%` : fallback;
   const formatStorage = (bytes: number | undefined, fallback: string) => {
@@ -1496,8 +1495,8 @@ function FoundryChargesTable({
               <tr>
                 <th scope="col">Surface</th>
                 <th scope="col" className="is-num">Free</th>
-                <th scope="col" className="is-num">Pro</th>
-                <th scope="col" className="is-num">Studio</th>
+                <th scope="col" className="is-num">Suite ($15/mo)</th>
+                <th scope="col" className="is-num">Complete ($39/mo)</th>
                 <th scope="col">Terms</th>
               </tr>
             </thead>
@@ -1510,10 +1509,10 @@ function FoundryChargesTable({
                   </div>
                 </td>
                 <td data-label="Free" className="is-num settings-tabular"><strong>0%</strong></td>
-                <td data-label="Pro" className="is-num settings-tabular"><strong>0%</strong></td>
-                <td data-label="Studio" className="is-num settings-tabular"><strong>0%</strong></td>
+                <td data-label="Suite ($15/mo)" className="is-num settings-tabular"><strong>0%</strong></td>
+                <td data-label="Complete ($39/mo)" className="is-num settings-tabular"><strong>0%</strong></td>
                 <td data-label="Terms" className="muted">
-                  Direct Stripe payouts to human playtesters; zero Foundry cut
+                  Direct Stripe payouts to human playtesters; no Foundry cut
                 </td>
               </tr>
               <tr>
@@ -1523,11 +1522,11 @@ function FoundryChargesTable({
                 <td data-label="Free" className="is-num settings-tabular">
                   {formatPct(freeTier?.productCommissionBps, "10%")}
                 </td>
-                <td data-label="Pro" className="is-num settings-tabular">
-                  {formatPct(proTier?.productCommissionBps, "5%")}
+                <td data-label="Suite ($15/mo)" className="is-num settings-tabular">
+                  5% (Creator Suite)
                 </td>
-                <td data-label="Studio" className="is-num settings-tabular">
-                  {formatPct(studioTier?.productCommissionBps, "3%")}
+                <td data-label="Complete ($39/mo)" className="is-num settings-tabular">
+                  {formatPct(completeTier?.productCommissionBps, "3%")}
                 </td>
                 <td data-label="Terms" className="muted">
                   No per-sale surcharge; Stripe card processing is separate
@@ -1535,11 +1534,22 @@ function FoundryChargesTable({
               </tr>
               <tr>
                 <td data-label="Surface">
+                  <strong>Live Monetization</strong>
+                </td>
+                <td data-label="Free" className="is-num settings-tabular">10%</td>
+                <td data-label="Suite ($15/mo)" className="is-num settings-tabular">5% (Live Suite)</td>
+                <td data-label="Complete ($39/mo)" className="is-num settings-tabular">3%</td>
+                <td data-label="Terms" className="muted">
+                  Tips, memberships, gifted subs, pitch boosts, Showdowns, tickets, and Micro-Sprints
+                </td>
+              </tr>
+              <tr>
+                <td data-label="Surface">
                   <strong>Collaborator Seats</strong>
                 </td>
                 <td data-label="Free" className="is-num settings-tabular">$0</td>
-                <td data-label="Pro" className="is-num settings-tabular">$0</td>
-                <td data-label="Studio" className="is-num settings-tabular">$0</td>
+                <td data-label="Suite ($15/mo)" className="is-num settings-tabular">$0</td>
+                <td data-label="Complete ($39/mo)" className="is-num settings-tabular">$0</td>
                 <td data-label="Terms" className="muted">
                   Unlimited collaborators in Projects and Alloy Hubs
                 </td>
@@ -1551,14 +1561,25 @@ function FoundryChargesTable({
                 <td data-label="Free" className="is-num settings-tabular">
                   {formatStorage(freeTier?.storageBytes, "5 GB")}
                 </td>
-                <td data-label="Pro" className="is-num settings-tabular">
-                  {formatStorage(proTier?.storageBytes, "100 GB")}
+                <td data-label="Suite ($15/mo)" className="is-num settings-tabular">
+                  +100 GB (Creator / Alloy)
                 </td>
-                <td data-label="Studio" className="is-num settings-tabular">
-                  {formatStorage(studioTier?.storageBytes, "250 GB")}
+                <td data-label="Complete ($39/mo)" className="is-num settings-tabular">
+                  {formatStorage(completeTier?.storageBytes, "250 GB")}
                 </td>
                 <td data-label="Terms" className="muted">
                   Stackable +250 GB R2 packs available anytime
+                </td>
+              </tr>
+              <tr>
+                <td data-label="Surface">
+                  <strong>Stored Video &amp; Replays</strong>
+                </td>
+                <td data-label="Free" className="is-num settings-tabular">120 min (14d)</td>
+                <td data-label="Suite ($15/mo)" className="is-num settings-tabular">1,200 min (90d, Live)</td>
+                <td data-label="Complete ($39/mo)" className="is-num settings-tabular">3,600 min (permanent)</td>
+                <td data-label="Terms" className="muted">
+                  Max upload 20m / 120m / 240m; live session cap 3h / 8h / 12h
                 </td>
               </tr>
             </tbody>

@@ -75,7 +75,7 @@ export function FoundryFooter({
         <Link to={glintUrl("/jams")}>Game Jams</Link>
         <Link to={glintUrl("/rooms")}>Rooms</Link>
         <Link to={glintUrl("/studio")}>Studio &amp; SDK</Link>
-        <Link to={glintUrl("/glint-pass")}>Glint Pass</Link>
+        <Link to={glintUrl("/glint-pass")}>Player Pass</Link>
       </nav>
       <nav aria-label="Legal">
         <strong>Legal</strong>

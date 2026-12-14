@@ -7,7 +7,7 @@ export const GLINT_SITE_LINKS = [
   ["/search", "All Games"],
   ["/rooms", "Rooms"],
   ["/jams", "Game Jams"],
-  ["/glint-pass", "Glint Pass"],
+  ["/glint-pass", "Player Pass"],
   ["/studio", "Glint Studio"],
   ["/help", "Help"],
 ] as const;

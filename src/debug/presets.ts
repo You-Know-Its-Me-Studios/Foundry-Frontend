@@ -59,13 +59,14 @@ export const PERSONA_PRESETS: readonly PersonaPreset[] = [
     client: {}
   },
   {
-    id: "pro-creator-no-payouts",
-    label: "Pro Creator (Needs Payouts)",
-    summary: "Pro, no Didit, no Stripe, unsigned seller agreement",
+    id: "creator-suite-no-payouts",
+    label: "Creator Suite (Needs Payouts)",
+    summary: "Free + Creator Suite, no Didit, no Stripe, unsigned seller agreement",
     server: {
       fullAccess: false,
-      tier: "pro",
-      subscriptionStatus: "active",
+      tier: "free",
+      activeSuites: ["suite-creator"],
+      subscriptionStatus: "none",
       authState: "verified_email",
       identityStatus: "not-started",
       payoutStatus: "not-started",
@@ -74,12 +75,12 @@ export const PERSONA_PRESETS: readonly PersonaPreset[] = [
     client: {}
   },
   {
-    id: "studio-seller-ready",
-    label: "Studio Seller (Ready)",
-    summary: "Studio, Didit verified, Stripe ready, Proofline earned",
+    id: "complete-seller-ready",
+    label: "Foundry Complete (Ready)",
+    summary: "Foundry Complete, Didit verified, Stripe ready, Proofline earned",
     server: {
       fullAccess: false,
-      tier: "studio",
+      tier: "complete",
       subscriptionStatus: "active",
       authState: "verified_email",
       identityStatus: "verified",
@@ -155,7 +156,7 @@ export const RESTRICTION_KEYS: readonly { key: RestrictionKey; label: string }[]
 
 export interface DebugFeatureItem {
   id: string;
-  minimum: "free" | "pro" | "studio";
+  minimum: "free" | "complete";
   title: string;
 }
 
@@ -171,22 +172,22 @@ export const MEMBERSHIP_FEATURES: readonly DebugFeatureItem[] = [
   { id: "private-playtests", minimum: "free", title: "Private Playtest Vaults & Tester Suite" },
   { id: "game-jam-host-unlimited", minimum: "free", title: "Glint Game Jam hosting" },
   { id: "basic-analytics", minimum: "free", title: "Inline basic stats" },
-  { id: "glint-pass-included", minimum: "pro", title: "Glint Pass included" },
-  { id: "portfolio-publishing", minimum: "pro", title: "Dedicated portfolio publishing" },
-  { id: "white-label-portfolio", minimum: "pro", title: "White-label portfolio & Hire Me" },
-  { id: "nda-portfolio-vault", minimum: "pro", title: "NDA portfolio vaults" },
-  { id: "link-hub-analytics", minimum: "pro", title: "Link-in-Bio click analytics" },
-  { id: "matching-alerts", minimum: "pro", title: "Matching alerts" },
-  { id: "storefront-promotions", minimum: "pro", title: "Storefront promotions & bundles" },
-  { id: "license-key-api", minimum: "pro", title: "License Key API & release channels" },
-  { id: "interactive-previews", minimum: "pro", title: "Try-in-Browser asset previews" },
-  { id: "outbound-webhooks", minimum: "pro", title: "Signed outbound webhooks" },
-  { id: "advanced-reporting", minimum: "pro", title: "366-day reports & CSV exports" },
-  { id: "glint-telemetry", minimum: "pro", title: "Glint game telemetry & crash logs" },
-  { id: "scheduled-posts", minimum: "pro", title: "Scheduled Pulse posts" },
-  { id: "amity-studio-memory", minimum: "pro", title: "Amity Studio Memory" },
-  { id: "mcp-power-tools", minimum: "pro", title: "MCP power tools" },
-  { id: "team-radar", minimum: "studio", title: "Team chemistry & timezone radar" },
-  { id: "project-clearance", minimum: "studio", title: "License clearance & Studio Credit Rolls" },
-  { id: "client-review-portals", minimum: "studio", title: "Client & publisher review portals" }
+  { id: "glint-pass-included", minimum: "complete", title: "Player Pass included" },
+  { id: "portfolio-publishing", minimum: "complete", title: "Dedicated portfolio publishing (Creator Suite)" },
+  { id: "white-label-portfolio", minimum: "complete", title: "White-label portfolio & Hire Me (Creator Suite)" },
+  { id: "nda-portfolio-vault", minimum: "complete", title: "NDA portfolio vaults (Creator Suite)" },
+  { id: "link-hub-analytics", minimum: "complete", title: "Link-in-Bio click analytics (Creator Suite)" },
+  { id: "matching-alerts", minimum: "complete", title: "Matching alerts (Creator Suite)" },
+  { id: "storefront-promotions", minimum: "complete", title: "Storefront promotions & bundles (Creator Suite)" },
+  { id: "license-key-api", minimum: "complete", title: "License Key API & release channels (Creator Suite)" },
+  { id: "interactive-previews", minimum: "complete", title: "Try-in-Browser asset previews (Creator Suite)" },
+  { id: "outbound-webhooks", minimum: "complete", title: "Signed outbound webhooks (Creator Suite)" },
+  { id: "advanced-reporting", minimum: "complete", title: "366-day reports & CSV exports (Creator / Live Suite)" },
+  { id: "glint-telemetry", minimum: "complete", title: "Glint game telemetry & crash logs (Creator Suite)" },
+  { id: "scheduled-posts", minimum: "complete", title: "Scheduled Pulse posts (Live Suite)" },
+  { id: "amity-studio-memory", minimum: "complete", title: "Amity Studio Memory (Alloy Suite)" },
+  { id: "mcp-power-tools", minimum: "complete", title: "MCP power tools (Alloy Suite)" },
+  { id: "team-radar", minimum: "complete", title: "Team chemistry & timezone radar (Alloy Suite)" },
+  { id: "project-clearance", minimum: "complete", title: "License clearance & Studio Credit Rolls (Alloy Suite)" },
+  { id: "client-review-portals", minimum: "complete", title: "Client & publisher review portals (Alloy Suite)" }
 ];

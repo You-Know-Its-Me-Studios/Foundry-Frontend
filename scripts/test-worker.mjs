@@ -43,8 +43,12 @@ function representation(path, query) {
 // Synthetic public pricing contract for SSR checks; never imported by application code.
 const membershipFixture = {
   free: { id: "free", name: "Free", purpose: "Isolated free pricing fixture", monthly: 0, annual: 0, introductions: 15, amityCredits: 25, amityActions: null, storageBytes: 5e9, paidProducts: null, productCommissionBps: 1000, premium: false },
-  pro: { id: "pro", name: "Pro", purpose: "Isolated pro pricing fixture", monthly: 1900, annual: 19000, introductions: 75, amityCredits: 400, amityActions: null, storageBytes: 100e9, paidProducts: null, productCommissionBps: 500, premium: true },
-  studio: { id: "studio", name: "Studio", purpose: "Isolated studio pricing fixture", monthly: 3900, annual: 39000, introductions: 200, amityCredits: 1000, amityActions: null, storageBytes: 250e9, paidProducts: null, productCommissionBps: 300, premium: true }
+  complete: { id: "complete", name: "Foundry Complete", purpose: "Isolated complete pricing fixture", monthly: 3900, annual: 39000, introductions: 200, amityCredits: 1000, amityActions: null, storageBytes: 250e9, paidProducts: null, productCommissionBps: 300, premium: true }
+};
+const suiteFixture = {
+  "suite-creator": { id: "suite-creator", name: "Creator Suite", category: "suite", summary: "5% Commerce fee and storefront tools.", monthly: 1500, annual: 15000, stackable: false, storageBytes: 100e9, commerceCommissionBps: 500 },
+  "suite-alloy": { id: "suite-alloy", name: "Alloy Suite", category: "suite", summary: "400 Amity credits, 75 apps, +100 GB, Team Radar, and Client Review Portals.", monthly: 1500, annual: 15000, stackable: false, storageBytes: 100e9 },
+  "suite-live": { id: "suite-live", name: "Live Suite", category: "suite", summary: "5% Live fee and 1,200 min video limits.", monthly: 1500, annual: 15000, stackable: false, liveCommissionBps: 500 }
 };
 const fixture = createServer((request, response) => {
   calls.push({ path: request.url, cookie: request.headers.cookie, authorization: request.headers.authorization });
@@ -65,7 +69,7 @@ const fixture = createServer((request, response) => {
   }
   if (url.pathname.startsWith("/api/policies/")) return send({ title: "Published Policy", status: "published", effectiveAt: fixtureAt, version: "1", operator: { contact: "support@example.test" }, sections: [{ id: "published", title: "Actual Published Terms", paragraphs: ["Current public policy text from the policy service."] }] });
   if (url.pathname === "/api/news") return send({ items: [{ id: "story", sourceId: "fixture", title: "Public news", publisher: "Publisher", excerpt: "Public excerpt", author: "Original Author", publishedAt: fixtureAt, topics: [], url: "https://publisher.example/story", license: { attribution: "Original credit", attributionUrl: "https://publisher.example/story", label: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/", modified: true, notice: "Original notice" } }], total: 1, page: 1, pageSize: 20 });
-  if (["/api/commerce/pricing", "/api/discovery/pricing"].includes(url.pathname)) return send({ pricing: { activeTiers: ["free", "pro", "studio"], memberships: membershipFixture, recurringAddons: { "addon-storage-250": { id: "addon-storage-250", name: "+250 GB R2 Storage", category: "storage", summary: "Stackable 250 GB R2 storage.", monthly: 1000, annual: 10000, stackable: true, storageBytes: 250e9 } }, freeIntroductions: 15, plusIntroductions: 75, plusMonthly: 1900, plusAnnual: 19000, marketplaceFeeBps: 1000, supportFeeBps: 500 } });
+  if (["/api/commerce/pricing", "/api/discovery/pricing"].includes(url.pathname)) return send({ pricing: { activeTiers: ["free", "complete"], memberships: membershipFixture, suites: suiteFixture, recurringAddons: { ...suiteFixture, "addon-storage-250": { id: "addon-storage-250", name: "+250 GB R2 Storage", category: "storage", summary: "Stackable 250 GB R2 storage.", monthly: 1000, annual: 10000, stackable: true, storageBytes: 250e9 } }, freeIntroductions: 15, plusIntroductions: 200, plusMonthly: 3900, plusAnnual: 39000, marketplaceFeeBps: 1000, supportFeeBps: 500 } });
   if (url.pathname === "/api/marketplace/configuration") return send({ pricing: { plans: { standard: { name: "Standard", monthly: 0, allowance: 2, commissionBps: 1000 } } } });
   if (url.pathname === "/api/portfolio-host/external.example.test") return send({ destination: { mode: "external", url: "https://portfolio.example/work" }, profile: { name: "Avery & Co" } });
   if (url.pathname === "/api/portfolio-host/previous.example.test") return send({ destination: { mode: "foundry", url: "/portfolio/public" }, profile: { name: "Avery & Co" } });

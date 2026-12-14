@@ -19,13 +19,11 @@ const publisher = {
   ]
 };
 
-/** Membership prices in cents, as the pricing API sends them (pricing.memberships). */
-export type OptionAPlanId = "free" | "pro" | "studio";
-export type CurrentPlanId = "free" | "solo" | "creator" | "studio";
-export type LegacyPlanId = "free" | "plus" | "pro";
-export interface PlanPrice { id: OptionAPlanId | CurrentPlanId | LegacyPlanId; name: string; monthly: number; annual: number }
+/** Membership and suite prices in cents, as the pricing API sends them (pricing.memberships / pricing.suites). */
+export type ModularPlanId = "free" | "complete" | "suite-creator" | "suite-alloy" | "suite-live";
+export interface PlanPrice { id: ModularPlanId; name: string; monthly: number; annual: number }
 export interface MembershipPlans { currency: string; plans: PlanPrice[] }
-/** Glint Pass prices in cents, as the Glint Pass API sends them (/glint/pass offer). */
+/** Player Pass prices in cents, as the pass API sends them (/glint/pass offer). */
 export interface GlintPassPrices { monthly: number; annual: number }
 
 export interface StructuredFaqItem {
@@ -58,17 +56,20 @@ export interface StructuredPage {
   faq?: StructuredFaqItem[];
 }
 
-const OPTION_A_PLAN_IDS: readonly OptionAPlanId[] = ["free", "pro", "studio"];
-const CURRENT_PLAN_IDS: readonly CurrentPlanId[] = ["free", "solo", "creator", "studio"];
-const LEGACY_PLAN_IDS: readonly LegacyPlanId[] = ["free", "plus", "pro"];
+const CORE_PLAN_IDS: readonly ("free" | "complete")[] = ["free", "complete"];
+const SUITE_IDS: readonly ("suite-creator" | "suite-alloy" | "suite-live")[] = [
+  "suite-creator",
+  "suite-alloy",
+  "suite-live"
+];
 
-function extractPlans<T extends OptionAPlanId | CurrentPlanId | LegacyPlanId>(
-  memberships: Record<string, unknown>,
+function extractPlans<T extends ModularPlanId>(
+  records: Record<string, unknown>,
   ids: readonly T[]
 ): PlanPrice[] | undefined {
   const plans: PlanPrice[] = [];
   for (const id of ids) {
-    const plan = memberships[id] as Record<string, unknown> | undefined;
+    const plan = records[id] as Record<string, unknown> | undefined;
     if (
       !plan ||
       plan.id !== id ||
@@ -83,17 +84,19 @@ function extractPlans<T extends OptionAPlanId | CurrentPlanId | LegacyPlanId>(
   return plans;
 }
 
-/** The membership prices from a pricing API answer; undefined when they aren't all present and valid. */
+/** The membership and suite prices from a pricing API answer; undefined when core plans aren't present and valid. */
 export function readMembershipPlans(pricing: unknown): MembershipPlans | undefined {
   if (!pricing || typeof pricing !== "object") return undefined;
-  const { currency, memberships } = pricing as { currency?: unknown; memberships?: Record<string, unknown> };
+  const { currency, memberships, suites } = pricing as {
+    currency?: unknown;
+    memberships?: Record<string, unknown>;
+    suites?: Record<string, unknown>;
+  };
   if (typeof currency !== "string" || !/^[a-z]{3}$/.test(currency) || !memberships || typeof memberships !== "object") return undefined;
-  const optionA = extractPlans(memberships, OPTION_A_PLAN_IDS);
-  if (optionA) return { currency, plans: optionA };
-  const current = extractPlans(memberships, CURRENT_PLAN_IDS);
-  if (current) return { currency, plans: current };
-  const legacy = extractPlans(memberships, LEGACY_PLAN_IDS);
-  return legacy ? { currency, plans: legacy } : undefined;
+  const core = extractPlans(memberships, CORE_PLAN_IDS);
+  if (!core) return undefined;
+  const suitePlans = suites && typeof suites === "object" ? extractPlans(suites, SUITE_IDS) || [] : [];
+  return { currency, plans: [...core, ...suitePlans] };
 }
 
 /** The Glint Pass prices from a Glint Pass API offer; undefined when it can't be bought now or a
@@ -120,10 +123,10 @@ function planOffers({ currency, plans }: MembershipPlans) {
     ? [{ "@type": "Offer", name: plan.name, price: "0.00", priceCurrency, url }]
     : [periodOffer(plan.name, "monthly", plan.monthly, priceCurrency, url), periodOffer(plan.name, "annual", plan.annual, priceCurrency, url)]);
 }
-/** Glint Pass is billed through the same account as the memberships, so in their currency. */
+/** Player Pass is billed through the same account as the memberships, so in their currency. */
 const glintPassOffers = (pass: GlintPassPrices, currency: string) => {
   const priceCurrency = currency.toUpperCase(), url = `${origin}/glint/glint-pass`;
-  return [periodOffer("Glint Pass", "monthly", pass.monthly, priceCurrency, url), periodOffer("Glint Pass", "annual", pass.annual, priceCurrency, url)];
+  return [periodOffer("Player Pass", "monthly", pass.monthly, priceCurrency, url), periodOffer("Player Pass", "annual", pass.annual, priceCurrency, url)];
 };
 
 /** Foundry, Alloy and Glint share one account and one membership, so each lists the same plans.
@@ -147,8 +150,8 @@ const APPLICATIONS = [
   },
   {
     name: "Glint", url: `${origin}/glint`, applicationCategory: "GameApplication",
-    description: "Free and paid indie games that play in your browser, plus Glint Pass.",
-    featureList: ["Free and paid browser games", "Demos of paid games", "Glint Pass for unlimited time on free games", "Achievements and leaderboards", "Online multiplayer rooms with text and voice chat", "Glint Studio for publishing games", "Glint SDK and CLI for game developers"]
+    description: "Free and paid indie games that play in your browser, plus Player Pass.",
+    featureList: ["Free and paid browser games", "Demos of paid games", "Player Pass for unlimited time on free games", "Achievements and leaderboards", "Online multiplayer rooms with text and voice chat", "Glint Studio for publishing games", "Glint SDK and CLI for game developers"]
   }
 ];
 const applications = (plans?: MembershipPlans, pass?: GlintPassPrices) => {

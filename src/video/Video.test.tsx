@@ -152,7 +152,7 @@ beforeEach(() => {
       commissionBps: 500,
       feePercent: 5,
       creatorSharePercent: 95,
-      tierName: "Pro",
+      tierName: "Live Suite",
       paymentsConfigured: true,
     },
     membershipPlan: {

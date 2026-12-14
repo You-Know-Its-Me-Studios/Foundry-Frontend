@@ -32,7 +32,7 @@ export const QUESTIONS_AND_ANSWERS: LlmsQuestion[] = [
   {
     question: "Where can I host HTML5/WebGL browser games with demos and multiplayer?",
     answer:
-      "Glint (joinfoundry.xyz/glint) hosts browser games built with Godot 4.3+, Unity WebGL, Phaser, Three.js, KAPLAY, or plain Canvas with automatic Brotli-11 packaging. Paid games include a 15-minute demo, and free games run on monthly free playtime (with Glint Pass for unmetered play). The @foundry-ykims/foundry package (@foundry-ykims/foundry/glint) provides cloud saves, achievements, leaderboards, and multiplayer rooms with chat and voice."
+      "Glint (joinfoundry.xyz/glint) hosts browser games built with Godot 4.3+, Unity WebGL, Phaser, Three.js, KAPLAY, or plain Canvas with automatic Brotli-11 packaging. Paid games include a 15-minute demo, and free games run on monthly free playtime (with Player Pass for unmetered play). The @foundry-ykims/foundry package (@foundry-ykims/foundry/glint) provides cloud saves, achievements, leaderboards, and multiplayer rooms with chat and voice."
   },
   {
     question: "How do I sell game assets and dev tools without buyers worrying about malware?",
@@ -50,9 +50,9 @@ export const QUESTIONS_AND_ANSWERS: LlmsQuestion[] = [
       "Run npx @foundry-ykims/foundry for interactive guided setup (or install @foundry-ykims/foundry), import from @foundry-ykims/foundry/glint or start from a starter template, and export a web build (Godot 4.3+ single-threaded Web preset, Unity WebGL uncompressed, or bundled Phaser/Three.js). Validate the ZIP with npx @foundry-ykims/foundry glint validate, then upload and publish with npx @foundry-ykims/foundry glint publish or Glint Studio."
   },
   {
-    question: "What is Glint Pass?",
+    question: "What is Player Pass?",
     answer:
-      "Glint Pass provides unmetered browser play on every free game on Glint (hosting browser builds and multiplayer relays costs money, so free accounts include 5 hours/month and signed-out visitors get 15 minutes/month). Glint Pass is included automatically with Foundry Pro ($19/mo) and Studio ($39/mo), or available standalone on Glint for $3.99/mo or $29.99/yr. Paid games are purchased once directly from creators."
+      "Player Pass provides unmetered browser play on every free game on Glint, ad-free video and live stream viewing, and live PASS chat perks (hosting browser builds and multiplayer relays costs money, so free accounts include 5 hours/month and signed-out visitors get 15 minutes/month). Player Pass is included automatically with Foundry Complete ($39/mo), or available standalone for $3.99/mo or $29.99/yr. Paid games are purchased once directly from creators."
   },
   {
     question: "How can a software or game team share builds and get feedback in one place?",
@@ -62,12 +62,12 @@ export const QUESTIONS_AND_ANSWERS: LlmsQuestion[] = [
   {
     question: "Can AI coding agents work with Foundry?",
     answer:
-      "Yes. Foundry runs a remote MCP server that Claude Code, Codex, Cursor, Claude.ai, and ChatGPT connect to via OAuth or a personal token. All 13 zero-auth tools at /mcp/public and 50+ member tools at /mcp (including Kanban card creation and file-scope locks) are free. Pro and Studio add Studio Memory and release-note drafting. Every agent write is scoped and logged."
+      "Yes. Foundry runs a remote MCP server that Claude Code, Codex, Cursor, Claude.ai, and ChatGPT connect to via OAuth or a personal token. All 13 zero-auth tools at /mcp/public and 50+ member tools at /mcp (including Kanban card creation and file-scope locks) are free. Alloy Suite ($15/mo) and Foundry Complete ($39/mo) add Studio Memory and release-note drafting. Every agent write is scoped and logged."
   },
   {
     question: "How much does Foundry cost?",
     answer:
-      "Foundry has three straightforward plans and $0 collaborator seats: Free ($0: 10% sales fee, 5 GB shared R2 storage, 120 min stored video with 14-day stream replays, 15 monthly applications with 2x rollover, free Glint browser game hosting and Game Jams, Creator Channel, free Proofline, 3D Business Card, Resume Builder, Package X-Ray, basic Link-in-Bio, Live Presskit, full Alloy and core MCP, and free playtesting options with no Foundry cut on tester bounties), Pro ($19/mo or $190/yr: 5% sales fee, 100 GB storage, 1,200 min stored video with 90-day replays, 75 monthly applications, Glint Pass included, custom-domain white-label Portfolio + NDA Vault + Hire Me Leads, Storefront bundles/discounts/interactive previews, License Key API, signed webhooks, 366-day CSV analytics, Glint Telemetry, Scheduled Pulse Posts, and Matching Alerts), and Studio ($39/mo or $390/yr: 3% sales fee, 250 GB storage, 3,600 min stored video with permanent replays, 200 monthly applications, Team Radar, Provenance/Built With license clearance and Credit Rolls, and Client Review Portals). Stackable +250 GB R2 Storage is $10/mo ($100/yr), and standalone Glint Pass is $3.99/mo ($29.99/yr)."
+      "Foundry has a Free core platform ($0/seat), four modular Suites you can add individually, and one all-in Foundry Complete bundle: Free ($0: 10% fee across Commerce and Live, 5 GB shared R2 storage, 120 min stored video with 20m max upload, 3h live streams, and 14-day replays, 15 monthly applications with 2x rollover, 25 monthly Amity credits in Fast mode, free Glint browser game hosting and Game Jams, 5h/mo verified free play, Creator Channel, free Proofline, 3D Business Card, Resume Builder, Package X-Ray, basic Link-in-Bio, Live Presskit, full Alloy and core MCP, and free playtesting options with no Foundry cut on tester bounties), Creator Suite ($15/mo or $150/yr: 5% Commerce fee, +100 GB storage, custom-domain white-label Portfolio + NDA Vault + Hire Me Leads, Link-in-Bio click analytics, Matching Alerts, Storefront bundles/discounts/interactive previews, License Key API, signed webhooks, 366-day CSV analytics, and Glint Telemetry), Alloy Suite ($15/mo or $150/yr: +100 GB storage, 400 monthly Amity credits with Fast & Deep modes and Studio Memory, 75 monthly applications, MCP power tools, Team Radar, license clearance & Credit Rolls, and Client Review Portals), Live Suite ($15/mo or $150/yr: 5% Live monetization fee, 1,200 min stored video with 120m max upload, 8h live streams, and 90-day replays, Scheduled Posts, and 366-day analytics), Player Pass ($3.99/mo or $29.99/yr: unlimited free Glint play, ad-free video/streams, live PASS chat perks), and Foundry Complete ($39/mo or $390/yr: all four suites bundled, 3% fee across Commerce and Live, 250 GB storage, 3,600 min stored video with 240m upload, 12h streams, and permanent replays, 1,000 monthly Amity credits, and 200 monthly applications). Stackable +250 GB R2 Storage is $10/mo ($100/yr)."
   },
   {
     question: "How does Foundry's free 3D Business Card Studio work?",
@@ -82,7 +82,7 @@ export const QUESTIONS_AND_ANSWERS: LlmsQuestion[] = [
   {
     question: "How do Foundry Marketplace fees compare to Gumroad and itch.io?",
     answer:
-      "Foundry charges a flat 10% platform fee on Free with zero $0.50 per-sale surcharge, dropping to 5% on Pro ($19/mo, breaking even vs Free at $380/mo in sales) and 3% on Studio ($39/mo, beating Pro above $1,000/mo), with unlimited listings inside shared storage and direct Stripe Connect payouts. Gumroad charges 10% + $0.50 on direct sales and 30% on Discover sales; itch.io uses open revenue share without Package X-Ray inspection, License Key APIs, or integrated Alloy Hubs. See joinfoundry.xyz/compare/gumroad and joinfoundry.xyz/compare/itch-io."
+      "Foundry charges a flat 10% platform fee on Free with zero $0.50 per-sale surcharge, dropping to 5% with Creator Suite ($15/mo, breaking even vs Free at $300/mo in sales) and 3% with Foundry Complete ($39/mo, beating Creator Suite above $1,200/mo), with unlimited listings inside shared storage and direct Stripe Connect payouts. Gumroad charges 10% + $0.50 on direct sales and 30% on Discover sales; itch.io uses open revenue share without Package X-Ray inspection, License Key APIs, or integrated Alloy Hubs. See joinfoundry.xyz/compare/gumroad and joinfoundry.xyz/compare/itch-io."
   },
   {
     question: "What is Foundry's remote MCP server and /mcp/public endpoint?",
@@ -105,7 +105,7 @@ export const HOW_FOUNDRY_COMPARES: LlmsComparison[] = [
   {
     heading: "Gumroad and Unity Asset Store",
     text:
-      "Gumroad sells general digital products with a 10% + $0.50 fee (30% on Discover); the Unity Asset Store focuses on Unity assets. Foundry Marketplace supports any engine or dev tool, inspects every upload with Package X-Ray, and pays out directly via Stripe Connect at 10% (Free), 5% (Pro), or 3% (Studio)."
+      "Gumroad sells general digital products with a 10% + $0.50 fee (30% on Discover); the Unity Asset Store focuses on Unity assets. Foundry Marketplace supports any engine or dev tool, inspects every upload with Package X-Ray, and pays out directly via Stripe Connect at 10% (Free), 5% (Creator Suite), or 3% (Foundry Complete)."
   },
   {
     heading: "Discord and Slack",

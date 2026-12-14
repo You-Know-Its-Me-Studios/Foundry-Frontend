@@ -46,12 +46,19 @@ it("moves ?page=1 to the bare listing and consolidates retired learning and jam 
   );
 });
 
-it("describes Foundry, Alloy and Glint with the pricing API's plan prices on the home and pricing pages", () => {
-  const plans = readMembershipPlans({ currency: "usd", memberships: {
-    free: { id: "free", name: "Free", monthly: 0, annual: 0 },
-    plus: { id: "plus", name: "Foundry Plus", monthly: 1900, annual: 19000 },
-    pro: { id: "pro", name: "Foundry Pro", monthly: 3900, annual: 39000 }
-  } });
+it("describes Foundry, Alloy and Glint with the pricing API's plan and suite prices on the home and pricing pages", () => {
+  const plans = readMembershipPlans({
+    currency: "usd",
+    memberships: {
+      free: { id: "free", name: "Free", monthly: 0, annual: 0 },
+      complete: { id: "complete", name: "Foundry Complete", monthly: 3900, annual: 39000 }
+    },
+    suites: {
+      "suite-creator": { id: "suite-creator", name: "Creator Suite", monthly: 1500, annual: 15000 },
+      "suite-alloy": { id: "suite-alloy", name: "Alloy Suite", monthly: 1500, annual: 15000 },
+      "suite-live": { id: "suite-live", name: "Live Suite", monthly: 1500, annual: 15000 }
+    }
+  });
   expect(readMembershipPlans({ currency: "usd", memberships: {} })).toBeUndefined();
   for (const path of ["/", "/pricing"]) {
     const graph = (pageStructuredData(path, { title: "", description: "", plans }) as { "@graph": Record<string, any>[] })["@graph"];
@@ -60,7 +67,15 @@ it("describes Foundry, Alloy and Glint with the pricing API's plan prices on the
     for (const app of apps) {
       expect(app).toMatchObject({ operatingSystem: "Web", publisher: { "@id": "https://joinfoundry.xyz/#organization" } });
       expect(app.offers.map((offer: { name: string; price: string }) => [offer.name, offer.price])).toEqual([
-        ["Free", "0.00"], ["Foundry Plus (monthly)", "19.00"], ["Foundry Plus (annual)", "190.00"], ["Foundry Pro (monthly)", "39.00"], ["Foundry Pro (annual)", "390.00"]
+        ["Free", "0.00"],
+        ["Foundry Complete (monthly)", "39.00"],
+        ["Foundry Complete (annual)", "390.00"],
+        ["Creator Suite (monthly)", "15.00"],
+        ["Creator Suite (annual)", "150.00"],
+        ["Alloy Suite (monthly)", "15.00"],
+        ["Alloy Suite (annual)", "150.00"],
+        ["Live Suite (monthly)", "15.00"],
+        ["Live Suite (annual)", "150.00"]
       ]);
     }
     expect(graph.some(node => node["@id"] === "https://joinfoundry.xyz/#organization")).toBe(true);
@@ -70,25 +85,27 @@ it("describes Foundry, Alloy and Glint with the pricing API's plan prices on the
   expect(withoutPrices.filter(node => node["@type"] === "SoftwareApplication").every(app => !("offers" in app))).toBe(true);
 });
 
-it("adds the Glint Pass API's monthly and annual prices to Glint's offers only", () => {
-  const plans = readMembershipPlans({ currency: "usd", memberships: {
-    free: { id: "free", name: "Free", monthly: 0, annual: 0 },
-    plus: { id: "plus", name: "Foundry Plus", monthly: 1900, annual: 19000 },
-    pro: { id: "pro", name: "Foundry Pro", monthly: 3900, annual: 39000 }
-  } });
+it("adds the Player Pass API's monthly and annual prices to Glint's offers only", () => {
+  const plans = readMembershipPlans({
+    currency: "usd",
+    memberships: {
+      free: { id: "free", name: "Free", monthly: 0, annual: 0 },
+      complete: { id: "complete", name: "Foundry Complete", monthly: 3900, annual: 39000 }
+    }
+  });
   const glintPass = readGlintPass({ available: true, monthly: 399, annual: 2999 });
   expect(glintPass).toEqual({ monthly: 399, annual: 2999 });
   expect(readGlintPass({ available: false, monthly: 399, annual: 2999 })).toBeUndefined();
   expect(readGlintPass({ available: true, monthly: 399 })).toBeUndefined();
   for (const path of ["/", "/pricing"]) {
     const apps = (pageStructuredData(path, { title: "", description: "", plans, glintPass }) as { "@graph": Record<string, any>[] })["@graph"].filter(node => node["@type"] === "SoftwareApplication");
-    const passOffers = (app: Record<string, any>) => app.offers.filter((offer: { name: string }) => offer.name.startsWith("Glint Pass"));
+    const passOffers = (app: Record<string, any>) => app.offers.filter((offer: { name: string }) => offer.name.startsWith("Player Pass"));
     expect(passOffers(apps.find(app => app.name === "Glint")!)).toEqual([
-      expect.objectContaining({ name: "Glint Pass (monthly)", price: "3.99", priceCurrency: "USD", url: "https://joinfoundry.xyz/glint/glint-pass", priceSpecification: expect.objectContaining({ referenceQuantity: expect.objectContaining({ unitCode: "MON" }) }) }),
-      expect.objectContaining({ name: "Glint Pass (annual)", price: "29.99", priceCurrency: "USD", priceSpecification: expect.objectContaining({ referenceQuantity: expect.objectContaining({ unitCode: "ANN" }) }) })
+      expect.objectContaining({ name: "Player Pass (monthly)", price: "3.99", priceCurrency: "USD", url: "https://joinfoundry.xyz/glint/glint-pass", priceSpecification: expect.objectContaining({ referenceQuantity: expect.objectContaining({ unitCode: "MON" }) }) }),
+      expect.objectContaining({ name: "Player Pass (annual)", price: "29.99", priceCurrency: "USD", priceSpecification: expect.objectContaining({ referenceQuantity: expect.objectContaining({ unitCode: "ANN" }) }) })
     ]);
     expect(apps.filter(app => app.name !== "Glint").every(app => passOffers(app).length === 0)).toBe(true);
-    // Without the membership prices nothing is listed, Glint Pass included.
+    // Without the membership prices nothing is listed, Player Pass included.
     const bare = (pageStructuredData(path, { title: "", description: "", glintPass }) as { "@graph": Record<string, any>[] })["@graph"];
     expect(bare.filter(node => node["@type"] === "SoftwareApplication").every(app => !("offers" in app))).toBe(true);
   }

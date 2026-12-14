@@ -26,7 +26,7 @@ export const roadmap: RoadmapItem[] = [
     stage: "building",
     title: "Wave 3: Ad-Supported Glint Free Play & In-Foundry Amity",
     summary:
-      "Lift the monthly free-play cap on Glint with ad-supported play while transitioning Glint Pass into Ad-Free Glint Pass (still included in Pro and Studio), and launch a dedicated in-Foundry Amity AI model built to help rewrite, reformat, and work inside Foundry.",
+      "Lift the monthly free-play cap on Glint with ad-supported play while Player Pass unlocks ad-free play and viewing (included in Foundry Complete), and launch a dedicated in-Foundry Amity AI model built to help rewrite, reformat, and work inside Foundry.",
     area: "Glint & Alloy",
     date: "2027-01-31"
   },
@@ -51,9 +51,9 @@ export const roadmap: RoadmapItem[] = [
   {
     id: "wave-1-founder-reset",
     stage: "shipped",
-    title: "Wave 1: Founder Reset, Simple 3-Tier Pricing & Unified Payouts",
+    title: "Modular Suites, Free Core & Unified Payouts",
     summary:
-      "Collapsed 38+ legacy billing SKUs into Free ($0), Pro ($19/mo), and Studio ($39/mo) plus stackable +250 GB storage ($10/mo), unified Stripe Connect payouts across Marketplace, Courses, and Glint, made Proofline, Link-in-Bio, Presskits, and Glint Jams free, wired License Key API, Client Review Portals, and Glint Telemetry, and cut 3.87 MB of browser bundle bloat.",
+      "Built Foundry around a Free core ($0/seat) plus four modular Suites (Creator Suite, Alloy Suite, Live Suite at $15/mo each, and Player Pass at $3.99/mo), Foundry Complete ($39/mo), and stackable +250 GB storage ($10/mo), unified Stripe Connect payouts across Marketplace, Courses, and Glint, made Proofline, Link-in-Bio, Presskits, and Glint Jams free, and wired License Key API, Client Review Portals, and Glint Telemetry.",
     area: "Foundry",
     date: "2026-12-09"
   },
