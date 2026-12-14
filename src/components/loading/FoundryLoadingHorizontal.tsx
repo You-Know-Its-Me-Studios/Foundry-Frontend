@@ -8,7 +8,7 @@
 import type * as React from "react";
 import "./loaders.css";
 
-export type FoundryLoaderTheme = "light" | "dark" | "auto";
+export type FoundryLoaderTheme = "light" | "dark";
 
 export interface FoundryLoadingHorizontalProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "children" | "role"> {

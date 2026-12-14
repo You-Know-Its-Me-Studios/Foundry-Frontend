@@ -14,7 +14,7 @@ export type ClientPreviewOverrides = {
   kidsSession?: "real" | "null" | "active" | "paused";
   policyNotice?: "real" | "none" | "material" | "express";
   analyticsConsent?: "real" | "undecided";
-  theme?: "real" | "system" | "light" | "dark";
+  theme?: "real" | "light" | "dark";
   alloyTextSize?: "real" | "small" | "standard" | "large";
   alloyDensity?: "real" | "comfortable" | "compact";
   reducedMotion?: "real" | "reduce" | "no-preference";

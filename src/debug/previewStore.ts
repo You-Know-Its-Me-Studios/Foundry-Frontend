@@ -509,13 +509,10 @@ function applyDomEffects(client: ClientPreviewOverrides) {
   if (typeof document === "undefined" || typeof window === "undefined") return;
   const root = document.documentElement;
 
-  // Theme preview without mutating real user localStorage or shared cookie.
+  // Theme preview without mutating the user's shared theme cookie.
   if (client.theme && client.theme !== "real") {
     themeOverridden = true;
-    const prefersDark = Boolean(
-      (originalMatchMedia || window.matchMedia)?.("(prefers-color-scheme: dark)").matches
-    );
-    const dark = client.theme === "system" ? prefersDark : client.theme === "dark";
+    const dark = client.theme === "dark";
     root.dataset.theme = dark ? "dark" : "light";
     root.style.colorScheme = dark ? "dark" : "light";
   } else if (themeOverridden) {

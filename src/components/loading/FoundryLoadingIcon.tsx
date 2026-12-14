@@ -5,7 +5,7 @@
 import type * as React from "react";
 import "./loaders.css";
 
-export type FoundryLoadingIconTone = "light" | "dark" | "auto";
+export type FoundryLoadingIconTone = "light" | "dark";
 
 export interface FoundryLoadingIconProps
   extends Omit<React.SVGProps<SVGSVGElement>, "children" | "ref"> {
