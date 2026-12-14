@@ -95,7 +95,8 @@
 
 .toolkit-preview-sticky {
   position: sticky;
-  top: 76px;
+  top: calc(var(--site-header-height, 49px) + 20px);
+  align-self: start;
   display: grid;
   gap: 10px;
 }

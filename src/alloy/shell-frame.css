@@ -10,7 +10,7 @@ html[data-alloy-layout] body {
 }
 
 .alloy-app.alloy-layout {
-  --alloy-bar-height: calc(var(--family-bar-height, 52px) + 1px);
+  --alloy-bar-height: var(--site-header-height, calc(var(--family-bar-height, 48px) + 1px));
   --alloy-header-height: 0px;
   --alloy-inspector-width: 336px;
   position: relative;
@@ -90,13 +90,13 @@ html[data-alloy-layout] body {
 /* Embedded inside Foundry's unified <Layout> (collapsible left siderail + slim 48px top bar):
  * drops duplicate FamilyBar/AppRail tracks and fills the remaining viewport cleanly. */
 .alloy-app.alloy-layout.alloy-embedded {
-  --alloy-bar-height: var(--site-header-height, 48px);
+  --alloy-bar-height: var(--site-header-height, 49px);
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   grid-template-areas:
     "subbar"
     "content";
-  height: calc(var(--alloy-viewport-height, 100dvh) - var(--site-header-height, 48px));
+  height: calc(var(--alloy-viewport-height, 100dvh) - var(--site-header-height, 49px));
 }
 .alloy-app.alloy-layout.alloy-embedded[data-hub-header="true"] {
   grid-template-rows: minmax(0, 1fr);
@@ -108,7 +108,7 @@ html[data-alloy-layout] body {
 .alloy-app.alloy-pending.alloy-embedded,
 .alloy-app.alloy-gate.alloy-embedded,
 .alloy-app.alloy-public-home.alloy-embedded {
-  min-height: calc(100dvh - var(--site-header-height, 48px));
+  min-height: calc(100dvh - var(--site-header-height, 49px));
 }
 
 @media (max-width: 767px) {
@@ -126,7 +126,7 @@ html[data-alloy-layout] body {
     grid-template-areas:
       "subbar"
       "content";
-    height: calc(var(--alloy-viewport-height, 100dvh) - var(--site-header-height, 48px) - var(--phone-tabs-height, 56px) - env(safe-area-inset-bottom));
+    height: calc(var(--alloy-viewport-height, 100dvh) - var(--site-header-height, 49px) - var(--phone-tabs-height, 56px) - env(safe-area-inset-bottom));
   }
   .alloy-app.alloy-layout.alloy-embedded[data-hub-header="true"] {
     grid-template-rows: minmax(0, 1fr);

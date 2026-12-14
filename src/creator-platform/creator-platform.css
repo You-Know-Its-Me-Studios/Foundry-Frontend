@@ -11,7 +11,8 @@
 }
 
 .cp-shell {
-  min-height: calc(100dvh - var(--site-header-height, 53px));
+  --cp-subnav-height: 43px;
+  min-height: calc(100dvh - var(--site-header-height, 49px));
   font-family: var(--font-sans, "IBM Plex Sans", system-ui, sans-serif);
   background: var(--ground);
   color: var(--ink);
@@ -51,8 +52,8 @@
 /* Integrated Horizontal Format Sub-Nav (lives inside main Foundry shell) */
 .cp-subnav {
   position: sticky;
-  top: var(--site-header-height, 53px);
-  z-index: 25;
+  top: var(--site-header-height, 49px);
+  z-index: 35;
   background: var(--cp-surface);
   border-bottom: 1px solid var(--cp-border);
 }
@@ -1202,7 +1203,7 @@ button.cp-btn.cp-btn-amber:disabled {
 
 @media (max-width: 767px) {
   .cp-subnav {
-    top: var(--site-header-height, 53px);
+    top: var(--site-header-height, 49px);
   }
   .cp-subnav-inner {
     padding: 0 12px;
@@ -2142,8 +2143,9 @@ button.cp-btn.cp-btn-amber:disabled {
 /* Desktop Sticky Full-Height Right Rail (Non-Competing Tabs) */
 .cwm-room-rail {
   position: sticky;
-  top: calc(var(--site-header-height, 53px) + 52px);
-  height: min(calc(100dvh - var(--site-header-height, 53px) - 72px), 820px);
+  top: calc(var(--site-header-height, 49px) + var(--cp-subnav-height, 43px) + 12px);
+  align-self: start;
+  height: min(calc(100dvh - var(--site-header-height, 49px) - var(--cp-subnav-height, 43px) - 24px), 820px);
   min-height: 520px;
   display: flex;
   flex-direction: column;
@@ -4638,10 +4640,10 @@ button.cp-btn.cp-btn-amber:disabled {
 /* Sticky Full-Height Tabbed Right Rail */
 .sd-right-rail {
   position: sticky;
-  top: calc(var(--site-header-height, 53px) + 52px);
-  height: calc(100vh - 124px);
+  top: calc(var(--site-header-height, 49px) + var(--cp-subnav-height, 43px) + 12px);
+  align-self: start;
+  height: min(calc(100dvh - var(--site-header-height, 49px) - var(--cp-subnav-height, 43px) - 24px), 820px);
   min-height: 520px;
-  max-height: 820px;
   display: flex;
   flex-direction: column;
   background: var(--cp-surface);
@@ -8485,7 +8487,8 @@ button.cp-btn.cp-btn-amber:disabled {
   flex-direction: column;
   gap: 16px;
   position: sticky;
-  top: calc(var(--site-header-height, 56px) + 56px);
+  top: calc(var(--site-header-height, 49px) + var(--cp-subnav-height, 43px) + 16px);
+  align-self: start;
   min-width: 0;
 }
 

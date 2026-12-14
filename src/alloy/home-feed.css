@@ -1765,6 +1765,7 @@
 .alloy-home-rail {
   position: sticky;
   top: calc(var(--alloy-home-sticky-top, 0px) + 64px);
+  align-self: start;
   flex: 0 0 320px;
   flex-direction: column;
   gap: 20px;
@@ -1914,7 +1915,7 @@
  * the ground, which fills the window under the page. The bar (56px and its 1px edge) stays at the
  * top, so Home's sticky parts sit below it. */
 .alloy-public-home {
-  --alloy-public-head-height: 57px;
+  --alloy-public-head-height: var(--site-header-height, 49px);
   --alloy-home-sticky-top: var(--alloy-public-head-height);
   display: flex;
   flex-direction: column;

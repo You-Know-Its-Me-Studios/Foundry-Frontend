@@ -305,7 +305,10 @@
 @media (min-width: 1381px) {
   .my-files[data-application="foundry"].has-file-details .my-files-details {
     position: sticky;
-    top: calc(var(--site-header-height) + 16px);
+    top: calc(var(--site-header-height, 49px) + 16px);
+    align-self: start;
+    max-height: calc(100dvh - var(--site-header-height, 49px) - 32px);
+    overflow-y: auto;
   }
 }
 /* Below 1380px the details open as a slide-over drawer so the Name column keeps its width. */

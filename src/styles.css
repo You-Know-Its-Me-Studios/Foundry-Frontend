@@ -38,7 +38,7 @@ html[data-alloy-layout] {
   --section-space: 32px;
   --amber: var(--warning);
   --danger: var(--error);
-  --site-header-height: calc(var(--family-bar-height, 52px) + 1px);
+  --site-header-height: calc(var(--family-bar-height, 48px) + 1px);
   color-scheme: light;
   --foundry-label-size: 14px;
   --foundry-help-size: 14px;
@@ -1356,7 +1356,8 @@ details[open]:where(
   height: fit-content;
   background: var(--bg);
   position: sticky;
-  top: calc(var(--site-header-height) + 25px);
+  top: calc(var(--site-header-height, 49px) + 20px);
+  align-self: start;
 }
 .application-panel h2 {
   margin-bottom: 24px;
@@ -5329,7 +5330,8 @@ dialog > .actions {
   grid-column: 2;
   grid-row: 1;
   position: sticky;
-  top: calc(var(--family-bar-height, 56px) + 24px);
+  top: calc(var(--site-header-height, 49px) + 20px);
+  align-self: start;
   min-width: 0;
 }
 /* Doubled with the layout so it outranks the theme's flat inset for .commerce-purchase-panel. */

@@ -85,9 +85,10 @@
   }
   .browse-layout.has-filters > .browse-filter-panel {
     position: sticky;
-    top: calc(var(--site-header-height, 57px) + 16px);
+    top: calc(var(--site-header-height, 49px) + 16px);
+    align-self: start;
     flex: 0 0 264px;
-    max-height: calc(100dvh - var(--site-header-height, 57px) - 32px);
+    max-height: calc(100dvh - var(--site-header-height, 49px) - 32px);
     padding-right: 10px;
     padding-bottom: 24px;
     overflow-x: hidden;

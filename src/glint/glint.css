@@ -14,7 +14,7 @@
  *   4. Glint Studio (.glint-studio-site): the release log and every Studio sheet. */
 
 .glint-site {
-  --glint-bar-height: calc(var(--family-bar-height, 52px) + 1px);
+  --glint-bar-height: var(--site-header-height, calc(var(--family-bar-height, 48px) + 1px));
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
@@ -1756,7 +1756,8 @@
   }
   .glint-arcade-site .glint-game-side {
     position: sticky;
-    top: calc(var(--glint-bar-height) + 24px);
+    top: calc(var(--glint-bar-height) + 20px);
+    align-self: start;
     grid-area: side;
   }
 }
@@ -2254,7 +2255,8 @@
   }
   .glint-index-nav {
     position: sticky;
-    top: calc(var(--glint-bar-height) + 24px);
+    top: calc(var(--glint-bar-height) + 20px);
+    align-self: start;
     flex-direction: column;
     flex-wrap: nowrap;
     gap: 2px;
@@ -4983,7 +4985,7 @@
 .studio-sections {
   position: sticky;
   top: var(--glint-bar-height);
-  z-index: 20;
+  z-index: 10;
   display: flex;
   gap: 0 24px;
   margin-bottom: -32px;
@@ -5332,12 +5334,17 @@
 
 /* ---------- Embedded Inside Foundry Unified Layout ---------- */
 .glint-site.glint-embedded {
-  min-height: calc(100dvh - var(--site-header-height, 48px));
+  --glint-embedded-nav-height: 43px;
+  --glint-bar-height: calc(var(--site-header-height, 49px) + var(--glint-embedded-nav-height));
+  min-height: calc(100dvh - var(--site-header-height, 49px));
+}
+.glint-site.glint-embedded.glint-studio-site {
+  --glint-embedded-nav-height: 80px;
 }
 .glint-embedded-header {
   position: sticky;
-  top: 0;
-  z-index: 15;
+  top: var(--site-header-height, 49px);
+  z-index: 35;
   background: var(--surface-1);
 }
 .glint-embedded-bar {

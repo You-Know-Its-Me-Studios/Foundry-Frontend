@@ -1,7 +1,8 @@
-import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useLocation } from "react-router-dom";
 import { List, MagnifyingGlass, SidebarSimple, X } from "@/components/icons";
 import { shouldDismissOnEscape } from "../app/keyboardShortcuts";
+import { useSyncStickyHeight } from "../app/stickyMeasure";
 import { FoundryMark, FoundryWordmark } from "./FoundryBrand";
 import { Link } from "./ApplicationNavigation";
 import { AppearanceMenu } from "./AppearanceMenu";
@@ -89,8 +90,11 @@ export function FamilyBar({
   const pushedBreadcrumb = useCurrentShellBreadcrumb();
   const [searching, setSearching] = useState(false);
   const searchId = useId();
+  const barRef = useRef<HTMLElement>(null);
   const sheet = useRef<HTMLDivElement>(null),
     searchToggle = useRef<HTMLButtonElement>(null);
+
+  useSyncStickyHeight(barRef, "--site-header-height");
 
   useEffect(() => setSearching(false), [location.key]);
   useEffect(() => {
@@ -152,6 +156,7 @@ export function FamilyBar({
 
   return (
     <Element
+      ref={barRef as RefObject<never>}
       className={`family-bar${className ? ` ${className}` : ""}`}
       data-family-app={app}
       data-has-rail={hasRail ? "true" : undefined}
@@ -295,9 +300,12 @@ export function ColdMarketingBar({
   const [menuOpen, setMenuOpen] = useState(false);
   const sheetId = useId(),
     titleId = useId();
+  const barRef = useRef<HTMLElement>(null);
   const dialog = useRef<HTMLDialogElement>(null),
     menuButton = useRef<HTMLButtonElement>(null),
     restoreFocusRef = useRef(false);
+
+  useSyncStickyHeight(barRef, "--site-header-height");
 
   const close = (restoreFocus = false) => {
     restoreFocusRef.current = restoreFocus;
@@ -342,6 +350,7 @@ export function ColdMarketingBar({
   return (
     <>
       <Element
+        ref={barRef as RefObject<never>}
         className={`family-bar family-bar-marketing${className ? ` ${className}` : ""}`}
         data-family-app="foundry"
       >

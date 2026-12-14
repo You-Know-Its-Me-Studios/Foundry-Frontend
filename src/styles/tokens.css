@@ -46,7 +46,8 @@
   --control-44: 44px;
 
   /* The slim top utility bar's height (52px), plus the 1px hairline under it. */
-  --family-bar-height: 52px;
+  --family-bar-height: 48px;
+  --site-header-height: calc(var(--family-bar-height, 48px) + 1px);
 
   /* Shared 4px spacing scale */
   --space-0: 0;

@@ -1572,7 +1572,8 @@
 
 .pricing-page .custom-plan-summary {
   position: sticky;
-  top: 84px;
+  top: calc(var(--site-header-height, 49px) + 20px);
+  align-self: start;
   display: flex;
   flex-direction: column;
   gap: 16px;

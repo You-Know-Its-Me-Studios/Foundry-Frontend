@@ -196,8 +196,8 @@
 }
 .project-section-navigation {
   position: sticky;
-  top: var(--site-header-height);
-  z-index: 5;
+  top: var(--site-header-height, 49px);
+  z-index: 20;
   background: var(--bg);
   border-block: 1px solid var(--line);
 }

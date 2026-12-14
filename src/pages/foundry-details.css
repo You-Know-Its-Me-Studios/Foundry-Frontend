@@ -78,7 +78,8 @@
   .project-detail-page .project-sidebar,
   .role-detail .role-aside {
     position: sticky;
-    top: calc(var(--site-header-height, 57px) + 24px);
+    top: calc(var(--site-header-height, 49px) + 20px);
+    align-self: start;
   }
 }
 /* Under 1032px the side column wraps beneath the main column and takes its width. */

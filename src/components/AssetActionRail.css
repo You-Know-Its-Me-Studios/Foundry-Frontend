@@ -18,9 +18,10 @@
 
 .asset-rail-aside {
   position: sticky;
-  top: var(--asset-rail-top, calc(var(--site-header-height, 57px) + 20px));
+  top: var(--asset-rail-top, calc(var(--site-header-height, 49px) + 20px));
+  align-self: start;
   min-width: 0;
-  max-height: calc(100dvh - var(--asset-rail-top, calc(var(--site-header-height, 57px) + 20px)) - 16px);
+  max-height: calc(100dvh - var(--asset-rail-top, calc(var(--site-header-height, 49px) + 20px)) - 16px);
   overflow-y: auto;
   scrollbar-width: thin;
 }
@@ -259,13 +260,17 @@
   min-width: 0;
 }
 
-/* Embedded Glint Studio adds a sticky subheader below the Foundry header. */
-.glint-studio-site.glint-embedded .asset-rail-aside {
-  --asset-rail-top: calc(var(--site-header-height, 48px) + 92px);
+/* Embedded Glint and Creator Platform subheaders add to the sticky offset automatically. */
+.glint-site.glint-embedded .asset-rail-aside {
+  --asset-rail-top: calc(var(--glint-bar-height, calc(var(--site-header-height, 49px) + 80px)) + 20px);
 }
 
-.glint-studio-site:not(.glint-embedded) .asset-rail-aside {
-  --asset-rail-top: calc(var(--glint-bar-height, 53px) + 20px);
+.glint-site:not(.glint-embedded) .asset-rail-aside {
+  --asset-rail-top: calc(var(--glint-bar-height, var(--site-header-height, 49px)) + 20px);
+}
+
+.cp-shell .asset-rail-aside {
+  --asset-rail-top: calc(var(--site-header-height, 49px) + var(--cp-subnav-height, 43px) + 20px);
 }
 
 /* Override Glint global link underline inside rail footer & summary links. */

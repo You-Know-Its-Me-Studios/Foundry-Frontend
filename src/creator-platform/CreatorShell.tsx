@@ -1,5 +1,6 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
+import { useSyncStickyHeight } from "../app/stickyMeasure";
 import { AmityWidgetHost } from "../amity/AmityWidget";
 import { useAlloyUnread, useAlloyUnreadError } from "../alloy/unread";
 import { FoundryHeader } from "../app/FoundryHeader";
@@ -89,6 +90,9 @@ export function CreatorShell({
   const location = useLocation();
   const { theater } = useShellRail();
   const mainRef = useRef<HTMLElement>(null);
+  const subnavRef = useRef<HTMLDivElement>(null);
+  const resolveCpShell = useCallback((el: HTMLElement) => el.closest<HTMLElement>(".cp-shell"), []);
+  useSyncStickyHeight(subnavRef, "--cp-subnav-height", resolveCpShell);
   const pageLabel = foundryPageLabel(location.pathname, location.search);
 
   useLayoutEffect(() => {
@@ -152,7 +156,7 @@ export function CreatorShell({
           data-theater={theater ? "true" : undefined}
           style={accentColor ? ({ "--cp-series-accent": accentColor } as React.CSSProperties) : undefined}
         >
-          <div className="cp-subnav" role="region" aria-label="Live & Play formats">
+          <div ref={subnavRef} className="cp-subnav" role="region" aria-label="Live & Play formats">
             <div className="cp-subnav-inner">
               <nav className="cp-subnav-tabs" aria-label="Live & Play format tabs">
                 {VISIBLE_NAV_ITEMS.map((item) => (

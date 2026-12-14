@@ -46,7 +46,8 @@
 }
 .unified-settings-rail {
   position: sticky;
-  top: calc(var(--site-header-height, 48px) + 20px);
+  top: calc(var(--site-header-height, 49px) + 20px);
+  align-self: start;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -512,8 +513,8 @@
   }
   .unified-settings-mobile-jump {
     position: sticky;
-    top: var(--site-header-height, 48px);
-    z-index: 8;
+    top: var(--site-header-height, 49px);
+    z-index: 20;
     display: flex;
     align-items: center;
     gap: 6px;

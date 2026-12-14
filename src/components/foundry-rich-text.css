@@ -199,7 +199,7 @@
  * or leave a gap for scrolled text to show through. */
 .foundry-rich-text-sticky-head {
   position: sticky;
-  top: var(--course-editor-toolbar-top, 100px);
+  top: var(--course-editor-toolbar-top, var(--site-header-height, 49px));
   z-index: 5;
   background: var(--bg);
 }

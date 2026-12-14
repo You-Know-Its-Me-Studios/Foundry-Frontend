@@ -676,7 +676,7 @@
   }
   .my-files .my-files-bulk {
     position: sticky;
-    top: var(--site-header-height, 68px);
+    top: var(--site-header-height, 49px);
     z-index: 10;
     flex-wrap: wrap;
     gap: 8px 12px;

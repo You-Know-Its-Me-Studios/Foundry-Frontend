@@ -6,9 +6,11 @@ import {
   useContext,
   useEffect,
   useLayoutEffect,
+  useRef,
   useState,
   type ReactNode
 } from "react";
+import { useSyncStickyHeight } from "../app/stickyMeasure";
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowUp,
@@ -386,6 +388,9 @@ function GlintEmbeddedNav({
   studio?: boolean;
   showTheaterToggle?: boolean;
 }) {
+  const headerRef = useRef<HTMLDivElement>(null);
+  const resolveGlintSite = useCallback((el: HTMLElement) => el.closest<HTMLElement>(".glint-site"), []);
+  useSyncStickyHeight(headerRef, "--glint-embedded-nav-height", resolveGlintSite);
   const location = useLocation();
   const path = location.pathname.replace(/^\/glint(?=\/|$)/, "") || "/";
   const isArcade = path === "/" || /^\/(?:search|genres|games|creators)(?:\/|$)/.test(path);
@@ -401,7 +406,7 @@ function GlintEmbeddedNav({
   const isStudioJams = path.startsWith("/studio/jams");
   const isStudioReleases = isStudio && !isStudioJams && !isSalesPayouts;
   return (
-    <div className="glint-embedded-header">
+    <div ref={headerRef} className="glint-embedded-header">
       <nav className="glint-embedded-bar" aria-label="Glint navigation">
         <div className="glint-embedded-tabs">
           <Link
