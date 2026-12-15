@@ -40,7 +40,7 @@ describe("TesterRankCard on Unified Profile (/people/:handle)", () => {
       json: async () => ({
         reputation: {
           profileId: "p-empty",
-          tier: "unproven",
+          tier: "probation",
           qualityScore: 3.2,
           completionRate: 1,
           completedCount: 0,
@@ -67,7 +67,7 @@ describe("TesterRankCard on Unified Profile (/people/:handle)", () => {
       json: async () => ({
         reputation: {
           profileId: "p-top",
-          tier: "top_tier",
+          tier: "verified",
           qualityScore: 4.78,
           completionRate: 0.96,
           completedCount: 24,
@@ -82,7 +82,7 @@ describe("TesterRankCard on Unified Profile (/people/:handle)", () => {
     await renderCard("p-top");
 
     expect(host.textContent).toContain("Tester Rank");
-    expect(host.textContent).toContain("Top-Tier");
+    expect(host.textContent).toContain("Verified");
     expect(host.textContent).toContain("4.78 / 5.00");
     expect(host.textContent).toContain("96%");
     expect(host.textContent).toContain("24");
@@ -91,7 +91,7 @@ describe("TesterRankCard on Unified Profile (/people/:handle)", () => {
     expect(link?.textContent).toContain("Foundry Tester Suite");
   });
 
-  it("renders Unreliable status truthfully even when completedCount is 0", async () => {
+  it("renders Probation penalty status truthfully even when completedCount is 0", async () => {
     fetchMock.mockResolvedValue({
       ok: true,
       json: async () => ({
@@ -113,12 +113,12 @@ describe("TesterRankCard on Unified Profile (/people/:handle)", () => {
     await renderCard("p-probation");
 
     expect(host.textContent).toContain("Tester Rank");
-    expect(host.textContent).toContain("Unreliable");
+    expect(host.textContent).toContain("Probation");
     expect(host.textContent).toContain("2.26 / 5.00");
     expect(host.textContent).toContain("50%");
     expect(host.textContent).toContain("Restricted from paid bounties until 2 more open free tests");
     const badge = host.querySelector(".badge.danger");
-    expect(badge?.textContent).toBe("Unreliable");
+    expect(badge?.textContent).toBe("Probation");
   });
 
   it("renders nothing cleanly when reputation endpoint returns 404 or fails", async () => {

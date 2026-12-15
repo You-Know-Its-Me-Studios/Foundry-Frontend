@@ -21,7 +21,13 @@ export function formatBytes(bytes: number | undefined): string {
   return `${Math.max(1, Math.round(bytes / 1e3))} KB`;
 }
 
-export function TierBadge({ tier }: { tier: TesterTier | MinTesterTier }) {
+export function TierBadge({
+  tier,
+  penalized = false
+}: {
+  tier: TesterTier | MinTesterTier;
+  penalized?: boolean;
+}) {
   const label =
     tier === "open"
       ? MIN_TIER_LABELS.open
@@ -29,11 +35,11 @@ export function TierBadge({ tier }: { tier: TesterTier | MinTesterTier }) {
         ? TESTER_TIER_LABELS[tier as TesterTier]
         : MIN_TIER_LABELS[tier as MinTesterTier];
   const tone =
-    tier === "top_tier"
+    tier === "verified"
       ? "is-success"
-      : tier === "trusted" || tier === "proven"
+      : tier === "trusted"
         ? "is-info"
-        : tier === "probation"
+        : tier === "probation" && penalized
           ? "is-error"
           : "";
   return <span className={`testing-chip ${tone}`.trim()}>{label}</span>;
@@ -41,7 +47,7 @@ export function TierBadge({ tier }: { tier: TesterTier | MinTesterTier }) {
 
 export function MinTierBadge({ minTier }: { minTier: MinTesterTier }) {
   const tone =
-    minTier === "top_tier" ? "is-success" : minTier === "trusted" || minTier === "proven" ? "is-info" : "";
+    minTier === "verified" ? "is-success" : minTier === "trusted" ? "is-info" : "";
   return <span className={`testing-chip ${tone}`.trim()}>{MIN_TIER_LABELS[minTier]}</span>;
 }
 

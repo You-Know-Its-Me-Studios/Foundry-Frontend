@@ -426,6 +426,11 @@
   border-left-color: var(--accent);
 }
 
+.testing-directory-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
 .testing-row-build-head {
   display: flex;
   align-items: baseline;
@@ -489,32 +494,8 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 6px;
-}
-
-.testing-row-inspect-btn {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: 1px solid var(--line-strong, var(--line));
-  border-radius: 0;
-  background: var(--surface-1);
-  color: var(--ink-2);
-  cursor: pointer;
-}
-
-.testing-row-inspect-btn:hover {
-  border-color: var(--ink);
-  color: var(--ink);
-}
-
-.testing-row-inspect-btn.is-selected {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--on-accent, #141418);
+  white-space: nowrap;
+  text-align: right;
 }
 
 /* Sticky Right-Hand Inspector & Terms Ledger */

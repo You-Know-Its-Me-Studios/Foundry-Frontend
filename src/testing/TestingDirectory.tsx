@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { ArrowRight, Bell, Check, Clock, Eye, MagnifyingGlass } from "@/components/icons";
+import { ArrowRight, Bell, Check, Clock, MagnifyingGlass } from "@/components/icons";
 import { useApp, usePerson } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
 import { PageFrame } from "../components/PageFrame";
@@ -27,8 +27,8 @@ import "./testing.css";
 
 const FILTER_OPTIONS: Array<{ id: TestingDirectoryFilter; label: string }> = [
   { id: "all", label: "All" },
-  { id: "paid", label: "Paid Bounties" },
-  { id: "free", label: "Free Community" },
+  { id: "paid", label: "Paid" },
+  { id: "free", label: "Free" },
   { id: "glint", label: "Glint Builds" },
   { id: "web", label: "Web Apps" },
   { id: "mobile", label: "Mobile (APK/TestFlight)" },
@@ -47,16 +47,13 @@ const VALID_FILTERS = new Set<string>(FILTER_OPTIONS.map(item => item.id));
 const VALID_SORTS = new Set<string>(SORT_OPTIONS.map(item => item.id));
 
 function minTierTooltip(minTier: MinTesterTier): string {
-  if (minTier === "proven") {
-    return "Requires Proven rank: complete 3 Free tests with a 3.80+ QualityScore and 80%+ completion.";
-  }
   if (minTier === "trusted") {
-    return "Requires Trusted rank: strong multi-creator rating history and consistent completion.";
+    return "Requires Trusted rank: complete 3 Free tests with a 3.80+ QualityScore and 80%+ completion.";
   }
-  if (minTier === "top_tier") {
-    return "Requires Top-Tier rank: top-rated experienced testers with a verified track record.";
+  if (minTier === "verified") {
+    return "Requires Verified rank: top-rated experienced testers with 12+ passes and a 4.50+ QualityScore.";
   }
-  return "Open to all accounts, including new testers completing their first 3 Free tests.";
+  return "Open to all accounts, including testers starting on Probation.";
 }
 
 function resolveInitialFilter(params: URLSearchParams): TestingDirectoryFilter {
@@ -91,6 +88,7 @@ export function TestingDirectory() {
   const [selectedId, setSelectedId] = useState<string>("");
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [viewerTier, setViewerTier] = useState<TesterTier | null>(null);
+  const [viewerProbationPenalty, setViewerProbationPenalty] = useState(false);
   const [loading, setLoading] = useState(!publicPresentation);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<Error | string>();
@@ -176,6 +174,7 @@ export function TestingDirectory() {
         setItems(prev => (cursor ? [...prev, ...res.items] : res.items));
         setNextCursor(res.nextCursor);
         setViewerTier(res.viewerTier);
+        setViewerProbationPenalty(Boolean(res.viewerProbationPenalty));
       } catch (err) {
         if (isRequestCancelled(err) || signal?.aborted) return;
         setError(err instanceof Error ? err : "Could not load open test requests.");
@@ -324,9 +323,9 @@ export function TestingDirectory() {
           </section>
         )}
 
-        {viewerTier === "probation" && (
+        {viewerTier === "probation" && viewerProbationPenalty && (
           <div className="testing-banner is-error" role="status">
-            <strong>Your Tester Rank is Marked Unreliable</strong>
+            <strong>Your Account is on Probation Penalty</strong>
             <p>
               Paid tests and gated free tests are locked until you complete 3 open Free tests rated 4* or higher by distinct established creators.{" "}
               <Link className="text-link" to="/workspace/testing">
@@ -468,10 +467,20 @@ export function TestingDirectory() {
                           <tr
                             key={card.id}
                             className={`testing-directory-row${isSelected ? " is-selected" : ""}`}
+                            tabIndex={0}
+                            aria-selected={isSelected}
                             onClick={event => {
                               const target = event.target as HTMLElement | null;
                               if (target?.closest("a, button")) return;
                               setSelectedId(card.id);
+                            }}
+                            onKeyDown={event => {
+                              if (event.key === "Enter" || event.key === " ") {
+                                const target = event.target as HTMLElement | null;
+                                if (target?.closest("a, button")) return;
+                                event.preventDefault();
+                                setSelectedId(card.id);
+                              }
                             }}
                           >
                             <td className="testing-col-build" data-label="Build">
@@ -498,7 +507,7 @@ export function TestingDirectory() {
                                   title={`You have ${card.claimTtlHours} hours after claiming a slot to submit your report.`}
                                 >
                                   <Clock size={11} aria-hidden="true" />
-                                  {card.claimTtlHours}h TTL
+                                  {card.claimTtlHours}h to submit
                                 </span>
                                 {card.recordingRequirement &&
                                   card.recordingRequirement !== "optional" && (
@@ -536,9 +545,9 @@ export function TestingDirectory() {
                                 {card.earlyAccessActive && (
                                   <span
                                     className="testing-chip is-info"
-                                    title="Early access window reserved for Trusted and Top-Tier testers before opening wider."
+                                    title="Early access window reserved for Verified testers before opening wider."
                                   >
-                                    Trusted+ Early Access
+                                    Verified Early Access
                                   </span>
                                 )}
                                 {card.viewerClaimId && (
@@ -584,16 +593,6 @@ export function TestingDirectory() {
                                 <span className="testing-mono testing-num">
                                   {formatCountdown(card.expiresAt)}
                                 </span>
-                                <button
-                                  type="button"
-                                  className={`testing-row-inspect-btn${isSelected ? " is-selected" : ""}`}
-                                  aria-current={isSelected ? "true" : undefined}
-                                  aria-label={`Inspect ${card.title}`}
-                                  title={isSelected ? "Inspecting build" : `Inspect ${card.title}`}
-                                  onClick={() => setSelectedId(card.id)}
-                                >
-                                  <Eye size={13} aria-hidden="true" />
-                                </button>
                               </div>
                             </td>
                           </tr>
@@ -660,7 +659,7 @@ export function TestingDirectory() {
                   </div>
                   <div>
                     <dt>Claim window</dt>
-                    <dd className="testing-num">{selected.claimTtlHours}h TTL</dd>
+                    <dd className="testing-num">{selected.claimTtlHours} hours</dd>
                   </div>
                   <div>
                     <dt>Closes</dt>
@@ -683,7 +682,7 @@ export function TestingDirectory() {
                   <div>
                     <dt>Your rank</dt>
                     <dd>
-                      <TierBadge tier={viewerTier} />
+                      <TierBadge tier={viewerTier} penalized={viewerProbationPenalty} />
                     </dd>
                   </div>
                 </dl>

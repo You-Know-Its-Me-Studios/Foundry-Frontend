@@ -20,6 +20,7 @@ import {
   formatCreatorReliability,
   formatTargetBadge,
   getWebDeviceMismatch,
+  isPenalizedProbation,
   testingApi,
   type MinTesterTier,
   type SubmissionEnvironment,
@@ -34,16 +35,13 @@ import {
 import "./testing.css";
 
 function minTierTooltip(minTier: MinTesterTier): string {
-  if (minTier === "proven") {
-    return "Requires Proven rank: complete 3 Free tests with a 3.80+ QualityScore and 80%+ completion.";
-  }
   if (minTier === "trusted") {
-    return "Requires Trusted rank: strong multi-creator rating history and consistent completion.";
+    return "Requires Trusted rank: complete 3 Free tests with a 3.80+ QualityScore and 80%+ completion.";
   }
-  if (minTier === "top_tier") {
-    return "Requires Top-Tier rank: top-rated experienced testers with a verified track record.";
+  if (minTier === "verified") {
+    return "Requires Verified rank: top-rated experienced testers with 12+ passes and a 4.50+ QualityScore.";
   }
-  return "Open to all accounts, including new testers completing their first 3 Free tests.";
+  return "Open to all accounts, including testers starting on Probation.";
 }
 
 export function TestingDetail() {
@@ -279,9 +277,9 @@ export function TestingDetail() {
   const { request, viewerClaim, viewerReputation, payoutReadiness } = detail;
   const isCreator = Boolean(person && person.id === request.creatorId);
   const isPaid = request.bountyPerTesterCents > 0;
-  const isUnreliable = viewerReputation?.tier === "probation";
-  const isUnprovenOnPaid = Boolean(isPaid && viewerReputation?.tier === "unproven");
-  const rankEligible = request.eligibleForViewer !== false && !isUnreliable && !isUnprovenOnPaid;
+  const isPenalized = isPenalizedProbation(viewerReputation);
+  const isProbationOnPaid = Boolean(isPaid && viewerReputation?.tier === "probation" && !isPenalized);
+  const rankEligible = request.eligibleForViewer !== false && !isPenalized && !isProbationOnPaid;
   const needsPayoutSetup = Boolean(
     person && !isCreator && isPaid && rankEligible && payoutReadiness && !payoutReadiness.ready
   );
@@ -358,11 +356,11 @@ export function TestingDetail() {
           </div>
         )}
 
-        {isUnreliable && !isCreator && (
+        {isPenalized && !isCreator && (
           <div className="testing-banner is-error" role="alert">
-            <strong>Marked Unreliable: Paid Tests Locked</strong>
+            <strong>Probation Penalty: Paid Tests Locked</strong>
             <p>
-              Your tester account is publicly marked Unreliable. Paid tests and gated free tests are locked until you complete 3 open Free ($0) tests rated 4* or higher by distinct established creators.{" "}
+              Your tester account is under a Probation penalty. Paid tests and gated free tests are locked until you complete 3 open Free ($0) tests rated 4* or higher by distinct established creators.{" "}
               <Link className="text-link" to="/workspace/testing">
                 Check recovery progress
               </Link>
@@ -370,11 +368,11 @@ export function TestingDetail() {
           </div>
         )}
 
-        {isUnprovenOnPaid && !isCreator && (
+        {isProbationOnPaid && !isCreator && (
           <div className="testing-banner is-warning" role="status">
-            <strong>Proven Rank Required for Paid Tests (3 Free tests -&gt; Proven -&gt; Paid)</strong>
+            <strong>Trusted Rank Required for Paid Tests (Probation -&gt; Trusted -&gt; Paid)</strong>
             <p>
-              Paid tests require Proven rank. Complete at least 3 Free ($0) tests with a 3.80+
+              Paid tests require Trusted rank. Complete at least 3 Free ($0) tests with a 3.80+
               QualityScore and 80%+ completion rate first.{" "}
               <Link className="text-link" to="/testing?filter=free">
                 Browse Free ($0) Tests
@@ -383,7 +381,7 @@ export function TestingDetail() {
           </div>
         )}
 
-        {person && !isCreator && !isUnreliable && !isUnprovenOnPaid && (
+        {person && !isCreator && !isPenalized && !isProbationOnPaid && (
           <div
             className={`testing-banner ${request.eligibleForViewer === false || deviceMismatch ? "is-warning" : "is-info"}`}
             role="status"
@@ -403,7 +401,7 @@ export function TestingDetail() {
                 {viewerReputation && (
                   <span className="testing-row" style={{ gap: 6 }}>
                     <span className="testing-muted">Your Rank:</span>
-                    <TierBadge tier={viewerReputation.tier} />
+                    <TierBadge tier={viewerReputation.tier} penalized={isPenalized} />
                   </span>
                 )}
                 <span className="testing-row" style={{ gap: 6 }}>
@@ -416,7 +414,7 @@ export function TestingDetail() {
               <p>{request.eligibilityReason}</p>
             ) : request.earlyAccessActive ? (
               <p>
-                Trusted and Top-Tier early-access window is active until{" "}
+                Verified early-access window is active until{" "}
                 {formatCountdown(request.earlyAccessUntil)}.
               </p>
             ) : (
@@ -447,7 +445,7 @@ export function TestingDetail() {
                   title={`You have ${request.claimTtlHours} hours after claiming a slot to submit your report.`}
                 >
                   <Clock size={12} aria-hidden="true" />
-                  {request.claimTtlHours}h claim TTL
+                  {request.claimTtlHours}h to submit
                 </span>
                 {request.minTestMinutes > 0 && (
                   <span className="testing-chip is-info">
@@ -783,10 +781,10 @@ export function TestingDetail() {
                       ? "Screener Locked"
                       : screeners.length > 0 && !allScreenersAnswered
                         ? "Answer Screener to Claim"
-                        : isUnreliable
-                      ? "Locked (Unreliable)"
-                      : isUnprovenOnPaid
-                        ? "Earn Proven Rank First"
+                        : isPenalized
+                      ? "Locked (Probation Penalty)"
+                      : isProbationOnPaid
+                        ? "Earn Trusted Rank First"
                         : needsPayoutSetup
                           ? "Connect Stripe First"
                           : deviceMismatch

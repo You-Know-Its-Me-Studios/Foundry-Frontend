@@ -48,8 +48,8 @@ export const TESTING_LIMITS = {
 export type TestTargetKind = "glint" | "web" | "testflight" | "apk" | "desktop_zip";
 export type WebDeviceTarget = "mobile" | "desktop" | "either";
 export type TestVisibility = "public" | "invite_only";
-export type TesterTier = "probation" | "unproven" | "proven" | "trusted" | "top_tier";
-export type MinTesterTier = "open" | "proven" | "trusted" | "top_tier";
+export type TesterTier = "probation" | "trusted" | "verified";
+export type MinTesterTier = "open" | "trusted" | "verified";
 export type TestRequestStatus =
   | "draft"
   | "open"
@@ -109,19 +109,22 @@ export type TestingDirectoryFilter =
 export type TestingDirectorySort = "bounty" | "newest" | "ending_soon" | "open_slots";
 
 export const TESTER_TIER_LABELS: Record<TesterTier, string> = {
-  probation: "Unreliable",
-  unproven: "Unproven",
-  proven: "Proven",
+  probation: "Probation",
   trusted: "Trusted",
-  top_tier: "Top-Tier"
+  verified: "Verified"
 };
 
 export const MIN_TIER_LABELS: Record<MinTesterTier, string> = {
   open: "Open to All",
-  proven: "Proven+",
   trusted: "Trusted+",
-  top_tier: "Top-Tier"
+  verified: "Verified"
 };
+
+export function isPenalizedProbation(
+  rep?: Pick<TesterReputation, "tier" | "probationEnteredAt" | "probationReason"> | null
+): boolean {
+  return Boolean(rep && rep.tier === "probation" && (rep.probationEnteredAt || rep.probationReason));
+}
 
 export const TARGET_KIND_LABELS: Record<TestTargetKind, string> = {
   glint: "Glint Playable",
@@ -626,6 +629,7 @@ export interface ListTestRequestsResponse {
   items: PublicTestRequestCard[];
   nextCursor: string | null;
   viewerTier: TesterTier | null;
+  viewerProbationPenalty?: boolean;
 }
 
 export interface TestRequestDetailResponse {

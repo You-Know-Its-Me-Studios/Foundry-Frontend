@@ -261,7 +261,7 @@ type CreatorLinkHubPayload = {
 
 type CreatorHubTab = "overview" | "links" | "store" | "games";
 
-type TesterTier = "probation" | "unproven" | "proven" | "trusted" | "top_tier";
+type TesterTier = "probation" | "trusted" | "verified";
 
 export type TesterReputationResponse = {
   reputation: {
@@ -280,19 +280,15 @@ export type TesterReputationResponse = {
 };
 
 const TESTER_TIER_LABEL: Record<TesterTier, string> = {
-  top_tier: "Top-Tier",
+  verified: "Verified",
   trusted: "Trusted",
-  proven: "Proven",
-  unproven: "Unproven",
-  probation: "Unreliable"
+  probation: "Probation"
 };
 
 const TESTER_TIER_TONE: Record<TesterTier, string> = {
-  top_tier: "active",
+  verified: "active",
   trusted: "active",
-  proven: "active",
-  unproven: "neutral",
-  probation: "danger"
+  probation: "neutral"
 };
 
 export function TesterRankCard({ profileId }: { profileId: string }) {
@@ -321,14 +317,15 @@ export function TesterRankCard({ profileId }: { profileId: string }) {
 
   const rep = payload?.reputation;
   if (!rep) return null;
-  if (rep.completedCount <= 0 && rep.tier !== "probation") return null;
+  const isPenalized = Boolean(payload?.isProbation);
+  if (rep.completedCount <= 0 && !isPenalized) return null;
 
-  const tierLabel = TESTER_TIER_LABEL[rep.tier] || "Unproven";
-  const tierTone = TESTER_TIER_TONE[rep.tier] || "neutral";
+  const tierLabel = TESTER_TIER_LABEL[rep.tier] || "Probation";
+  const tierTone = isPenalized ? "danger" : TESTER_TIER_TONE[rep.tier] || "neutral";
   const hasRatings =
     typeof rep.weightedMass === "number"
       ? Number.isFinite(rep.weightedMass) && rep.weightedMass > 0
-      : rep.completedCount > 0 || rep.tier === "probation";
+      : rep.completedCount > 0 || isPenalized;
   const hasClaims = (rep.completedCount || 0) + (rep.expiredCount || 0) > 0;
   const qualityScore = hasRatings && Number.isFinite(rep.qualityScore) ? rep.qualityScore.toFixed(2) : null;
   const completionPct =
@@ -365,11 +362,11 @@ export function TesterRankCard({ profileId }: { profileId: string }) {
         <dt>Completed Passes</dt>
         <dd>{rep.completedCount.toLocaleString("en-US")}</dd>
       </dl>
-      {rep.tier === "probation" && (
+      {isPenalized && (
         <p className="small muted" style={{ margin: 0 }}>
           {remainingRecovery > 0
             ? `Restricted from paid bounties until ${remainingRecovery} more open free ${remainingRecovery === 1 ? "test is" : "tests are"} rated 4★ or higher by distinct established creators.`
-            : "Unreliable status is being re-evaluated after recovery passes."}
+            : "Probation status is being re-evaluated after recovery passes."}
         </p>
       )}
       <Link className="small text-link" to="/testing">

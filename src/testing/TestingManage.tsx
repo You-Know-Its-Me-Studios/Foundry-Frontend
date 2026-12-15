@@ -1352,7 +1352,7 @@ export function TestingManage() {
                           <div>
                             <strong>Approve, Rate &amp; Pay Directly ({formatCents(item.claim.bountyCents)})</strong>
                             <p className="testing-muted">
-                              Stripe Hosted Checkout pays @{item.tester.handle} directly with no Foundry cut and unlocks 100% of this report immediately. Low ratings (1-2*) drop sloppy testers to Unreliable.
+                              Stripe Hosted Checkout pays @{item.tester.handle} directly with no Foundry cut and unlocks 100% of this report immediately. Low ratings (1-2*) drop sloppy testers to Probation.
                             </p>
                           </div>
                           <StarRatingInput
@@ -1412,7 +1412,7 @@ export function TestingManage() {
                           <div>
                             <strong>Approve &amp; Rate (1 to 5 Stars)</strong>
                             <p className="testing-muted">
-                              Rate the quality of this report. High ratings help reliable testers earn Proven rank; low ratings (1-2*) drop sloppy testers to Unreliable.
+                              Rate the quality of this report. High ratings help reliable testers earn Trusted and Verified rank; low ratings (1-2*) drop sloppy testers to Probation.
                             </p>
                           </div>
                           <StarRatingInput
@@ -1523,7 +1523,7 @@ export function TestingManage() {
                   This action permanently bans your account from paid testing.
                 </strong>
                 <p>
-                  Refusing to pay a submitted paid report immediately and permanently removes your access to paid tests on Foundry, closes all of your open paid tests, and keeps the masked portion of this report locked forever. If the report was thin, use Approve &amp; Pay with a 1-2* rating instead to drop the tester to Unreliable.
+                  Refusing to pay a submitted paid report immediately and permanently removes your access to paid tests on Foundry, closes all of your open paid tests, and keeps the masked portion of this report locked forever. If the report was thin, use Approve &amp; Pay with a 1-2* rating instead to drop the tester to Probation.
                 </p>
               </div>
 

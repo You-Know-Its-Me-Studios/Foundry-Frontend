@@ -17,6 +17,7 @@ import {
   formatQualityScore,
   hasTesterClaimHistory,
   hasTesterRatings,
+  isPenalizedProbation,
   testingApi,
   type CreatorTesterListsResponse,
   type SubmissionPaymentStatus,
@@ -214,12 +215,12 @@ export function WorkspaceTesting() {
   const hostedRequests = data.hostedRequests || [];
   const directPayments = data.directPayments || [];
 
-  const isUnreliable = reputation.tier === "probation";
+  const isPenalized = isPenalizedProbation(reputation);
   const showPayoutSetupButton = !payoutReadiness.ready;
   const hasRatings = hasTesterRatings(reputation);
   const hasClaims = hasTesterClaimHistory(reputation);
   const metRequirements = nextTierProgress.requirements.filter(r => r.met).length;
-  const tierProgressPercent = isUnreliable
+  const tierProgressPercent = isPenalized
     ? Math.min(100, Math.round((reputation.probationRecoveryCount / 3) * 100))
     : nextTierProgress.requirements.length
       ? Math.round((metRequirements / nextTierProgress.requirements.length) * 100)
@@ -283,12 +284,12 @@ export function WorkspaceTesting() {
           <section className="testing-panel" aria-labelledby="ws-rank-heading">
             <div className="testing-row-between">
               <h2 id="ws-rank-heading">Tester Rank</h2>
-              <TierBadge tier={reputation.tier} />
+              <TierBadge tier={reputation.tier} penalized={isPenalized} />
             </div>
 
             <div className="testing-env-strip">
-              <strong>Merit Rank path:</strong>
-              <span>Free (3 tests) -&gt; Proven -&gt; Paid -&gt; Trusted -&gt; Top-Tier</span>
+              <strong>Rank path:</strong>
+              <span>Probation (Free tests) -&gt; Trusted (Paid unlocked) -&gt; Verified</span>
             </div>
 
             <div className="testing-escrow-grid" style={{ gridTemplateColumns: "repeat(2, minmax(0, 1fr))" }}>
@@ -316,12 +317,12 @@ export function WorkspaceTesting() {
               </div>
             </div>
 
-            {isUnreliable ? (
+            {isPenalized ? (
               <div className="testing-banner is-error">
-                <strong>Unreliable Recovery Checklist ({reputation.probationRecoveryCount} / 3)</strong>
+                <strong>Probation Recovery Checklist ({reputation.probationRecoveryCount} / 3)</strong>
                 <p>
                   {reputation.probationReason ||
-                    "Your account is publicly marked Unreliable. Paid tests are locked until you complete 3 open Free ($0) tests rated 4* or higher by distinct established creators."}
+                    "Your account is on Probation penalty. Paid tests are locked until you complete 3 open Free ($0) tests rated 4* or higher by distinct established creators."}
                 </p>
                 <div className="testing-progress-track">
                   <div
@@ -338,9 +339,9 @@ export function WorkspaceTesting() {
                   </strong>
                   <span className="testing-muted testing-num">{tierProgressPercent}%</span>
                 </div>
-                {reputation.tier === "unproven" && (
+                {reputation.tier === "probation" && (
                   <p className="testing-muted">
-                    Earn Proven rank on Free ($0) tests first to unlock Paid tests.
+                    Earn Trusted rank on Free ($0) tests first to unlock Paid tests.
                   </p>
                 )}
                 <div className="testing-progress-track">
@@ -369,8 +370,8 @@ export function WorkspaceTesting() {
               </div>
             ) : (
               <div className="testing-banner is-success">
-                <strong>Top-Tier Achieved</strong>
-                <p>You have full access to Top-Tier paid tests and early-access windows.</p>
+                <strong>Verified Rank Achieved</strong>
+                <p>You have full access to Verified paid tests and early-access windows.</p>
               </div>
             )}
           </section>
@@ -499,7 +500,7 @@ export function WorkspaceTesting() {
                 <Empty
                   icon="files"
                   title="No test claims yet"
-                  body="Claim an open Free ($0) test to earn Proven rank and unlock Paid tests."
+                  body="Claim an open Free ($0) test to earn Trusted rank and unlock Paid tests."
                   action={
                     <Link className="button" to="/testing">
                       Browse Open Tests

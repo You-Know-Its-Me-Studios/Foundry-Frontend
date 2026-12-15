@@ -27,7 +27,7 @@ export const QUESTIONS_AND_ANSWERS: LlmsQuestion[] = [
   {
     question: "What is Foundry's Merit-Ranked Tester Suite?",
     answer:
-      "Foundry Testing (/testing) lets indie developers run human playtests and app checks on Glint builds, web apps (with enforced Mobile, Desktop, or Either device targeting), TestFlight links, or Package X-Ray inspected APKs and ZIPs with no Foundry cut. Set strict dev-curated tasks with custom character limits and minimum test times, post a free community test, or pay Proven+ testers directly ($3 to $500 per report) via Stripe Hosted Checkout after reviewing a randomized ~50% partial preview under a One-Strike Rule."
+      "Foundry Testing (/testing) lets indie developers run human playtests and app checks on Glint builds, web apps (with enforced Mobile, Desktop, or Either device targeting), TestFlight links, or Package X-Ray inspected APKs and ZIPs with no Foundry cut. Set strict dev-curated tasks with custom character limits and minimum test times, post a free test, or pay Trusted+ testers directly ($3 to $500 per report) via Stripe Hosted Checkout after reviewing a randomized ~50% partial preview under a One-Strike Rule."
   },
   {
     question: "Where can I host HTML5/WebGL browser games with demos and multiplayer?",

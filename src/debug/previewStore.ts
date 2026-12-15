@@ -61,7 +61,7 @@ export interface ServerPreviewOverrides {
   workspaceAreasMode?: "real" | "empty" | "active_creator";
   onboardingComplete?: boolean;
   perspective?: "default" | "visitor" | "buyer_member" | "staff_manager";
-  testingRank?: "probation" | "unproven" | "proven" | "trusted" | "top_tier";
+  testingRank?: "probation" | "trusted" | "verified";
   paidTestingBanned?: boolean;
   creatorUnfairRater?: boolean;
   testingPaidEnabled?: boolean;
@@ -355,11 +355,9 @@ const SUITE_LABELS: Record<"suite-creator" | "suite-alloy" | "suite-live", strin
 };
 
 const RANK_LABELS: Record<NonNullable<ServerPreviewOverrides["testingRank"]>, string> = {
-  probation: "Unreliable Tester",
-  unproven: "Unproven Tester",
-  proven: "Proven Tester",
+  probation: "Probation Tester",
   trusted: "Trusted Tester",
-  top_tier: "Top-Tier Tester"
+  verified: "Verified Tester"
 };
 
 const PERSPECTIVE_LABELS: Record<NonNullable<ServerPreviewOverrides["perspective"]>, string> = {

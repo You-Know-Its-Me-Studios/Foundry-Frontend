@@ -978,11 +978,9 @@ export default function DebugPanelHost() {
                     }
                   >
                     <option value="">Real</option>
-                    <option value="probation">Unreliable (Probation)</option>
-                    <option value="unproven">Unproven</option>
-                    <option value="proven">Proven</option>
+                    <option value="probation">Probation</option>
                     <option value="trusted">Trusted</option>
-                    <option value="top_tier">Top-Tier</option>
+                    <option value="verified">Verified</option>
                   </select>
                 </label>
 

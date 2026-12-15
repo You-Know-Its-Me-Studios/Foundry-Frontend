@@ -85,18 +85,18 @@ function createEmptyScenario(index: number): ScenarioDraft {
   };
 }
 
-function isCreatorProvenOrAbove(tier: TesterTier | null): boolean {
-  return tier === "proven" || tier === "trusted" || tier === "top_tier";
+function isCreatorTrustedOrAbove(tier: TesterTier | null): boolean {
+  return tier === "trusted" || tier === "verified";
 }
 
 function allowedMinTiers(bountyCents: number, creatorTier: TesterTier | null): MinTesterTier[] {
   if (bountyCents === 0) {
-    return isCreatorProvenOrAbove(creatorTier) ? ["open", "proven"] : ["open"];
+    return isCreatorTrustedOrAbove(creatorTier) ? ["open", "trusted"] : ["open"];
   }
   if (bountyCents < 1000) {
-    return ["proven", "trusted"];
+    return ["trusted"];
   }
-  return ["proven", "trusted", "top_tier"];
+  return ["trusted", "verified"];
 }
 
 export function TestingCreate() {
@@ -1087,7 +1087,7 @@ export function TestingCreate() {
                   aria-pressed={pricingMode === "free"}
                   onClick={() => setPricingMode("free")}
                 >
-                  $0 Free Community Test
+                  $0 Free Test
                 </button>
                 <button
                   type="button"
@@ -1095,7 +1095,7 @@ export function TestingCreate() {
                   aria-pressed={pricingMode === "paid"}
                   onClick={() => setPricingMode("paid")}
                 >
-                  Paid Direct-to-Tester (No Foundry Cut)
+                  Paid Direct to Tester
                 </button>
               </div>
 
@@ -1144,14 +1144,14 @@ export function TestingCreate() {
                 )}
 
                 <Field
-                  label="Minimum Tester Tier"
+                  label="Minimum Tester Rank"
                   name="minTesterTier"
                   hint={
-                    pricingMode === "free" && !isCreatorProvenOrAbove(creatorTier)
-                      ? "Free tests are Open to All unless you hold Proven+ Tester Rank yourself."
+                    pricingMode === "free" && !isCreatorTrustedOrAbove(creatorTier)
+                      ? "Free tests are Open to All unless you hold Trusted or Verified rank yourself."
                       : pricingMode === "paid"
-                        ? "Paid tests always require Proven+ reliable testers. Top-Tier unlocks at $10+."
-                        : "Filter by earned merit rank."
+                        ? "Paid tests require Trusted+ testers. Verified unlocks at $10+."
+                        : "Filter by earned tester rank."
                   }
                 >
                   <select
@@ -1159,18 +1159,15 @@ export function TestingCreate() {
                     onChange={e => setMinTesterTier(e.target.value as MinTesterTier)}
                   >
                     {pricingMode === "free" && <option value="open">Open to All</option>}
-                    <option value="proven" disabled={!permittedTiers.includes("proven")}>
-                      Proven+{" "}
-                      {!permittedTiers.includes("proven")
-                        ? "(Earn Proven rank or offer a paid payout)"
+                    <option value="trusted" disabled={!permittedTiers.includes("trusted")}>
+                      Trusted+{" "}
+                      {!permittedTiers.includes("trusted")
+                        ? "(Earn Trusted rank or offer a paid payout)"
                         : ""}
                     </option>
-                    <option value="trusted" disabled={!permittedTiers.includes("trusted")}>
-                      Trusted+ {!permittedTiers.includes("trusted") ? "(Paid test required)" : ""}
-                    </option>
-                    <option value="top_tier" disabled={!permittedTiers.includes("top_tier")}>
-                      Top-Tier Only{" "}
-                      {!permittedTiers.includes("top_tier") ? "($10+ paid test required)" : ""}
+                    <option value="verified" disabled={!permittedTiers.includes("verified")}>
+                      Verified{" "}
+                      {!permittedTiers.includes("verified") ? "($10+ paid test required)" : ""}
                     </option>
                   </select>
                 </Field>

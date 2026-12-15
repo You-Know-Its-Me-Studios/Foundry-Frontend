@@ -45,7 +45,7 @@ export const PERSONA_PRESETS: readonly PersonaPreset[] = [
   {
     id: "day1-free",
     label: "Day-1 Free Member",
-    summary: "Free, empty workspace, no Didit/Stripe, unproven tester",
+    summary: "Free, empty workspace, no Didit/Stripe, Probation tester",
     server: {
       fullAccess: false,
       tier: "free",
@@ -53,7 +53,7 @@ export const PERSONA_PRESETS: readonly PersonaPreset[] = [
       workspaceAreasMode: "empty",
       identityStatus: "not-started",
       payoutStatus: "not-started",
-      testingRank: "unproven",
+      testingRank: "probation",
       glintMeter: "free_5h"
     },
     client: {}
@@ -95,7 +95,7 @@ export const PERSONA_PRESETS: readonly PersonaPreset[] = [
   {
     id: "probation-tester",
     label: "Probation Tester",
-    summary: "Free, Unreliable rank, paid tests locked",
+    summary: "Free, Probation rank, paid tests locked",
     server: {
       fullAccess: false,
       tier: "free",
@@ -107,13 +107,13 @@ export const PERSONA_PRESETS: readonly PersonaPreset[] = [
   },
   {
     id: "top-tier-tester",
-    label: "Top-Tier Paid Tester",
-    summary: "Free, Top-Tier rank, paid testing on, Stripe ready",
+    label: "Verified Paid Tester",
+    summary: "Free, Verified rank, paid testing on, Stripe ready",
     server: {
       fullAccess: false,
       tier: "free",
       authState: "verified_email",
-      testingRank: "top_tier",
+      testingRank: "verified",
       testingPaidEnabled: true,
       payoutStatus: "ready",
       payoutSetupState: "ready",

@@ -105,7 +105,7 @@ function makeRequestCard(overrides: Partial<PublicTestRequestCard> = {}): Public
     openSlots: 3,
     bountyPerTesterCents: 1000,
     poolCents: 5000,
-    minTesterTier: "proven",
+    minTesterTier: "trusted",
     claimTtlHours: 24,
     minTestMinutes: 0,
     minGlintSeconds: 300,
@@ -125,7 +125,7 @@ function makeRequestCard(overrides: Partial<PublicTestRequestCard> = {}): Public
 function makeReputation(overrides: Partial<TesterReputation> = {}): TesterReputation {
   return {
     profileId: "tester-1",
-    tier: "proven",
+    tier: "trusted",
     qualityScore: 4.15,
     weightedMass: 10,
     weightedSum: 45,
@@ -239,7 +239,8 @@ describe("TestingDirectory", () => {
         })
       ],
       nextCursor: null,
-      viewerTier: "proven"
+      viewerTier: "trusted",
+      viewerProbationPenalty: false
     });
 
     await renderAt("/testing?target=glint", <TestingDirectory />, "/testing");
@@ -250,6 +251,9 @@ describe("TestingDirectory", () => {
     );
     expect(container.textContent).toContain("$10 / report");
     expect(container.textContent).not.toContain("0% Fee");
+    expect(container.textContent).not.toContain("TTL");
+    expect(container.textContent).not.toContain("Free Community");
+    expect(container.textContent).toContain("24h to submit");
     expect(container.textContent).toContain("3/5 open");
     expect(container.textContent).toContain("Glint Playable");
     expect(container.textContent).toContain("4.8* · 96% review · 11h avg");
@@ -263,16 +267,16 @@ describe("TestingDirectory", () => {
       node => node.textContent
     );
     expect(tableHeaders).toEqual(["Build", "Target & Rules", "Rank", "Bounty", "Slots", "Closes"]);
+    expect(container.querySelector(".testing-row-inspect-btn")).toBeNull();
 
     const preview = container.querySelector('section[aria-label="Selected test preview"]')!;
     expect(preview).not.toBeNull();
     expect(preview.textContent).toContain("Boss Rush Demo v0.4");
+    expect(preview.textContent).toContain("24 hours");
 
-    const inspectSecond = container.querySelector<HTMLButtonElement>(
-      'button[aria-label="Inspect Shader Editor Web Check"]'
-    )!;
-    expect(inspectSecond).not.toBeNull();
-    await act(async () => inspectSecond.click());
+    const rows = container.querySelectorAll<HTMLTableRowElement>("tr.testing-directory-row");
+    expect(rows).toHaveLength(2);
+    await act(async () => rows[1].click());
     expect(preview.textContent).toContain("Shader Editor Web Check");
   });
 
@@ -322,14 +326,14 @@ describe("TestingCreate", () => {
       { id: "hub-1", name: "Core Game Studio" }
     ]);
     vi.spyOn(testingApi, "reputation").mockResolvedValue({
-      reputation: makeReputation({ tier: "unproven" }),
-      nextTierProgress: { currentTier: "unproven", nextTier: "proven", requirements: [] },
+      reputation: makeReputation({ tier: "probation" }),
+      nextTierProgress: { currentTier: "probation", nextTier: "trusted", requirements: [] },
       isProbation: false,
       probationRecoveryTarget: 3
     });
     vi.spyOn(testingApi, "me").mockResolvedValue({
-      reputation: makeReputation({ tier: "unproven" }),
-      nextTierProgress: { currentTier: "unproven", nextTier: "proven", requirements: [] },
+      reputation: makeReputation({ tier: "probation" }),
+      nextTierProgress: { currentTier: "probation", nextTier: "trusted", requirements: [] },
       payoutReadiness: {
         ready: false,
         connected: false,
@@ -354,7 +358,7 @@ describe("TestingCreate", () => {
     await renderAt("/testing/new", <TestingCreate key="c2c-ok" />, "/testing/new");
 
     const paidToggle = Array.from(container.querySelectorAll("button")).find(b =>
-      b.textContent?.includes("Paid Direct-to-Tester")
+      b.textContent?.includes("Paid Direct to Tester")
     )!;
     await act(async () => paidToggle.click());
     await flush();
@@ -369,7 +373,7 @@ describe("TestingCreate", () => {
     stubCreateDependencies({ paidEnabled: true, paidTestingBanned: true });
     await renderAt("/testing/new", <TestingCreate key="c2c-banned" />, "/testing/new");
     const paidToggle2 = Array.from(container.querySelectorAll("button")).find(b =>
-      b.textContent?.includes("Paid Direct-to-Tester")
+      b.textContent?.includes("Paid Direct to Tester")
     )!;
     await act(async () => paidToggle2.click());
     await flush();
@@ -545,7 +549,7 @@ describe("TestingCreate", () => {
 });
 
 describe("TestingDetail gating", () => {
-  it("disables Claim Slot with Desktop Browser Required on a mobile viewport and blocks Unproven testers on Paid tests", async () => {
+  it("disables Claim Slot with Desktop Browser Required on a mobile viewport and avoids TTL jargon on detail page", async () => {
     mockState.person = { id: "tester-9", name: "Dana Tester", handle: "dana" };
     const origWidth = window.innerWidth;
     const origHeight = window.innerHeight;
@@ -566,7 +570,7 @@ describe("TestingDetail gating", () => {
           eligibleForViewer: true
         }),
         viewerClaim: null,
-        viewerReputation: makeReputation({ profileId: "tester-9", tier: "unproven" }),
+        viewerReputation: makeReputation({ profileId: "tester-9", tier: "probation" }),
         payoutReadiness: null
       });
 
@@ -574,6 +578,8 @@ describe("TestingDetail gating", () => {
 
       expect(container.textContent).toContain("Web · Desktop Only");
       expect(container.textContent).toContain("Desktop Browser Required");
+      expect(container.textContent).toContain("24h to submit");
+      expect(container.textContent).not.toContain("TTL");
       const claimBtn = Array.from(container.querySelectorAll<HTMLButtonElement>("button")).find(b =>
         b.textContent?.includes("Desktop Browser Required")
       );
@@ -856,7 +862,7 @@ describe("TestingManage", () => {
 });
 
 describe("WorkspaceTesting", () => {
-  it("renders Unreliable badge, recovery checklist, and Direct Payments tab without Didit or escrow caps", async () => {
+  it("renders Probation penalty badge, recovery checklist, and Direct Payments tab without Didit or escrow caps", async () => {
     const dashboard: WorkspaceTestingResponse = {
       reputation: makeReputation({
         tier: "probation",
@@ -865,11 +871,12 @@ describe("WorkspaceTesting", () => {
         completedCount: 2,
         uniqueQualifiedCreators: 2,
         probationRecoveryCount: 1,
+        probationEnteredAt: new Date().toISOString(),
         probationReason: "QualityScore dropped below 2.80."
       }),
       nextTierProgress: {
         currentTier: "probation",
-        nextTier: "unproven",
+        nextTier: "trusted",
         requirements: []
       },
       payoutReadiness: {
@@ -921,9 +928,9 @@ describe("WorkspaceTesting", () => {
     vi.spyOn(testingApi, "me").mockResolvedValue(dashboard);
     await renderAt("/workspace/testing", <WorkspaceTesting />, "/workspace/testing");
 
-    expect(container.textContent).toContain("Unreliable");
+    expect(container.textContent).toContain("Probation");
     expect(container.textContent).toContain("2.26");
-    expect(container.textContent).toContain("Unreliable Recovery Checklist (1 / 3)");
+    expect(container.textContent).toContain("Probation Recovery Checklist (1 / 3)");
     expect(container.textContent).toContain("Physics Sandbox Check");
     expect(container.textContent).not.toContain("Free Didit Verification");
     expect(container.textContent).not.toContain("Creator Active Escrow Cap");
@@ -940,7 +947,7 @@ describe("WorkspaceTesting", () => {
   it("shows empty dash states, 0% progress, and Connect Stripe button on fresh accounts, and hides Connect Stripe once ready", async () => {
     const freshDashboard: WorkspaceTestingResponse = {
       reputation: makeReputation({
-        tier: "unproven",
+        tier: "probation",
         qualityScore: 3.2,
         weightedMass: 0,
         weightedSum: 0,
@@ -953,8 +960,8 @@ describe("WorkspaceTesting", () => {
         slopStrikes30d: 0
       }),
       nextTierProgress: {
-        currentTier: "unproven",
-        nextTier: "proven",
+        currentTier: "probation",
+        nextTier: "trusted",
         requirements: [
           { label: "QualityScore >= 3.80", met: false, current: 0, target: 3.8 },
           { label: "Completed tests >= 3", met: false, current: 0, target: 3 },
