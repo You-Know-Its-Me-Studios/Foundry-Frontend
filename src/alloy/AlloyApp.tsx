@@ -62,7 +62,6 @@ import { AlloyPreferencesProvider, useAlloyPreferences } from "./preferences";
 import { AmityScreen, AmityUsageScreen } from "./Amity";
 import { isDirectConversation } from "./conversations";
 import { AlloyTooltips } from "./Tooltips";
-import { removeRetiredMessageDrafts } from "./retiredMessageDrafts";
 import { authClient } from "../services/api";
 import { authenticationPath } from "../domain/application";
 import { UploadManagerHost } from "../uploads/UploadManager";
@@ -167,13 +166,6 @@ export const foundryDestination = (pathname: string) =>
 export function AlloyApp({ embedded }: { embedded?: boolean } = {}) {
   const { isInsideUnifiedLayout } = useUnifiedShellContext();
   const isEmbedded = embedded ?? isInsideUnifiedLayout;
-  useEffect(() => {
-    try {
-      removeRetiredMessageDrafts(localStorage);
-    } catch (error) {
-      console.warn("Alloy could not remove obsolete message drafts from browser storage.", error);
-    }
-  }, []);
   return (
     <AlloyProvider>
       <AlloyTooltips />

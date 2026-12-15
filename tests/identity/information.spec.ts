@@ -1,1 +1,3 @@
-import "../../integration/information.spec";
+import { registerInformationSpec } from "../../integration/information-suite";
+
+registerInformationSpec();

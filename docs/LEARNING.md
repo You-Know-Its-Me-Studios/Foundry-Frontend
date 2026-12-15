@@ -34,7 +34,7 @@ Eligible enrolled learners may maintain one review after two completed lessons, 
 
 ## Verification and Boundaries
 
-Run `npm test`, `npm run typecheck`, and `npm run build`. Explicit `playwright.courses.config.ts` uses the sibling Backend's loopback-only Course fixture, ephemeral MongoDB, captured notifications and substituted storage/scanning. It never uses production credentials or real payments, and is not part of startup/build.
+Run `npm test`, `npm run typecheck`, and `npm run build`. Explicit `npx playwright test --project=courses` uses the sibling Backend's loopback-only Course fixture, ephemeral MongoDB, captured notifications and substituted storage/scanning. It never uses production credentials or real payments, and is not part of startup/build.
 
 Current evidence is under parent `QA/Combined/20261031-course-hubs/`. Browser work stopped on the owner's instruction. One creator journey passed. Two learner journeys failed at completion-display interaction after earlier workflows succeeded; the state repair received source/type checks only. No overall browser acceptance is claimed. Physical devices, real scanner/R2 capacity, Course provider transactions and moderator UI remain unverified.
 

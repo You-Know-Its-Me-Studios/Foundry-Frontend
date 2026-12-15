@@ -32,6 +32,6 @@ The API browser suite uses isolated accounts and storage:
 
 1. In Backend: `npx tsx tests/browser-server.ts` (isolated MongoDB replica set, API 3001, test-only mailbox 3002).
 2. Start Vite at 5174 with `VITE_API_BASE_URL=http://localhost:3001/api`.
-3. Run `npx playwright test --config playwright.api.config.ts`.
+3. Run `npx playwright test --project=api`.
 
 The test mailbox exists only in the separate harness, never in the application build. It does not establish real email delivery or OAuth success. Public policies load their published versions from the existing backend publication service. These commands document the harness; none were run for the current source-only implementation pass.
