@@ -14,7 +14,7 @@ import { weeklyLabel, weeklySummary, roleDisciplines as displayedRoleDisciplines
 import { enumLabel } from "../domain/labels";
 import { controlLabel } from "../components/ui";
 import { useRef, useState, type FormEvent } from "react";
-import { useBeforeUnload, useBlocker, useLocation, useParams } from "react-router-dom";
+import { useBeforeUnload, useBlocker, useParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { ArrowLeft, ArrowRight } from "@/components/icons";
 import { useApp, usePerson, useTask } from "../app/state";
@@ -106,7 +106,7 @@ function RoleDetailBody({ project: p, role: r }: { project: Project; role: Role 
             <section className="detail-section">
               <h2>The Recruitment Process</h2>
               <ol className="process-list">
-                <li>The owner reviews your relevant examples and working availability.</li>
+                <li>The owner reviews your profile and working availability.</li>
                 <li>You can discuss role scope and expectations directly in chat.</li>
                 <li>
                   If it's a fit, you'll get a written offer. Accept the latest version to join the
@@ -129,9 +129,6 @@ function RoleDetailBody({ project: p, role: r }: { project: Project; role: Role 
               <SaveOpportunity key={`${p.id}:${r.id}`} projectId={p.id} roleId={r.id} />
               <OwnerResponsiveness ownerId={p.ownerId} />
               <OwnerReliability ownerId={p.ownerId} />
-              <h2>
-                {recruitment.state === "bid" ? "Submit a Project Application" : recruitment.action}
-              </h2>
               {p.demo && (
                 <p className="small muted">
                   {
@@ -139,13 +136,9 @@ function RoleDetailBody({ project: p, role: r }: { project: Project; role: Role 
                   }
                 </p>
               )}
-              {recruitment.state === "bid" ? (
-                <a className="button full" href="#application">
-                  Apply for role
-                  <ArrowRight size={18} aria-hidden="true" />
-                </a>
-              ) : (
+              {recruitment.state !== "bid" && (
                 <>
+                  <h2>{recruitment.action}</h2>
                   <p>{recruitment.reason}</p>
                   {recruitment.state === "interest" ? (
                     <InterestAction project={p} />
@@ -187,22 +180,14 @@ function ApplicationFields({ role }: { role: Role }) {
   const { services } = useApp();
   const task = useTask();
   const navigate = useNavigate();
-  const location = useLocation();
   const [message, setMessage] = useState("");
   const defaultAvailability = [weeklySummary(person), person.workingHours?.trim()]
     .filter(Boolean)
     .join(". ");
   const initialAvailability = useRef(defaultAvailability);
   const [availability, setAvailability] = useState(initialAvailability.current);
-  const [portfolioIds, setPortfolioIds] = useState<string[]>(
-    person.portfolio.slice(0, 1).map(p => p.id)
-  );
-  const initialPortfolioIds = useRef(portfolioIds);
   const submitted = useRef(false);
-  const dirty =
-    !!message ||
-    availability !== initialAvailability.current ||
-    JSON.stringify(portfolioIds) !== JSON.stringify(initialPortfolioIds.current);
+  const dirty = !!message || availability !== initialAvailability.current;
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
       !submitted.current && dirty && currentLocation.pathname !== nextLocation.pathname
@@ -240,7 +225,7 @@ function ApplicationFields({ role }: { role: Role }) {
               roleId: role.id,
               message,
               availability,
-              portfolioIds
+              portfolioIds: []
             });
             submitted.current = true;
             navigate(`/workspace/applications/${a.id}`);
@@ -263,39 +248,6 @@ function ApplicationFields({ role }: { role: Role }) {
             placeholder="Describe how you would approach this milestone…"
           />
         </Field>
-        {person.portfolio.length > 0 ? (
-          <fieldset>
-            <legend>Relevant Work Samples (Optional)</legend>
-            {person.portfolio.map(p => (
-              <label className="check-row" key={p.id}>
-                <input
-                  type="checkbox"
-                  checked={portfolioIds.includes(p.id)}
-                  onChange={e =>
-                    setPortfolioIds(ids =>
-                      e.target.checked ? [...ids, p.id] : ids.filter(id => id !== p.id)
-                    )
-                  }
-                />
-                <span>
-                  {p.title}
-                  <small>{p.description}</small>
-                </span>
-              </label>
-            ))}
-          </fieldset>
-        ) : (
-          <p className="small muted">
-            Work samples are optional. You can{" "}
-            <Link
-              className="text-link"
-              to={`/workspace/settings?tab=portfolio&returnTo=${encodeURIComponent(location.pathname + location.search + (location.hash || "#application"))}`}
-            >
-              add a work sample later
-            </Link>{" "}
-            if you want.
-          </p>
-        )}
         <Field label="Working Availability" required>
           <textarea
             value={availability}

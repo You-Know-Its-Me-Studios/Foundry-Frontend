@@ -504,30 +504,36 @@ export function ApplicationDetail() {
             <p className="preserve-lines">{a.message}</p>
             <h3>Availability</h3>
             <p>{enumLabel(a.availability)}</p>
-            <h3>Submitted Evidence</h3>
-            {a.portfolioIds.map(id => {
-              const item = applicant?.portfolio.find(p => p.id === id);
-              return (
-                <div className="portfolio-item" key={id}>
-                  <FileText size={20} />
-                  <div>
-                    <strong>{item?.title || "Portfolio example no longer public"}</strong>
-                    <p>{item?.description}</p>
-                    {item?.url && (
-                      <a
-                        className="text-link small"
-                        href={item.url}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        Read example <ArrowRight size={14} />
-                      </a>
-                    )}
-                    {item?.mediaId && <MediaLink mediaId={item.mediaId} label="Open Attachment" />}
-                  </div>
-                </div>
-              );
-            })}
+            {a.portfolioIds.length > 0 && (
+              <>
+                <h3>Submitted Evidence</h3>
+                {a.portfolioIds.map(id => {
+                  const item = applicant?.portfolio.find(p => p.id === id);
+                  return (
+                    <div className="portfolio-item" key={id}>
+                      <FileText size={20} />
+                      <div>
+                        <strong>{item?.title || "Portfolio example no longer public"}</strong>
+                        <p>{item?.description}</p>
+                        {item?.url && (
+                          <a
+                            className="text-link small"
+                            href={item.url}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            Read example <ArrowRight size={14} />
+                          </a>
+                        )}
+                        {item?.mediaId && (
+                          <MediaLink mediaId={item.mediaId} label="Open Attachment" />
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </>
+            )}
             {applicant && owner && <ContributorTrackRecord profileId={applicant.id} showEmpty />}
           </section>
           <section className="recruitment-record-section" aria-labelledby="application-offers">

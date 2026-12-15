@@ -30,26 +30,21 @@ export function ProjectBidCost() {
         <InlineLoader status label="Loading application allowance…" />
       </p>
     );
+  if (state.data.unlimited) return null;
   return (
     <div className="project-bid-cost">
       <UsageWarnings metric="project-bids" />
-      <strong>
-        {state.data.unlimited
-          ? "Unlimited project applications are included with your plan"
-          : "1 project application on successful submission"}
-      </strong>
-      {!state.data.unlimited && (
-        <span>
-          {" "}
-          · {state.data.remaining}{" "}
-          {state.data.remaining === 1 ? "application" : "applications"} remaining
-        </span>
-      )}
+      <strong>1 project application on successful submission</strong>
+      <span>
+        {" "}
+        · {state.data.remaining}{" "}
+        {state.data.remaining === 1 ? "application" : "applications"} remaining
+      </span>
       <p>
         Failed submissions and retries don't count against your limit. Edits, replies, negotiations,
         and messages don't use extra applications.
       </p>
-      {!state.data.unlimited && state.data.remaining < 1 && (
+      {state.data.remaining < 1 && (
         <Link to="/workspace/billing">Check your application limit and plans</Link>
       )}
     </div>
