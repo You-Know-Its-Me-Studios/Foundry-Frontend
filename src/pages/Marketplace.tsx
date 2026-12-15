@@ -186,7 +186,7 @@ export function Marketplace() {
               <span className="sr-only">Search Marketplace</span>
               <input
                 value={params.get("q") || ""}
-                placeholder="Search tools, assets, platforms..."
+                placeholder="Search"
                 onChange={e => set("q", e.target.value)}
               />
               {params.get("q") && (

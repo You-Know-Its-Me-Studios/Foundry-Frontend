@@ -109,7 +109,7 @@ export function Communities() {
               <MagnifyingGlass size={16} aria-hidden="true" />
               <input
                 id={searchId}
-                placeholder="Search Hubs"
+                placeholder="Search"
                 maxLength={200}
                 value={input}
                 onChange={event => setInput(event.target.value)}

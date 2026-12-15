@@ -272,7 +272,9 @@ describe("TestingDirectory", () => {
     const preview = container.querySelector('section[aria-label="Selected test preview"]')!;
     expect(preview).not.toBeNull();
     expect(preview.textContent).toContain("Boss Rush Demo v0.4");
-    expect(preview.textContent).toContain("24 hours");
+    expect(preview.textContent).toContain("Time to submit");
+    expect(preview.textContent).toContain("24h after claiming");
+    expect(container.querySelector<HTMLInputElement>("#testing-search-input")?.placeholder).toBe("Search");
 
     const rows = container.querySelectorAll<HTMLTableRowElement>("tr.testing-directory-row");
     expect(rows).toHaveLength(2);

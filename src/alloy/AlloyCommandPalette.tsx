@@ -328,7 +328,7 @@ export function AlloyCommandPalette({
           aria-expanded={open}
           aria-controls={listId}
           aria-activedescendant={entries[activeIndex] ? `${listId}-${activeIndex}` : undefined}
-          placeholder="Jump to a hub, room, person, or search Alloy…"
+          placeholder="Search"
           value={query}
           onChange={event => setQuery(event.target.value)}
         />

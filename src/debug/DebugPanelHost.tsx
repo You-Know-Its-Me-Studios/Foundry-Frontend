@@ -659,7 +659,7 @@ export default function DebugPanelHost() {
                       <input
                         type="search"
                         className="dbg-input"
-                        placeholder="Filter features..."
+                        placeholder="Search"
                         value={featureQuery}
                         onChange={event => setFeatureQuery(event.target.value)}
                       />

@@ -125,7 +125,7 @@ it("organizes all 4 studio groups with single-domain in-app routes, unread count
   );
 });
 
-it("renders the Live & Play In Dev badge at 0 live and vermilion LIVE badge when liveCount > 0 across desktop rail and mobile drawer", () => {
+it("renders the Live In Dev badge at 0 live and vermilion LIVE badge when liveCount > 0 across desktop rail and mobile drawer", () => {
   const zeroHost = render("/discover", { signedIn: false, liveCount: 0 });
   expect(zeroHost.querySelector('.app-rail a[href="/creator"] .app-rail-badge[data-tone="live"]')).toBeNull();
   expect(zeroHost.querySelector('.app-rail a[href="/creator"] .app-rail-badge[data-tone="dev"]')?.textContent).toBe("In Dev");
@@ -149,9 +149,9 @@ it("renders the Live & Play In Dev badge at 0 live and vermilion LIVE badge when
   ).toBe("2 LIVE");
 });
 
-it("shows studio subline, Workspace, and Settings under Your Studio when signed in and maps subroutes cleanly", () => {
-  const host = render("/workspace", { signedIn: true, studioName: "Avery Studio" });
-  expect(host.querySelector(".app-rail-brand-sub")?.textContent).toBe("Avery Studio");
+it("omits member name subline under Foundry, shows Workspace and Settings under Your Studio when signed in, and maps subroutes cleanly", () => {
+  const host = render("/workspace", { signedIn: true });
+  expect(host.querySelector(".app-rail-brand-sub")).toBeNull();
 
   const studioGroup = host.querySelector('.app-rail [role="group"][aria-label="Your Studio"]')!;
   expect(hrefs(studioGroup.querySelectorAll("a"))).toEqual(["/workspace", "/workspace/settings"]);
@@ -203,7 +203,7 @@ it("highlights Alloy and Glint in-app rail destinations and sets accurate route 
     ["/glint/jams", "/glint/jams", "Glint/Game Jams"],
     ["/glint/rooms", "/glint/rooms", "Glint/Rooms"],
     ["/glint/studio", "/glint/studio", "Glint/Studio & SDK"],
-    ["/showdowns/mech-duel", "/creator", "Foundry/Live & Play"]
+    ["/showdowns/mech-duel", "/creator", "Foundry/Live"]
   ];
 
   for (const [pathname, expectedHref, expectedBreadcrumb] of cases) {
@@ -322,7 +322,7 @@ it("supports TheaterModeButton, custom theater events, top bar rail restore, and
   await act(async () => {
     root.render(
       <MemoryRouter initialEntries={["/live"]}>
-        <FoundryHeader pathname="/live" signedIn={true} studioName="Studio" />
+        <FoundryHeader pathname="/live" signedIn={true} />
         <TheaterModeButton />
       </MemoryRouter>
     );

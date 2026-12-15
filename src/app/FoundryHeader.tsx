@@ -210,7 +210,7 @@ export function breadcrumbsForPath(
     return [{ label: "Foundry", href: "/" }, { label: "Marketplace" }];
   }
   if (/^\/(?:creator|watch|channel|live|showdowns|build-together|series|sprints|kits)(?:\/|$)/.test(path)) {
-    return [{ label: "Foundry", href: "/" }, { label: "Live & Play" }];
+    return [{ label: "Foundry", href: "/" }, { label: "Live" }];
   }
   if (/^\/people(?:\/|$)/.test(path)) {
     return [{ label: "Foundry", href: "/" }, { label: "Creators" }];
@@ -234,7 +234,7 @@ export function breadcrumbsForPath(
 }
 
 /** Concept 9 unified 4-group collapsible left siderail:
- * 1. FOUNDRY (Discover, Projects & Recruiting, UX Testing, Marketplace, Live & Play, Creators)
+ * 1. FOUNDRY (Discover, Projects & Recruiting, UX Testing, Marketplace, Live, Creators)
  * 2. ALLOY (Hubs, Pulse, Explore Hubs; all in-app React Router Links)
  * 3. GLINT (Arcade, Game Jams, Rooms, Studio & SDK; all in-app React Router Links)
  * 4. YOUR STUDIO (Workspace & Settings when signed in; subtle Sign in link when signed out)
@@ -294,7 +294,7 @@ function unifiedDesktopRail({
         link("/projects", "Projects & Recruiting", icon(Briefcase)),
         link("/testing", "UX Testing", icon(Flask)),
         link("/marketplace", "Marketplace", icon(ShoppingBag)),
-        link("/creator", "Live & Play", icon(Play), liveBadge ? { badge: liveBadge } : undefined),
+        link("/creator", "Live", icon(Play), liveBadge ? { badge: liveBadge } : undefined),
         link("/people", "Creators", icon(Users))
       ]
     },
@@ -401,7 +401,7 @@ function unifiedMobileNav({
       surface: "foundry",
       items: [
         ...(signedIn ? [link("/testing", "UX Testing", icon(Flask))] : []),
-        link("/creator", "Live & Play", icon(Play), liveBadge ? { badge: liveBadge } : undefined),
+        link("/creator", "Live", icon(Play), liveBadge ? { badge: liveBadge } : undefined),
         link("/people", "Creators", icon(Users)),
         link("/learning/courses", "Courses", icon(GraduationCap))
       ]
@@ -449,7 +449,6 @@ export function FoundryHeader({
   pathname,
   signedIn = false,
   home = "/",
-  studioName,
   coldLanding,
   account,
   drawerAccount,
@@ -468,8 +467,6 @@ export function FoundryHeader({
   signedIn?: boolean;
   /** Where the Foundry brand mark leads. Defaults to "/" (Discover). */
   home?: string;
-  /** Optional signed-in member or studio name shown as a subtle subline under Foundry in the rail. */
-  studioName?: string;
   /** Minimal calm marketing top bar without left rail or bottom tabs. Defaults to true on signed-out `/`. */
   coldLanding?: boolean;
   /** The bar's member controls (HeaderAccount); a visitor gets Sign in and Start free. */
@@ -530,12 +527,11 @@ export function FoundryHeader({
       to={home}
       prefetch="intent"
       aria-label="Foundry Home"
-      title={studioName ? `Foundry · ${studioName}` : "Foundry"}
+      title="Foundry"
     >
       <FoundryMark className="app-rail-brand-mark" decorative />
       <span className="app-rail-brand-copy">
         <span className="app-rail-brand-name">Foundry</span>
-        {signedIn && studioName && <span className="app-rail-brand-sub">{studioName}</span>}
       </span>
     </Link>
   );

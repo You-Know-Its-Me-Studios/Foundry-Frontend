@@ -81,7 +81,7 @@ it("offers resuming a project draft as the primary hero action when provided", a
   }
 });
 
-it("hides inactive Live & Play, Projects, Testing, Glint, Alloy Pulse, and People sections when empty", async () => {
+it("hides inactive Live, Projects, UX Testing, Glint, Alloy Pulse, and People sections when empty", async () => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   const host = document.createElement("div"),
     root = createRoot(host);

@@ -228,7 +228,7 @@ export function SessionRecordingPlayer({
                 type="search"
                 value={transcriptQuery}
                 onChange={e => setTranscriptQuery(e.target.value)}
-                placeholder="Search spoken words..."
+                placeholder="Search"
                 aria-label="Search recording transcript"
               />
             </label>

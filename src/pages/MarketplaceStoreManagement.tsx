@@ -121,7 +121,7 @@ export function StoreProducts({ store }: { store: PublicMarketStore }) {
           type="search"
           className="commerce-products-search"
           value={query}
-          placeholder="Search products"
+          placeholder="Search"
           aria-label="Search Products"
           onChange={e => setQuery(e.target.value)}
         />

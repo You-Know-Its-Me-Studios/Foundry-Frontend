@@ -697,7 +697,7 @@ export function CourseOutlineEditor({
             <input
               id={searchId}
               type="search"
-              placeholder="Find a lesson or section"
+              placeholder="Search"
               aria-label="Search course outline"
               value={search}
               onChange={event => setSearch(event.target.value)}

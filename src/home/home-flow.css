@@ -463,7 +463,7 @@
   color: var(--home-canvas);
 }
 
-/* ---------- Live & Play Band (only when populated) ---------- */
+/* ---------- Live Band (only when populated) ---------- */
 .front-dev-badge {
   display: inline-flex;
   align-items: center;
@@ -2059,7 +2059,7 @@
     font-size: 14.5px;
   }
 
-  /* Live & Play, Courses, Creators, Tables, Utility strip: high-density mobile rhythm */
+  /* Live, Courses, Creators, Tables, Utility strip: high-density mobile rhythm */
   .front-card-row-4 {
     display: flex;
     flex-wrap: nowrap;

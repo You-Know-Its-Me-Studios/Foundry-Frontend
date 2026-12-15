@@ -827,7 +827,7 @@ function AttachMenu({ onPick }: { onPick: (item: FoundryEmbed) => void }) {
               <input
                 type="search"
                 aria-label="Search your products, courses, projects, blog posts and Glint games"
-                placeholder="Search your work and Glint games"
+                placeholder="Search"
                 maxLength={100}
                 autoFocus={typeof window !== "undefined" && !!window.matchMedia?.("(pointer: fine)")?.matches}
                 value={query}

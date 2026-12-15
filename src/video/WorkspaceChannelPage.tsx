@@ -1750,7 +1750,7 @@ export function WorkspaceChannelPage() {
                           >
                             <option value="project-discovery">Discover Projects</option>
                             <option value="marketplace">Marketplace</option>
-                            <option value="watch">Live &amp; Play Watch</option>
+                            <option value="watch">Live</option>
                             <option value="learning">Courses &amp; Learning</option>
                           </select>
                         </div>

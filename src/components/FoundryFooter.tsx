@@ -57,7 +57,7 @@ export function FoundryFooter({
         <Link to="/projects">Projects</Link>
         <Link to="/testing">UX Testing</Link>
         <Link to="/marketplace">Marketplace</Link>
-        <Link to="/creator">Live &amp; Play</Link>
+        <Link to="/creator">Live</Link>
         <Link to="/blog">Blog</Link>
         <Link to="/pricing">Pricing</Link>
         <Link to="/mcp">Foundry MCP</Link>

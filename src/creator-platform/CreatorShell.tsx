@@ -156,9 +156,9 @@ export function CreatorShell({
           data-theater={theater ? "true" : undefined}
           style={accentColor ? ({ "--cp-series-accent": accentColor } as React.CSSProperties) : undefined}
         >
-          <div ref={subnavRef} className="cp-subnav" role="region" aria-label="Live & Play formats">
+          <div ref={subnavRef} className="cp-subnav" role="region" aria-label="Live formats">
             <div className="cp-subnav-inner">
-              <nav className="cp-subnav-tabs" aria-label="Live & Play format tabs">
+              <nav className="cp-subnav-tabs" aria-label="Live format tabs">
                 {VISIBLE_NAV_ITEMS.map((item) => (
                   <Link
                     key={item.key}

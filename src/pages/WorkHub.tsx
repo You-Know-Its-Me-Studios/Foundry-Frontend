@@ -123,7 +123,7 @@ export function CreatorResourcesSection() {
           type="search"
           className="commerce-products-search"
           value={query}
-          placeholder="Search resources"
+          placeholder="Search"
           aria-label="Search Resources"
           onChange={e => setQuery(e.target.value)}
         />

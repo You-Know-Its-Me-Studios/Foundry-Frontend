@@ -125,7 +125,7 @@ export function BrowseChoices({
           type="search"
           aria-label={`Search ${label}`}
           aria-controls={id}
-          placeholder="Search Options"
+          placeholder="Search"
           value={query}
           onChange={event => setQuery(event.target.value)}
         />

@@ -394,7 +394,7 @@ export function HomeView({
         ? marketSpotlight || glintSpotlight
         : glintSpotlight || marketSpotlight;
 
-  // Never hijack Discover with a live broadcast spotlight; users go to Live & Play when they want live content.
+  // Never hijack Discover with a live broadcast spotlight; users go to Live when they want live content.
   const resolvedSpotlight: DiscoverSpotlight | null =
     discoverSpotlight !== undefined
       ? discoverSpotlight && discoverSpotlight.kind !== "live"
@@ -420,7 +420,7 @@ export function HomeView({
     });
   }
   if (liveSessions.length > 0) {
-    filterOptions.push({ key: "live", label: "Live & Play", count: liveSessions.length });
+    filterOptions.push({ key: "live", label: "Live", count: liveSessions.length });
   }
   if (hasCoursesContent) {
     filterOptions.push({ key: "courses", label: "Courses", count: courseItems.length });
@@ -514,7 +514,7 @@ export function HomeView({
         <header className="front-band-head">
           <div className="front-band-title-wrap">
             {hasActiveBroadcast && <span className="front-live-dot" aria-hidden="true" />}
-            <h2 id="front-live-play-heading">Live &amp; Play</h2>
+            <h2 id="front-live-play-heading">Live</h2>
             <span className="front-dev-badge">In Development</span>
           </div>
           <div className="front-band-links">

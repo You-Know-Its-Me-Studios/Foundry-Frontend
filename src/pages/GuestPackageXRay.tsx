@@ -818,7 +818,7 @@ export function GuestPackageXRay() {
                   <span className="sr-only">Filter file tree</span>
                   <input
                     type="search"
-                    placeholder="Filter paths…"
+                    placeholder="Search"
                     value={treeFilter}
                     onChange={event => setTreeFilter(event.target.value)}
                     style={{ minWidth: 200 }}

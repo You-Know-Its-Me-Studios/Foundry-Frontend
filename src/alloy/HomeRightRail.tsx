@@ -53,7 +53,7 @@ export function HomeSearch({
       <input
         type="search"
         aria-label="Search Pulse"
-        placeholder="Search Pulse"
+        placeholder="Search"
         enterKeyHint="search"
         maxLength={100}
         autoFocus={autoFocus}

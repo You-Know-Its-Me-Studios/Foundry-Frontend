@@ -278,7 +278,7 @@ export function ShellRailProvider({ children }: { children: ReactNode }) {
 }
 
 /** Shared hook for reading and controlling the collapsible left siderail and Theater Mode.
- * Works both inside <ShellRailProvider> (Layout) and in standalone shells (Live & Play, Glint). */
+ * Works both inside <ShellRailProvider> (Layout) and in standalone shells (Live, Glint). */
 export function useShellRail(): ShellRailState {
   const ctx = useContext(ShellRailContext);
   const direct = useDirectShellRail();

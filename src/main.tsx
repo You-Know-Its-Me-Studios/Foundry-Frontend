@@ -603,7 +603,7 @@ const routes: RouteObject[] = [
     element: <ApplicationRoot />,
     errorElement: <RouteError />,
     children: [
-      // Foundry Live & Play surfaces (Watch, Video, Creator Channels, Code with Me, Showdowns, Build Together, Series, Sprints).
+      // Foundry Live surfaces (Watch, Video, Creator Channels, Code with Me, Showdowns, Build Together, Series, Sprints).
       { path: "creator", element: <CreatorHubPage />, errorElement: <RouteError /> },
       { path: "watch", element: <CreatorHubPage />, errorElement: <RouteError /> },
       { path: "watch/:id", element: <WatchVideoPage />, errorElement: <RouteError /> },

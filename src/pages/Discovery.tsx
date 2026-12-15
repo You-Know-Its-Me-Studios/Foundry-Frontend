@@ -544,7 +544,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
                   onKeyDown={event => {
                     if (event.key === "Enter") setTypingSearch(false);
                   }}
-                  placeholder="Search projects, roles, stack..."
+                  placeholder="Search"
                 />
                 {params.get("search") && (
                   <button
@@ -823,7 +823,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
                   onKeyDown={event => {
                     if (event.key === "Enter") setTypingSearch(false);
                   }}
-                  placeholder="Search names, skills, or disciplines"
+                  placeholder="Search"
                 />
                 {params.get("search") && (
                   <button

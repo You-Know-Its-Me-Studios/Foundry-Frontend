@@ -1239,7 +1239,7 @@ export function TestingCreate() {
               )}
 
               <div className="testing-form-grid-3">
-                <Field label="Claim Time Limit" name="claimTtlHours" hint="Time allowed to finish after claiming.">
+                <Field label="Time to Submit" name="claimTtlHours" hint="Hours a tester has to submit after claiming a slot.">
                   <select
                     value={claimTtlHours}
                     onChange={e => setClaimTtlHours(Number(e.target.value) as 12 | 24 | 48 | 72)}

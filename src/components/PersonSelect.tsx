@@ -49,7 +49,7 @@ export function PersonSelect({
         aria-label="Search Members"
         aria-describedby={field?.["aria-describedby"]}
         aria-invalid={field?.["aria-invalid"]}
-        placeholder="Search name or handle"
+        placeholder="Search"
         value={draft}
         onChange={event => setDraft(event.target.value)}
         disabled={disabled}

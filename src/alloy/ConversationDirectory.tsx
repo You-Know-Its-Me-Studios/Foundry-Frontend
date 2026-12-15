@@ -266,7 +266,7 @@ export function InboxShell({
                 <input
                   id={filterId}
                   type="search"
-                  placeholder="Filter messages…"
+                  placeholder="Search"
                   value={filter}
                   onChange={event => setFilter(event.target.value)}
                 />
@@ -516,7 +516,7 @@ export function Conversations() {
             <input
               id={attentionFilterId}
               type="search"
-              placeholder="Filter attention…"
+              placeholder="Search"
               value={attentionFilter}
               onChange={event => setAttentionFilter(event.target.value)}
             />
@@ -838,7 +838,7 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
               id="alloy-recipient-search"
               autoFocus
               type="search"
-              placeholder="Search creators or handles"
+              placeholder="Search"
               value={query}
               onChange={event => setQuery(event.target.value)}
             />

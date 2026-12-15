@@ -389,7 +389,6 @@ function FoundryLayout() {
           signedIn={signedIn}
           coldLanding={coldLanding}
           home="/"
-          studioName={signedIn ? person?.name : undefined}
           alloy={alloyEntry}
           unread={alloyUnread}
           unreadError={alloyUnreadError}

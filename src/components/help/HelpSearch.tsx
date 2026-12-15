@@ -91,7 +91,7 @@ export function HelpSearchPanel({
           aria-controls={showing ? listId : undefined}
           aria-autocomplete="list"
           aria-activedescendant={showing && results[active] ? `${listId}-${active}` : undefined}
-          placeholder="Search articles, headings and error codes"
+          placeholder="Search"
           value={query}
           onChange={event => setQuery(event.target.value)}
           onKeyDown={keyDown}

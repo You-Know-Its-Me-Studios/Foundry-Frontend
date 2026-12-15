@@ -133,7 +133,7 @@ export function SearchScreen() {
                 minLength={2}
                 maxLength={200}
                 value={query}
-                placeholder="Search Alloy"
+                placeholder="Search"
                 onChange={event => setQuery(event.target.value)}
               />
             </div>

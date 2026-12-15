@@ -239,7 +239,7 @@ export function MembersPanel({
         <input
           type="search"
           aria-label="Search Members"
-          placeholder="Search members…"
+          placeholder="Search"
           maxLength={200}
           value={input}
           onChange={event => setInput(event.target.value)}

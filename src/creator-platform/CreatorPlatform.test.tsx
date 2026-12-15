@@ -147,7 +147,7 @@ afterEach(async () => {
 });
 
 describe("Creator Platform frontend surfaces", () => {
-  it("renders the Live & Play Watch feed with Watch tab, theater toggle, zero Your Channel nav button, and zero fake LIVE badges", async () => {
+  it("renders the Live Watch feed with Watch tab, theater toggle, zero Your Channel nav button, and zero fake LIVE badges", async () => {
     vi.useFakeTimers();
     try {
       await act(async () => {
@@ -1894,7 +1894,7 @@ describe("Creator Platform frontend surfaces", () => {
     });
   });
 
-  it("renders a single create CTA in the page header (never duplicated in subnav or empty state) across Live & Play directories", async () => {
+  it("renders a single create CTA in the page header (never duplicated in subnav or empty state) across Live directories", async () => {
     const cases = [
       { route: "/showdowns", render: () => createElement(ShowdownDirectoryPage), label: "Host a showdown" },
       { route: "/series", render: () => createElement(EpisodicSeriesDirectoryPage), label: "Start a series" },

@@ -996,7 +996,7 @@ async function livePlayPageContent(env: Env, path: string): Promise<PageContent 
       series: "Episodic Series",
       sprints: "Micro-Sprint",
     };
-    const fallbackTitle = fallbackTitles[kind] || "Live & Play";
+    const fallbackTitle = fallbackTitles[kind] || "Live";
     try {
       const value = await api(env, `/creator-platform/${apiSegment}/${encodeURIComponent(slug)}`, 1800);
       if (isObject(value)) {
@@ -1016,7 +1016,7 @@ async function livePlayPageContent(env: Env, path: string): Promise<PageContent 
             (typeof entity.tagline === "string" && entity.tagline.trim()) ||
             (typeof entity.subtitle === "string" && entity.subtitle.trim()) ||
             LIVE_PLAY_INDEX_META[`/${kind}`]?.description ||
-            "Live & Play on Foundry.";
+            "Live on Foundry.";
           return { path, title: rawTitle, description: rawDesc.slice(0, 220), html: "", shellOnly: true };
         }
       }
@@ -1026,7 +1026,7 @@ async function livePlayPageContent(env: Env, path: string): Promise<PageContent 
     return {
       path,
       title: fallbackTitle,
-      description: LIVE_PLAY_INDEX_META[`/${kind}`]?.description || "Live & Play on Foundry.",
+      description: LIVE_PLAY_INDEX_META[`/${kind}`]?.description || "Live on Foundry.",
       html: "",
       shellOnly: true,
     };

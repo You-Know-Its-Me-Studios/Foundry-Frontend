@@ -219,7 +219,7 @@ export function MarketplaceStore() {
                     <span className="sr-only">Search This Storefront</span>
                     <input
                       type="search"
-                      placeholder="Search this storefront"
+                      placeholder="Search"
                       value={params.get("q") || ""}
                       maxLength={160}
                       onChange={event => change("q", event.target.value)}

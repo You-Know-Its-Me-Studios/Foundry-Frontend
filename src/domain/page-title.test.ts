@@ -32,7 +32,7 @@ it("titles listing pages with their search titles and numbers a plain page", () 
   expect(foundryPageLabel("/help")).toBe("Help Center");
 });
 
-it("titles Live & Play and Workspace Channel routes cleanly", () => {
+it("titles Live and Workspace Channel routes cleanly", () => {
   expect(brandedTitle(foundryPageLabel("/creator"))).toBe("Watch | Foundry");
   expect(brandedTitle(foundryPageLabel("/live"))).toBe("Code with Me | Foundry");
   expect(brandedTitle(foundryPageLabel("/showdowns"))).toBe("Showdowns | Foundry");

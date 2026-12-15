@@ -384,7 +384,7 @@ export function CreatorHubPage() {
               type="search"
               className="fw-search-input"
               aria-label="Search videos"
-              placeholder="Search videos..."
+              placeholder="Search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
@@ -691,9 +691,9 @@ export function CreatorHubPage() {
         )}
 
         {hasActiveSection && (
-          <section className="fw-section fw-active-section" aria-label="Active across Live & Play">
+          <section className="fw-section fw-active-section" aria-label="Active across Live">
             <div className="fw-section-head">
-              <h2 className="fw-section-title">Active across Live &amp; Play</h2>
+              <h2 className="fw-section-title">Active across Live</h2>
             </div>
 
             {/* Desktop two-column split: Weekly Episodes (left) | Micro-Sprints (right) */}
@@ -808,7 +808,7 @@ export function CreatorHubPage() {
               )}
             </div>
 
-            {/* Mobile horizontal swipe cards for Active across Live & Play */}
+            {/* Mobile horizontal swipe cards for Active across Live */}
             <div className="fw-active-mobile">
               <div className="fw-active-mobile-rail">
                 {feed.series.map((sr) => (

@@ -371,7 +371,7 @@ export function TestingDirectory() {
                 type="search"
                 value={queryInput}
                 onChange={event => setQueryInput(event.target.value)}
-                placeholder="Search builds..."
+                placeholder="Search"
                 style={{ minHeight: 34, width: 170 }}
               />
               <button type="submit" className="button subtle small" aria-label="Search">
@@ -658,8 +658,8 @@ export function TestingDirectory() {
                     </dd>
                   </div>
                   <div>
-                    <dt>Claim window</dt>
-                    <dd className="testing-num">{selected.claimTtlHours} hours</dd>
+                    <dt>Time to submit</dt>
+                    <dd className="testing-num">{selected.claimTtlHours}h after claiming</dd>
                   </div>
                   <div>
                     <dt>Closes</dt>

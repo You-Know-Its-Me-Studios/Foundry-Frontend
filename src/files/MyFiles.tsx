@@ -305,7 +305,7 @@ function FilesContent() {
                     <input
                       ref={browseSearch}
                       type="search"
-                      placeholder="Search Files"
+                      placeholder="Search"
                       value={search}
                       onChange={event => change({ search: event.target.value || null })}
                       maxLength={120}

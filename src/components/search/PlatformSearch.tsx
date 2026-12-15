@@ -431,7 +431,7 @@ export function PlatformSearch({
       >
         <MagnifyingGlass className="platform-search-icon" size={16} aria-hidden="true" />
         <label className="sr-only" htmlFor={inputId}>
-          Search Foundry, Alloy and Glint
+          Search
         </label>
         <input
           ref={inputRef}
@@ -450,7 +450,7 @@ export function PlatformSearch({
           aria-activedescendant={showList && activeIndex >= 0 ? optionId(activeIndex) : undefined}
           value={query}
           maxLength={200}
-          placeholder="Search Foundry, Alloy and Glint"
+          placeholder="Search"
           onFocus={() => setOpen(true)}
           onChange={event => {
             setQuery(event.target.value);

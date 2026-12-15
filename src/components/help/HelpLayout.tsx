@@ -26,7 +26,7 @@ function HelpSidebar({ index, sectionId, pathname, open, onClose, closeRef }: { 
       </div>
       <label className="help-filter">
         <span className="sr-only">Filter articles</span>
-        <input type="search" placeholder="Filter articles" value={filter} onChange={event => setFilter(event.target.value)} />
+        <input type="search" placeholder="Search" value={filter} onChange={event => setFilter(event.target.value)} />
       </label>
       <nav id="help-nav" aria-label="Help Articles">
         {index.sections.map(section => {

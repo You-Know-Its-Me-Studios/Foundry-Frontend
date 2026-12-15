@@ -196,7 +196,7 @@ export function PeopleDirectory() {
             type="search"
             value={input}
             maxLength={200}
-            placeholder="Search creators or handles…"
+            placeholder="Search"
             onChange={event => setInput(event.target.value)}
           />
           {(input || query) && (

@@ -1727,7 +1727,7 @@ function ConversationContent({
             type="search"
             autoFocus
             aria-label="Search This Conversation"
-            placeholder="Search this conversation"
+            placeholder="Search"
             value={search}
             minLength={2}
             maxLength={200}

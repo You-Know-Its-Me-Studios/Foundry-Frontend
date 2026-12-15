@@ -244,7 +244,7 @@ export function HubWorkbenchCollection({
                 type="search"
                 value={query}
                 maxLength={200}
-                placeholder="Find a contribution"
+                placeholder="Search"
                 onChange={event => setQuery(event.target.value)}
               />
             </span>

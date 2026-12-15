@@ -102,7 +102,7 @@ export function MultiSelect({
         <Field label={`Search ${label}`} labelHidden={true}>
           <input
             type="search"
-            placeholder={"Search Options"}
+            placeholder="Search"
             value={query}
             onChange={e => setQuery(e.target.value)}
             aria-controls={searchId}

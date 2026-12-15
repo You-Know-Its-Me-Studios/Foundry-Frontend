@@ -207,7 +207,7 @@ export function CourseCatalog({
               <MagnifyingGlass size={21} aria-hidden="true" />
               <input
                 aria-label="Search Courses"
-                placeholder="Search courses or topics"
+                placeholder="Search"
                 value={search}
                 onChange={event => setSearch(event.target.value)}
               />
@@ -367,7 +367,7 @@ export function CourseCatalog({
           type="search"
           className="commerce-products-search"
           value={mineQuery}
-          placeholder="Search courses"
+          placeholder="Search"
           aria-label="Search Courses"
           onChange={e => setMineQuery(e.target.value)}
         />

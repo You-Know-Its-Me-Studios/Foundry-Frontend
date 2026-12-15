@@ -498,7 +498,7 @@ export function HubBoard({ communityId }: { communityId: string }) {
                 <input
                   id={searchId}
                   type="search"
-                  placeholder="Search tasks…"
+                  placeholder="Search"
                   value={search}
                   maxLength={160}
                   onChange={event => setSearch(event.target.value)}

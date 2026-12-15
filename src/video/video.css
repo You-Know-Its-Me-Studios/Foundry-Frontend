@@ -1558,7 +1558,7 @@ button.fv-btn.fv-btn-primary:disabled {
   cursor: pointer;
 }
 
-/* Active across Live & Play — Desktop Two-Column Split (Weekly Episodes | Micro-Sprints) */
+/* Active across Live — Desktop Two-Column Split (Weekly Episodes | Micro-Sprints) */
 .fw-active-section {
   padding-top: 8px;
   border-top: 1px solid var(--line);
