@@ -586,6 +586,10 @@ function DiscoverLanding() {
       ? data.projects.find(project => project.ownerId === person.id && project.status === "draft") ||
         null
       : null;
+  const draftInResumeStrip = Boolean(
+    resumeDraft &&
+      feed?.resumeItems?.some(item => item.kind === "project" && item.id === resumeDraft.id)
+  );
 
   return (
     <HomeView
@@ -593,7 +597,11 @@ function DiscoverLanding() {
       hero={
         <HomeHero
           start={start}
-          resumeDraft={resumeDraft ? { id: resumeDraft.id, name: resumeDraft.name } : null}
+          resumeDraft={
+            resumeDraft && !draftInResumeStrip
+              ? { id: resumeDraft.id, name: resumeDraft.name }
+              : null
+          }
         />
       }
       discoverMode={feed?.mode || "preview"}
@@ -603,6 +611,7 @@ function DiscoverLanding() {
       sectionOrder={feed?.sectionOrder}
       discoverSpotlight={feed ? feed.spotlight : undefined}
       continuePlaying={continuePlaying}
+      resumeItems={feed?.resumeItems}
       glintMeta={feed?.glintMeta}
       projectRows={projectRows}
       projectsLoading={!feed && route.loading}

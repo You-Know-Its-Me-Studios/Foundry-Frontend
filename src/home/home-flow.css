@@ -1333,45 +1333,57 @@
   padding-left: 8px;
 }
 
-/* Continue Playing strip for returning Glint players */
+/* Compact "Pick up where you left off" inline rail */
 .front-continue-strip {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 12px 14px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 8px 12px;
   border: 1px solid var(--home-hairline);
-  border-radius: 0;
+  border-radius: 8px;
   background: var(--home-panel);
 }
 
 .front-continue-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  flex: none;
 }
 
 .front-continue-row {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+.front-continue-row > li {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
 .foundry-home-page a.front-continue-item {
-  display: grid;
-  grid-template-columns: 56px minmax(0, 1fr) auto;
+  display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 10px;
+  max-width: 280px;
+  padding: 5px 10px 5px 6px;
   border: 1px solid var(--home-hairline);
-  border-radius: 0;
+  border-radius: 6px;
   background: var(--home-surface);
   color: var(--home-ink);
   text-decoration: none;
-  transition: border-color 120ms ease;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.foundry-home-page a.front-continue-item:not(:has(.front-continue-thumb)) {
+  padding-left: 10px;
 }
 
 .foundry-home-page a.front-continue-item:hover {
@@ -1381,12 +1393,14 @@
 .front-continue-thumb {
   display: grid;
   place-items: center;
-  width: 56px;
-  height: 36px;
+  flex: none;
+  width: 44px;
+  height: 28px;
   overflow: hidden;
   border: 1px solid var(--home-hairline);
+  border-radius: 3px;
   background: var(--home-panel);
-  font: 700 12px/1 var(--font-mono);
+  font: 700 11px/1 var(--font-mono);
   color: var(--home-ink-2);
 }
 
@@ -1399,7 +1413,7 @@
 .front-continue-copy {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
   min-width: 0;
 }
 
@@ -1407,12 +1421,39 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 13px;
+  font-size: 12.5px;
+  line-height: 1.25;
 }
 
 .front-continue-copy span {
-  font-size: 11.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  line-height: 1.2;
   color: var(--home-ink-2);
+}
+
+.front-continue-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  padding: 4px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  background: var(--home-panel);
+  color: var(--home-ink);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.foundry-home-page a.front-continue-item:hover .front-continue-cta {
+  border-color: var(--accent);
+  color: var(--home-ink);
 }
 
 /* Glint live ticker (rooms + active jam) */
@@ -1602,7 +1643,7 @@
     padding-bottom: 12px;
   }
 
-  .front-lead:has(.front-mode-switch):not(:has(.front-hero-stage:not([data-duplicates-band="true"]))) {
+  .front-lead:has(.front-mode-switch):not(:has(.front-hero-stage)) {
     padding-bottom: 0;
     border-bottom: 0;
   }
@@ -1618,9 +1659,7 @@
   }
 
   /* Bottom navigation already exposes Workspace and Projects for signed-in mobile users */
-  .front-lead-copy.front-hero[data-signed-in-default="true"],
-  .front-hero-stage[data-duplicates-band="true"],
-  .front-glint-band[data-duplicates-continue="true"] {
+  .front-lead-copy.front-hero[data-signed-in-default="true"] {
     display: none;
   }
 
@@ -1836,18 +1875,14 @@
     font-size: 11.5px;
   }
 
-  /* Never duplicate the spotlight or filtered Glint game directly underneath itself on mobile */
-  .front-continue-strip[data-duplicates-spotlight="true"],
-  .front-continue-strip[data-duplicates-glint-filter="true"],
-  .front-continue-row > li[data-same-as-spotlight="true"] {
-    display: none;
-  }
-
-  /* Flatten Continue Playing on mobile (no nested box-inside-a-box) */
+  /* Flatten Pick up where you left off on mobile (no nested box-inside-a-box) */
   .front-continue-strip {
-    gap: 8px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
     padding: 0;
     border: 0;
+    border-radius: 0;
     background: transparent;
   }
 
@@ -1861,18 +1896,19 @@
   }
 
   .front-continue-row > li {
-    flex: 1 0 min(260px, 82vw);
+    flex: 0 0 auto;
     min-width: 0;
   }
 
   .foundry-home-page a.front-continue-item {
-    padding: 8px 10px;
+    max-width: min(260px, 82vw);
+    padding: 6px 10px 6px 6px;
     background: var(--home-panel);
   }
 
   .front-continue-thumb {
-    width: 64px;
-    height: 36px;
+    width: 48px;
+    height: 28px;
     background: #141818;
   }
 

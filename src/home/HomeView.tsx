@@ -7,6 +7,7 @@ import { PackageXRayBadge } from "../components/BrandMarks";
 import type { MediaAttachment } from "../domain/models";
 import type {
   DiscoverMode,
+  DiscoverResumeItem,
   DiscoverSectionKey,
   DiscoverSpotlight
 } from "../services/discover";
@@ -266,6 +267,7 @@ export function HomeView({
   sectionOrder,
   discoverSpotlight,
   continuePlaying = [],
+  resumeItems,
   glintMeta,
   projectRows,
   projectsLoading = false,
@@ -290,6 +292,7 @@ export function HomeView({
   sectionOrder?: DiscoverSectionKey[];
   discoverSpotlight?: DiscoverSpotlight | null;
   continuePlaying?: HomeGlintGameItem[];
+  resumeItems?: DiscoverResumeItem[];
   glintMeta?: HomeGlintMeta;
   projectRows?: HomeProjectRowItem[];
   projectsLoading?: boolean;
@@ -351,59 +354,6 @@ export function HomeView({
       ]
     : DEFAULT_SECTION_ORDER;
 
-  const glintSpotlight: DiscoverSpotlight | null =
-    glintItems.length > 0
-      ? {
-          kind: "glint",
-          id: glintItems[0].id,
-          title: glintItems[0].title,
-          subtitle: [glintItems[0].genreLabel, glintItems[0].priceLabel, glintItems[0].creatorName]
-            .filter(Boolean)
-            .join(" · "),
-          eyebrow: "Glint Arcade",
-          ctaLabel: "Play",
-          to: `/glint/games/${encodeURIComponent(glintItems[0].slug)}`,
-          coverMediaId: glintItems[0].coverMediaId,
-          coverMedia: glintItems[0].coverMedia
-        }
-      : null;
-
-  const marketSpotlight: DiscoverSpotlight | null =
-    marketItems.length > 0
-      ? {
-          kind: "marketplace",
-          id: marketItems[0].id,
-          title: marketItems[0].title,
-          subtitle: [marketItems[0].categoryLabel, marketItems[0].priceLabel]
-            .filter(Boolean)
-            .join(" · "),
-          eyebrow: marketItems[0].categoryLabel,
-          ctaLabel: "View",
-          to: `/marketplace/products/${encodeURIComponent(marketItems[0].id)}`,
-          coverUrl: marketItems[0].coverUrl,
-          coverMediaId: marketItems[0].coverMediaId,
-          coverMedia: marketItems[0].coverMedia
-        }
-      : null;
-
-  const primarySection = orderedKeys[0];
-  const fallbackSpotlight: DiscoverSpotlight | null =
-    primarySection === "glint"
-      ? glintSpotlight || marketSpotlight
-      : primarySection === "marketplace"
-        ? marketSpotlight || glintSpotlight
-        : glintSpotlight || marketSpotlight;
-
-  // Never hijack Discover with a live broadcast spotlight; users go to Live when they want live content.
-  const resolvedSpotlight: DiscoverSpotlight | null =
-    discoverSpotlight !== undefined
-      ? discoverSpotlight && discoverSpotlight.kind !== "live"
-        ? discoverSpotlight
-        : discoverSpotlight === null
-          ? null
-          : fallbackSpotlight
-      : fallbackSpotlight;
-
   const filterOptions: Array<{ key: DiscoverFilter; label: string; count?: number }> = [
     { key: "all", label: "Everything" },
     { key: "marketplace", label: "Marketplace", count: marketItems.length || undefined }
@@ -430,65 +380,180 @@ export function HomeView({
     ? activeFilter
     : "all";
 
+  // Compact "Pick up where you left off" strip (cross-platform: games, UX tests, drafts, courses)
+  const resolvedResumeItems: DiscoverResumeItem[] = (
+    resumeItems !== undefined
+      ? resumeItems
+      : continuePlaying.map(game => ({
+          kind: "glint" as const,
+          id: game.id,
+          title: game.title,
+          subtitle: game.genreLabel,
+          ctaLabel: "Play",
+          to: `/glint/games/${encodeURIComponent(game.slug)}`,
+          coverMediaId: game.coverMediaId,
+          coverMedia: game.coverMedia,
+          updatedAt: game.lastPlayedAt
+        }))
+  ).slice(0, 4);
+
+  const showResumeStrip = resolvedFilter === "all" && resolvedResumeItems.length > 0;
+  const resumeKeys = new Set(
+    showResumeStrip ? resolvedResumeItems.map(item => `${item.kind}:${item.id}`) : []
+  );
+
+  // Build fresh fallback spotlights from visual catalog surfaces (Marketplace, Glint, Courses)
+  // that never repeat anything in "Pick up where you left off".
+  const freshGlintForSpotlight = glintItems.find(g => !resumeKeys.has(`glint:${g.id}`));
+  const freshMarketForSpotlight = marketItems.find(m => !resumeKeys.has(`marketplace:${m.id}`));
+  const freshCourseForSpotlight = courseItems.find(c => !resumeKeys.has(`course:${c.id}`));
+
+  const glintSpotlight: DiscoverSpotlight | null = freshGlintForSpotlight
+    ? {
+        kind: "glint",
+        id: freshGlintForSpotlight.id,
+        title: freshGlintForSpotlight.title,
+        subtitle: [
+          freshGlintForSpotlight.genreLabel,
+          freshGlintForSpotlight.priceLabel,
+          freshGlintForSpotlight.creatorName
+        ]
+          .filter(Boolean)
+          .join(" · "),
+        eyebrow: "Glint Arcade",
+        ctaLabel: "Play",
+        to: `/glint/games/${encodeURIComponent(freshGlintForSpotlight.slug)}`,
+        coverMediaId: freshGlintForSpotlight.coverMediaId,
+        coverMedia: freshGlintForSpotlight.coverMedia
+      }
+    : null;
+
+  const marketSpotlight: DiscoverSpotlight | null = freshMarketForSpotlight
+    ? {
+        kind: "marketplace",
+        id: freshMarketForSpotlight.id,
+        title: freshMarketForSpotlight.title,
+        subtitle: [freshMarketForSpotlight.categoryLabel, freshMarketForSpotlight.priceLabel]
+          .filter(Boolean)
+          .join(" · "),
+        eyebrow: freshMarketForSpotlight.categoryLabel,
+        ctaLabel: "View",
+        to: `/marketplace/products/${encodeURIComponent(freshMarketForSpotlight.id)}`,
+        coverUrl: freshMarketForSpotlight.coverUrl,
+        coverMediaId: freshMarketForSpotlight.coverMediaId,
+        coverMedia: freshMarketForSpotlight.coverMedia
+      }
+    : null;
+
+  const courseSpotlight: DiscoverSpotlight | null = freshCourseForSpotlight
+    ? {
+        kind: "course",
+        id: freshCourseForSpotlight.id,
+        title: freshCourseForSpotlight.title,
+        subtitle: [
+          freshCourseForSpotlight.difficulty || "Course",
+          freshCourseForSpotlight.priceLabel,
+          freshCourseForSpotlight.instructorName
+        ]
+          .filter(Boolean)
+          .join(" · "),
+        eyebrow: "Courses",
+        ctaLabel: "Open",
+        to: `/learning/courses/${encodeURIComponent(freshCourseForSpotlight.id)}`,
+        coverMediaId: freshCourseForSpotlight.coverMediaId,
+        coverMedia: freshCourseForSpotlight.coverMedia
+      }
+    : null;
+
+  let fallbackSpotlight: DiscoverSpotlight | null = null;
+  for (const key of orderedKeys) {
+    if (key === "marketplace" && marketSpotlight) {
+      fallbackSpotlight = marketSpotlight;
+      break;
+    }
+    if (key === "glint" && glintSpotlight) {
+      fallbackSpotlight = glintSpotlight;
+      break;
+    }
+    if (key === "courses" && courseSpotlight) {
+      fallbackSpotlight = courseSpotlight;
+      break;
+    }
+  }
+  if (!fallbackSpotlight) {
+    fallbackSpotlight = marketSpotlight || glintSpotlight || courseSpotlight;
+  }
+
+  // Never hijack Discover with a live broadcast or duplicate an item already in "Pick up where you left off".
+  const resolvedSpotlight: DiscoverSpotlight | null =
+    discoverSpotlight !== undefined
+      ? discoverSpotlight === null
+        ? null
+        : discoverSpotlight.kind !== "live" &&
+            !resumeKeys.has(`${discoverSpotlight.kind}:${discoverSpotlight.id}`)
+          ? discoverSpotlight
+          : fallbackSpotlight
+      : fallbackSpotlight;
+
+  const showSpotlight = Boolean(resolvedSpotlight && resolvedFilter === "all");
+
+  // Strict page-wide deduplication on Everything (all viewports): items shown in "Pick up where you left off"
+  // or Featured Spotlight never repeat in a band below.
+  const isAllView = resolvedFilter === "all";
+  const isSpotlightItem = (kind: DiscoverSpotlight["kind"], id: string) =>
+    Boolean(showSpotlight && resolvedSpotlight?.kind === kind && resolvedSpotlight.id === id);
+
+  const bandMarketItems = isAllView
+    ? marketItems.filter(item => !isSpotlightItem("marketplace", item.id))
+    : marketItems;
+  const bandGlintItems = isAllView
+    ? glintItems.filter(
+        game => !resumeKeys.has(`glint:${game.id}`) && !isSpotlightItem("glint", game.id)
+      )
+    : glintItems;
+  const bandProjectRows = isAllView
+    ? (projectRows || []).filter(
+        row => !resumeKeys.has(`project:${row.id}`) && !isSpotlightItem("project", row.id)
+      )
+    : projectRows || [];
+  const bandTestingItems =
+    testingState.status === "populated"
+      ? isAllView
+        ? testingState.items.filter(
+            item => !resumeKeys.has(`testing:${item.id}`) && !isSpotlightItem("testing", item.id)
+          )
+        : testingState.items
+      : [];
+  const bandCourseItems = isAllView
+    ? courseItems.filter(
+        course => !resumeKeys.has(`course:${course.id}`) && !isSpotlightItem("course", course.id)
+      )
+    : courseItems;
+
   const showLive =
     liveSessions.length > 0 && (resolvedFilter === "all" || resolvedFilter === "live");
   const showProjects =
-    hasProjectsContent && (resolvedFilter === "all" || resolvedFilter === "projects");
+    (resolvedFilter === "projects" && hasProjectsContent) ||
+    (isAllView &&
+      Boolean(projectsLoading || projectsError || bandProjectRows.length > 0 || roles));
   const showTesting =
-    hasTestingContent && (resolvedFilter === "all" || resolvedFilter === "testing");
-  const showMarketplace = resolvedFilter === "all" || resolvedFilter === "marketplace";
+    (resolvedFilter === "testing" && hasTestingContent) ||
+    (isAllView && bandTestingItems.length > 0);
+  const showMarketplace =
+    resolvedFilter === "marketplace" ||
+    (isAllView && (marketplaceState.status !== "populated" || bandMarketItems.length > 0));
   const hasGlintTicker = Boolean(glintMeta && (glintMeta.openRoomCount > 0 || glintMeta.activeJam));
-  // Avoid duplicating a lone Glint game directly beneath a Glint spotlight unless Glint has extra live meta or is filtered.
   const showGlintBand =
-    hasGlintContent &&
-    (resolvedFilter === "glint" ||
-      (resolvedFilter === "all" &&
-        !(resolvedSpotlight?.kind === "glint" && glintItems.length === 1 && !hasGlintTicker)));
+    (resolvedFilter === "glint" && hasGlintContent) ||
+    (isAllView && (bandGlintItems.length > 0 || (hasGlintContent && hasGlintTicker)));
   const showCourses =
-    hasCoursesContent && (resolvedFilter === "all" || resolvedFilter === "courses");
+    (resolvedFilter === "courses" && hasCoursesContent) ||
+    (isAllView && bandCourseItems.length > 0);
   const showCreators =
-    resolvedFilter === "all" &&
+    isAllView &&
     (creatorsState ? creatorItems.length > 0 : peopleState.status !== "empty");
 
-  const showSpotlight = Boolean(resolvedSpotlight && resolvedFilter === "all");
-  const showContinuePlaying =
-    continuePlaying.length > 0 && (resolvedFilter === "all" || resolvedFilter === "glint");
-  const spotlightGlintId =
-    showSpotlight && resolvedSpotlight?.kind === "glint" ? resolvedSpotlight.id : null;
-  const continueDuplicatesSpotlight = Boolean(
-    spotlightGlintId &&
-      continuePlaying.length > 0 &&
-      continuePlaying.every(game => game.id === spotlightGlintId)
-  );
-  const continueVisibleIds = new Set(continuePlaying.slice(0, 4).map(game => game.id));
   const glintPreviewLimit = resolvedFilter === "glint" ? 6 : 4;
-  const visibleGlintItems = glintItems.slice(0, glintPreviewLimit);
-  const spotlightDuplicatesBand = Boolean(
-    showSpotlight &&
-      resolvedSpotlight &&
-      ((resolvedSpotlight.kind === "marketplace" &&
-        showMarketplace &&
-        marketItems.slice(0, 4).some(item => item.id === resolvedSpotlight.id)) ||
-        (resolvedSpotlight.kind === "glint" &&
-          showGlintBand &&
-          visibleGlintItems.some(game => game.id === resolvedSpotlight.id)))
-  );
-  const glintDuplicatesContinue = Boolean(
-    resolvedFilter === "all" &&
-      showContinuePlaying &&
-      !continueDuplicatesSpotlight &&
-      !hasGlintTicker &&
-      visibleGlintItems.length > 0 &&
-      visibleGlintItems.every(game => continueVisibleIds.has(game.id))
-  );
-  const continueDuplicatesGlintFilter = Boolean(
-    resolvedFilter === "glint" &&
-      showGlintBand &&
-      continuePlaying.length > 0 &&
-      continuePlaying
-        .slice(0, 4)
-        .every(game => visibleGlintItems.some(glintGame => glintGame.id === game.id))
-  );
 
   // Compact factual signal chips for personalized returning users
   const signalChips: string[] = [];
@@ -607,9 +672,9 @@ export function HomeView({
                     </button>
                   )}
                 </div>
-              ) : projectsLoading && !(projectRows && projectRows.length) ? (
+              ) : projectsLoading && !bandProjectRows.length ? (
                 <SectionLoader className="front-loading" label="Loading Open Roles…" />
-              ) : projectRows && projectRows.length > 0 ? (
+              ) : bandProjectRows.length > 0 ? (
                 <div className="front-table-scroll">
                   <table
                     className="front-compact-table"
@@ -624,7 +689,7 @@ export function HomeView({
                       </tr>
                     </thead>
                     <tbody>
-                      {projectRows.map(row => (
+                      {bandProjectRows.map(row => (
                         <tr key={row.id}>
                           <td>
                             <div className="front-table-project">
@@ -696,7 +761,7 @@ export function HomeView({
                   </tr>
                 </thead>
                 <tbody>
-                  {testingState.items.map(test => {
+                  {bandTestingItems.map(test => {
                     const filled = Math.max(0, test.totalSlots - test.openSlots);
                     const pct =
                       test.totalSlots > 0
@@ -788,7 +853,7 @@ export function HomeView({
             className="front-market-grid front-live-rows"
             aria-label="Marketplace listings"
           >
-            {marketplaceState.items.slice(0, limit).map(item => (
+            {bandMarketItems.slice(0, limit).map(item => (
               <li key={item.id}>
                 <Link
                   className="front-market-card"
@@ -861,14 +926,15 @@ export function HomeView({
         key="glint"
         className="front-band front-glint-band"
         data-surface="glint"
-        data-duplicates-continue={glintDuplicatesContinue ? "true" : undefined}
         aria-labelledby="front-glint-heading"
       >
         <header className="front-band-head">
           <div className="front-band-title-wrap">
             <span className="front-surface-mark" aria-hidden="true" />
             <h2 id="front-glint-heading">
-              {discoverMode === "personalized" && signals?.topGenres.length
+              {discoverMode === "personalized" &&
+              signals?.topGenres.length &&
+              bandGlintItems.length > 0
                 ? "Glint Arcade For You"
                 : "Glint Arcade"}
             </h2>
@@ -918,43 +984,45 @@ export function HomeView({
           </div>
         )}
 
-        {glintItems.length === 1 ? (
+        {bandGlintItems.length === 1 ? (
           <Link
             className="front-glint-feature"
-            to={`/glint/games/${encodeURIComponent(glintItems[0].slug)}`}
+            to={`/glint/games/${encodeURIComponent(bandGlintItems[0].slug)}`}
           >
             <div className="front-glint-thumb">
-              {glintItems[0].coverMediaId || glintItems[0].coverMedia ? (
+              {bandGlintItems[0].coverMediaId || bandGlintItems[0].coverMedia ? (
                 <ResponsiveMedia
-                  mediaId={glintItems[0].coverMediaId || glintItems[0].coverMedia?.id}
-                  media={glintItems[0].coverMedia}
-                  alt={glintItems[0].title}
+                  mediaId={bandGlintItems[0].coverMediaId || bandGlintItems[0].coverMedia?.id}
+                  media={bandGlintItems[0].coverMedia}
+                  alt={bandGlintItems[0].title}
                   imageWidth={512}
                   sizes="(max-width: 720px) 100vw, 40vw"
                   retryable={false}
                   fallback={
                     <span className="front-card-monogram">
-                      {shortMonogram(glintItems[0].title)}
+                      {shortMonogram(bandGlintItems[0].title)}
                     </span>
                   }
                 />
               ) : (
-                <span className="front-card-monogram">{shortMonogram(glintItems[0].title)}</span>
+                <span className="front-card-monogram">
+                  {shortMonogram(bandGlintItems[0].title)}
+                </span>
               )}
             </div>
             <div className="front-glint-feature-body">
               <div className="front-card-eyebrow">
-                <span className="front-mono-label">{glintItems[0].genreLabel}</span>
+                <span className="front-mono-label">{bandGlintItems[0].genreLabel}</span>
               </div>
-              <strong className="front-glint-feature-title">{glintItems[0].title}</strong>
+              <strong className="front-glint-feature-title">{bandGlintItems[0].title}</strong>
               <div className="front-glint-foot">
                 <span className="front-glint-meta">
-                  {[glintItems[0].priceLabel, glintItems[0].creatorName]
+                  {[bandGlintItems[0].priceLabel, bandGlintItems[0].creatorName]
                     .filter(Boolean)
                     .join(" · ")}
-                  {glintItems[0].loadsFast && (
+                  {bandGlintItems[0].loadsFast && (
                     <span className="front-glint-meta-extra">
-                      {glintItems[0].priceLabel || glintItems[0].creatorName ? " · " : ""}
+                      {bandGlintItems[0].priceLabel || bandGlintItems[0].creatorName ? " · " : ""}
                       Loads Fast
                     </span>
                   )}
@@ -966,13 +1034,13 @@ export function HomeView({
               </div>
             </div>
           </Link>
-        ) : (
+        ) : bandGlintItems.length > 1 ? (
           <ul
             className="front-glint-grid"
-            data-count={Math.min(glintItems.length, limit)}
+            data-count={Math.min(bandGlintItems.length, limit)}
             aria-label="Browser games on Glint Arcade"
           >
-            {glintItems.slice(0, limit).map(game => (
+            {bandGlintItems.slice(0, limit).map(game => (
               <li key={game.id}>
                 <Link
                   className="front-glint-card"
@@ -1011,7 +1079,7 @@ export function HomeView({
               </li>
             ))}
           </ul>
-        )}
+        ) : null}
       </section>
     );
   };
@@ -1030,7 +1098,7 @@ export function HomeView({
         </header>
 
         <ul className="front-course-grid" aria-label="Published courses">
-          {courseItems.slice(0, 4).map(course => (
+          {bandCourseItems.slice(0, 4).map(course => (
             <li key={course.id}>
               <Link
                 className="front-course-card"
@@ -1211,11 +1279,60 @@ export function HomeView({
             </div>
           </div>
 
+          {showResumeStrip && (
+            <section
+              className="front-continue-strip"
+              aria-label="Pick up where you left off"
+            >
+              <div className="front-continue-head">
+                <span className="front-mono-label">Pick up where you left off</span>
+              </div>
+              <ul className="front-continue-row">
+                {resolvedResumeItems.map(item => (
+                  <li
+                    key={`${item.kind}:${item.id}`}
+                    data-surface={item.kind === "glint" ? "glint" : undefined}
+                  >
+                    <Link className="front-continue-item" to={item.to}>
+                      {(item.coverMediaId || item.coverMedia) && (
+                        <span className="front-continue-thumb">
+                          <ResponsiveMedia
+                            mediaId={item.coverMediaId || item.coverMedia?.id}
+                            media={item.coverMedia}
+                            alt={item.title}
+                            imageWidth={256}
+                            sizes="48px"
+                            retryable={false}
+                            fallback={<span>{shortMonogram(item.title)}</span>}
+                          />
+                        </span>
+                      )}
+                      <span className="front-continue-copy">
+                        <strong>{item.title}</strong>
+                        <span>{item.subtitle}</span>
+                      </span>
+                      {item.kind === "glint" ? (
+                        <span className="front-glint-play">
+                          <Play size={10} weight="fill" aria-hidden="true" />
+                          {item.ctaLabel}
+                        </span>
+                      ) : (
+                        <span className="front-continue-cta">
+                          {item.ctaLabel}
+                          <ArrowRight size={11} aria-hidden="true" />
+                        </span>
+                      )}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
           {showSpotlight && resolvedSpotlight && (
             <aside
               className="front-hero-stage"
               data-surface={resolvedSpotlight.kind === "glint" ? "glint" : undefined}
-              data-duplicates-band={spotlightDuplicatesBand ? "true" : undefined}
               aria-label={`Featured ${resolvedSpotlight.eyebrow}`}
             >
               <Link className="front-stage-card front-spotlight-compact" to={resolvedSpotlight.to}>
@@ -1272,60 +1389,6 @@ export function HomeView({
             </aside>
           )}
         </div>
-
-        {showContinuePlaying && (
-          <section
-            className="front-continue-strip"
-            data-surface="glint"
-            data-duplicates-spotlight={continueDuplicatesSpotlight ? "true" : undefined}
-            data-duplicates-glint-filter={continueDuplicatesGlintFilter ? "true" : undefined}
-            aria-label="Continue playing"
-          >
-            <div className="front-continue-head">
-              <span className="front-mono-label">Continue Playing</span>
-              <Link className="front-quiet-link" to="/glint/library">
-                Library <ArrowRight size={12} aria-hidden="true" />
-              </Link>
-            </div>
-            <ul className="front-continue-row">
-              {continuePlaying.slice(0, 4).map(game => (
-                <li
-                  key={game.id}
-                  data-same-as-spotlight={spotlightGlintId === game.id ? "true" : undefined}
-                >
-                  <Link
-                    className="front-continue-item"
-                    to={`/glint/games/${encodeURIComponent(game.slug)}`}
-                  >
-                    <span className="front-continue-thumb">
-                      {game.coverMediaId || game.coverMedia ? (
-                        <ResponsiveMedia
-                          mediaId={game.coverMediaId || game.coverMedia?.id}
-                          media={game.coverMedia}
-                          alt={game.title}
-                          imageWidth={256}
-                          sizes="64px"
-                          retryable={false}
-                          fallback={<span>{shortMonogram(game.title)}</span>}
-                        />
-                      ) : (
-                        <span>{shortMonogram(game.title)}</span>
-                      )}
-                    </span>
-                    <span className="front-continue-copy">
-                      <strong>{game.title}</strong>
-                      <span>{game.genreLabel}</span>
-                    </span>
-                    <span className="front-glint-play">
-                      <Play size={10} weight="fill" aria-hidden="true" />
-                      Play
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
 
         {orderedBands}
 

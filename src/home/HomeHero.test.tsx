@@ -180,6 +180,35 @@ it("renders clean Marketplace cards and an unboxed Glint Arcade band with valid 
                   categoryCode: "TOOL",
                   isFree: false,
                   hasXRay: true
+                },
+                {
+                  id: "prod-3",
+                  title: "Dialogue Graph Editor",
+                  priceLabel: "Free",
+                  categoryLabel: "Plugins",
+                  categoryCode: "PLUG",
+                  isFree: true,
+                  hasXRay: true,
+                  coverMediaId: "media-prod-3",
+                  coverMedia: {
+                    id: "media-prod-3",
+                    ownerId: "u1",
+                    name: "dialogue.png",
+                    mime: "image/png",
+                    size: 11000,
+                    state: "stored",
+                    createdAt: "2026-12-01T00:00:00Z",
+                    publicPresentation: true,
+                    image: {
+                      version: "fedcba9876543210fedcba9876543210",
+                      width: 1280,
+                      height: 800,
+                      variants: [
+                        { width: 256, height: 160, bytes: 4000 },
+                        { width: 512, height: 320, bytes: 9000 }
+                      ]
+                    }
+                  }
                 }
               ]
             },
@@ -252,21 +281,27 @@ it("renders clean Marketplace cards and an unboxed Glint Arcade band with valid 
         )
       )
     );
+    // prod-1 is promoted to the Featured Spotlight and deduplicated out of the Marketplace grid below
+    const spotlightImg = host.querySelector(".front-spotlight-thumb img");
+    expect(spotlightImg?.getAttribute("src")).toBe(
+      "/presentation-images/media-prod-1/0123456789abcdef0123456789abcdef/512.webp"
+    );
     const marketImg = host.querySelector(".front-market-cover img");
     expect(marketImg?.getAttribute("src")).toBe(
-      "/presentation-images/media-prod-1/0123456789abcdef0123456789abcdef/512.webp"
+      "/presentation-images/media-prod-3/fedcba9876543210fedcba9876543210/512.webp"
     );
     const marketCards = [...host.querySelectorAll(".front-market-card")];
     expect(marketCards).toHaveLength(2);
+    expect(marketCards.map(c => c.textContent)).not.toContain("UI Pack");
     expect(
       marketCards[0].querySelector('.xray-badge[aria-label="Package X-Ray inspected"] .xray-icon')
     ).not.toBeNull();
-    expect(marketCards[0].textContent).toContain("Free");
+    expect(marketCards[0].textContent).toContain("$12.00");
     expect(marketCards[0].textContent).toContain("View");
-    expect(marketCards[0].textContent).not.toContain("$0 platform fee");
-    expect(marketCards[1].textContent).toContain("$12.00");
+    expect(marketCards[0].textContent).not.toContain("Up to 97% to creator");
+    expect(marketCards[1].textContent).toContain("Free");
     expect(marketCards[1].textContent).toContain("View");
-    expect(marketCards[1].textContent).not.toContain("Up to 97% to creator");
+    expect(marketCards[1].textContent).not.toContain("$0 platform fee");
 
     const glintBand = host.querySelector(".front-glint-band");
     expect(glintBand?.getAttribute("data-surface")).toBe("glint");
@@ -340,7 +375,7 @@ it("promotes a lone Glint game into the hero spotlight without duplicating a spa
   }
 });
 
-it("renders personalized For You controls, Continue Playing rail, dynamic section order, Courses, and Active Creators", async () => {
+it("renders personalized For You controls, compact Pick up where you left off strip, strict deduplication, Courses, and Active Creators", async () => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   const host = document.createElement("div"),
     root = createRoot(host);
@@ -364,18 +399,19 @@ it("renders personalized For You controls, Continue Playing rail, dynamic sectio
               topGenres: ["Arcade"],
               followedCount: 2,
               purchaseCount: 3,
-              playCount: 4,
+              playCount: 1,
               savedCount: 1,
               testClaimCount: 0
             },
-            sectionOrder: ["glint", "courses", "marketplace", "creators"],
-            continuePlaying: [
+            sectionOrder: ["marketplace", "courses", "creators", "glint"],
+            resumeItems: [
               {
+                kind: "glint",
                 id: "game-1",
-                slug: "voltbreach",
                 title: "VoltBreach",
-                genreLabel: "Arcade",
-                priceLabel: "Free"
+                subtitle: "Arcade",
+                ctaLabel: "Play",
+                to: "/glint/games/voltbreach"
               }
             ],
             glintMeta: {
@@ -421,6 +457,12 @@ it("renders personalized For You controls, Continue Playing rail, dynamic sectio
                   title: "Admin RBAC UI Pack",
                   priceLabel: "$19",
                   categoryLabel: "Templates"
+                },
+                {
+                  id: "prod-2",
+                  title: "Retro Synth SFX Pack",
+                  priceLabel: "Free",
+                  categoryLabel: "Audio"
                 }
               ]
             },
@@ -449,22 +491,29 @@ it("renders personalized For You controls, Continue Playing rail, dynamic sectio
     expect(host.querySelector(".front-personalize-bar")?.textContent).toContain("All Latest");
     expect(host.querySelector(".front-signal-chips")?.textContent).toContain("Templates");
     expect(host.querySelector(".front-signal-chips")?.textContent).toContain("Arcade");
+
+    // VoltBreach renders ONCE in the compact "Pick up where you left off" strip, NOT in Spotlight or Glint band
     const continueStrip = host.querySelector(".front-continue-strip");
-    expect(continueStrip?.textContent).toContain("Continue Playing");
-    expect(continueStrip?.getAttribute("data-duplicates-spotlight")).toBe("true");
-    expect(
-      continueStrip?.querySelector('li[data-same-as-spotlight="true"]')
-    ).not.toBeNull();
+    expect(continueStrip?.textContent).toContain("Pick up where you left off");
+    expect(continueStrip?.textContent).toContain("VoltBreach");
+    expect(host.querySelector(".front-hero-stage")?.textContent).toContain("Admin RBAC UI Pack");
+    expect(host.querySelector(".front-hero-stage")?.textContent).not.toContain("VoltBreach");
+    // Glint band renders ONLY the active Rooms + Jam ticker with ZERO giant duplicate VoltBreach card
     expect(host.querySelector(".front-glint-ticker")?.textContent).toContain("2 public lobbies open");
     expect(host.querySelector(".front-glint-ticker")?.textContent).toContain("Weekend Jam");
+    expect(host.querySelector(".front-glint-band .front-glint-feature")).toBeNull();
+    expect(host.querySelector(".front-glint-band .front-glint-grid")).toBeNull();
+    // Marketplace band deduplicates the Spotlight item (prod-1) so only fresh prod-2 appears
+    expect(host.querySelector(".front-market-band")?.textContent).toContain("Retro Synth SFX Pack");
+    expect(host.querySelector(".front-market-band")?.textContent).not.toContain("Admin RBAC UI Pack");
 
-    // Verify dynamic section ordering placed Glint before Courses before Marketplace before Active Creators
+    // Verify dynamic section ordering: Marketplace -> Courses -> Creators -> Glint (ticker-only)
     const bandHeadings = [...host.querySelectorAll(".front-band h2")].map(el => el.textContent);
     expect(bandHeadings).toEqual([
-      "Glint Arcade For You",
-      "Courses",
       "Marketplace For You",
-      "Creators to Watch"
+      "Courses",
+      "Creators to Watch",
+      "Glint Arcade"
     ]);
     expect(host.querySelector(".front-creators-grid")?.textContent).toContain("4 listings · 1 game · 1 course");
 
@@ -479,7 +528,7 @@ it("renders personalized For You controls, Continue Playing rail, dynamic sectio
   }
 });
 
-it("never hijacks Discover or filtered tabs with a live spotlight and marks mobile deduplication flags cleanly", async () => {
+it("never hijacks Discover with a live spotlight and deduplicates items cleanly across Everything and filtered tabs", async () => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   const host = document.createElement("div"),
     root = createRoot(host);
@@ -519,6 +568,12 @@ it("never hijacks Discover or filtered tabs with a live spotlight and marks mobi
                   title: "Admin RBAC UI Pack",
                   priceLabel: "Free",
                   categoryLabel: "Templates"
+                },
+                {
+                  id: "prod-2",
+                  title: "Grid Shader Pack",
+                  priceLabel: "$9",
+                  categoryLabel: "Assets"
                 }
               ]
             },
@@ -572,23 +627,21 @@ it("never hijacks Discover or filtered tabs with a live spotlight and marks mobi
     expect(
       host.querySelector(".front-lead-copy.front-hero")?.getAttribute("data-signed-in-default")
     ).toBe("true");
-    // Live broadcast never hijacks the spotlight; falls back to Marketplace and flags mobile deduplication.
+    // Live broadcast never hijacks the spotlight; falls back to fresh Marketplace item (not VoltBreach).
     const stage = host.querySelector(".front-hero-stage");
     expect(stage?.textContent).not.toContain("Rustbelt Drift");
     expect(stage?.textContent).toContain("Admin RBAC UI Pack");
-    expect(stage?.getAttribute("data-duplicates-band")).toBe("true");
-    expect(
-      host.querySelector(".front-glint-band")?.getAttribute("data-duplicates-continue")
-    ).toBe("true");
-    expect(
-      host.querySelector(".front-continue-strip")?.getAttribute("data-duplicates-glint-filter")
-    ).toBeNull();
+    // VoltBreach is in Pick up where you left off, and because Glint has no ticker or other games, Glint band is omitted on Everything.
+    expect(host.querySelector(".front-continue-strip")?.textContent).toContain("VoltBreach");
+    expect(host.querySelector(".front-glint-band")).toBeNull();
+    // Marketplace band only shows prod-2 (no Spotlight duplication).
+    expect(host.querySelector(".front-market-band")?.textContent).toContain("Grid Shader Pack");
+    expect(host.querySelector(".front-market-band")?.textContent).not.toContain("Admin RBAC UI Pack");
     expect(
       host.querySelector('.front-live-band a.front-mobile-only-link[href="/creator"]')
     ).not.toBeNull();
-    expect(host.querySelector(".front-glint-meta-extra")?.textContent).toContain("Loads Fast");
 
-    // Filtering to Marketplace, Glint Arcade, or Courses removes the top spotlight completely.
+    // Filtering to Marketplace, Courses, or Glint Arcade removes the top spotlight & cross-surface resume strip cleanly.
     const clickFilter = async (label: string) => {
       const btn = [...host.querySelectorAll<HTMLButtonElement>(".front-filter-pill")].find(el =>
         el.textContent?.includes(label)
@@ -599,6 +652,8 @@ it("never hijacks Discover or filtered tabs with a live spotlight and marks mobi
 
     await clickFilter("Marketplace");
     expect(host.querySelector(".front-hero-stage")).toBeNull();
+    expect(host.querySelector(".front-continue-strip")).toBeNull();
+    expect(host.querySelectorAll(".front-market-card")).toHaveLength(2);
     expect(host.textContent).not.toContain("Rustbelt Drift");
 
     await clickFilter("Courses");
@@ -607,13 +662,12 @@ it("never hijacks Discover or filtered tabs with a live spotlight and marks mobi
 
     await clickFilter("Glint Arcade");
     expect(host.querySelector(".front-hero-stage")).toBeNull();
+    expect(host.querySelector(".front-continue-strip")).toBeNull();
+    expect(host.querySelector(".front-glint-band .front-glint-feature")?.textContent).toContain(
+      "VoltBreach"
+    );
+    expect(host.querySelector(".front-glint-meta-extra")?.textContent).toContain("Loads Fast");
     expect(host.textContent).not.toContain("Rustbelt Drift");
-    expect(
-      host.querySelector(".front-glint-band")?.getAttribute("data-duplicates-continue")
-    ).toBeNull();
-    expect(
-      host.querySelector(".front-continue-strip")?.getAttribute("data-duplicates-glint-filter")
-    ).toBe("true");
   } finally {
     await act(async () => root.unmount());
     host.remove();

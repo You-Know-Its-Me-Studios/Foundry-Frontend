@@ -122,7 +122,7 @@ export type DiscoverCreatorItem = {
 };
 
 export type DiscoverSpotlight = {
-  kind: "live" | "glint" | "marketplace";
+  kind: "live" | "glint" | "marketplace" | "project" | "testing" | "course";
   id: string;
   title: string;
   subtitle: string;
@@ -133,6 +133,18 @@ export type DiscoverSpotlight = {
   coverUrl?: string;
   coverMediaId?: string;
   coverMedia?: MediaAttachment;
+};
+
+export type DiscoverResumeItem = {
+  kind: "glint" | "testing" | "project" | "course";
+  id: string;
+  title: string;
+  subtitle: string;
+  ctaLabel: string;
+  to: string;
+  coverMediaId?: string;
+  coverMedia?: MediaAttachment;
+  updatedAt?: string;
 };
 
 export type DiscoverFeed = {
@@ -150,6 +162,7 @@ export type DiscoverFeed = {
   sectionOrder: DiscoverSectionKey[];
   spotlight: DiscoverSpotlight | null;
   continuePlaying: DiscoverGlintItem[];
+  resumeItems?: DiscoverResumeItem[];
   glintMeta: {
     openRoomCount: number;
     activeJam: { slug: string; title: string; theme: string; phase: "upcoming" | "live" | "voting" } | null;
