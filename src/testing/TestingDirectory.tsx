@@ -129,7 +129,7 @@ export function TestingDirectory() {
   }
 
   useEffect(() => {
-    document.title = "Testing Suite · Foundry";
+    document.title = "UX Testing · Foundry";
   }, []);
 
   useEffect(() => {
@@ -202,7 +202,7 @@ export function TestingDirectory() {
       <div className="testing-root">
         <header className="testing-compact-header">
           <div className="testing-header-copy">
-            <h1>Testing Suite</h1>
+            <h1>UX Testing</h1>
           </div>
           {person && (
             <div className="testing-row">

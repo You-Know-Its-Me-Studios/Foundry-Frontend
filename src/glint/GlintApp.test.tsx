@@ -388,14 +388,14 @@ describe("GlintApp Kids Beta Flag & Locked Parent Gate Isolation", () => {
             Routes,
             {},
             createElement(Route, { path: "/glint/*", element: createElement(GlintApp) }),
-            createElement(Route, { path: "/testing", element: createElement("div", null, "Foundry Testing Directory") }),
+            createElement(Route, { path: "/testing", element: createElement("div", null, "UX Testing Directory") }),
           ),
         ),
       );
     });
 
     await waitForUi(() => {
-      expect(host.textContent).toContain("Foundry Testing Directory");
+      expect(host.textContent).toContain("UX Testing Directory");
     });
 
     await act(async () => root.unmount());

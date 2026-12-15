@@ -96,8 +96,8 @@ export function TestingDetail() {
 
   useEffect(() => {
     document.title = detail?.request
-      ? `${detail.request.title} · Foundry Testing`
-      : "Test Request · Foundry Testing";
+      ? `${detail.request.title} · UX Testing`
+      : "Test Request · UX Testing";
   }, [detail?.request]);
 
   async function handleClaim() {

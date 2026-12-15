@@ -960,7 +960,7 @@ export default function DebugPanelHost() {
 
               <Accordion
                 id="testing"
-                title="Testing"
+                title="UX Testing"
                 count={counts.testing}
                 open={openSections.testing}
                 onToggle={toggleSection}

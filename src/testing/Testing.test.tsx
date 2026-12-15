@@ -291,7 +291,7 @@ describe("TestingDirectory", () => {
     await renderAt("/testing", <TestingDirectory />, "/testing");
 
     const header = container.querySelector(".testing-compact-header")!;
-    expect(header.textContent).toContain("Testing Suite");
+    expect(header.textContent).toContain("UX Testing");
     expect(header.querySelector("a, button")).toBeNull();
     expect(container.textContent).not.toContain("Create Account");
     expect(container.textContent).not.toContain("Sign In");
@@ -1240,7 +1240,7 @@ describe("SessionRecordingPlayer payment lock, chapters, and 30-day expiry", () 
   });
 });
 
-describe("Zero-Cost Testing Suite Upgrades UI", () => {
+describe("Zero-Cost UX Testing Upgrades UI", () => {
   it("renders pre-claim screener, known issues, mic pre-flight check, and slot waitlist on TestingDetail", async () => {
     mockState.person = { id: "tester-9", name: "Dana Tester", handle: "dana" };
     const claimSpy = vi.spyOn(testingApi, "claim").mockResolvedValue({

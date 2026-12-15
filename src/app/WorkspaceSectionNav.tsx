@@ -70,7 +70,7 @@ export function WorkspaceSectionNav() {
     { key: "projects", to: "/workspace/projects", label: "Projects", count: projectCount },
     { key: "store", to: "/workspace/store", label: "Store", count: storeCount },
     { key: "channel", to: "/workspace/channel", label: "Channel" },
-    { key: "testing", to: "/workspace/testing", label: "Tests" },
+    { key: "testing", to: "/workspace/testing", label: "UX Testing" },
     { key: "files", to: "/workspace/files", label: "Library & Files" },
     { key: "analytics", to: "/workspace/analytics", label: "Analytics" }
   ];

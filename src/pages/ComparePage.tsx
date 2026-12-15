@@ -76,7 +76,7 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
       },
       {
         capability: "Team workspace, testing & game jams",
-        foundry: "Free Alloy Hubs (Rooms, Kanban, visual Workbench diffs), Testing Suite, and free Glint Game Jams.",
+        foundry: "Free Alloy Hubs (Rooms, Kanban, visual Workbench diffs), UX Testing, and free Glint Game Jams.",
         alternative: "Massive established community game jam calendar and huge existing player catalog."
       },
       {
@@ -273,7 +273,7 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
       },
       {
         capability: "Connected game distribution & playtests",
-        foundry: "Same project links directly to Glint browser playable demos, the human Tester Suite, and Alloy team Kanban.",
+        foundry: "Same project links directly to Glint browser playable demos, human UX Testing, and Alloy team Kanban.",
         alternative: "Standalone press page only; external links required for builds and playtesting."
       },
       {
@@ -381,21 +381,21 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
   },
   "playtesting-platforms": {
     slug: "playtesting-platforms",
-    navLabel: "Foundry Testing vs testfi.app & getplaytests.dev",
-    title: "Foundry Testing vs testfi.app and getplaytests.dev for Indie Games & Apps",
-    eyebrow: "Platform Comparison · Playtesting & QA",
+    navLabel: "Foundry UX Testing vs testfi.app & getplaytests.dev",
+    title: "Foundry UX Testing vs testfi.app and getplaytests.dev for Indie Games & Apps",
+    eyebrow: "Platform Comparison · UX Testing & QA",
     answerIntro:
-      "Paid playtest brokers and automated QA wrappers like testfi.app and getplaytests.dev charge fixed packages or markups for external feedback. Foundry Testing takes no Foundry cut, runs direct payouts ($3 to $500 per report, or free tests), lets creators build strict curated tasks with character floors and time gates, masks paid reports behind a randomized 50% preview until paid, and connects directly to Glint draft builds and Package X-Ray binary scans.",
+      "Paid playtest brokers and automated QA wrappers like testfi.app and getplaytests.dev charge fixed packages or markups for external feedback. Foundry UX Testing takes no Foundry cut, runs direct payouts ($3 to $500 per report, or free tests), lets creators build strict curated tasks with character floors and time gates, masks paid reports behind a randomized 50% preview until paid, and connects directly to Glint draft builds and Package X-Ray binary scans.",
     competitorName: "testfi.app / getplaytests.dev",
     rows: [
       {
         capability: "Platform fee & pricing model",
-        foundry: "No Foundry cut. Post free tests anytime, or pay Trusted+ testers directly ($3 to $500 per report) via Stripe Hosted Checkout when you unlock each report. Zero upfront holding and zero card info stored on Foundry.",
+        foundry: "No Foundry cut. Post free tests anytime, or pay Trusted testers directly ($3 to $500 per report) via Stripe Hosted Checkout when you unlock each report. Zero upfront holding and zero card info stored on Foundry.",
         alternative: "Fixed per-session packages, recurring subscriptions, or platform markups on top of tester compensation."
       },
       {
         capability: "Tester quality & device enforcement",
-        foundry: "3-tier Bayesian merit ladder (Probation, Trusted, Verified) where paid tests require Trusted+ rank, enforced Mobile/Desktop/Either targeting on Web URLs, dev-set required tasks with custom character limits, minimum test duration, prompt-echo and duplicate screenshot blocking.",
+        foundry: "3-tier Bayesian merit ladder (Probation, Trusted, Verified) where paid tests require Trusted rank, enforced Mobile/Desktop/Either targeting on Web URLs, dev-set required tasks with custom character limits, minimum test duration, prompt-echo and duplicate screenshot blocking.",
         alternative: "Generic Web links that let testers phone in desktop web apps on mobile devices, with limited transparent per-tester merit history or creator-side accountability."
       },
       {
@@ -420,7 +420,7 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
       }
     ],
     chooseFoundry: [
-      "You want 100% of your testing budget to go straight to Trusted+ human testers with no Foundry cut, or you want free testing without QA subscriptions.",
+      "You want 100% of your testing budget to go straight to Trusted human testers with no Foundry cut, or you want free testing without QA subscriptions.",
       "You want strict, curated tasks with character limits, time-on-test gates, device enforcement, and anti-slop validation that stops three-word filler.",
       "You want self-regulating accountability where sloppy testers drop back to Probation and non-paying devs permanently lose paid test access."
     ],
@@ -450,17 +450,17 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
   },
   "playtestcloud-usertesting": {
     slug: "playtestcloud-usertesting",
-    navLabel: "Foundry Testing vs PlaytestCloud & UserTesting",
-    title: "Foundry Testing vs PlaytestCloud & UserTesting for Indie Creators",
-    eyebrow: "Platform Comparison · Human Playtesting & UX",
+    navLabel: "Foundry UX Testing vs PlaytestCloud & UserTesting",
+    title: "Foundry UX Testing vs PlaytestCloud & UserTesting for Indie Creators",
+    eyebrow: "Platform Comparison · Human UX Testing",
     answerIntro:
-      "PlaytestCloud and UserTesting center on managed participant panels sold through annual contracts or token plans (from custom-quoted Indie Passes and €1,025+/mo annual PlaytestCloud tiers to $12,000+/yr UserTesting contracts). Foundry Testing is a human testing suite inside Foundry's creator platform: post free tests anytime, or pay Trusted+ testers directly ($3 to $500 per report) via Stripe with no Foundry cut when you unlock each report, with chaptered 30-minute screen+mic recordings, annotated screenshots, screeners, and Package X-Ray checks.",
+      "PlaytestCloud and UserTesting center on managed participant panels sold through annual contracts or token plans (from custom-quoted Indie Passes and €1,025+/mo annual PlaytestCloud tiers to $12,000+/yr UserTesting contracts). Foundry UX Testing is built right into Foundry's creator platform: post free tests anytime, or pay Trusted testers directly ($3 to $500 per report) via Stripe with no Foundry cut when you unlock each report, with chaptered 30-minute screen+mic recordings, annotated screenshots, screeners, and Package X-Ray checks.",
     competitorName: "PlaytestCloud / UserTesting",
     rows: [
       {
         capability: "Pricing & contract commitment",
         foundry:
-          "No Foundry cut and zero upfront holding. Run free tests anytime, or pay Trusted+ testers directly ($3-$500/report) via Stripe Hosted Checkout when you unlock each report. No annual contract.",
+          "No Foundry cut and zero upfront holding. Run free tests anytime, or pay Trusted testers directly ($3-$500/report) via Stripe Hosted Checkout when you unlock each report. No annual contract.",
         alternative:
           "PlaytestCloud: 2-token free trial, custom-quoted Indie Pass, or ~€1,025-€2,825/mo billed annually (~120-240 tokens/yr). UserTesting: annual contracts typically starting at $12k-$35k+/yr plus Session Units."
       },
@@ -488,7 +488,7 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
       {
         capability: "Anti-slop quality & payment fairness",
         foundry:
-          "3-tier Bayesian merit ladder (Probation, Trusted, Verified; paid tests require Trusted+), custom per-task character floors and duration gates, prompt-echo and duplicate screenshot blocking, randomized ~50% preview before payment, and a One-Strike ban on non-paying creators.",
+          "3-tier Bayesian merit ladder (Probation, Trusted, Verified; paid tests require Trusted), custom per-task character floors and duration gates, prompt-echo and duplicate screenshot blocking, randomized ~50% preview before payment, and a One-Strike ban on non-paying creators.",
         alternative:
           "Panel QA ratings and participant replacement policies managed by the vendor; payment is deducted from prepaid token or annual Session Unit balances."
       },
@@ -512,7 +512,7 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
     ],
     faqs: [
       {
-        question: "Does Foundry Testing require an annual contract or minimum spend?",
+        question: "Does Foundry UX Testing require an annual contract or minimum spend?",
         answer:
           "No. Free tests cost nothing and require zero Stripe setup. Paid tests take no Foundry cut and need no upfront deposit: you only pay a tester directly via Stripe Checkout ($3 to $500) when you unlock their report."
       },
@@ -524,7 +524,7 @@ const COMPARISONS: Record<CompareSlug, ComparisonSpec> = {
       {
         question: "How does Foundry keep tester quality high without a paid agency panel?",
         answer:
-          "Paid tests require Trusted+ rank on Foundry's 3-tier Bayesian merit ladder (earned on free tests first). Every submission enforces creator-set character floors, duration gates, screener answers, prompt-echo checks, and duplicate screenshot detection, and creators inspect a randomized 50% preview before paying."
+          "Paid tests require Trusted rank on Foundry's 3-tier Bayesian merit ladder (earned on free tests first). Every submission enforces creator-set character floors, duration gates, screener answers, prompt-echo checks, and duplicate screenshot detection, and creators inspect a randomized 50% preview before paying."
       }
     ],
     primaryCta: { label: "Browse Open Tests", to: "/testing" },

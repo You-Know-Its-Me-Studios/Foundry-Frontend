@@ -373,7 +373,7 @@ export function ColdMarketingBar({
               Games
             </Link>
             <Link className="family-marketing-link" to="/testing" prefetch="intent">
-              Playtesting
+              UX Testing
             </Link>
             <Link className="family-marketing-link" to="/marketplace" prefetch="intent">
               Marketplace
@@ -469,7 +469,7 @@ export function ColdMarketingBar({
               prefetch="intent"
               onClick={() => close(false)}
             >
-              Playtesting
+              UX Testing
             </Link>
             <Link
               className="family-marketing-sheet-link"

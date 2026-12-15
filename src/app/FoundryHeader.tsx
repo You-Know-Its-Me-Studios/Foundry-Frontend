@@ -171,7 +171,7 @@ export function breadcrumbsForPath(
       return [{ label: "Your studio", href: "/workspace" }, { label: "Profile" }];
     }
     if (path === "/workspace/testing" || path === "/testing/me") {
-      return [{ label: "Your studio", href: "/workspace" }, { label: "Tests" }];
+      return [{ label: "Your studio", href: "/workspace" }, { label: "UX Testing" }];
     }
     if (path === "/workspace/channel" || path.startsWith("/workspace/channel/")) {
       return [{ label: "Your studio", href: "/workspace" }, { label: "Channel" }];
@@ -204,7 +204,7 @@ export function breadcrumbsForPath(
     return [{ label: "Foundry", href: "/" }, { label: "Projects & Recruiting" }];
   }
   if (/^\/(?:testing|playtest)(?:\/|$)/.test(path)) {
-    return [{ label: "Foundry", href: "/" }, { label: "Testing Suite" }];
+    return [{ label: "Foundry", href: "/" }, { label: "UX Testing" }];
   }
   if (/^\/(?:marketplace|products|stores)(?:\/|$)/.test(path)) {
     return [{ label: "Foundry", href: "/" }, { label: "Marketplace" }];
@@ -234,7 +234,7 @@ export function breadcrumbsForPath(
 }
 
 /** Concept 9 unified 4-group collapsible left siderail:
- * 1. FOUNDRY (Discover, Projects & Recruiting, Testing Suite, Marketplace, Live & Play, Creators)
+ * 1. FOUNDRY (Discover, Projects & Recruiting, UX Testing, Marketplace, Live & Play, Creators)
  * 2. ALLOY (Hubs, Pulse, Explore Hubs; all in-app React Router Links)
  * 3. GLINT (Arcade, Game Jams, Rooms, Studio & SDK; all in-app React Router Links)
  * 4. YOUR STUDIO (Workspace & Settings when signed in; subtle Sign in link when signed out)
@@ -292,7 +292,7 @@ function unifiedDesktopRail({
       items: [
         link(signedIn ? "/" : "/discover", "Discover", icon(Compass)),
         link("/projects", "Projects & Recruiting", icon(Briefcase)),
-        link("/testing", "Testing Suite", icon(Flask)),
+        link("/testing", "UX Testing", icon(Flask)),
         link("/marketplace", "Marketplace", icon(ShoppingBag)),
         link("/creator", "Live & Play", icon(Play), liveBadge ? { badge: liveBadge } : undefined),
         link("/people", "Creators", icon(Users))
@@ -390,7 +390,7 @@ function unifiedMobileNav({
     : [
         link("/discover", "Discover", icon(Compass), { surface: "foundry" }),
         link("/projects", "Projects", icon(Briefcase), { surface: "foundry" }),
-        link("/testing", "Testing", icon(Flask), { surface: "foundry" }),
+        link("/testing", "UX Testing", icon(Flask), { surface: "foundry" }),
         link("/marketplace", "Market", icon(ShoppingBag), { surface: "foundry" })
       ];
 
@@ -400,7 +400,7 @@ function unifiedMobileNav({
       label: "Foundry",
       surface: "foundry",
       items: [
-        ...(signedIn ? [link("/testing", "Testing Suite", icon(Flask))] : []),
+        ...(signedIn ? [link("/testing", "UX Testing", icon(Flask))] : []),
         link("/creator", "Live & Play", icon(Play), liveBadge ? { badge: liveBadge } : undefined),
         link("/people", "Creators", icon(Users)),
         link("/learning/courses", "Courses", icon(GraduationCap))

@@ -241,8 +241,8 @@ function QuickStartStrip() {
     {
       key: "testing",
       to: "/testing",
-      title: "Testing",
-      body: "Test builds or collect playtest reports."
+      title: "UX Testing",
+      body: "Test builds or collect UX test reports."
     },
     {
       key: "store",
@@ -571,14 +571,14 @@ function ActiveWork({ workspace }: { workspace: WorkspaceSummary }) {
   };
   const testsKpi: KpiEntry = {
     key: "tests",
-    label: "Tests",
+    label: "UX Testing",
     figure: totalTestsFigure.toLocaleString(),
     meta:
       hostedTests.length > 0 || activeClaims.length > 0
         ? `${hostedTests.length} hosted · ${activeClaims.length} active${pendingTestReviews > 0 ? ` · ${pendingTestReviews} to review` : ""}`
         : "No open test runs",
     to: "/workspace/testing",
-    action: "Open Tests"
+    action: "Open UX Testing"
   };
   const viewsKpi: KpiEntry | null =
     totalViews !== undefined
@@ -690,7 +690,7 @@ function ActiveWork({ workspace }: { workspace: WorkspaceSummary }) {
                     <th scope="col">Alloy Hub</th>
                     <th scope="col">Glint Build</th>
                     <th scope="col" className="is-num">
-                      Tests
+                      UX Tests
                     </th>
                     <th scope="col" className="is-num">
                       Updated
@@ -895,12 +895,12 @@ function ActiveWork({ workspace }: { workspace: WorkspaceSummary }) {
                   <header className="ws-panel-head">
                     <div className="ws-panel-title">
                       <Flask size={16} aria-hidden="true" />
-                      <h2 id="ws-tests-heading">Tests</h2>
+                      <h2 id="ws-tests-heading">UX Testing</h2>
                       <span className="ws-count-pill">{totalTestsFigure}</span>
                     </div>
                     <div className="ws-head-links">
                       <Link className="ws-head-link" to="/workspace/testing" prefetch="intent">
-                        Open my tests
+                        Open UX Testing
                         <ArrowRight size={13} aria-hidden="true" />
                       </Link>
                     </div>

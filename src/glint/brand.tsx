@@ -125,5 +125,5 @@ export function FoundryRedirect({ to }: { to: string }) {
   if (!isExternal) {
     return <Navigate to={destination} replace />;
   }
-  return <GlintLoader label="Redirecting to Foundry Tester Suite…" />;
+  return <GlintLoader label="Redirecting to UX Testing…" />;
 }

@@ -67,13 +67,13 @@ Not every test run needs a budget, and when you do pay, your money should go to 
 - **Early prototypes and peer critiques:** Run $0 community or invite-only tests with classmates, fellow indies, or early followers. Structured tasks and session recordings still turn a casual favor into a real QA pass.
 - **Pre-launch passes and harder builds:** Offering $5 to $25 per report attracts sharper testers who will actually walk through multi-step flows, test on specific hardware, and write reproducible bug steps. Just make sure you only pay for real work, and never withhold pay from someone who delivered a genuine test pass just because their feedback was blunt.
 
-## How we built this into Foundry Testing
+## How we built this into Foundry UX Testing
 
-We built [Foundry Testing](/testing) to fix these exact problems for indie creators and small teams:
+We built [Foundry UX Testing](/testing) to fix these exact problems for indie creators and small teams:
 
 - **Five build targets:** Unpublished or live [Glint](/glint) HTML5/WebGL games (with server-verified playtime and automatic crash attachment), Web URLs (with enforced Mobile, Desktop, or Either device checks), TestFlight links, and Android APKs or Desktop ZIPs quarantined until Package X-Ray static inspection passes.
 - **Dev-curated tasks and anti-slop checks:** Set 2 to 12 tasks (required or optional), custom answer-length minimums, response types (Pass/Fail/Blocked, rating, or Yes/No), pre-claim screener questions, per-slot test credentials, minimum time-on-test gates, prompt-echo blocking, and duplicate screenshot detection.
 - **Full-session recordings and 1-click bug export:** Testers record full-session screen and mic walkthroughs (with task chapter timestamps) directly in the browser, annotate screenshots, and log structured bugs you can export into an [Alloy](/alloy) Kanban board in one click.
-- **No Foundry cut and honest payouts:** Free community and invite-only tests cost $0 on the Free account (5 GB storage cap). Paid tests ($3 to $500 per report) pay merit-ranked Proven+ testers directly via Stripe Hosted Checkout with **no Foundry cut**. Creators get a randomized ~50% partial preview before paying to unlock the full report and video, and refusing to pay or ghosting past 72 hours triggers a permanent ban from posting paid tests.
+- **No Foundry cut and honest payouts:** Free and invite-only tests cost $0 on the Free account (5 GB storage cap). Paid tests ($3 to $500 per report) pay merit-ranked Trusted testers directly via Stripe Hosted Checkout with **no Foundry cut**. Creators get a randomized ~50% partial preview before paying to unlock the full report and video, and refusing to pay or ghosting past 72 hours triggers a permanent ban from posting paid tests.
 
-Foundry is a creator platform with a Free core platform, optional modular Suites ($15/mo each) and Player Pass ($3.99/mo), and Foundry Complete ($39/mo) for larger storage, lower fees, and studio tools. See the full breakdown on the [Pricing page](/pricing), or post your first test request at [Foundry Testing](/testing).
+Foundry is a creator platform with a Free core platform, optional modular Suites ($15/mo each) and Player Pass ($3.99/mo), and Foundry Complete ($39/mo) for larger storage, lower fees, and studio tools. See the full breakdown on the [Pricing page](/pricing), or post your first test request at [Foundry UX Testing](/testing).

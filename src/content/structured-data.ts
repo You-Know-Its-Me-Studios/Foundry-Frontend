@@ -137,7 +137,7 @@ const APPLICATIONS = [
     featureList: [
       "Profiles, earned Proofline, and free Link-in-Bio",
       "Projects with clear terms and $0 collaborator seats",
-      "Merit-ranked human Tester Suite with free and paid options",
+      "Merit-ranked human UX Testing with free and paid options",
       "Package X-Ray inspected Marketplace and Courses",
       "Unified Stripe Connect seller payouts",
       "Foundry MCP server for AI coding agents"

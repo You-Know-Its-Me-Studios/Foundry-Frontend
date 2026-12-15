@@ -248,8 +248,8 @@ export function WorkspaceTesting() {
     <PageFrame>
       <div className="testing-root">
         <PageHead
-          eyebrow="Workspace · Testing"
-          title="My Tests"
+          eyebrow="Workspace · UX Testing"
+          title="UX Testing"
           body="Tester rank, active claims, and posted builds."
           actions={
             <div className="testing-row">

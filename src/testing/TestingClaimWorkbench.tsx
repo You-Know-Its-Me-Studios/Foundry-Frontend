@@ -306,8 +306,8 @@ export function TestingClaimWorkbench() {
 
   useEffect(() => {
     document.title = data?.request
-      ? `Workbench: ${data.request.title} · Foundry Testing`
-      : "Claim Workbench · Foundry Testing";
+      ? `Workbench: ${data.request.title} · UX Testing`
+      : "Claim Workbench · UX Testing";
   }, [data?.request]);
 
   // Tick every second while minimum time-on-test countdown is active, else every 15s.

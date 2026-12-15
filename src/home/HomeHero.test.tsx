@@ -227,7 +227,7 @@ it("renders clean Marketplace cards and an unboxed Glint Arcade band with valid 
                   isPaid: true,
                   openSlots: 2,
                   totalSlots: 5,
-                  minTierLabel: "Trusted+",
+                  minTierLabel: "Trusted",
                   creatorName: "Josh"
                 }
               ]

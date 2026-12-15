@@ -125,7 +125,7 @@ describe("StudioJamsPage", () => {
   });
 });
 
-describe("StudioHome Tester Suite CTAs", () => {
+describe("StudioHome UX Testing CTAs", () => {
   it("shows direct Request Playtesters CTAs linking to /testing/new?glintGameId= for both draft and published games", async () => {
     studioGamesMock.mockResolvedValue({
       items: [

@@ -84,7 +84,7 @@ function marketplaceCategoryCode(value: string): string {
 }
 
 function minTierLabel(tier: string): string {
-  if (tier === "trusted") return "Trusted+";
+  if (tier === "trusted") return "Trusted";
   if (tier === "verified") return "Verified";
   return "Open Rank";
 }

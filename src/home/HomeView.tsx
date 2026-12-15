@@ -415,7 +415,7 @@ export function HomeView({
   if (hasTestingContent) {
     filterOptions.push({
       key: "testing",
-      label: "Testing",
+      label: "UX Testing",
       count: testingState.status === "populated" ? testingState.items.length : undefined
     });
   }
@@ -581,7 +581,7 @@ export function HomeView({
       <section
         key="projects-testing"
         className={`front-dual-band${showProjects && showTesting ? "" : " is-single"}`}
-        aria-label="Projects and Testing Suite"
+        aria-label="Projects and UX Testing"
       >
         {showProjects && (
           <div className="front-dual-col">
@@ -679,7 +679,7 @@ export function HomeView({
           <div className="front-dual-col">
             <header className="front-band-head">
               <div className="front-band-title-wrap">
-                <h2 id="front-testing-title">Testing Suite</h2>
+                <h2 id="front-testing-title">UX Testing</h2>
               </div>
               <Link className="front-quiet-link" to="/testing">
                 All runs <ArrowRight size={13} aria-hidden="true" />

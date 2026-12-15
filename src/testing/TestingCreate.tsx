@@ -155,7 +155,7 @@ export function TestingCreate() {
   const [error, setError] = useState<Error | string>();
 
   useEffect(() => {
-    document.title = "Post a Test Request · Foundry Testing";
+    document.title = "Post a Test Request · UX Testing";
   }, []);
 
   useEffect(() => {
@@ -437,7 +437,7 @@ export function TestingCreate() {
       <PageFrame>
         <div className="testing-root">
           <PageHead
-            eyebrow="Foundry Testing"
+            eyebrow="UX Testing"
             title="Post a Test Request"
             body="Sign in with a verified Foundry account to post a $0 community test or a paid direct-to-tester campaign."
           />
@@ -463,7 +463,7 @@ export function TestingCreate() {
     <PageFrame>
       <div className="testing-root">
         <PageHead
-          eyebrow="Testing Suite"
+          eyebrow="UX Testing"
           title="Post a Test Request"
           body="Set tasks, target platform, and payout."
           actions={
@@ -1150,7 +1150,7 @@ export function TestingCreate() {
                     pricingMode === "free" && !isCreatorTrustedOrAbove(creatorTier)
                       ? "Free tests are Open to All unless you hold Trusted or Verified rank yourself."
                       : pricingMode === "paid"
-                        ? "Paid tests require Trusted+ testers. Verified unlocks at $10+."
+                        ? "Paid tests require Trusted testers. Verified unlocks at $10+."
                         : "Filter by earned tester rank."
                   }
                 >
@@ -1160,7 +1160,7 @@ export function TestingCreate() {
                   >
                     {pricingMode === "free" && <option value="open">Open to All</option>}
                     <option value="trusted" disabled={!permittedTiers.includes("trusted")}>
-                      Trusted+{" "}
+                      Trusted{" "}
                       {!permittedTiers.includes("trusted")
                         ? "(Earn Trusted rank or offer a paid payout)"
                         : ""}

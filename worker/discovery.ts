@@ -61,14 +61,14 @@ export function robots(production = true): string {
 export function llms(): string {
   return `# Foundry
 
-> Build, test, ship, and play software and games under one account: Foundry Projects and Alloy Hubs, merit-ranked human Tester Suite, Package X-Ray inspected Marketplace and Courses, Creator Channels, and Glint HTML5/WebGL browser arcade. Hive-Coding means building with AI as a team over MCP while humans own architecture, review diffs, and ship verified work.
+> Build, test, ship, and play software and games under one account: Foundry Projects and Alloy Hubs, merit-ranked human UX Testing, Package X-Ray inspected Marketplace and Courses, Creator Channels, and Glint HTML5/WebGL browser arcade. Hive-Coding means building with AI as a team over MCP while humans own architecture, review diffs, and ship verified work.
 
 Public information may be indexed for search and retrieved by user-requested AI agents. Crawling member content for foundation model training or fine-tuning is not authorized without explicit creator permission. Authentication, visibility, purchase access, and content permissions still apply. These discovery files do not authorize account actions.
 
 ## About and Help
 - [About Foundry](${CANONICAL_ORIGIN}/about.md): Why Foundry exists, the four stages, who Foundry is built for, and the standards we enforce.
 - [Pricing & Plans](${CANONICAL_ORIGIN}/pricing): Free ($0, 10% fee, 5 GB), Creator Suite ($15/mo, 5% Commerce fee, +100 GB), Alloy Suite ($15/mo, 400 Amity Deep credits, 75 project applications, +100 GB), Live Suite ($15/mo, 5% Live fee, 1,200 min video), Player Pass ($3.99/mo), Foundry Complete ($39/mo or $390/yr, all 4 suites, 3% fee across Commerce & Live, 250 GB), plus stackable +250 GB Storage ($10/mo).
-- [Foundry Testing](${CANONICAL_ORIGIN}/testing): Merit-ranked human playtests and app checks with free options and direct Stripe payouts for Glint, web apps, TestFlight, and X-Ray inspected APKs/ZIPs.
+- [Foundry UX Testing](${CANONICAL_ORIGIN}/testing): Merit-ranked human UX testing and playtests with free options and direct Stripe payouts for Glint, web apps, TestFlight, and X-Ray inspected APKs/ZIPs.
 - [Foundry Blog](${CANONICAL_ORIGIN}/blog): Engineering guides on AI coding agents, MCP workflows, local LLMs, and game asset pipelines.
 - [How Foundry Works](${CANONICAL_ORIGIN}/help/foundry/how-it-works.md): Selling, building with Alloy, Proofline, and courses.
 - [Help Center](${CANONICAL_ORIGIN}/help.md): Guides for Foundry, Alloy, and Glint, plus developer docs.
@@ -91,12 +91,12 @@ Public information may be indexed for search and retrieved by user-requested AI 
 - [Foundry vs Linktree for Developers](${CANONICAL_ORIGIN}/compare/linktree-for-developers): Free basic Link-in-Bio, 3D Business Card Studio, earned Proofline, and Creator Suite white-label portfolios.
 - [Foundry vs presskit() / press kitty](${CANONICAL_ORIGIN}/compare/dopresskit-press-kitty): Free auto-compiled live project presskits, verified credits, and Markdown fact sheets.
 - [Foundry Alloy vs Discord for Game Teams](${CANONICAL_ORIGIN}/compare/discord-for-game-teams): Hubs, Kanban boards, visual Workbench build reviews, Pinned Decisions, and MCP file-scope locks.
-- [Foundry Testing vs testfi.app & getplaytests.dev](${CANONICAL_ORIGIN}/compare/playtesting-platforms): Free playtesting options and direct Stripe payouts with no Foundry cut, merit-ranked human testers, inline Glint draft launches, Package X-Ray binary scans, and 1-click Alloy Kanban export.
-- [Foundry Testing vs PlaytestCloud & UserTesting](${CANONICAL_ORIGIN}/compare/playtestcloud-usertesting): Human playtesting with free community tests or $3-$500 direct Stripe payouts (no Foundry cut), chaptered 30-minute screen+mic recordings, annotated screenshots, screeners, and no annual contract.
+- [Foundry UX Testing vs testfi.app & getplaytests.dev](${CANONICAL_ORIGIN}/compare/playtesting-platforms): Free UX testing options and direct Stripe payouts with no Foundry cut, merit-ranked human testers, inline Glint draft launches, Package X-Ray binary scans, and 1-click Alloy Kanban export.
+- [Foundry UX Testing vs PlaytestCloud & UserTesting](${CANONICAL_ORIGIN}/compare/playtestcloud-usertesting): Human UX testing with free tests or $3-$500 direct Stripe payouts (no Foundry cut), chaptered 30-minute screen+mic recordings, annotated screenshots, screeners, and no annual contract.
 ${llmsSections()}
 ## Public Discovery
 - [Projects](${CANONICAL_ORIGIN}/projects): Published projects and open roles.
-- [Testing](${CANONICAL_ORIGIN}/testing): Merit-ranked human testing with free and paid options for games and apps.
+- [UX Testing](${CANONICAL_ORIGIN}/testing): Merit-ranked human UX testing with free and paid options for games and apps.
 - [Marketplace](${CANONICAL_ORIGIN}/marketplace): Public product listings, free and paid, inspected with Package X-Ray.
 - [Courses](${CANONICAL_ORIGIN}/learning/courses): Self-paced instruction; paid or protected lessons require access.
 - [People](${CANONICAL_ORIGIN}/people): Public profiles, earned Proofline, and work evidence.
@@ -524,40 +524,40 @@ const COMPARE_PAGES: Record<string, {
     ]
   },
   "playtesting-platforms": {
-    title: "Foundry Testing vs testfi.app and getplaytests.dev for Indie Games & Apps",
-    description: "Compare Foundry's merit-ranked Tester Suite against testfi.app and getplaytests.dev: free community tests or direct payouts with no Foundry cut, Glint draft builds with verified playtime, Package X-Ray APK/ZIP scans, and 1-click Alloy Kanban export.",
+    title: "Foundry UX Testing vs testfi.app and getplaytests.dev for Indie Games & Apps",
+    description: "Compare Foundry UX Testing against testfi.app and getplaytests.dev: free tests or direct payouts with no Foundry cut, Glint draft builds with verified playtime, Package X-Ray APK/ZIP scans, and 1-click Alloy Kanban export.",
     competitor: "testfi.app / getplaytests.dev",
-    summary: "Foundry Testing lets creators run free community tests or direct human bounties ($3 to $500 per tester) with no Foundry cut, backed by a 5-tier merit ladder, inline Glint draft playtests, Package X-Ray inspection for APKs and ZIPs, and 1-click Alloy Kanban bug export.",
+    summary: "Foundry UX Testing lets creators run free tests or direct human bounties ($3 to $500 per tester) with no Foundry cut, backed by a 3-tier merit ladder, inline Glint draft playtests, Package X-Ray inspection for APKs and ZIPs, and 1-click Alloy Kanban bug export.",
     points: [
-      "No Foundry cut on paid bounties (standard Stripe card processing passes through transparently); free community tests require zero payout setup.",
-      "5-tier Bayesian merit ladder (Probation to Top-Tier) with mandatory Proof-of-Work checks and duplicate-report similarity filtering.",
+      "No Foundry cut on paid bounties (standard Stripe card processing passes through transparently); free tests require zero payout setup.",
+      "3-tier Bayesian merit ladder (Probation, Trusted, Verified) with mandatory Proof-of-Work checks and duplicate-report similarity filtering.",
       "Inline claim-scoped Glint draft launches with server-verified active playtime and automatic crash capture.",
       "Package X-Ray static inspection on uploaded APK and ZIP builds plus 1-click bug export to Alloy Hub Kanban boards."
     ],
-    ctaLabel: "Open Foundry Testing",
+    ctaLabel: "Open UX Testing",
     ctaHref: "/testing",
     faq: [
       { question: "Does Foundry take a cut on paid playtests?", answer: "No. Foundry takes nothing on test bounties. Creators pay approved testers directly via Stripe Hosted Checkout." },
-      { question: "What build types does Foundry Testing support?", answer: "Foundry Testing supports unpublished draft or published Glint HTML5/WebGL builds, web app URLs, TestFlight links, and Package X-Ray inspected Android APKs and Desktop ZIP archives." }
+      { question: "What build types does Foundry UX Testing support?", answer: "Foundry UX Testing supports unpublished draft or published Glint HTML5/WebGL builds, web app URLs, TestFlight links, and Package X-Ray inspected Android APKs and Desktop ZIP archives." }
     ]
   },
   "playtestcloud-usertesting": {
-    title: "Foundry Testing vs PlaytestCloud & UserTesting for Indie Creators",
-    description: "Compare Foundry Testing against PlaytestCloud and UserTesting: free community tests or $3-$500 direct Stripe payouts with no Foundry cut, chaptered 30-minute screen+mic recordings, annotated screenshots, and zero annual contracts.",
+    title: "Foundry UX Testing vs PlaytestCloud & UserTesting for Indie Creators",
+    description: "Compare Foundry UX Testing against PlaytestCloud and UserTesting: free tests or $3-$500 direct Stripe payouts with no Foundry cut, chaptered 30-minute screen+mic recordings, annotated screenshots, and zero annual contracts.",
     competitor: "PlaytestCloud / UserTesting",
-    summary: "PlaytestCloud and UserTesting center on managed panels sold via annual contracts or token subscriptions. Foundry Testing gives indie creators a human testing suite inside Foundry's creator platform: run free community tests anytime or pay Proven+ testers directly ($3 to $500 per report) via Stripe with no Foundry cut only when unlocking each report.",
+    summary: "PlaytestCloud and UserTesting center on managed panels sold via annual contracts or token subscriptions. Foundry UX Testing is built right into Foundry's creator platform: run free tests anytime or pay Trusted testers directly ($3 to $500 per report) via Stripe with no Foundry cut only when unlocking each report.",
     points: [
-      "No Foundry cut and no annual contract: post free community tests anytime, or pay Proven+ testers directly ($3 to $500/report) via Stripe Hosted Checkout when you unlock each report.",
+      "No Foundry cut and no annual contract: post free tests anytime, or pay Trusted testers directly ($3 to $500/report) via Stripe Hosted Checkout when you unlock each report.",
       "Built-in browser full-session screen+mic recording (up to 30 minutes / 150 MB, auto-chaptered per task, 30-day retention), silent-mic checks, floating pop-out checklist, and in-browser screenshot annotator.",
       "Up to 5 custom screener questions, enforced Desktop/Mobile/Either checks on Web URLs, per-slot private build credentials or keys, saved tester bench, and Package X-Ray static inspection on APKs and ZIPs.",
-      "5-tier Bayesian merit ladder (Unreliable to Top-Tier; paid tests require Proven+), randomized ~50% preview before payment, One-Strike ban for non-paying creators, and 1-click bug export to $0/seat Alloy Hub Kanban boards."
+      "3-tier Bayesian merit ladder (Probation, Trusted, Verified; paid tests require Trusted), randomized ~50% preview before payment, One-Strike ban for non-paying creators, and 1-click bug export to $0/seat Alloy Hub Kanban boards."
     ],
     ctaLabel: "Browse Open Tests",
     ctaHref: "/testing",
     faq: [
-      { question: "Does Foundry Testing require an annual contract or minimum spend?", answer: "No. Free community tests cost nothing and require zero Stripe setup. Paid tests take no Foundry cut and need no upfront deposit: you only pay a tester directly via Stripe Checkout ($3 to $500) when you unlock their report." },
+      { question: "Does Foundry UX Testing require an annual contract or minimum spend?", answer: "No. Free tests cost nothing and require zero Stripe setup. Paid tests take no Foundry cut and need no upfront deposit: you only pay a tester directly via Stripe Checkout ($3 to $500) when you unlock their report." },
       { question: "Does Foundry record full playtest sessions like PlaytestCloud and UserTesting?", answer: "Yes. Testers can record full screen+mic sessions up to 30 minutes (150 MB) right in the browser with automatic task chapters, silent-mic detection, a floating pop-out checklist, and an in-browser screenshot annotator (arrows, boxes, highlighter, blur)." },
-      { question: "How does Foundry keep tester quality high without a paid agency panel?", answer: "Paid tests require Proven+ rank on Foundry's 5-tier Bayesian merit ladder (earned on free tests first). Every submission enforces creator-set character floors, duration gates, screener answers, prompt-echo checks, and duplicate screenshot detection, and creators inspect a randomized 50% preview before paying." }
+      { question: "How does Foundry keep tester quality high without a paid agency panel?", answer: "Paid tests require Trusted rank on Foundry's 3-tier Bayesian merit ladder (earned on free tests first). Every submission enforces creator-set character floors, duration gates, screener answers, prompt-echo checks, and duplicate screenshot detection, and creators inspect a randomized 50% preview before paying." }
     ]
   }
 };

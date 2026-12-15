@@ -56,7 +56,7 @@ export function ColdHomeHero({
           <b>Free to invite</b>
         </li>
         <li>
-          <span>Playtesting</span>
+          <span>UX Testing</span>
           <b>Free or paid, no Foundry cut</b>
         </li>
         <li>

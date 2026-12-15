@@ -116,7 +116,7 @@ export const TESTER_TIER_LABELS: Record<TesterTier, string> = {
 
 export const MIN_TIER_LABELS: Record<MinTesterTier, string> = {
   open: "Open to All",
-  trusted: "Trusted+",
+  trusted: "Trusted",
   verified: "Verified"
 };
 

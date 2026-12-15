@@ -171,8 +171,8 @@ export function TestingManage() {
 
   useEffect(() => {
     document.title = data?.request
-      ? `Manage: ${data.request.title} · Foundry Testing`
-      : "Manage Test Request · Foundry Testing";
+      ? `Manage: ${data.request.title} · UX Testing`
+      : "Manage Test Request · UX Testing";
   }, [data?.request]);
 
   async function handleApproveFree(item: ManagedSubmissionItem) {

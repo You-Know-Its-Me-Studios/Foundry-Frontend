@@ -567,7 +567,7 @@ export function PlaytestReportPage() {
           </section>
         )}
 
-        {/* Compare against saved builds & Human Tester Suite Handoff */}
+        {/* Compare against saved builds & UX Testing Handoff */}
         <section className="toolkit-card">
           <div className="toolkit-card-head">
             <div>
@@ -604,7 +604,7 @@ export function PlaytestReportPage() {
               </>
             )}
             <Link className="btn primary" to="/testing/new">
-              Post to Testing Suite
+              Post to UX Testing
             </Link>
           </div>
         </section>

@@ -169,7 +169,7 @@ export const MEMBERSHIP_FEATURES: readonly DebugFeatureItem[] = [
   { id: "verified-trust-badge", minimum: "free", title: "Verified Proofline" },
   { id: "link-in-bio-hub", minimum: "free", title: "Link-in-Bio Hub" },
   { id: "project-presskit", minimum: "free", title: "Live project presskit" },
-  { id: "private-playtests", minimum: "free", title: "Private Playtest Vaults & Tester Suite" },
+  { id: "private-playtests", minimum: "free", title: "Private Playtest Vaults & UX Testing" },
   { id: "game-jam-host-unlimited", minimum: "free", title: "Glint Game Jam hosting" },
   { id: "basic-analytics", minimum: "free", title: "Inline basic stats" },
   { id: "glint-pass-included", minimum: "complete", title: "Player Pass included" },

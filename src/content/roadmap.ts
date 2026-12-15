@@ -11,7 +11,7 @@ export type RoadmapItem = {
 
 export const ROADMAP_TITLE = "Roadmap";
 export const ROADMAP_INTRO =
-  "What is actively shipping across Foundry, Alloy, Testing, and Glint, what is already live, and where to suggest what we build next.";
+  "What is actively shipping across Foundry, Alloy, UX Testing, and Glint, what is already live, and where to suggest what we build next.";
 export const ROADMAP_STAGES: RoadmapStage[] = ["building", "shipped", "ideas"];
 export const roadmapStageLabels: Record<RoadmapStage, string> = {
   building: "In Progress",
@@ -33,10 +33,10 @@ export const roadmap: RoadmapItem[] = [
   {
     id: "wave-2-tester-suite",
     stage: "shipped",
-    title: "Wave 2: Merit-Ranked Human Tester Suite",
+    title: "Wave 2: Merit-Ranked UX Testing",
     summary:
-      "Post Glint builds, web apps (with enforced Mobile, Desktop, or Either device checks), TestFlight links, or Package X-Ray scanned APKs and ZIPs with strict dev-curated tasks, required/optional toggles, custom character floors, response formats, per-task proof, minimum time-on-test gates, prompt-echo blocking, and duplicate screenshot detection. Paid tests ($3 to $500 per report) pay Trusted+ testers directly via Stripe Hosted Checkout with no Foundry cut, randomized ~50% partial report previews until paid, a One-Strike permanent paid-testing ban for non-paying creators, and public Probation merit gating.",
-    area: "Testing",
+      "Post Glint builds, web apps (with enforced Mobile, Desktop, or Either device checks), TestFlight links, or Package X-Ray scanned APKs and ZIPs with strict dev-curated tasks, required/optional toggles, custom character floors, response formats, per-task proof, minimum time-on-test gates, prompt-echo blocking, and duplicate screenshot detection. Paid tests ($3 to $500 per report) pay Trusted testers directly via Stripe Hosted Checkout with no Foundry cut, randomized ~50% partial report previews until paid, a One-Strike permanent paid-testing ban for non-paying creators, and public Probation merit gating.",
+    area: "UX Testing",
     date: "2026-12-10"
   },
   {
@@ -159,10 +159,10 @@ export const roadmap: RoadmapItem[] = [
   {
     id: "tester-suite-v2-ideas",
     stage: "ideas",
-    title: "Tester Suite V2: Optional Held Escrow, APK Permission X-Ray & QA Proofline",
+    title: "UX Testing V2: Optional Held Escrow, APK Permission X-Ray & QA Proofline",
     summary:
       "Optional platform-held escrow for high-volume paid test runs, AndroidManifest.xml permission summaries in Package X-Ray, and HMAC-signed QA Proofline receipts for verified testers.",
-    area: "Testing"
+    area: "UX Testing"
   }
 ];
 

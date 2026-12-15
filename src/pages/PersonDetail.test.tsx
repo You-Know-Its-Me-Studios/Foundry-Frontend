@@ -88,7 +88,7 @@ describe("TesterRankCard on Unified Profile (/people/:handle)", () => {
     expect(host.textContent).toContain("24");
     const link = host.querySelector<HTMLAnchorElement>('a[href="/testing"]');
     expect(link).not.toBeNull();
-    expect(link?.textContent).toContain("Foundry Tester Suite");
+    expect(link?.textContent).toContain("UX Testing");
   });
 
   it("renders Probation penalty status truthfully even when completedCount is 0", async () => {

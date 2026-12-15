@@ -920,13 +920,13 @@ function CreatorPayments({
           </Badge>
         </div>
         <p className="settings-band-desc">
-          Payouts for Marketplace, Courses, Glint, and Testing run through Stripe Connect.
+          Payouts for Marketplace, Courses, Glint, and UX Testing run through Stripe Connect.
         </p>
       </div>
       <div className="settings-band-body settings-card form-stack">
         <p>
           One Stripe Connect account and one Creator Payout Agreement cover paid listings across
-          Marketplace, Courses, Glint games, and Testing. Free listings need no payout setup.
+          Marketplace, Courses, Glint games, and UX Testing. Free listings need no payout setup.
         </p>
         <p className="muted small">{DIRECT_PAYMENTS_NOTE}</p>
         {!ready && (
@@ -1511,7 +1511,7 @@ function FoundryChargesTable({
               <tr className="billing-fee-highlight">
                 <td data-label="Surface">
                   <div className="billing-fee-surface">
-                    <strong>Testing Suite</strong>
+                    <strong>UX Testing</strong>
                     <Badge tone="active">No Foundry cut</Badge>
                   </div>
                 </td>

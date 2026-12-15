@@ -335,13 +335,13 @@ export function HubHeader({
           <Link
             className="alloy-secondary alloy-hub-header-test"
             to={foundryUrl(`/testing/new?hubId=${encodedId}`)}
-            aria-label="Send Build to Testers"
-            data-tooltip="Post a build to Testing Suite"
+            aria-label="Send Build to UX Testing"
+            data-tooltip="Post a build to UX Testing"
           >
             <Flask size={15} aria-hidden="true" />
-            <span className="alloy-hub-header-ctx-full">Send Build to Testers</span>
+            <span className="alloy-hub-header-ctx-full">Send Build to UX Testing</span>
             <span className="alloy-hub-header-ctx-short" aria-hidden="true">
-              Test
+              UX Test
             </span>
           </Link>
         )}

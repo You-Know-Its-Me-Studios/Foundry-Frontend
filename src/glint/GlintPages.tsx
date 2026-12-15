@@ -1295,7 +1295,7 @@ export function GlintHelp() {
               <li><Link to={foundryUrl("/help/glint/upload-a-build")}>Upload a build</Link></li>
               <li><Link to={foundryUrl("/help/developers/glint-sdk")}>Glint SDK quickstart</Link></li>
               <li><Link to={foundryUrl("/help/developers/glint-sdk-api")}>JavaScript API reference</Link></li>
-              <li><Link to={foundryUrl("/testing/new")}>Request human playtesters on Foundry Testing</Link></li>
+              <li><Link to={foundryUrl("/testing/new")}>Request human testers on UX Testing</Link></li>
             </ul>
           </section>
           <p className="glint-muted">

@@ -645,7 +645,7 @@ export function Pricing() {
                     </div>
                   </div>
                   <p className="pricing-core-sub">
-                    One account across Foundry, Alloy, Testing, and Glint. Start building and shipping with zero per-seat fees.
+                    One account across Foundry, Alloy, UX Testing, and Glint. Start building and shipping with zero per-seat fees.
                   </p>
                   <div className="pricing-core-cta">
                     <Link className="button subtle" to={person ? "/workspace" : "/register?app=foundry"}>

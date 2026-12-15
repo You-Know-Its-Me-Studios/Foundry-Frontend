@@ -99,7 +99,7 @@ describe("WorkspaceOverview", () => {
     expect(text).toContain("Workspace");
     expect(text).toContain("Pick a starting point");
     expect(text).toContain("Projects");
-    expect(text).toContain("Testing");
+    expect(text).toContain("UX Testing");
     expect(text).toContain("Store & Games");
     expect(text).toContain("Marketplace & Profile");
     expect(text).not.toContain("New project");
@@ -164,7 +164,7 @@ describe("WorkspaceOverview", () => {
     expect(text).not.toContain("Pick a starting point");
     expect(text).toContain("Needs Action");
     expect(text).toContain("Applicants to My Projects: 2");
-    expect(text).toContain("Tests");
+    expect(text).toContain("UX Testing");
     expect(text).toContain("Library & Files");
     expect(text).toContain("Recruiting");
     expect(host.querySelector("#ws-library-files-heading")).not.toBeNull();

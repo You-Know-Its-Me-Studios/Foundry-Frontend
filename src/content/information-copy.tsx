@@ -99,7 +99,7 @@ export const pages: Record<string, PageCopy> = {
             <p>
               Paid Marketplace, Course, and Glint sales pay out through your unified Stripe Connect
               account, and Foundry takes no cut on{" "}
-              <Link to="/testing">Tester Suite</Link> payouts.{" "}
+              <Link to="/testing">UX Testing</Link> payouts.{" "}
               <Link to="/help/foundry/security-and-trust#proofline">Proofline</Link> and Tester Rank
               are earned from verified identity, shipped work, and member feedback; neither can be
               purchased.

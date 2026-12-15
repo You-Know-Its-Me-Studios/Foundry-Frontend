@@ -370,7 +370,7 @@ export function TesterRankCard({ profileId }: { profileId: string }) {
         </p>
       )}
       <Link className="small text-link" to="/testing">
-        Foundry Tester Suite <ArrowRight size={14} aria-hidden="true" />
+        UX Testing <ArrowRight size={14} aria-hidden="true" />
       </Link>
     </section>
   );

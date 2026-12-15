@@ -79,7 +79,7 @@ Follow this checklist at 30 to 60 minutes a day. Do not skip ahead to art on Day
 **Goal:** Find the blind spots you cannot see yourself.
 
 1. Upload your build to a private or unlisted link (GitHub Pages, Cloudflare Pages, an unlisted itch.io draft, or a private draft in [Glint Studio](/glint/studio)).
-2. Ask 2 or 3 people who have never seen your game to play it while you watch (over a quick Discord screen share, sitting next to them, or via a free invite-only test on [Foundry Testing](/testing)).
+2. Ask 2 or 3 people who have never seen your game to play it while you watch (over a quick Discord screen share, sitting next to them, or via a free invite-only test on [Foundry UX Testing](/testing)).
 3. Give them two simple tasks ("Start the game without me explaining the controls" and "Play three rounds and tell me the moment that felt unfair or confusing") and stay completely quiet while they try.
 
 **Done when:** You have a short written list of the top 3 real issues players tripped over.
