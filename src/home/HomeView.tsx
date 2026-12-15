@@ -652,7 +652,7 @@ export function HomeView({
           <div className="front-dual-col">
             <header className="front-band-head">
               <div className="front-band-title-wrap">
-                <h2 id="foundry-discovery-title">Projects &amp; Recruiting</h2>
+                <h2 id="foundry-discovery-title">Projects</h2>
                 {foundryCountNote && (
                   <span className="front-live-metrics">{foundryCountNote}</span>
                 )}

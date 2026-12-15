@@ -230,6 +230,7 @@ export function Recruitment() {
                     <tr
                       key={item.id}
                       className={isSelected ? "is-selected" : undefined}
+                      aria-selected={isSelected}
                       onClick={() => setSelectedId(item.id)}
                     >
                       <td>
@@ -257,17 +258,6 @@ export function Recruitment() {
                       </td>
                       <td>
                         <div className="recruitment-row-actions">
-                          <button
-                            type="button"
-                            className={`button subtle small project-preview-trigger${isSelected ? " is-selected" : ""}`}
-                            aria-pressed={isSelected}
-                            onClick={event => {
-                              event.stopPropagation();
-                              setSelectedId(item.id);
-                            }}
-                          >
-                            Preview
-                          </button>
                           <Link className="text-link" to={`/workspace/${path}/${item.id}`}>
                             Review
                           </Link>

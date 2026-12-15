@@ -245,9 +245,12 @@ describe("bounded truthful discovery evidence", () => {
     expect(pane.textContent).toContain("Rust Programmer");
     expect(pane.querySelector('a[href="/projects/proj-alpha"]')).not.toBeNull();
 
-    const previewBeta = host.querySelector<HTMLButtonElement>('button[aria-label="Preview Beta Studio"]')!;
-    expect(previewBeta).not.toBeNull();
-    await act(async () => previewBeta.click());
+    expect(host.querySelector(".project-preview-trigger")).toBeNull();
+    const rows = host.querySelectorAll<HTMLTableRowElement>("tr.project-table-row");
+    expect(rows).toHaveLength(2);
+    expect(rows[0].getAttribute("aria-selected")).toBe("true");
+    await act(async () => rows[1].click());
+    expect(rows[1].getAttribute("aria-selected")).toBe("true");
     expect(pane.textContent).toContain("Beta Studio");
     expect(pane.textContent).toContain("Tilemap pipeline for browser games");
     expect(pane.querySelector('a[href="/projects/proj-beta"]')).not.toBeNull();

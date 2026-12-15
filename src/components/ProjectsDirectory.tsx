@@ -4,7 +4,6 @@ import {
   ArrowRight,
   CheckCircle,
   Cube,
-  Eye,
   Play,
   Pulse,
   ShieldCheck
@@ -71,7 +70,7 @@ function compactTerms(project: Project, roles: Role[]): string {
   return enumLabel(project.recruitment);
 }
 
-/** One row in the dense Concept 6 Projects & Recruiting studio table:
+/** One row in the dense Concept 6 Projects studio table:
  * PROJECT | OPEN ROLES | TERMS | STAGE | PROOF */
 function ProjectTableRow({
   project,
@@ -142,6 +141,7 @@ function ProjectTableRow({
   return (
     <tr
       className={`project-table-row${selected ? " is-selected" : ""}`}
+      aria-selected={selected}
       onClick={event => {
         const target = event.target as HTMLElement | null;
         if (target?.closest("a, button")) return;
@@ -261,16 +261,6 @@ function ProjectTableRow({
             )}
           </div>
           <div className="project-row-controls">
-            <button
-              type="button"
-              className={`project-preview-trigger${selected ? " is-selected" : ""}`}
-              aria-pressed={selected}
-              aria-label={`Preview ${project.name}`}
-              title={selected ? "Viewing preview" : `Preview ${project.name}`}
-              onClick={onSelect}
-            >
-              <Eye size={13} aria-hidden="true" />
-            </button>
             <SaveButton kind="project" targetId={project.id} compact />
           </div>
         </div>
@@ -457,7 +447,7 @@ function ProjectPreviewPane({ project }: { project: Project }) {
   );
 }
 
-/** Projects & Recruiting master-detail view: dense studio table paired with a sticky right preview pane. */
+/** Projects master-detail view: dense studio table paired with a sticky right preview pane. */
 export function ProjectsDirectory({ projects }: { projects: Project[] }) {
   const [selectedId, setSelectedId] = useState<string>(() => projects[0]?.id || "");
   const selected = projects.find(project => project.id === selectedId) || projects[0];

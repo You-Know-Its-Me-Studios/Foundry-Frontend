@@ -114,6 +114,8 @@ it("organizes all 4 studio groups with single-domain in-app routes, unread count
   expect(host.querySelector('.app-rail a[href="/projects"]')?.getAttribute("aria-current")).toBe(
     "page"
   );
+  expect(host.querySelector('.app-rail a[href="/projects"]')?.textContent?.trim()).toBe("Projects");
+  expect(host.querySelector(".family-bar-breadcrumb")?.textContent).toBe("Foundry/Projects");
   expect(host.querySelector('.app-rail a[href="/creator"] .app-rail-badge[data-tone="live"]')).toBeNull();
   expect(host.querySelector('.app-rail a[href="/creator"] .app-rail-badge[data-tone="dev"]')?.textContent).toBe("In Dev");
   expect(host.querySelector('dialog.phone-drawer a[href="/creator"] .app-rail-badge[data-tone="live"]')).toBeNull();

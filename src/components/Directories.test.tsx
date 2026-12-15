@@ -134,6 +134,7 @@ describe("Directories & 15-per-page pagination", () => {
     expect(alloySync.querySelector(".project-row-thumb")?.getAttribute("href")).toBe(
       "/projects/proj-1"
     );
+    expect(alloySync.querySelector(".project-preview-trigger")).toBeNull();
     const rowSaveButton = alloySync.querySelector(".project-row-controls .save-control button");
     expect(rowSaveButton?.getAttribute("aria-label")).toBe("Save project");
     expect(rowSaveButton?.classList.contains("icon-button")).toBe(true);

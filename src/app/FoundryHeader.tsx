@@ -201,7 +201,7 @@ export function breadcrumbsForPath(
     return [{ label: "Foundry", href: "/" }, { label: "Discover" }];
   }
   if (/^\/projects(?:\/|$)/.test(path) || path.startsWith("/manage/")) {
-    return [{ label: "Foundry", href: "/" }, { label: "Projects & Recruiting" }];
+    return [{ label: "Foundry", href: "/" }, { label: "Projects" }];
   }
   if (/^\/(?:testing|playtest)(?:\/|$)/.test(path)) {
     return [{ label: "Foundry", href: "/" }, { label: "UX Testing" }];
@@ -234,7 +234,7 @@ export function breadcrumbsForPath(
 }
 
 /** Concept 9 unified 4-group collapsible left siderail:
- * 1. FOUNDRY (Discover, Projects & Recruiting, UX Testing, Marketplace, Live, Creators)
+ * 1. FOUNDRY (Discover, Projects, UX Testing, Marketplace, Live, Creators)
  * 2. ALLOY (Hubs, Pulse, Explore Hubs; all in-app React Router Links)
  * 3. GLINT (Arcade, Game Jams, Rooms, Studio & SDK; all in-app React Router Links)
  * 4. YOUR STUDIO (Workspace & Settings when signed in; subtle Sign in link when signed out)
@@ -291,7 +291,7 @@ function unifiedDesktopRail({
       surface: "foundry",
       items: [
         link(signedIn ? "/" : "/discover", "Discover", icon(Compass)),
-        link("/projects", "Projects & Recruiting", icon(Briefcase)),
+        link("/projects", "Projects", icon(Briefcase)),
         link("/testing", "UX Testing", icon(Flask)),
         link("/marketplace", "Marketplace", icon(ShoppingBag)),
         link("/creator", "Live", icon(Play), liveBadge ? { badge: liveBadge } : undefined),

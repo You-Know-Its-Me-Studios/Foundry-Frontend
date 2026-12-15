@@ -513,7 +513,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
         ) : (
           <header className="project-compact-header">
             <div className="project-header-copy">
-              <h1>Projects &amp; Recruiting</h1>
+              <h1>Projects</h1>
             </div>
           </header>
         )}
