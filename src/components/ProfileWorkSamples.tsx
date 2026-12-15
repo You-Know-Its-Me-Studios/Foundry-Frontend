@@ -53,8 +53,8 @@ export function WorkSampleFields({
         onStored={mediaId => set({ mediaId })}
       />
       {x.mediaId && <WorkSampleMedia item={x} />}
-      <details>
-        <summary>AI Contributions & Review</summary>
+      <div className="form-subsection">
+        <h4>AI Contributions &amp; Review</h4>
         <Field label="What AI Handled">
           <textarea
             value={x.aiContribution || ""}
@@ -70,7 +70,7 @@ export function WorkSampleFields({
         <Field label="Review & Corrections">
           <textarea value={x.review || ""} onChange={e => set({ review: e.target.value })} />
         </Field>
-      </details>
+      </div>
     </>
   );
 }

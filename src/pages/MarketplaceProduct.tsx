@@ -625,21 +625,21 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                       </dd>
                     </div>
                   </dl>
-                  <details className="commerce-license-terms">
-                    <summary>View License</summary>
+                  <section className="commerce-license-terms commerce-purchase-fact">
+                    <h3>License Terms</h3>
                     <p className="preserve-lines">{license?.text}</p>
                     {option?.attribution && <p>Required Attribution: {option.attribution}</p>}
                     <p>{marketLabel(p.updatePolicy.kind)}</p>
-                  </details>
+                  </section>
                   {/* A free download has nothing to refund; the stored policy stays for its record. */}
                   {p.pricing !== "free" && (
-                    <details>
-                      <summary>
+                    <section className="commerce-purchase-fact">
+                      <h3>
                         {d.refunds.find(policy => policy.id === p.refundPolicyId)?.title ||
                           "Refund Policy"}
-                      </summary>
+                      </h3>
                       <p>{d.refunds.find(policy => policy.id === p.refundPolicyId)?.text}</p>
-                    </details>
+                    </section>
                   )}
                 </div>
                 {p.releaseState === "preorder" && (
@@ -832,8 +832,8 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                       )}
                     />
                     {(!!p.dependencies.length || !!p.documentationUrl || !!p.portfolioId) && (
-                      <details className="commerce-product-notices">
-                        <summary>Dependencies & Attribution</summary>
+                      <section className="commerce-product-notices">
+                        <h3>Dependencies &amp; Attribution</h3>
                         {!!p.dependencies.length && (
                           <ul>
                             {p.dependencies.map((dependency, index) => (
@@ -870,7 +870,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                             Creator’s Work
                           </Link>
                         )}
-                      </details>
+                      </section>
                     )}
                   </>
                 )}
@@ -965,8 +965,8 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                     <h2>Releases</h2>
                     {d.releases.length ? (
                       d.releases.map(release => (
-                        <details key={release.id}>
-                          <summary>
+                        <article className="commerce-product-release" key={release.id}>
+                          <h3>
                             Version {release.version}
                             {release.publishedAt && (
                               <>
@@ -974,9 +974,9 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                                 · <DateLabel value={release.publishedAt} />
                               </>
                             )}
-                          </summary>
+                          </h3>
                           <p className="preserve-lines">{release.changelog}</p>
-                        </details>
+                        </article>
                       ))
                     ) : (
                       <p>No full release published yet.</p>

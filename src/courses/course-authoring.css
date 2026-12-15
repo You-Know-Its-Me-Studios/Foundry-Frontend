@@ -495,14 +495,8 @@
   display: grid;
   gap: 6px;
 }
-.course-preview-drawer > summary {
-  cursor: pointer;
-  list-style: none;
-}
-.course-preview-drawer > summary::-webkit-details-marker {
-  display: none;
-}
-.course-preview-drawer[open] > summary {
+.course-preview-drawer > .asset-rail-eyebrow {
+  margin: 0;
   padding-bottom: 10px;
   border-bottom: 1px solid var(--line);
 }
@@ -571,10 +565,22 @@
   opacity: 0.7;
 }
 .course-permissions-summary {
-  padding: 0;
-  border-bottom: 0;
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--foundry-radius, 8px);
+  background: var(--panel);
 }
-/* Publication readiness sits in the header's status row as a pill; its list opens below it. */
+.course-permissions-summary > h3 {
+  margin: 0;
+  color: var(--text);
+  font: 600 14px/1.4 var(--body);
+}
+.course-permissions-summary > p {
+  margin: 0;
+}
+/* Publication readiness sits inline in the action rail above publish actions. */
 .course-footer-status {
   display: inline-flex;
   align-items: center;
@@ -592,22 +598,22 @@
   color: var(--success);
 }
 .course-readiness-group {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 12px;
+  display: grid;
+  gap: 8px;
   min-width: 0;
 }
 .course-readiness {
-  position: relative;
+  display: grid;
+  gap: 8px;
   padding: 0;
   border-bottom: 0;
   font-size: 14px;
   font-weight: 600;
 }
-.course-readiness > summary {
+.course-readiness > .course-readiness-heading {
   display: inline-flex;
   align-items: center;
+  justify-self: start;
   gap: 8px;
   margin: 0;
   padding: 3px 12px;
@@ -617,33 +623,18 @@
   color: var(--warning);
   font: 600 14px/1.5 var(--body);
   white-space: nowrap;
-  list-style: none;
-  cursor: pointer;
-}
-.course-readiness > summary::-webkit-details-marker {
-  display: none;
-}
-.course-readiness[open] > summary {
-  box-shadow: inset 0 0 0 1px var(--warning);
 }
 .course-readiness-popover {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 0;
-  z-index: 10;
   display: grid;
   gap: 4px;
-  width: max-content;
-  min-width: 280px;
-  max-width: min(400px, calc(100vw - 32px));
-  max-height: 320px;
+  width: 100%;
+  max-height: 240px;
   overflow-y: auto;
   margin: 0;
-  padding: 8px;
+  padding: 6px;
   border: 1px solid var(--line);
   border-radius: var(--foundry-radius, 10px);
   background: var(--panel);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24);
   list-style: none;
 }
 .course-readiness-popover button {
@@ -670,28 +661,6 @@
   font-size: 14px;
   font-weight: 500;
   line-height: 1.4;
-}
-.course-missing {
-  margin: 0;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.4;
-}
-/* Phones: the readiness list opens as a sheet inside the screen. */
-@media (max-width: 600px) {
-  .course-readiness-popover {
-    position: fixed;
-    inset-inline: 16px;
-    top: auto;
-    right: 16px;
-    bottom: max(16px, env(safe-area-inset-bottom));
-    left: 16px;
-    width: auto;
-    min-width: 0;
-    max-width: none;
-    max-height: 60dvh;
-    overflow-y: auto;
-  }
 }
 /* Phones and tablets: 44px touch targets. */
 @media (max-width: 768px) {
@@ -853,7 +822,7 @@
 .learning-course-dashboard .learning-dashboard-summary dd {
   font-size: 16px;
 }
-.learning-course-dashboard > .learning-course-commercial > summary {
+.learning-course-dashboard .learning-course-commercial > h2 {
   font-weight: 600;
 }
 @container page (width < 860px) {

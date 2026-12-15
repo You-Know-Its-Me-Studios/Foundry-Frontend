@@ -1541,8 +1541,8 @@ export function GameDetailSections({ game }: { game: GlintCard }) {
           <h2>What's new</h2>
           <p className="glint-about">{latestNote}</p>
           {changelog.length > 1 && (
-            <details className="glint-policy">
-              <summary>Previous updates ({changelog.length - 1})</summary>
+            <section className="glint-policy">
+              <h3 className="glint-policy-title">Previous updates ({changelog.length - 1})</h3>
               <ul className="glint-changelog-list">
                 {changelog.slice(1).map((entry, idx) => (
                   <li key={`${entry.at}-${idx}`}>
@@ -1554,7 +1554,7 @@ export function GameDetailSections({ game }: { game: GlintCard }) {
                   </li>
                 ))}
               </ul>
-            </details>
+            </section>
           )}
         </section>
       )}

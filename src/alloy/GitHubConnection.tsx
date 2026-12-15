@@ -65,8 +65,8 @@ export function RoomGitHubSetting({ conversationId }: { conversationId: string }
               : "Waiting for GitHub's first delivery."}
             {data.lastDeliveryAt ? ` Last delivery ${when(data.lastDeliveryAt)}.` : ""}
           </p>
-          <details className="alloy-github-steps">
-            <summary>Webhook Setup Steps</summary>
+          <section className="alloy-github-steps">
+            <h4>Webhook Setup Steps</h4>
             <ol>
               <li>In the repository on GitHub, open Settings, then Webhooks, then Add webhook.</li>
               <li>
@@ -81,7 +81,7 @@ export function RoomGitHubSetting({ conversationId }: { conversationId: string }
                 and Releases.
               </li>
             </ol>
-          </details>
+          </section>
           <div className="alloy-actions">
             <button
               type="button"

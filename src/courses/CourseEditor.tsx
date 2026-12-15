@@ -2,8 +2,6 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import {
   ArrowLeft,
   BookOpen,
-  CaretDown,
-  CaretUp,
   Plus,
   SidebarSimple
 } from "@/components/icons";
@@ -119,8 +117,7 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
     [checking, setChecking] = useState(false),
     [pending, setPending] = useState(false),
     [publishing, setPublishing] = useState(false),
-    [replacing, setReplacing] = useState(false),
-    [readinessOpen, setReadinessOpen] = useState(false);
+    [replacing, setReplacing] = useState(false);
   const [focus, setFocus] = useState<{ path: string; request: number }>(),
     [removeAssessment, setRemoveAssessment] = useState<string>(),
     [discard, setDiscard] = useState(false),
@@ -553,7 +550,6 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
     ...readinessIssues.map(item => item.text),
     ...(sellBlocked ? ["The Paid Course Checklist"] : [])
   ];
-  const blockerLabels = blockers.map(item => item.split(":")[0].trim());
   // Step 1 ownership uses the same mapping as jump(), so the redirect lands on the tab that owns the field.
   const firstDetailsIssue = readinessIssues.find(({ issue }) => areaFor(issue.path) === "course-page")?.issue;
   const detailsBlocked = !!firstDetailsIssue || sellBlocked;
@@ -649,22 +645,16 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
             </span>
           ) : blockers.length ? (
             <div className="course-readiness-group">
-              <details
-                className="course-readiness"
-                open={readinessOpen}
-                onToggle={e => setReadinessOpen(e.currentTarget.open)}
-              >
-                <summary>
+              <section className="course-readiness">
+                <h3 className="course-readiness-heading">
                   {blockers.length} Required {blockers.length === 1 ? "Item" : "Items"} Left
-                  {readinessOpen ? <CaretUp size={14} /> : <CaretDown size={14} />}
-                </summary>
+                </h3>
                 <ul className="course-readiness-popover" aria-label="Publication Readiness">
                   {readinessIssues.map(({ issue, text }) => (
                     <li key={issue.path || text}>
                       <button
                         type="button"
                         onClick={() => {
-                          setReadinessOpen(false);
                           setIssues(checklist?.issues || [issue]);
                           jump(issue.path);
                         }}
@@ -677,11 +667,7 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
                     <li className="course-readiness-static">Complete the Paid Course Checklist</li>
                   )}
                 </ul>
-              </details>
-              <p className="course-missing">
-                Missing: {blockerLabels.slice(0, 3).join(", ")}
-                {blockerLabels.length > 3 && `, and ${blockerLabels.length - 3} more`}
-              </p>
+              </section>
             </div>
           ) : (
             <span className="course-footer-status" data-ready="true">
@@ -817,8 +803,8 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
       }
       below={
         area === "course-page" ? (
-          <details className="asset-rail-card course-preview-drawer">
-            <summary className="asset-rail-eyebrow">Catalog Card Preview</summary>
+          <section className="asset-rail-card course-preview-drawer">
+            <h2 className="asset-rail-eyebrow">Catalog Card Preview</h2>
             <CourseListingCard
               preview
               lessonCount={data.lessons.length}
@@ -832,7 +818,7 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
                 price: { amount: data.pricing.amount, currency: "usd" }
               }}
             />
-          </details>
+          </section>
         ) : undefined
       }
     />

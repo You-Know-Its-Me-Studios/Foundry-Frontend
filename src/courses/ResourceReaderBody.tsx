@@ -1,6 +1,6 @@
 import { downloadResult } from "../services/open-result";
 import { Link } from "../components/ApplicationNavigation";
-import { FileText, ArrowUpRight, ArrowRight, Sparkle, Stack, CaretDown } from "@/components/icons";
+import { FileText, ArrowUpRight, ArrowRight, Sparkle, Stack } from "@/components/icons";
 import { PricingCard } from "../components/ui/bento-pricing";
 import { PurchaseButton, dollars, recordPath } from "../components/ExpansionUI";
 import { expansionServices } from "../app/expansion";
@@ -176,24 +176,22 @@ export function ResourceBody({
             )}
             {files}
             {r.aiInvolvement && (
-              <details className="learning-resource-disclosure">
-                <summary>
+              <section className="learning-resource-disclosure">
+                <h2>
                   <Sparkle size={18} aria-hidden="true" />
                   AI Involvement
-                  <CaretDown size={16} aria-hidden="true" />
-                </summary>
+                </h2>
                 <LearningInstruction text={r.aiInvolvement} />
-              </details>
+              </section>
             )}
             {r.reuseTerms && (
-              <details className="learning-resource-disclosure">
-                <summary>
+              <section className="learning-resource-disclosure">
+                <h2>
                   <Stack size={18} aria-hidden="true" />
                   Reuse Terms
-                  <CaretDown size={16} aria-hidden="true" />
-                </summary>
+                </h2>
                 <LearningInstruction text={r.reuseTerms} />
-              </details>
+              </section>
             )}
           </>
         ) : (

@@ -8,6 +8,7 @@ import { makeSeed } from "../../tests/fixtures/domain-data";
 import { PersonCard, ProjectCard, ProjectMedia } from "../components/ui";
 import { ProjectsDirectory } from "../components/ProjectsDirectory";
 import { ProfessionalSections } from "../components/ProfileFeatures";
+import { TermsSummary } from "../components/ui/TermsSummary";
 import type { Profile, Project } from "../domain/models";
 import { DISCIPLINE_OPTIONS } from "../domain/collaboration";
 import { enumLabel } from "../domain/labels";
@@ -218,6 +219,15 @@ describe("bounded truthful discovery evidence", () => {
       headings.indexOf("Professional Experience")
     );
     expect(headings.filter(title => title === "Selected Work")).toHaveLength(1);
+    expect(host.querySelectorAll("details")).toHaveLength(0);
+  });
+  it("renders TermsSummary ownership, credit, and departure terms inline with zero dropdown disclosures", async () => {
+    const role = data.roles[0];
+    await render(<TermsSummary compensation={role.compensation} terms={role.terms} />);
+    expect(host.querySelectorAll("details")).toHaveLength(0);
+    expect(host.textContent).toContain("Ownership, Credit & Departure");
+    expect(host.textContent).toContain(role.terms.ownership);
+    expect(host.textContent).toContain(role.terms.departure);
   });
   it("switches the pinned project preview pane when selecting another project in ProjectsDirectory", async () => {
     const alpha = project({

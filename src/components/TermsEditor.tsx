@@ -83,8 +83,8 @@ export function CompensationEditor({
         />
         <span>Negotiable</span>
       </label>
-      <details className="terms-editor-details">
-        <summary>Optional Structured Compensation Breakdown</summary>
+      <div className="terms-editor-details">
+        <h4>Structured Compensation Breakdown</h4>
         <div className="form-stack" style={{ marginTop: 10 }}>
           <fieldset>
             <legend>Additional Compensation Categories</legend>
@@ -201,7 +201,7 @@ export function CompensationEditor({
             </section>
           )}
         </div>
-      </details>
+      </div>
     </div>
   );
 }
@@ -291,8 +291,8 @@ export function TermsEditor({
         </label>
       )}
       {full && overrides && (
-        <details className="terms-editor-details" open={principlesOnly || undefined}>
-          <summary>Contribution Ownership, Credit, Access &amp; Departure (Quiet Defaults)</summary>
+        <div className="terms-editor-details">
+          <h4>Contribution Ownership, Credit, Access &amp; Departure</h4>
           {(
             [
               ["ownership", "Contribution ownership"],
@@ -306,7 +306,7 @@ export function TermsEditor({
               <textarea rows={3} value={value[k]} onChange={e => set(k, e.target.value)} />
             </Field>
           ))}
-        </details>
+        </div>
       )}
     </div>
   );

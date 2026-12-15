@@ -416,17 +416,17 @@
   display: inline-flex;
   gap: 4px;
 }
-.spriteSettings > summary {
-  display: flex;
-  align-items: center;
-  min-height: 36px;
-  cursor: pointer;
+.spriteSettings {
+  display: grid;
+  gap: 8px;
+}
+.spriteSettingsHeading {
+  margin: 0;
   color: var(--alloy-text);
+  font-family: var(--font-sans);
   font-size: 14px;
   font-weight: 500;
-}
-.spriteSettings[open] > summary {
-  margin-bottom: 8px;
+  line-height: 1.4;
 }
 .spriteTransport {
   display: grid;

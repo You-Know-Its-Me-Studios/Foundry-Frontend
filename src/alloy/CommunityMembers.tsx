@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
-  CaretDown,
   DotsThree,
   LockSimple,
   MagnifyingGlass,
@@ -260,11 +259,8 @@ export function MembersPanel({
       </form>
       <ErrorNotice error={action.error} />
       {!!requests.length && (
-        <details open className="alloy-hub-member-requests">
-          <summary>
-            <CaretDown size={20} />
-            Membership Requests · {requests.length}
-          </summary>
+        <section className="alloy-hub-member-requests">
+          <h3>Membership Requests · {requests.length}</h3>
           {requests.map(member => (
             <div className="alloy-hub-member-row" key={member.profileId}>
               {identity(member)}
@@ -301,7 +297,7 @@ export function MembersPanel({
               )}
             </div>
           ))}
-        </details>
+        </section>
       )}
       <h3>Members · {current.length}</h3>
       <div className="alloy-hub-member-list">

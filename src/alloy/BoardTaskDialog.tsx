@@ -876,14 +876,14 @@ export function TaskDialog({
                     )}
                   </div>
                   <div className="alloy-task-section">
-                    <details className="alloy-task-checklist" open={data.checklist.length > 0}>
-                      <summary>
-                        <CheckSquare size={18} />
+                    <section className="alloy-task-checklist">
+                      <h3 className="alloy-task-subhead">
+                        <CheckSquare size={18} aria-hidden="true" />
                         Checklist
                         <span className="alloy-count">
                           {data.checklist.filter(item => item.done).length}/{data.checklist.length}
                         </span>
-                      </summary>
+                      </h3>
                       {data.checklist.map((item, index) => (
                         <div key={item.id}>
                           <input
@@ -945,15 +945,15 @@ export function TaskDialog({
                       {fieldErrors.checklist && (
                         <small className="alloy-task-error">{fieldErrors.checklist}</small>
                       )}
-                    </details>
-                    <details className="alloy-task-sources" open={data.sources.length > 0}>
-                      <summary>
-                        <LinkSimple size={18} />
+                    </section>
+                    <section className="alloy-task-sources">
+                      <h3 className="alloy-task-subhead">
+                        <LinkSimple size={18} aria-hidden="true" />
                         Linked Sources
                         {data.sources.length > 0 && (
                           <span className="alloy-count">{data.sources.length}</span>
                         )}
-                      </summary>
+                      </h3>
                       {data.sources.map(ref => {
                         const source = linkLabels.find(
                           source => source.kind === ref.kind && source.id === ref.id
@@ -1029,7 +1029,7 @@ export function TaskDialog({
                       {fieldErrors.sources && (
                         <small className="alloy-task-error">{fieldErrors.sources}</small>
                       )}
-                    </details>
+                    </section>
                   </div>
                 </fieldset>
               </div>

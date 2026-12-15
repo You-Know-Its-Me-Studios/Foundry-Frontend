@@ -296,8 +296,8 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
               </section>
             )}
             {["overview", "evidence"].includes(selectedSection) && (
-              <details className="detail-section project-ai-disclosure" open>
-                <summary>How AI Is Used</summary>
+              <section className="detail-section project-ai-disclosure">
+                <h2>How AI Is Used</h2>
                 <dl className="editorial-dl">
                   <dt>Tools</dt>
                   <dd>{p.aiTools}</dd>
@@ -306,7 +306,7 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
                   <dt>Human Review</dt>
                   <dd>{p.humanReview}</dd>
                 </dl>
-              </details>
+              </section>
             )}
             {selectedSection === "updates" && (
               <section id="updates" className="detail-section">
@@ -361,8 +361,8 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
               <section className="detail-section">
                 <h2>Collaboration Expectations</h2>
                 <p>{p.expectations}</p>
-                <details>
-                  <summary>Contribution Ownership, Access and Departure</summary>
+                <div className="project-terms-block">
+                  <h3>Contribution Ownership, Access and Departure</h3>
                   <dl className="editorial-dl">
                     {(["ownership", "portfolioUse", "credit", "access", "departure"] as const).map(
                       k => (
@@ -373,7 +373,7 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
                       )
                     )}
                   </dl>
-                </details>
+                </div>
               </section>
             )}
             {selectedSection === "overview" && (
@@ -418,8 +418,8 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
               <SaveOpportunity key={p.id} projectId={p.id} />
             </div>
           </section>
-          <details className="sidebar-box project-metadata" open>
-            <summary>Project Details</summary>
+          <section className="sidebar-box project-metadata">
+            <h2>Project Details</h2>
             <dl>
               <dt>Categories</dt>
               <dd>{categoryLabels(p.categories, p.legacyCategory).join(" · ")}</dd>
@@ -444,9 +444,9 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
                 {owner ? <Link to={profilePath(owner)}>{owner.name}</Link> : "Private profile"}
               </div>
             </div>
-          </details>
-          <details className="sidebar-box project-metadata">
-            <summary>Milestones</summary>
+          </section>
+          <section className="sidebar-box project-metadata">
+            <h2>Milestones</h2>
             {milestones.length ? (
               milestones.map(m => (
                 <div className="milestone-mini" key={m.id}>
@@ -473,7 +473,7 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
               <p className="small muted">No milestones listed.</p>
             )}
             {person?.id === p.ownerId && <ProjectBadgeButton projectId={p.id} />}
-          </details>
+          </section>
           <ReportButton kind="project" targetId={p.id} />
         </aside>
       </div>

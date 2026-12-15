@@ -243,8 +243,8 @@ export function ProfessionalSections({
                       {item.mediaId && <WorkSampleLink item={item} />}
                     </div>
                     {(item.aiContribution || item.humanContribution || item.review) && (
-                      <details>
-                        <summary>AI Contribution & Human Review</summary>
+                      <div className="profile-work-ai">
+                        <h4>AI Contribution &amp; Human Review</h4>
                         <dl>
                           {item.aiContribution && (
                             <>
@@ -265,7 +265,7 @@ export function ProfessionalSections({
                             </>
                           )}
                         </dl>
-                      </details>
+                      </div>
                     )}
                   </div>
                 </article>
@@ -298,14 +298,14 @@ export function ProfessionalSections({
       )}
       {afterWork}
       {p.aiWorkflow.length > 0 && (
-        <details className="profile-additional-preferences">
-          <summary>AI Working Preferences</summary>
+        <section className="detail-section profile-additional-preferences">
+          <h2>AI Working Preferences</h2>
           <ul>
             {p.aiWorkflow.map((preference, index) => (
               <li key={index}>{preference}</li>
             ))}
           </ul>
-        </details>
+        </section>
       )}
       {p.professionalExperience.length > 0 && (
         <section className="detail-section profile-professional-history">
@@ -321,15 +321,16 @@ export function ProfessionalSections({
                 {calendarLabel(x.startDate)} – {x.current ? "Present" : calendarLabel(x.endDate || "")}
               </p>
               {x.accomplishments && <p>{x.accomplishments}</p>}
-              <details>
-                <summary>Responsibilities</summary>
-                <p>{x.responsibilities}</p>
-                {x.url && (
-                  <a className="text-link" href={x.url} target="_blank" rel="noreferrer">
-                    Supporting Work <ArrowUpRight size={15} />
-                  </a>
-                )}
-              </details>
+              {(x.responsibilities || x.url) && (
+                <div className="profile-entry-responsibilities">
+                  {x.responsibilities && <p>{x.responsibilities}</p>}
+                  {x.url && (
+                    <a className="text-link" href={x.url} target="_blank" rel="noreferrer">
+                      Supporting Work <ArrowUpRight size={15} />
+                    </a>
+                  )}
+                </div>
+              )}
             </article>
           ))}
         </section>

@@ -176,12 +176,12 @@ export function PublicPortfolio({ custom = false }: { custom?: boolean }) {
                         <h3>{w.title}</h3>
                         <p>{w.description}</p>
                         {w.aiContribution && (
-                          <details>
-                            <summary>AI and Human Contributions</summary>
+                          <div className="portfolio-work-ai">
+                            <h4>AI and Human Contributions</h4>
                             <p>{w.aiContribution}</p>
-                            <p>{w.humanContribution}</p>
-                            <p>{w.review}</p>
-                          </details>
+                            {w.humanContribution && <p>{w.humanContribution}</p>}
+                            {w.review && <p>{w.review}</p>}
+                          </div>
                         )}
                         {w.url && (
                           <a className="text-link" href={w.url} target="_blank" rel="noreferrer">

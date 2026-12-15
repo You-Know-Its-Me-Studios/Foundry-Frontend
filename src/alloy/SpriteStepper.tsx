@@ -224,11 +224,11 @@ export default function SpriteStepper({
           </button>
         </span>
       </div>
-      {/* A saved grid needs no setup, so its settings stay folded behind a summary. */}
-      <details className={styles.spriteSettings} open={!saved}>
-        <summary>
+
+      <section className={styles.spriteSettings}>
+        <h3 className={styles.spriteSettingsHeading}>
           Grid: {sheet.columns}×{sheet.rows} · {sheet.fps} fps
-        </summary>
+        </h3>
         <div className={styles.spriteGrid}>
           <GridField
             label="Columns"
@@ -259,7 +259,7 @@ export default function SpriteStepper({
             change={fps => setSheet({ ...sheet, fps })}
           />
         </div>
-      </details>
+      </section>
       {image && (
         <p className="alloy-muted">
           Each frame is {Math.round(image.naturalWidth / sheet.columns)} ×{" "}

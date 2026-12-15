@@ -840,31 +840,18 @@
 .alloy-app .alloy-hub-panel > .alloy-actions {
   gap: 8px 12px;
 }
-.alloy-app .alloy-hub-advanced summary {
+.alloy-app .alloy-hub-advanced > h3 {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 36px;
+  margin: 0;
   padding: 0;
-  border: 0;
-  background: transparent;
   color: var(--alloy-text);
   font: 600 20px/1.2 var(--font-condensed);
-  cursor: pointer;
-  list-style: none;
 }
-.alloy-app .alloy-hub-advanced summary::-webkit-details-marker {
-  display: none;
-}
-.alloy-app .alloy-hub-advanced summary > svg {
+.alloy-app .alloy-hub-advanced > h3 > svg {
   flex: none;
   color: var(--alloy-secondary);
-}
-.alloy-app .alloy-hub-advanced summary > svg:last-child {
-  margin-left: auto;
-}
-.alloy-app .alloy-hub-advanced[open] summary > svg:last-child {
-  transform: rotate(180deg);
 }
 .alloy-app .alloy-hub-advanced > div {
   display: flex;
@@ -1140,28 +1127,15 @@
   border-radius: 0;
   background: transparent;
 }
-.alloy-app .alloy-hub-member-requests > summary {
+.alloy-app .alloy-hub-member-requests > h3 {
   display: flex;
   align-items: center;
   gap: 12px;
   min-height: 44px;
+  margin: 0;
   padding: 0;
   font-size: 14px;
   font-weight: 600;
-  cursor: pointer;
-  list-style: none;
-}
-.alloy-app .alloy-hub-member-requests > summary::-webkit-details-marker {
-  display: none;
-}
-.alloy-app .alloy-hub-member-requests > summary > svg {
-  flex: none;
-  width: 16px;
-  height: 16px;
-  color: var(--alloy-secondary);
-}
-.alloy-app .alloy-hub-member-requests:not([open]) > summary > svg {
-  transform: rotate(-90deg);
 }
 .alloy-app .alloy-hub-member-requests > .alloy-hub-member-row {
   border-top: 1px solid var(--alloy-border);

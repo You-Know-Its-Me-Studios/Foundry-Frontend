@@ -160,11 +160,6 @@
 .pricing-page .commerce-comparison-head > div > p {
   margin: 0;
 }
-.pricing-page .commerce-comparison-head .commerce-compare-toggle {
-  display: inline-flex;
-  align-items: center;
-  flex: none;
-}
 .pricing-page .addon-gated-action {
   display: flex;
   flex-direction: column;
@@ -697,9 +692,6 @@
     gap: 12px;
   }
   .pricing-page .commerce-comparison-head {
-    margin-bottom: 0;
-  }
-  .pricing-page .commerce-comparison.is-mobile-open .commerce-comparison-head {
     margin-bottom: 12px;
   }
   .pricing-page .commerce-compare-table :is(th, td) {

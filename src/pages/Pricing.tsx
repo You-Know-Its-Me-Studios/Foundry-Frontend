@@ -369,7 +369,6 @@ export function Pricing() {
   const intervalParam = params.get("interval");
   const requestedFeature = params.get("feature") || "";
   const [annual, setAnnual] = useState(() => intervalParam !== "month");
-  const [compareOpen, setCompareOpen] = useState(false);
   const [focusedSuite, setFocusedSuite] = useState<SystemSuiteKey | null>(null);
   const person = usePerson();
 
@@ -1003,59 +1002,48 @@ export function Pricing() {
 
             {featureMatrix.length > 0 && (
               <section
-                className={`commerce-comparison${compareOpen ? " is-open is-mobile-open" : ""}`}
+                className="commerce-comparison"
                 aria-labelledby="compare-memberships-heading"
               >
                 <div className="commerce-comparison-head">
                   <h2 id="compare-memberships-heading">Feature comparison</h2>
-                  <button
-                    type="button"
-                    className="button subtle small commerce-compare-toggle"
-                    aria-expanded={compareOpen}
-                    aria-controls="pricing-feature-comparison"
-                    onClick={() => setCompareOpen(value => !value)}
-                  >
-                    {compareOpen ? "Hide comparison" : "Compare all features"}
-                  </button>
                 </div>
-                {compareOpen && (
-                  <div id="pricing-feature-comparison" className="commerce-wide-compare">
-                    <table className="commerce-compare-table">
-                      <thead>
-                        <tr>
-                          <th scope="col">Feature</th>
-                          <th scope="col">Free</th>
-                          <th scope="col">Alloy</th>
-                          <th scope="col">Live</th>
-                          <th scope="col">Player Pass</th>
-                          <th scope="col">Creator</th>
-                          <th scope="col">Complete</th>
+                <div id="pricing-feature-comparison" className="commerce-wide-compare">
+                  <table className="commerce-compare-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Feature</th>
+                        <th scope="col">Free</th>
+                        <th scope="col">Alloy</th>
+                        <th scope="col">Live</th>
+                        <th scope="col">Player Pass</th>
+                        <th scope="col">Creator</th>
+                        <th scope="col">Complete</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {featureMatrix.map(feature => (
+                        <tr key={feature.id}>
+                          <th scope="row">
+                            <span className="commerce-compare-feature-title">{feature.title}</span>
+                            <span className="commerce-compare-feature-desc">{feature.description}</span>
+                          </th>
+                          {(
+                            ["free", "suite-alloy", "suite-live", "player-pass", "suite-creator", "complete"] as const
+                          ).map(col => (
+                            <td key={col}>
+                              {featureIncludedInColumn(feature, col) ? (
+                                <Check size={16} aria-label="Included" />
+                              ) : (
+                                <span className="muted" aria-label="Not included">-</span>
+                              )}
+                            </td>
+                          ))}
                         </tr>
-                      </thead>
-                      <tbody>
-                        {featureMatrix.map(feature => (
-                          <tr key={feature.id}>
-                            <th scope="row">
-                              <span className="commerce-compare-feature-title">{feature.title}</span>
-                              <span className="commerce-compare-feature-desc">{feature.description}</span>
-                            </th>
-                            {(
-                              ["free", "suite-alloy", "suite-live", "player-pass", "suite-creator", "complete"] as const
-                            ).map(col => (
-                              <td key={col}>
-                                {featureIncludedInColumn(feature, col) ? (
-                                  <Check size={16} aria-label="Included" />
-                                ) : (
-                                  <span className="muted" aria-label="Not included">-</span>
-                                )}
-                              </td>
-                            ))}
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </section>
             )}
           </>

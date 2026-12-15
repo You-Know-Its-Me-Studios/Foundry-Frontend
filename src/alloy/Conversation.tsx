@@ -455,8 +455,8 @@ function RailWorkbench({ conversation }: { conversation: Conversation }) {
             !work.error && <p className="alloy-sidebar-empty">No Contributions Yet</p>
           )}
           {requests.length > 0 && (
-            <details className="alloy-room-requests">
-              <summary>Work Requests · {requests.length}</summary>
+            <section className="alloy-room-requests">
+              <h3>Work Requests · {requests.length}</h3>
               <div className="alloy-request-list">
                 {requests.map(item => (
                   <RequestCard
@@ -467,7 +467,7 @@ function RailWorkbench({ conversation }: { conversation: Conversation }) {
                   />
                 ))}
               </div>
-            </details>
+            </section>
           )}
           {next && (
             <button

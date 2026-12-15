@@ -499,8 +499,8 @@ export function UploadSlot({
       )}
 
       {xray && (
-        <details className="glint-xray" open>
-          <summary>Package X-Ray</summary>
+        <section className="glint-xray">
+          <h3 className="glint-xray-title">Package X-Ray</h3>
           <ul className="glint-facts">
             <li>
               <span>Files</span>
@@ -519,7 +519,7 @@ export function UploadSlot({
               <span className="glint-mono">{xray.outboundHosts.join(", ") || "None"}</span>
             </li>
           </ul>
-        </details>
+        </section>
       )}
 
       <p className="glint-muted">

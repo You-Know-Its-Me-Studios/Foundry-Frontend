@@ -590,13 +590,13 @@ export function Billing({ embedded = false }: { embedded?: boolean }) {
                           )}
                       </div>
                       {o.kind === "course" && (
-                        <details className="course-order-details">
-                          <summary>Purchase & Refund Details</summary>
+                        <section className="course-order-details">
+                          <h3>Purchase &amp; Refund Details</h3>
                           {o.courseFulfillmentHeld && (
                             <p>Payment confirmed. Course access is awaiting review.</p>
                           )}
                           <CourseRefund orderId={o.id} />
-                        </details>
+                        </section>
                       )}
                     </article>
                   ))}
@@ -1158,8 +1158,8 @@ function AmityCredits() {
         </div>
       )}
       {u?.ledger && u.ledger.filter(row => row.kind === "spend").length > 0 && (
-        <details className="billing-amity-receipts">
-          <summary>Recent Amity AI Run Receipts ({u.ledger.filter(row => row.kind === "spend").length})</summary>
+        <section className="billing-amity-receipts">
+          <h3>Recent Amity AI Run Receipts ({u.ledger.filter(row => row.kind === "spend").length})</h3>
           <ul className="small">
             {u.ledger.filter(row => row.kind === "spend").slice(0, 10).map(row => (
               <li key={row.id}>
@@ -1179,7 +1179,7 @@ function AmityCredits() {
               </li>
             ))}
           </ul>
-        </details>
+        </section>
       )}
       {u && (u.fullAccess || u.eligible) && (
         <div className="actions">

@@ -208,16 +208,14 @@
   padding: 8px 0;
   background: transparent;
 }
-.lesson-formatting-more,
-.lesson-current-block {
+.lesson-formatting-more {
   position: relative;
   margin: 0;
   padding: 0;
   border: 0;
   background: transparent;
 }
-.lesson-formatting-more > summary,
-.lesson-current-block > summary {
+.lesson-formatting-more > summary {
   display: flex;
   align-items: center;
   min-height: 30px;
@@ -228,17 +226,14 @@
   list-style: none;
   border-radius: var(--foundry-radius, 4px);
 }
-.lesson-formatting-more > summary::-webkit-details-marker,
-.lesson-current-block > summary::-webkit-details-marker {
+.lesson-formatting-more > summary::-webkit-details-marker {
   display: none;
 }
-.lesson-formatting-more[open] > summary,
-.lesson-current-block[open] > summary {
+.lesson-formatting-more[open] > summary {
   background: var(--panel2);
   color: var(--text);
 }
-.lesson-formatting-more > div,
-.lesson-current-block > .course-block-actions {
+.lesson-formatting-more > div {
   position: absolute;
   top: calc(100% + 4px);
   right: 0;
@@ -263,10 +258,28 @@
   font: 400 14px/1.4 var(--body);
 }
 .lesson-current-block {
-  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 0 auto;
+  padding: 0 0 0 8px;
+  border: 0;
+  border-left: 1px solid var(--line);
+  background: transparent;
+}
+.lesson-current-block-label {
+  color: var(--muted);
+  font: 500 12px/1.4 var(--body);
+  white-space: nowrap;
 }
 .lesson-current-block > .course-block-actions {
   display: flex;
+  position: static;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
 }
 .lesson-outline {
   display: grid;
@@ -681,6 +694,13 @@
   }
   .lesson-current-block {
     margin-left: 0;
+    padding-left: 0;
+    border-left: 0;
+  }
+  .course-lesson-canvas .foundry-rich-text-toolbar .lesson-current-block > .course-block-actions {
+    position: static;
+    inset: auto;
+    justify-content: flex-start;
   }
 }
 @media (max-width: 760px), (pointer: coarse) {
@@ -694,8 +714,7 @@
   .lesson-outline-submenu > div > button,
   .lesson-outline-add,
   .lesson-outline-context-add,
-  .lesson-formatting-more > summary,
-  .lesson-current-block > summary {
+  .lesson-formatting-more > summary {
     min-height: 44px;
   }
   .course-lesson-canvas .foundry-rich-text-toolbar > button {

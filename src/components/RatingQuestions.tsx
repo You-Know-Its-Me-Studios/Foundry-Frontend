@@ -174,8 +174,8 @@ export function RatingQuestions({
         <div className="rating-summary">
           <ContentRatingSummary value={value} />
           {questionnaire && value?.answers && (
-            <details className="rating-questions-saved">
-              <summary>Your saved answers</summary>
+            <div className="rating-questions-saved">
+              <h4>Your saved answers</h4>
               <dl>
                 {questions.map(question => (
                   <div key={question.id}>
@@ -184,7 +184,7 @@ export function RatingQuestions({
                   </div>
                 ))}
               </dl>
-            </details>
+            </div>
           )}
           <button type="button" className="button subtle" onClick={retake}>
             Retake questions

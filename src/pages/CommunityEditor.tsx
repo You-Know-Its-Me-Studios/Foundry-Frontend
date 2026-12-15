@@ -1457,8 +1457,10 @@ function CommunityEditorContent() {
                   </fieldset>
                 ))}
                 {kind === "resources" && (
-                  <details className="panel">
-                    <summary>Preview Resource</summary>
+                  <section className="panel">
+                    <div className="small muted" style={{ marginBottom: 8, fontWeight: 600 }}>
+                      Preview Resource
+                    </div>
                     <h2>{textValue(form.title) || "Untitled Resource"}</h2>
                     <p>{textValue(form.summary)}</p>
                     <ul>
@@ -1466,7 +1468,7 @@ function CommunityEditorContent() {
                         <li key={i}>{v}</li>
                       ))}
                     </ul>
-                  </details>
+                  </section>
                 )}
                 {materialEditor && Object.keys(fieldErrors).length > 0 ? (
                   <div className="error-box resource-error-summary" role="alert" tabIndex={-1}>

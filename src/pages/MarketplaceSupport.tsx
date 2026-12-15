@@ -206,8 +206,8 @@ export function MarketplaceSupport() {
                 {selected.productTitle || "View Product"}
               </Link>
               {selected.reportedReview && (
-                <details>
-                  <summary>Reported Review</summary>
+                <section className="market-reported-review">
+                  <h3>Reported Review</h3>
                   <p>
                     <RatingStars value={selected.reportedReview.rating} />
                   </p>
@@ -218,7 +218,7 @@ export function MarketplaceSupport() {
                   >
                     View Review
                   </Link>
-                </details>
+                </section>
               )}
               {selected.deliveryProof && (
                 <div className="info-box">

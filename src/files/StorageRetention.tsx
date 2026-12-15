@@ -101,10 +101,10 @@ export function StorageRetention() {
           value={Math.min(value.usedBytes, value.limitBytes || 1)}
         />
       )}
-      <details className="storage-retention" open={value.overQuota || undefined}>
-        <summary>Storage Details</summary>
+      <section className="storage-retention">
+        <h3>Storage Details</h3>
         <StorageDetails value={value} />
-      </details>
+      </section>
     </section>
   );
 }

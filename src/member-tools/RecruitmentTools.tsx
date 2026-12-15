@@ -55,8 +55,8 @@ export function RecruitmentCardTools({ projectId }: { projectId: string }) {
     }
   };
   return (
-    <details className="member-tools">
-      <summary>Live Recruitment Card</summary>
+    <section className="member-tools">
+      <h3>Live Recruitment Card</h3>
       <p>
         Embed this card on a README or website. Private or closed projects display an unavailable
         card, and sites like GitHub may cache updates briefly.
@@ -101,6 +101,6 @@ export function RecruitmentCardTools({ projectId }: { projectId: string }) {
       </DataState>
       <p role="status">{message}</p>
       <ErrorBox error={error} />
-    </details>
+    </section>
   );
 }

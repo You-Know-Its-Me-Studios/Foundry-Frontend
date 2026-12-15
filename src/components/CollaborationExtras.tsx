@@ -165,45 +165,51 @@ export function FitPanel({ roleId, personId }: { roleId: string; personId?: stri
   );
   if (!personId || !state.data) return null;
   const f = state.data;
+  const matchedSkills = f.skills.filter(s => s.declared).map(s => s.skill);
+  const missingSkills = f.skills.filter(s => !s.declared).map(s => s.skill);
+  const hasMeaningfulFit =
+    matchedSkills.length > 0 ||
+    f.weeklyOverlap !== null ||
+    f.compensation.some(c => c.acceptable) ||
+    f.evidence.length > 0;
+  if (!hasMeaningfulFit) return null;
   return (
-    <details className="fit-panel">
-      <summary>Role Fit & Open Questions</summary>
-      <dl>
-        <dt>Matching Skills</dt>
-        <dd>
-          {f.skills
-            .filter(s => s.declared)
-            .map(s => s.skill)
-            .join(", ") || "No matching skills listed"}
-        </dd>
-        <dt>Skills to Discuss</dt>
-        <dd>
-          {f.skills
-            .filter(s => !s.declared)
-            .map(s => s.skill)
-            .join(", ") || "None"}
-        </dd>
-        <dt>Weekly Commitment</dt>
-        <dd>
-          {weeklyLabel(f.personHours)} / Role: {weeklyLabel(f.roleHours)}
-          <span>
-            {" "}
-            ·{" "}
-            {f.weeklyOverlap === null
-              ? "Confirm weekly hours"
-              : f.weeklyOverlap
-                ? "Ranges Overlap"
-                : "Ranges Differ"}
-          </span>
-        </dd>
-        <dt>Compensation Preferences</dt>
-        <dd>
-          {f.compensation.map(c => (
-            <span className="fit-term" key={c.kind}>
-              {enumLabel(c.kind)} · {c.acceptable ? "Matches preferences" : "Discuss Terms"}
-            </span>
-          ))}
-        </dd>
+    <section className="detail-section role-section-card fit-panel">
+      <h2>Role Fit</h2>
+      <dl className="fit-panel-dl">
+        {matchedSkills.length > 0 && (
+          <div>
+            <dt>Matching Skills</dt>
+            <dd>{matchedSkills.join(", ")}</dd>
+          </div>
+        )}
+        {missingSkills.length > 0 && matchedSkills.length > 0 && (
+          <div>
+            <dt>Skills to Discuss</dt>
+            <dd>{missingSkills.join(", ")}</dd>
+          </div>
+        )}
+        {f.weeklyOverlap !== null && (
+          <div>
+            <dt>Weekly Commitment</dt>
+            <dd>
+              {weeklyLabel(f.personHours)} / Role: {weeklyLabel(f.roleHours)} ·{" "}
+              {f.weeklyOverlap ? "Ranges Overlap" : "Ranges Differ"}
+            </dd>
+          </div>
+        )}
+        {f.compensation.length > 0 && (
+          <div>
+            <dt>Compensation Preferences</dt>
+            <dd>
+              {f.compensation.map(c => (
+                <span className="fit-term" key={c.kind}>
+                  {enumLabel(c.kind)} · {c.acceptable ? "Matches preferences" : "Discuss Terms"}
+                </span>
+              ))}
+            </dd>
+          </div>
+        )}
       </dl>
       {f.evidence.length > 0 && (
         <div>
@@ -222,7 +228,7 @@ export function FitPanel({ roleId, personId }: { roleId: string; personId?: stri
           ))}
         </div>
       )}
-    </details>
+    </section>
   );
 }
 export function ProjectExtras({ projectId }: { projectId: string }) {

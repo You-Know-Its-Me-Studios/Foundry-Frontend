@@ -99,9 +99,6 @@
   border-radius: 0;
   background: var(--accent);
 }
-.storage-summary details > summary {
-  cursor: pointer;
-}
 .storage-summary .section-heading {
   flex-wrap: wrap;
   gap: 8px;

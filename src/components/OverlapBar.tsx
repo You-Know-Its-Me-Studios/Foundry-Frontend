@@ -92,12 +92,18 @@ export function OverlapBar({
         : mode === "role"
           ? "None of this role's compensation types are in your preferences."
           : "No compensation type in common yet.";
+  // Hide empty overlap boilerplate when neither side has shared schedule, weekly hours, or matching compensation.
+  if (!theirs && weekly === "unknown" && !common.length) return null;
+
   const zoneName =
     new Intl.DateTimeFormat("en-US", { timeZone: zone, timeZoneName: "short" })
       .formatToParts(new Date())
       .find(part => part.type === "timeZoneName")?.value || zone;
   return (
-    <section className={`detail-section ${styles.overlap}`} aria-labelledby="overlap-heading">
+    <section
+      className={`detail-section role-section-card ${styles.overlap}`}
+      aria-labelledby="overlap-heading"
+    >
       <h2 id="overlap-heading">Working Overlap</h2>
       {theirs && (
         <div className={styles.chart}>

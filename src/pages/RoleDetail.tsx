@@ -58,28 +58,11 @@ function RoleDetailBody({ project: p, role: r }: { project: Project; role: Role 
             {p.name} · {p.tagline}
           </p>
           <p className="role-proposition">{r.description}</p>
-          <p className="role-decision-facts">
-            {compensationLabel(r.compensation) || "Compensation unspecified"} ·{" "}
-            {weeklyLabel(r.terms) || "Commitment unspecified"}
-            {r.terms.duration ? ` · ${r.terms.duration}` : ""}
-          </p>
-          <div className="actions">
-            <ShareRoleButton
-              project={p}
-              role={r}
-              status={recruitment.label}
-              tags={[
-                ...displayedRoleDisciplines(r).map(d => enumLabel(d)),
-                enumLabel(r.relationship)
-              ]}
-              facts={`${weeklyLabel(r.terms)} · ${compensationLabel(r.compensation)}`}
-            />
-          </div>
         </header>
         <div className="two-column">
           <div className="role-brief">
-            <section className="detail-section role-responsibilities">
-              <h2>What You’d Be Responsible For</h2>
+            <section className="detail-section role-section-card role-responsibilities">
+              <h2>Responsibilities</h2>
               <p>{r.responsibilities}</p>
               <Tags items={r.skills} />
             </section>
@@ -95,24 +78,13 @@ function RoleDetailBody({ project: p, role: r }: { project: Project; role: Role 
               }}
             />
             <FitPanel roleId={r.id} personId={person?.id} />
-            <section className="detail-section">
-              <p className="eyebrow">Compensation & Expectations</p>
+            <section className="detail-section role-section-card">
+              <h2>Compensation &amp; Terms</h2>
               <TermsSummary
                 compensation={r.compensation}
                 terms={r.terms}
                 opportunities={r.opportunities}
               />
-            </section>
-            <section className="detail-section">
-              <h2>The Recruitment Process</h2>
-              <ol className="process-list">
-                <li>The owner reviews your profile and working availability.</li>
-                <li>You can discuss role scope and expectations directly in chat.</li>
-                <li>
-                  If it's a fit, you'll get a written offer. Accept the latest version to join the
-                  team.
-                </li>
-              </ol>
             </section>
             {recruitment.state === "bid" && (
               <section id="application" className="detail-section role-application-section">
@@ -126,19 +98,50 @@ function RoleDetailBody({ project: p, role: r }: { project: Project; role: Role 
               className="application-panel"
               id={recruitment.state === "bid" ? "application-summary" : "application"}
             >
-              <SaveOpportunity key={`${p.id}:${r.id}`} projectId={p.id} roleId={r.id} />
+              <dl className="role-summary-facts">
+                <div>
+                  <dt>Compensation</dt>
+                  <dd>{compensationLabel(r.compensation) || "Unspecified"}</dd>
+                </div>
+                <div>
+                  <dt>Commitment</dt>
+                  <dd>{weeklyLabel(r.terms) || "Unspecified"}</dd>
+                </div>
+                {r.terms.duration && (
+                  <div>
+                    <dt>Duration</dt>
+                    <dd>{r.terms.duration}</dd>
+                  </div>
+                )}
+                <div>
+                  <dt>Role Type</dt>
+                  <dd>{enumLabel(r.relationship)}</dd>
+                </div>
+              </dl>
               <OwnerResponsiveness ownerId={p.ownerId} />
               <OwnerReliability ownerId={p.ownerId} />
+              <div className="role-aside-actions">
+                <SaveOpportunity key={`${p.id}:${r.id}`} projectId={p.id} roleId={r.id} />
+                <ShareRoleButton
+                  project={p}
+                  role={r}
+                  status={recruitment.label}
+                  tags={[
+                    ...displayedRoleDisciplines(r).map(d => enumLabel(d)),
+                    enumLabel(r.relationship)
+                  ]}
+                  facts={`${weeklyLabel(r.terms)} · ${compensationLabel(r.compensation)}`}
+                />
+              </div>
               {p.demo && (
                 <p className="small muted">
-                  {
-                    "Example project. Whether you can apply depends on this role's status and your account permissions."
-                  }
+                  Example project. Whether you can apply depends on this role's status and your
+                  account permissions.
                 </p>
               )}
               {recruitment.state !== "bid" && (
                 <>
-                  <h2>{recruitment.action}</h2>
+                  <h3>{recruitment.action}</h3>
                   <p>{recruitment.reason}</p>
                   {recruitment.state === "interest" ? (
                     <InterestAction project={p} />

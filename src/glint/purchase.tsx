@@ -78,11 +78,11 @@ export function BuyPanel({
             <a href={foundryUrl("/terms")} target="_blank" rel="noopener noreferrer">Terms</a> cover our 90-day wind-down and refund commitment if hosted play ends without an offline build.
           </p>
           {quote.refundPolicy && (
-            <details className="glint-policy" open>
-              <summary>Refund policy: {quote.refundPolicy.title}</summary>
+            <section className="glint-policy">
+              <h3 className="glint-policy-title">Refund policy: {quote.refundPolicy.title}</h3>
               <p>{quote.refundPolicy.text}</p>
               <p className="glint-muted">Refunds are handled by the game's creator, like other sales on Foundry. Ask from Purchases in your account.</p>
-            </details>
+            </section>
           )}
           <PurchaseConfirmationBox
             state={confirmation}

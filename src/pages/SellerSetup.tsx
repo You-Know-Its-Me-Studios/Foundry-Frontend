@@ -889,16 +889,14 @@ export function SellerIdentity({
   );
 }
 function SignatureHistory() {
-  const [open, setOpen] = useState(false),
-    [page, setPage] = useState(1);
+  const [page, setPage] = useState(1);
   const state = useExpansion(
     `market-signatures:${page}`,
-    () => market.account({ collection: "signatures", page, pageSize: 20 }),
-    { enabled: open }
+    () => market.account({ collection: "signatures", page, pageSize: 20 })
   );
   return (
-    <details onToggle={event => setOpen(event.currentTarget.open)}>
-      <summary>Seller Agreement Acceptance History</summary>
+    <section className="seller-signature-history">
+      <h3>Seller Agreement Acceptance History</h3>
       <ErrorBox error={state.error} />
       {state.error && (
         <button type="button" className="text-link" onClick={() => void state.refresh()}>
@@ -921,6 +919,6 @@ function SignatureHistory() {
       {state.data?.pages?.signatures && (
         <PageNavigation {...state.data.pages.signatures} pending={state.loading} onPage={setPage} />
       )}
-    </details>
+    </section>
   );
 }

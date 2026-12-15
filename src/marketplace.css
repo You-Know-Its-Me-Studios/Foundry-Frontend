@@ -52,6 +52,26 @@
   padding: 1rem 0;
   margin-bottom: 1rem;
 }
+.market-quote-terms,
+.market-order-terms,
+.market-selected-policy,
+.market-reported-review,
+.seller-signature-history {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.market-quote-terms > h4,
+.market-order-terms > h4,
+.market-order-terms > h5,
+.market-selected-policy > h3,
+.market-reported-review > h3,
+.seller-signature-history > h3 {
+  margin: 0 0 0.4rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
 .market-form {
   display: grid;
   gap: var(--space-5);

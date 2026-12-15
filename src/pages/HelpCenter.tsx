@@ -103,10 +103,10 @@ export function HelpHome() {
               <div key={group.id} id={group.id} className="help-faq">
                 <h3>{group.title}</h3>
                 {group.items.map(([question, answer]) => (
-                  <details key={question}>
-                    <summary>{question}</summary>
+                  <article className="help-faq-item" key={question}>
+                    <h4>{question}</h4>
                     <div>{answer}</div>
-                  </details>
+                  </article>
                 ))}
               </div>
             ))}

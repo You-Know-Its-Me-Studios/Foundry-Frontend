@@ -273,8 +273,8 @@ export function CourseDashboard() {
               </aside>
             </div>
             {(data.version > 0 || (data.course.publishedVersion > 0 && !data.course.takedown)) && (
-              <details className="learning-course-commercial">
-                <summary>Versions &amp; Reviews</summary>
+              <section className="learning-course-commercial">
+                <h2>Versions &amp; Reviews</h2>
                 {data.version > 0 && (
                   <CourseVersions
                     courseId={courseId}
@@ -286,7 +286,7 @@ export function CourseDashboard() {
                 {data.course.publishedVersion > 0 && !data.course.takedown && (
                   <CourseReviews courseId={courseId} ownerId={data.course.ownerId} />
                 )}
-              </details>
+              </section>
             )}
           </AssetEditorShell>
         )}

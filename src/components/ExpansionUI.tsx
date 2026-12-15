@@ -583,13 +583,13 @@ export function PurchaseButton({
               )}
             </dl>
             <p className="preserve-lines purchase-summary">{quote.summary}</p>
-            <details>
-              <summary>Full Purchase Terms</summary>
+            <section className="purchase-terms">
+              <h3>Full Purchase Terms</h3>
               <p className="preserve-lines small">{quote.terms}</p>
-            </details>
+            </section>
             {(hasActiveDiscounts || Boolean(discount.trim())) && (
-              <details className="purchase-discount">
-                <summary>Discount Code</summary>
+              <section className="purchase-discount">
+                <h3>Discount Code</h3>
                 <Field label="Code">
                   <input
                     value={discount}
@@ -605,7 +605,7 @@ export function PurchaseButton({
                 >
                   Apply Code
                 </button>
-              </details>
+              </section>
             )}
 
             <ErrorBox error={task.error} />

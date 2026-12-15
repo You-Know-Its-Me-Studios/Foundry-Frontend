@@ -78,19 +78,21 @@ export function TermsSummary({
         <dt>Review Process</dt>
         <dd>{terms.review}</dd>
       </dl>
-      <details>
-        <summary>Ownership, Credit & Departure</summary>
+      <div className="terms-principles">
+        <h4>Ownership, Credit &amp; Departure</h4>
         <dl>
-          {(["ownership", "portfolioUse", "credit", "access", "departure"] as const).map(k => (
-            <div key={k}>
-              <dt>
-                {k === "portfolioUse" ? "Portfolio Use" : k.charAt(0).toUpperCase() + k.slice(1)}
-              </dt>
-              <dd>{terms[k]}</dd>
-            </div>
-          ))}
+          {(["ownership", "portfolioUse", "credit", "access", "departure"] as const)
+            .filter(k => Boolean(terms[k]))
+            .map(k => (
+              <div key={k}>
+                <dt>
+                  {k === "portfolioUse" ? "Portfolio Use" : k.charAt(0).toUpperCase() + k.slice(1)}
+                </dt>
+                <dd>{terms[k]}</dd>
+              </div>
+            ))}
         </dl>
-      </details>
+      </div>
       <OpportunitySummary items={opportunities} />
     </div>
   );

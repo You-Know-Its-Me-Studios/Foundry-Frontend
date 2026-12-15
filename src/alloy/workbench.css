@@ -953,26 +953,23 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 20px;
 }
-/* Optional context folds away between two rules rather than in a box. */
+/* Optional context sits between two rules rather than in a box. */
 .alloy-app .alloy-contribution-context {
-  padding: 0;
+  display: grid;
+  gap: 10px;
+  padding: 12px 0;
   border: 0;
   border-block: 1px solid var(--alloy-border);
   border-radius: 0;
   background: transparent;
 }
-.alloy-app .alloy-contribution-context summary {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  list-style: none;
-  cursor: pointer;
-  padding: 0;
+.alloy-app .alloy-contribution-context > .alloy-contribution-context-heading {
+  margin: 0;
+  color: var(--alloy-text);
   font: 600 14px/1.4 var(--font-sans);
 }
 .alloy-app .alloy-contribution-context .alloy-field {
-  padding: 4px 0 16px;
+  padding: 0;
 }
 .alloy-app .alloy-contribution-editor .alloy-popover-actions {
   display: flex;
@@ -2844,7 +2841,7 @@
   color: var(--alloy-text);
   margin: 0;
 }
-/* Checklist and Sources open from a label with its chevron; Sources list as ruled rows. */
+/* Checklist and Sources show inline under their section headers; Sources list as ruled rows. */
 .alloy-app :is(.alloy-task-checklist, .alloy-task-sources) {
   border: 0;
   border-radius: 0;
@@ -2852,39 +2849,18 @@
   padding: 0;
   min-width: 0;
 }
-.alloy-app :is(.alloy-task-checklist, .alloy-task-sources) summary {
+.alloy-app :is(.alloy-task-checklist, .alloy-task-sources) > .alloy-task-subhead {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 36px;
-  cursor: pointer;
+  min-height: 32px;
+  margin: 0 0 6px;
   padding: 0;
   color: var(--alloy-text);
+  font-family: var(--font-sans);
   font-size: 14px;
   font-weight: 500;
   line-height: 1.4;
-  list-style: none;
-}
-.alloy-app
-  :is(.alloy-task-checklist, .alloy-task-sources)
-  summary::-webkit-details-marker {
-  display: none;
-}
-.alloy-app :is(.alloy-task-checklist, .alloy-task-sources) summary::after {
-  content: "";
-  width: 7px;
-  height: 7px;
-  margin: -4px 4px 0 auto;
-  border: solid var(--alloy-secondary);
-  border-width: 0 1.5px 1.5px 0;
-  transform: rotate(45deg);
-}
-.alloy-app :is(.alloy-task-checklist, .alloy-task-sources)[open] > summary::after {
-  margin-top: 4px;
-  transform: rotate(-135deg);
-}
-.alloy-app :is(.alloy-task-checklist, .alloy-task-sources):not([open]) {
-  padding-bottom: 0;
 }
 .alloy-app .alloy-task-checklist > div {
   display: flex;

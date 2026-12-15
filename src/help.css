@@ -123,27 +123,31 @@
   border-top: 1px solid var(--line);
   scroll-margin-top: 90px;
 }
-.app-content[data-application="foundry"][data-layout] .help-home .help-faq h3 {
+.app-content[data-application="foundry"][data-layout] .help-home .help-faq > h3 {
   margin: 0 0 4px;
   font-size: 16px;
   line-height: 1.2;
 }
-.app-content[data-application="foundry"][data-layout] .help-home .help-faq summary {
-  padding: 6px 0;
+.help-faq-item {
+  padding: 6px 0 10px;
+}
+.help-faq-item + .help-faq-item {
+  border-top: 1px solid var(--line);
+}
+.app-content[data-application="foundry"][data-layout] .help-home .help-faq-item > h4 {
+  margin: 0 0 6px;
   color: var(--text);
   font: 600 16px/1.5 var(--body);
-  cursor: pointer;
 }
-.help-faq details > div {
-  padding: 0 0 10px;
+.help-faq-item > div {
   color: var(--muted);
   font-size: 16px;
   line-height: 1.5;
 }
-.help-faq details > div > :first-child {
+.help-faq-item > div > :first-child {
   margin-top: 0;
 }
-.help-faq details > div > :last-child {
+.help-faq-item > div > :last-child {
   margin-bottom: 0;
 }
 .help-support-grid {

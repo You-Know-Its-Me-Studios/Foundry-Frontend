@@ -375,13 +375,6 @@ function Editor() {
         ? structuredClone(initialGuestImport.roles)
         : []
   );
-  // Roles already saved start folded; new roles open.
-  const [savedRoleIds] = useState(
-    () =>
-      new Set(
-        data.roles.filter(r => r.projectId === projectId).flatMap(r => (r.id ? [r.id] : []))
-      )
-  );
   const [baseline, setBaseline] = useState(() =>
     JSON.stringify({
       input: existing
@@ -819,8 +812,8 @@ function Editor() {
         ) : undefined
       }
       below={
-        <details className="asset-rail-card project-preview-drawer">
-          <summary className="asset-rail-eyebrow">Live Card Preview</summary>
+        <section className="asset-rail-card project-preview-drawer">
+          <h3 className="asset-rail-eyebrow">Live Card Preview</h3>
           <article className="browse-card project-card-preview">
             <ProjectMedia project={model} retryable={false} />
             <h3>{input.name || "Your Project Name"}</h3>
@@ -839,7 +832,7 @@ function Editor() {
                 .join(" · ")}
             </p>
           </article>
-        </details>
+        </section>
       }
     />
   );
@@ -1448,17 +1441,13 @@ function Editor() {
                       </button>
                     </div>
                     {roles.map((r, i) => (
-                      <details
-                        className="project-role-card"
-                        key={r.id}
-                        open={!(r.id && savedRoleIds.has(r.id))}
-                      >
-                        <summary>
+                      <section className="project-role-card" key={r.id}>
+                        <div className="project-role-card-head">
                           <span>{r.title || "Open Role"}</span>
                           <span className="small muted">
                             {r.compensation.kinds.map(enumLabel).join(", ") || "Compensation not set"}
                           </span>
-                        </summary>
+                        </div>
                         <div className="project-role-fields">
                           <Field label="Role Title" required>
                             <input
@@ -1486,10 +1475,8 @@ function Editor() {
                               )
                             }
                           />
-                          <details className="project-role-advanced">
-                            <summary>
-                              Optional Role Details (Disciplines, Scope, Deliverables, Seats &amp; Custom Terms)
-                            </summary>
+                          <div className="project-role-advanced">
+                            <h4>Optional Role Details</h4>
                             <div className="project-role-fields" style={{ marginTop: 12 }}>
                               <DisciplineSelect
                                 label="Disciplines"
@@ -1655,7 +1642,7 @@ function Editor() {
                                 )}
                               </div>
                             </div>
-                          </details>
+                          </div>
                           <button
                             type="button"
                             className="text-link"
@@ -1664,7 +1651,7 @@ function Editor() {
                             <Trash size={16} /> Remove Role
                           </button>
                         </div>
-                      </details>
+                      </section>
                     ))}
                   </div>
                   <Field
@@ -1678,8 +1665,8 @@ function Editor() {
                       onChange={e => set({ nextMilestone: e.target.value })}
                     />
                   </Field>
-                  <details className="project-shared-terms">
-                    <summary>IP, Ownership &amp; Departure Terms (Quiet Project Defaults)</summary>
+                  <section className="project-shared-terms">
+                    <h3>IP, Ownership &amp; Departure Terms</h3>
                     <TermsEditor
                       principlesOnly={true}
                       value={{
@@ -1688,7 +1675,7 @@ function Editor() {
                       }}
                       onChange={terms => set({ terms })}
                     />
-                  </details>
+                  </section>
                 </>
               )}
             </section>

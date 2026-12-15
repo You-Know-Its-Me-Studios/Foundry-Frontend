@@ -67,12 +67,10 @@ test("public pages retain metadata, current policies, accessible FAQ", async ({
     expect(broken).toEqual([]);
     for (const width of [1440, 768, 375]) await capture(page, path, width);
   }
-  const question = page
-    .locator("summary")
+  const faqItem = page
+    .locator(".help-faq-item")
     .filter({ hasText: "How Do I Join?" });
-  await question.focus();
-  await page.keyboard.press("Enter");
-  await expect(page.locator("details[open]")).toContainText(
+  await expect(faqItem).toContainText(
     "Create a free account with email and password, Google, or GitHub.",
   );
   await page.goto("/");

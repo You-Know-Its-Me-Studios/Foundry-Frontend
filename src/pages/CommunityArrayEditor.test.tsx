@@ -60,11 +60,11 @@ it("keeps the same editor rows when legacy entries without ids are reordered", a
     return <ArrayEditor type="requirements" value={rows} onChange={setRows} />;
   }
   await act(async () => root.render(<Editor />));
-  const first = host.querySelectorAll("details")[0];
+  const first = host.querySelectorAll(".editor-record")[0];
   const move = host.querySelector<HTMLButtonElement>('[aria-label="Move Entry 1 Down"]');
   expect(move).not.toBeNull();
   await act(async () => move!.click());
-  expect(host.querySelectorAll("details")[1]).toBe(first);
+  expect(host.querySelectorAll(".editor-record")[1]).toBe(first);
 });
 
 it("marks only the missing file field invalid when version and release notes are valid", async () => {
@@ -84,5 +84,5 @@ it("marks only the missing file field invalid when version and release notes are
   expect(versionField.classList.contains("field-invalid")).toBe(false);
   expect(notesField.classList.contains("field-invalid")).toBe(false);
   expect(fileField.classList.contains("field-invalid")).toBe(true);
-  expect(host.querySelector("details")!.classList.contains("editor-record-invalid")).toBe(true);
+  expect(host.querySelector(".editor-record")!.classList.contains("editor-record-invalid")).toBe(true);
 });

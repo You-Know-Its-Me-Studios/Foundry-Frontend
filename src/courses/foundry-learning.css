@@ -739,35 +739,20 @@
   height: 100%;
   object-fit: cover;
 }
-/* The reuse terms, with the full licence behind a text link. */
+/* The reuse terms, shown directly under the license title. */
 .course-overview-license > p {
   max-width: 66ch;
   margin: 0;
   font-size: 16px;
   line-height: 1.5;
 }
-.course-overview-license details {
-  padding: 0;
-  border-bottom: 0;
+.course-overview-license-terms {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
 }
-.course-overview-license details > summary {
-  display: inline-flex;
-  align-items: center;
-  min-height: 28px;
-  color: var(--text);
-  font: 600 14px/1.4 var(--body);
-  text-decoration: underline;
-  text-decoration-color: var(--foundry-accent);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 5px;
-  list-style: none;
-  cursor: pointer;
-}
-.course-overview-license details > summary::-webkit-details-marker {
-  display: none;
-}
-.course-overview-license details[open] > summary {
-  margin-bottom: 12px;
+.course-overview-license-terms > h3:first-child {
+  margin-top: 0;
 }
 .course-overview-links {
   display: flex;
@@ -808,18 +793,18 @@
   margin-bottom: 0;
 }
 
-/* The update history card: its summary reads as the card's heading. */
+/* The update history card: its heading leads the version switcher and history list. */
 .learning-course-version-tools {
   color: var(--muted);
   font-size: 14px;
   line-height: 1.5;
 }
-.learning-course-version-tools > summary {
+.learning-course-version-tools > h2 {
+  margin: 0;
   color: var(--text);
   font: 600 20px/1.2 var(--display);
-  cursor: pointer;
 }
-.learning-course-version-tools[open] > .course-version-history {
+.learning-course-overview .learning-course-version-tools > .course-version-history {
   margin-top: 16px;
 }
 .learning-course-overview .course-enrollment .actions {
@@ -1881,10 +1866,11 @@
   border-top: 1px solid var(--line);
   padding-top: 18px;
 }
-.learning-course-commercial > summary {
-  cursor: pointer;
+.learning-course-commercial > h2 {
+  margin: 0 0 12px;
   color: var(--muted);
   font-size: 14px;
+  font-weight: 600;
 }
 .foundry-page .course-operational :is(.course-question-editor, .course-moderation-corrections) {
   border-radius: var(--foundry-radius, 9px);
@@ -2447,16 +2433,12 @@
   padding-top: 20px;
   border-top: 1px solid var(--line);
 }
-.learning-past-activity > summary,
-.learning-saved-sessions > summary {
-  min-height: var(--control-36);
+.learning-past-activity > h2,
+.learning-saved-sessions > h2 {
+  margin: 0 0 16px;
   font: 600 16px/1.4 var(--body);
-  cursor: pointer;
 }
-.learning-past-activity[open] > summary {
-  margin-bottom: 16px;
-}
-.learning-saved-sessions > summary {
+.learning-saved-sessions > h2 {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -2896,25 +2878,16 @@
   background: var(--panel);
   border-radius: var(--radius-control);
 }
-.learning-resource-disclosure > summary {
+.learning-resource-disclosure > h2 {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: var(--control-44);
-  padding: 8px 16px;
+  margin: 0;
+  padding: 12px 16px 8px;
   font: 600 16px/1.4 var(--body);
-  list-style: none;
-  cursor: pointer;
-}
-.learning-resource-disclosure > summary > svg:last-child {
-  margin-left: auto;
-  color: var(--muted);
-}
-.learning-resource-disclosure[open] > summary > svg:last-child {
-  transform: rotate(180deg);
 }
 .learning-resource-disclosure > .learning-instruction {
-  padding: 4px 16px 12px;
+  padding: 0 16px 14px;
   font-size: 16px;
 }
 

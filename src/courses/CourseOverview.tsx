@@ -292,8 +292,8 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
                     <section className="course-overview-license">
                       <h2>Code & Asset Reuse</h2>
                       <p>{data.license.title}</p>
-                      <details>
-                        <summary>View License Terms</summary>
+                      <div className="course-overview-license-terms">
+                        <h3>License Terms</h3>
                         <p className="preserve-lines">{data.license.text}</p>
                         {data.details.attribution && (
                           <>
@@ -301,7 +301,7 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
                             <CourseInstruction text={data.details.attribution} />
                           </>
                         )}
-                      </details>
+                      </div>
                     </section>
                   </div>
                   <aside className="course-overview-aside detail-aside" aria-label="Course Access">
@@ -355,15 +355,15 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
                       )}
                     </div>
                     {!preview && (
-                      <details className="learning-course-version-tools course-overview-card detail-panel">
-                        <summary>Version {data.version} &amp; Update History</summary>
+                      <section className="learning-course-version-tools course-overview-card detail-panel">
+                        <h2>Version {data.version} &amp; Update History</h2>
                         <CourseVersions
                           courseId={courseId}
                           selected={data.version}
                           entitled={data.entitled}
                           latest={data.course.publishedVersion}
                         />
-                      </details>
+                      </section>
                     )}
                   </aside>
                 </div>
@@ -618,16 +618,14 @@ function CourseVersionHistory({
   lessonId,
   testId
 }: CourseVersionProps) {
-  const [historyOpen, setHistoryOpen] = useState(false),
-    [choosing, setChoosing] = useState(false),
+  const [choosing, setChoosing] = useState(false),
     [boundaries, setBoundaries] = useState<(number | undefined)[]>([undefined]);
 
   const before = boundaries[boundaries.length - 1];
 
   const state = useExpansion(
     `course-history:${courseId}:${before || "latest"}:${selected}`,
-    () => courseServices.updates(courseId, before, selected),
-    { enabled: historyOpen || choosing }
+    () => courseServices.updates(courseId, before, selected)
   );
 
   const [params, setParams] = useSearchParams(),
@@ -700,8 +698,8 @@ function CourseVersionHistory({
         </Field>
       )}
 
-      <details onToggle={event => setHistoryOpen(event.currentTarget.open)}>
-        <summary>Update History</summary>
+      <section className="course-update-history">
+        <h3>Update History</h3>
         <ErrorBox error={state.error} />
         {state.error && (
           <button type="button" className="text-link" onClick={() => void state.refresh()}>
@@ -723,7 +721,7 @@ function CourseVersionHistory({
           ))}
         </ol>
         {(state.data?.next || boundaries.length > 1) && pages}
-      </details>
+      </section>
     </div>
   );
 }
@@ -802,10 +800,10 @@ function CourseSeatTools({
       )}
 
       {paid && (
-        <details className="panel" style={{ padding: 12 }}>
-          <summary style={{ cursor: "pointer", fontWeight: 600 }}>
+        <section className="panel" style={{ padding: 12 }}>
+          <h3 style={{ margin: 0, fontSize: "inherit", fontWeight: 600 }}>
             Buy Multi-Seat Team Access (2 to 100 Seats)
-          </summary>
+          </h3>
           <div className="form-stack" style={{ marginTop: 10 }}>
             <p className="small muted">
               Purchase seats for your studio or classroom in one invoice, then share 1-click seat
@@ -831,14 +829,14 @@ function CourseSeatTools({
               />
             </div>
           </div>
-        </details>
+        </section>
       )}
 
       {ownedSeats.length > 0 && (
-        <details className="panel" style={{ padding: 12 }} open>
-          <summary style={{ cursor: "pointer", fontWeight: 600 }}>
+        <section className="panel" style={{ padding: 12 }}>
+          <h3 style={{ margin: 0, fontSize: "inherit", fontWeight: 600 }}>
             Purchased Team Seat Claim Links ({ownedSeats.filter(s => s.status === "available").length} available of {ownedSeats.length})
-          </summary>
+          </h3>
           <div className="form-stack" style={{ marginTop: 10 }}>
             {ownedSeats.map(seat => {
               const url = `${window.location.origin}/learning/courses/${encodeURIComponent(courseId)}?claimSeat=${encodeURIComponent(seat.token)}`;
@@ -865,7 +863,7 @@ function CourseSeatTools({
               );
             })}
           </div>
-        </details>
+        </section>
       )}
     </div>
   );

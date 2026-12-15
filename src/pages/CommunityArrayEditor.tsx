@@ -162,15 +162,15 @@ export function ArrayEditor({
   return (
     <div className="array-editor">
       {value.map((item, i) => (
-        <details
+        <section
           key={entryKey(item)}
           className={`editor-record${Object.keys(errors).some(path => path.startsWith(`${type}.${i}.`)) ? " editor-record-invalid" : ""}`}
           data-resource-field={`${type}.${i}`}
-          open={
-            value.length < 3 || Object.keys(errors).some(path => path.startsWith(`${type}.${i}.`))
-          }
         >
-          <summary>
+          <h4
+            className="editor-record-heading"
+            style={{ margin: 0, fontWeight: 500, overflowWrap: "anywhere", lineHeight: 1.5 }}
+          >
             {item.question ||
               item.label ||
               item.name ||
@@ -183,7 +183,7 @@ export function ArrayEditor({
                       requirements: "New Requirement"
                     } as Record<string, string>
                   )[type])}
-          </summary>
+          </h4>
           <div className="actions end">
             <button
               type="button"
@@ -296,7 +296,7 @@ export function ArrayEditor({
               />
             </>
           )}
-        </details>
+        </section>
       ))}
       <button
         type="button"

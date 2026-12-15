@@ -143,8 +143,8 @@ export function CommunityBody({
           </section>
         ))}
         {(r.confirmationHistory?.length ?? 0) > 0 && (
-          <details>
-            <summary>Previous Confirmations</summary>
+          <section className="confirmation-history">
+            <h3>Previous Confirmations</h3>
             {r.confirmationHistory?.map(
               (c: NonNullable<Contribution["confirmationHistory"]>[number], i: number) => (
                 <section className="confirmation-note" key={i}>
@@ -157,7 +157,7 @@ export function CommunityBody({
                 </section>
               )
             )}
-          </details>
+          </section>
         )}
         {r.corrections.map((c: Contribution["corrections"][number], i: number) => (
           <section className="confirmation-note" key={i}>
@@ -349,11 +349,11 @@ function ExtendedBody(props: ExtendedBodyProps) {
           : null}
         <h2>Screening</h2>
         {r.questions.map((q: ScreeningQuestion) => (
-          <details className="screening-question" key={q.id}>
-            <summary>
-              {q.question}
+          <article className="screening-question" key={q.id}>
+            <div className="section-heading">
+              <h3>{q.question}</h3>
               <Badge>{label(q.qualification)}</Badge>
-            </summary>
+            </div>
             <dl>
               <dt>Why Ask This</dt>
               <dd>
@@ -372,7 +372,7 @@ function ExtendedBody(props: ExtendedBodyProps) {
                 <FoundryRichText text={q.followUp || ""} />
               </dd>
             </dl>
-          </details>
+          </article>
         ))}
         {r.rubric.length > 0 && (
           <section className="resource-section">
@@ -725,11 +725,11 @@ function EngagementBody({
               <dd>{dollars(r.financials.sellerProceeds)}</dd>
             </div>
           </dl>
-          <details>
-            <summary>Refund & Dispute Policies</summary>
+          <section>
+            <h3>Refund &amp; Dispute Policies</h3>
             <p>{r.financials.refundPolicy}</p>
             <p>{r.financials.disputePolicy}</p>
-          </details>
+          </section>
         </section>
       )}
       <div className="actions">

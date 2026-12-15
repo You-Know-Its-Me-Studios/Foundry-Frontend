@@ -381,8 +381,8 @@ export function MarketplaceLibrary() {
                           </div>
                         </div>
                         <div className="commerce-library-content">
-                          <details>
-                            <summary>Purchased License & Rights</summary>
+                          <section className="commerce-library-section">
+                            <h3>Purchased License &amp; Rights</h3>
                             <p>{item.entitlement.license.text}</p>
                             <p>{marketLabel(item.entitlement.updatePolicy.kind)}</p>
                             <p>
@@ -394,7 +394,7 @@ export function MarketplaceLibrary() {
                                 Download Signed License Certificate
                               </a>
                             </p>
-                          </details>
+                          </section>
                           {item.team && (
                             <TeamLibraryInfo
                               entitlementId={item.entitlement.id}
@@ -483,10 +483,10 @@ export function MarketplaceLibrary() {
                             />
                           )}
                           {item.available && item.archivedReleases && item.archivedReleases.length > 0 && (
-                            <details>
-                              <summary>
+                            <section className="commerce-library-section">
+                              <h3>
                                 Earlier Covered Versions ({item.archivedReleases.length})
-                              </summary>
+                              </h3>
                               <div className="form-stack" style={{ marginTop: 8 }}>
                                 {item.archivedReleases.map(oldRel => (
                                   <div key={oldRel.id} className="panel" style={{ padding: 12 }}>
@@ -524,7 +524,7 @@ export function MarketplaceLibrary() {
                                   </div>
                                 ))}
                               </div>
-                            </details>
+                            </section>
                           )}
                           <Link
                             className="text-link"
@@ -552,15 +552,11 @@ export function MarketplaceLibrary() {
                       ].map(order => [order.id, order])
                     ).values()
                   ].map(order => (
-                    <details
-                      className="market-order"
-                      key={order.id}
-                      open={params.get("order") === order.id}
-                    >
-                      <summary>
+                    <article className="market-order" key={order.id}>
+                      <h3 className="market-order-heading">
                         {order.lines.map(l => l.title).join(", ") || "Marketplace Order"} ·{" "}
                         {order.total > 0 ? money(order.total) : "Free"} · {marketLabel(order.state)}
-                      </summary>
+                      </h3>
                       <p>
                         Order {order.id} · <DateLabel value={order.createdAt} />
                       </p>
@@ -584,20 +580,20 @@ export function MarketplaceLibrary() {
                       {order.error && <p className="error-box">{order.error}</p>}
                       {order.lines.map(line => (
                         <section key={line.id}>
-                          <h3>{line.title}</h3>
+                          <h4>{line.title}</h4>
                           <Deliverables value={line.deliverables} />
                           <p>
                             {line.license.title} · {marketLabel(line.updatePolicy.kind)}
                           </p>
-                          <details>
-                            <summary>Accepted License</summary>
+                          <section className="market-order-terms">
+                            <h5>Accepted License</h5>
                             <p>{line.license.text}</p>
-                          </details>
+                          </section>
                           {line.productAmount > 0 && (
-                            <details>
-                              <summary>Accepted Refund Policy</summary>
+                            <section className="market-order-terms">
+                              <h5>Accepted Refund Policy</h5>
                               <p>{line.refundPolicy.text}</p>
-                            </details>
+                            </section>
                           )}
                           <p>
                             {line.productAmount > 0 || line.tax > 0 || line.refundedProduct > 0
@@ -611,13 +607,13 @@ export function MarketplaceLibrary() {
                         </section>
                       ))}
                       {order.consent.preorder && (
-                        <details>
-                          <summary>Future-Charge Consent</summary>
+                        <section className="market-order-terms">
+                          <h4>Future-Charge Consent</h4>
                           <p>{order.consent.text}</p>
                           <p>
                             Accepted <DateLabel value={order.consent.acceptedAt} />
                           </p>
-                        </details>
+                        </section>
                       )}
                       <div className="actions">
                         {["pending", "processing", "requires-action"].includes(order.state) && (
@@ -694,7 +690,7 @@ export function MarketplaceLibrary() {
                           </Link>
                         )}
                       </div>
-                    </details>
+                    </article>
                   ))
                 )}
               </section>

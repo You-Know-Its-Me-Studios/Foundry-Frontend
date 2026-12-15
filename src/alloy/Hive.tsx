@@ -227,8 +227,8 @@ export function ContextPackDialog({ hubId, close }: { hubId: string; close: () =
                 }}
               />
             </Field>
-            <details className={styles.thread}>
-              <summary>Optional agent metadata (files, decisions, checks, tool)</summary>
+            <section className={styles.thread}>
+              <h3 className={styles.threadHeading}>Optional agent metadata (files, decisions, checks, tool)</h3>
               <div className={styles.stack}>
                 <Field label="Files Touched" hint="One path per line.">
                   <textarea
@@ -260,7 +260,7 @@ export function ContextPackDialog({ hubId, close }: { hubId: string; close: () =
                   />
                 </Field>
               </div>
-            </details>
+            </section>
             <ErrorNotice error={handoffError} />
             {handoffSaved && (
               <p role="status" className={styles.meta}>
@@ -522,10 +522,10 @@ export function ThreadDraftDialog({
         {done && <p role="status">{done}</p>}
         {thread.data && !done && (
           <>
-            <details className={styles.thread}>
-              <summary>Thread</summary>
+            <section className={styles.thread}>
+              <h3 className={styles.threadHeading}>Thread</h3>
               <pre className={styles.preview}>{thread.data.markdown}</pre>
-            </details>
+            </section>
             {kind === "decision" ? (
               <form
                 className={styles.stack}
@@ -637,7 +637,7 @@ const listLines = (text: string) =>
     .filter(Boolean);
 
 /** "Post AI Handoff" from a Kanban card's Task Actions or a Room's + menu.
- * Humans fill one plain summary box; optional agent metadata stays collapsed. */
+ * Humans fill one plain summary box, with optional agent metadata fields below. */
 export function SessionCapsuleDialog({
   hubId,
   taskId,
@@ -716,8 +716,8 @@ export function SessionCapsuleDialog({
           />
         </Field>
         {problem("summary")}
-        <details className={styles.thread}>
-          <summary>Optional agent metadata (files, decisions, checks, next context)</summary>
+        <section className={styles.thread}>
+          <h3 className={styles.threadHeading}>Optional agent metadata (files, decisions, checks, next context)</h3>
           <div className={styles.stack}>
             <Field
               label="Files Touched"
@@ -770,7 +770,7 @@ export function SessionCapsuleDialog({
             </Field>
             {problem("agentLabel")}
           </div>
-        </details>
+        </section>
         <ErrorNotice error={error} />
         <div className="alloy-actions">
           <button

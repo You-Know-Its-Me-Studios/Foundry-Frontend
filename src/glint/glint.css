@@ -3500,11 +3500,19 @@
   }
 }
 
-.glint-xray summary,
-.glint-policy summary {
+.glint-xray,
+.glint-policy {
+  display: grid;
+  gap: 8px;
+}
+
+.glint-site .glint-xray > .glint-xray-title,
+.glint-site .glint-policy > .glint-policy-title,
+.glint-studio-site .glint-xray > .glint-xray-title,
+.glint-studio-site .glint-policy > .glint-policy-title {
+  margin: 0;
   color: var(--ink);
-  font-weight: 600;
-  cursor: pointer;
+  font: 600 14px/1.4 var(--font-sans);
 }
 
 /* ---------- Purchases, orders and support threads ---------- */

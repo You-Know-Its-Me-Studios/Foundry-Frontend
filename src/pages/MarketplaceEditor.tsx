@@ -1179,10 +1179,10 @@ export function MarketplaceEditor() {
                         label="Refund Policy Choices"
                       />
                     )}
-                    <details>
-                      <summary>Selected Refund Policy</summary>
+                    <section className="market-selected-policy">
+                      <h3>Selected Refund Policy</h3>
                       <p>{refundPolicies.find(r => r.id === form.refundPolicyId)?.text}</p>
-                    </details>
+                    </section>
                     <button className="text-link" type="button" onClick={() => setEditTerms(false)}>
                       Done Editing Terms
                     </button>
@@ -1267,8 +1267,8 @@ export function MarketplaceEditor() {
                     onChange={aiDisclosure => change({ aiDisclosure })}
                   />
                 </Field>
-                <details className="market-more-details">
-                  <summary>More Details (Optional)</summary>
+                <section className="market-more-details">
+                  <h3>More Details (Optional)</h3>
                   <div className="market-more-details-body">
                   <div className="form-grid">
                     <Field label="Documentation URL">
@@ -1447,7 +1447,7 @@ export function MarketplaceEditor() {
                     )}
                   </fieldset>
                   </div>
-                </details>
+                </section>
                 {isGameMarketCategory(form.category) &&
                   (id !== "new" && state.data?.product ? (
                     <RatingQuestions

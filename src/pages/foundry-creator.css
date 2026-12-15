@@ -298,30 +298,29 @@
   border-radius: var(--radius-control);
   background: var(--panel);
 }
-.project-editor-page .project-role-card > summary {
+.project-editor-page .project-role-card > .project-role-card-head {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
   min-height: var(--control-44);
   padding: 10px 16px;
+  border-bottom: 1px solid var(--line);
   font: 600 16px/1.4 var(--body);
-  cursor: pointer;
 }
 .project-editor-page .project-role-fields {
   gap: 16px;
   padding: 16px;
 }
-.project-editor-page .project-shared-terms > summary {
+.project-editor-page .project-shared-terms > h3 {
+  margin: 0 0 12px;
   font: 600 16px/1.4 var(--body);
 }
 
-/* Compact collapsible live card preview inside AssetActionRail */
-.project-editor-page .project-preview-drawer > summary {
-  cursor: pointer;
-  list-style: none;
-}
-.project-editor-page .project-preview-drawer > summary::-webkit-details-marker {
-  display: none;
-}
-.project-editor-page .project-preview-drawer[open] > summary {
+/* Live card preview inside AssetActionRail */
+.project-editor-page .project-preview-drawer > .asset-rail-eyebrow {
+  margin: 0 0 10px;
   padding-bottom: 10px;
   border-bottom: 1px solid var(--line);
 }

@@ -314,7 +314,7 @@ it("renders Free, Foundry Complete, all four modular suites, and +250 GB Storage
   expect(fullText).not.toContain("—");
 });
 
-it("defaults to Annual billing, supports Monthly toggle, applies sales accurately, and expands 6-column Feature Matrix", async () => {
+it("defaults to Annual billing, supports Monthly toggle, applies sales accurately, and renders 6-column Feature Matrix inline", async () => {
   pricing.value = modularPricingData(completeAnnualSale);
   await render();
 
@@ -332,9 +332,7 @@ it("defaults to Annual billing, supports Monthly toggle, applies sales accuratel
   expect(host.querySelector(".commerce-fee-calculator")?.textContent).toContain("$300/mo");
   expect(host.querySelector(".commerce-fee-calculator")?.textContent).toContain("$1,200/mo");
 
-  expect(host.querySelector(".commerce-wide-compare table")).toBeNull();
-  const toggle = host.querySelector(".commerce-compare-toggle") as HTMLButtonElement;
-  await act(async () => toggle.click());
+  expect(host.querySelector(".commerce-compare-toggle")).toBeNull();
   const tableText = host.querySelector(".commerce-wide-compare table")?.textContent || "";
   expect(tableText).toContain("License Key API");
   expect(tableText).toContain("Client Review Portals");

@@ -378,23 +378,23 @@ export function MarketCheckout({
             )}
           </p>
           {line.discount > 0 && <p className="small">Discount: {money(line.discount)}</p>}
-          <details>
-            <summary>License Terms</summary>
+          <section className="market-quote-terms">
+            <h4>License Terms</h4>
             <p>{line.license.text}</p>
-          </details>
+          </section>
           {/* Refund terms only matter for something the buyer pays for. */}
           {line.productAmount > 0 && (
-            <details>
-              <summary>{line.refundPolicy.title}</summary>
+            <section className="market-quote-terms">
+              <h4>{line.refundPolicy.title}</h4>
               <p>{line.refundPolicy.text}</p>
-            </details>
+            </section>
           )}
           {line.bundleSnapshots?.map(part => (
-            <details key={part.productId}>
-              <summary>{part.title} · Included License</summary>
+            <section className="market-quote-terms" key={part.productId}>
+              <h4>{part.title} · Included License</h4>
               <p>{part.license.text}</p>
               <p>{marketLabel(part.updatePolicy.kind)}</p>
-            </details>
+            </section>
           ))}
         </section>
       ))}

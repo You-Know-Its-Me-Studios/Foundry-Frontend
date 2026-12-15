@@ -64,10 +64,9 @@ test("resource image and file batches attach automatically, preserve edits and o
   await page.keyboard.press("Escape");
   await first.getByRole("button", { name: "Move Entry 1 Down", exact: true }).click();
   await second.getByLabel("Release Notes", { exact: true }).fill("Edited while inspection was pending");
-  await expect(page.locator('details[data-resource-field^="files."]')).toHaveCount(3);
+  await expect(page.locator('[data-resource-field^="files."]')).toHaveCount(3);
   await expect(second).toContainText("Attached · Ready");
   const slowFile = uploads.get("save-during-inspection.png")!, fastFile = uploads.get("batch-source.zip")!;
-  await second.locator("summary").click();
   await expect(second.getByLabel("Release Notes", { exact: true })).toHaveValue("Edited while inspection was pending");
   await page.getByRole("button", { name: "Save Draft", exact: true }).click();
   await expect(page.getByText("Saved.", { exact: true })).toBeVisible();

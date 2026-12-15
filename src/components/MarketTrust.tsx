@@ -211,23 +211,23 @@ function PackageContents({ productId, preview }: { productId: string; preview: P
             </p>
           )}
           {state.data?.readme?.text && (
-            <details open className={styles.manifestBlock}>
-              <summary>{state.data.readme.path}</summary>
+            <section className={styles.manifestBlock}>
+              <h5 className={styles.manifestHeading}>{state.data.readme.path}</h5>
               <pre className={styles.readme}>{state.data.readme.text}</pre>
               {state.data.readme.truncated && (
                 <p className={`small muted ${styles.manifestNote}`}>The README is longer than this preview.</p>
               )}
-            </details>
+            </section>
           )}
           {state.data?.entries && (
-            <details className={styles.manifestBlock}>
-              <summary>
+            <section className={styles.manifestBlock}>
+              <h5 className={styles.manifestHeading}>
                 All Files
                 <span className={styles.summaryCount}>
                   {state.data.entries.length.toLocaleString()}{" "}
                   {state.data.entries.length === 1 ? "file" : "files"}
                 </span>
-              </summary>
+              </h5>
               <ul className={styles.tree}>
                 {state.data.entries.map(entry => (
                   <li key={entry.path}>
@@ -236,7 +236,7 @@ function PackageContents({ productId, preview }: { productId: string; preview: P
                   </li>
                 ))}
               </ul>
-            </details>
+            </section>
           )}
         </div>
       )}

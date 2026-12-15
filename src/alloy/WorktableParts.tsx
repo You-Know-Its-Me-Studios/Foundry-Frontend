@@ -9,7 +9,7 @@ import {
 import { UploadDropZone } from "../components/ui/upload-drop-zone";
 import { MY_FILES_DESTINATION } from "../domain/uploads";
 import type { MediaAttachment } from "../domain/models";
-import { ArrowLeft, Anchor as AnchorIcon, CaretDown, Check } from "@/components/icons";
+import { ArrowLeft, Anchor as AnchorIcon, Check } from "@/components/icons";
 import { ActionPopover } from "./ActionPopover";
 import { useApp } from "../app/state";
 import { alloyApi, type Anchor, type Artifact, type ArtifactVersion } from "./api";
@@ -220,13 +220,10 @@ export function SpriteFields({
       {fields}
     </fieldset>
   ) : (
-    <details className="alloy-contribution-context">
-      <summary>
-        <CaretDown size={18} />
-        Spritesheet (Optional)
-      </summary>
+    <section className="alloy-contribution-context">
+      <h3 className="alloy-contribution-context-heading">Spritesheet (Optional)</h3>
       {fields}
-    </details>
+    </section>
   );
 }
 

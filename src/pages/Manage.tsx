@@ -1032,10 +1032,10 @@ function ProjectTerms({
             .slice()
             .reverse()
             .map(rev => (
-              <details className="panel" key={rev.revision}>
-                <summary>
+              <article className="panel" key={rev.revision}>
+                <h3>
                   Revision {rev.revision} · {new Date(rev.createdAt).toLocaleDateString()}
-                </summary>
+                </h3>
                 <dl className="editorial-dl">
                   {Object.entries(rev.terms).map(([k, v]) => (
                     <div key={k}>
@@ -1044,7 +1044,7 @@ function ProjectTerms({
                     </div>
                   ))}
                 </dl>
-              </details>
+              </article>
             ))
         ) : (
           <p className="muted">No revisions yet.</p>

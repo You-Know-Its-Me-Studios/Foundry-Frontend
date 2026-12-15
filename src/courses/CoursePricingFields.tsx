@@ -105,10 +105,10 @@ export function CoursePricingFields({
         </Field>
       </div>
       {license && (
-        <details className="course-permissions-summary">
-          <summary>View License Terms</summary>
+        <section className="course-permissions-summary">
+          <h3>License Terms</h3>
           <p className="small muted preserve-lines">{license.text}</p>
-        </details>
+        </section>
       )}
       <div data-course-path="attribution">
         <Field

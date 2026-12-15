@@ -375,6 +375,12 @@
 .course-version-history .field {
   max-width: 220px;
 }
+.course-update-history > h3 {
+  margin: 0 0 8px;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
 .course-update-list {
   padding-left: 20px;
 }

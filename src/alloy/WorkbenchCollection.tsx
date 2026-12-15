@@ -16,7 +16,6 @@ import {
   ArrowLeft,
   ChatCircle,
   Code,
-  CaretDown,
   Cube,
   FileText,
   FilmSlate,
@@ -750,11 +749,8 @@ export function ArtifactCreator({
           )}
           {kind === "image" && <SpriteFields value={sprite} change={setSprite} />}
           {kind === "build" && <BuildStartField value={entryPoint} change={setEntryPoint} />}
-          <details className="alloy-contribution-context">
-            <summary>
-              <CaretDown size={18} />
-              Context (Optional)
-            </summary>
+          <section className="alloy-contribution-context">
+            <h3 className="alloy-contribution-context-heading">Context (Optional)</h3>
             <Field label="Context">
               <textarea
                 rows={2}
@@ -763,7 +759,7 @@ export function ArtifactCreator({
                 onChange={e => setNotes(e.target.value)}
               />
             </Field>
-          </details>
+          </section>
         </fieldset>
         <div className="alloy-popover-actions">
           <button type="button" className="alloy-secondary" onClick={close}>

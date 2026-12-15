@@ -281,14 +281,14 @@ export function CollaborationHistory() {
                 )}
                 <h3>Previous contribution versions</h3>
                 {detail.data.versions.map(row => (
-                  <details className="conversation-version" key={row.id}>
-                    <summary>Version {row.number || row.version || row.id}</summary>
+                  <article className="conversation-version" key={row.id}>
+                    <h4>Version {row.number || row.version || row.id}</h4>
                     <p>{row.notes}</p>
                     {row.mediaId && (
                       <MediaLink mediaId={row.mediaId} label="Previous version file" />
                     )}
                     {row.text && <pre style={{ whiteSpace: "pre-wrap" }}>{row.text}</pre>}
-                  </details>
+                  </article>
                 ))}
               </section>
             )}

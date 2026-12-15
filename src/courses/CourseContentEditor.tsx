@@ -706,10 +706,10 @@ export function CourseContentEditor(props: CourseContentEditorProps) {
             const selection = current.state.selection,
               position = selection.$from.depth ? selection.$from.before(1) : selection.from;
             return !props.disabled && !current.state.doc.nodeAt(position)?.isAtom ? (
-              <details className="lesson-current-block">
-                <summary>Block Actions</summary>
+              <div className="lesson-current-block">
+                <span className="lesson-current-block-label">Block Actions</span>
                 <BlockActions editor={current} position={position} />
-              </details>
+              </div>
             ) : null;
           }}
         />

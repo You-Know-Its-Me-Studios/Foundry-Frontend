@@ -255,7 +255,7 @@
   padding-top: 14px;
   border-top: 1px solid var(--line);
 }
-/* Scoped under the drawer so these win over the Marketplace page's general details/summary spacing. */
+/* Scoped under the drawer so these keep consistent spacing inside the package preview. */
 .packageDrawer .manifestBlock {
   padding: 0;
   border: 1px solid var(--line);
@@ -263,7 +263,7 @@
   background: var(--bg);
   overflow: hidden;
 }
-.packageDrawer .manifestBlock > summary {
+.packageDrawer .manifestBlock > .manifestHeading {
   margin: 0;
   line-height: 1.4;
   display: flex;
@@ -276,7 +276,6 @@
   font-size: 14px;
   font-weight: 600;
   color: var(--text);
-  cursor: pointer;
 }
 .summaryCount {
   color: var(--muted);

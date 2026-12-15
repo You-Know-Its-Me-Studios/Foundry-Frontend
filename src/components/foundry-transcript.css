@@ -146,6 +146,11 @@ button.foundry-conversation-more:hover:not(:disabled) {
   padding: 12px 0;
   border-top: 1px solid var(--line);
 }
+.conversation-version > h4 {
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
 .conversation-version pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;

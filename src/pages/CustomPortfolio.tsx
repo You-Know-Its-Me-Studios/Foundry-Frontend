@@ -163,12 +163,12 @@ export function CustomPortfolio() {
                             </a>
                           )}
                           {w.aiContribution && (
-                            <details>
-                              <summary>AI and Human Contributions</summary>
+                            <div className="portfolio-work-ai">
+                              <h4>AI and Human Contributions</h4>
                               <p>{w.aiContribution}</p>
-                              <p>{w.humanContribution}</p>
-                              <p>{w.review}</p>
-                            </details>
+                              {w.humanContribution && <p>{w.humanContribution}</p>}
+                              {w.review && <p>{w.review}</p>}
+                            </div>
                           )}
                         </article>
                       ))}

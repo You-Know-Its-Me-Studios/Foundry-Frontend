@@ -8,9 +8,6 @@ import { ROADMAP_INTRO, ROADMAP_TITLE, roadmapItems, type RoadmapItem } from "..
 import { request } from "../services/api";
 import "./roadmap.css";
 
-/** Shipped updates shown before the full list is opened. */
-const HIGHLIGHTS = 3;
-
 const localDay = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
@@ -38,12 +35,10 @@ function UpdateList({ items }: { items: RoadmapItem[] }) {
 }
 
 function Timeline() {
-  const [expanded, setExpanded] = useState(false);
   const building = roadmapItems("building"),
     shipped = roadmapItems("shipped"),
     ideas = roadmapItems("ideas"),
     today = localDay(new Date());
-  const visible = expanded ? shipped : shipped.slice(0, HIGHLIGHTS);
   return (
     <ol className="roadmap-timeline" aria-label="Roadmap timeline">
       {ideas.length > 0 && (
@@ -80,7 +75,7 @@ function Timeline() {
           </div>
         </div>
       </li>
-      {byDay(visible).map(([day, items], index) => (
+      {byDay(shipped).map(([day, items], index) => (
         <li className="roadmap-row roadmap-row-shipped" key={day || "undated"}>
           <div className="roadmap-body">
             {index === 0 && <h2 className="roadmap-group-title">Shipped</h2>}
@@ -98,21 +93,6 @@ function Timeline() {
           <div className="roadmap-body">
             <h2 className="roadmap-group-title">Shipped</h2>
             <p className="muted">Nothing has shipped yet.</p>
-          </div>
-        </li>
-      )}
-      {shipped.length > HIGHLIGHTS && (
-        <li className="roadmap-row roadmap-row-more">
-          <div className="roadmap-body">
-            <button
-              type="button"
-              className="roadmap-more"
-              aria-expanded={expanded}
-              onClick={() => setExpanded(!expanded)}
-            >
-              {expanded ? "Show Fewer Updates" : `View All ${shipped.length} Updates`}
-              <span aria-hidden="true">{expanded ? " ↑" : " →"}</span>
-            </button>
           </div>
         </li>
       )}

@@ -145,12 +145,12 @@ export function LearningActivity() {
                     )}
                   />
                   {past.length > 0 && (
-                    <details className="learning-past-activity">
-                      <summary>Past Activity</summary>
+                    <section className="learning-past-activity">
+                      <h2>Past Activity</h2>
                       <LearningEvents
                         rows={past.filter((row): row is MemberSession => "startsAt" in row)}
                       />
-                    </details>
+                    </section>
                   )}
                   <SavedSessions />
                 </>
@@ -319,23 +319,18 @@ function ChallengeActivity({
 }
 function SavedSessions() {
   const person = usePerson()!,
-    [open, setOpen] = useState(false),
     [page, setPage] = useState(1),
     task = useTask();
   const state = useExpansion(
     `learning-saved-sessions:${person.id}:${page}`,
-    () => workspaceServices.sessions(page),
-    { enabled: open }
+    () => workspaceServices.sessions(page)
   );
   return (
-    <details
-      className="learning-saved-sessions"
-      onToggle={event => setOpen(event.currentTarget.open)}
-    >
-      <summary>
-        <BookmarkSimple size={16} />
+    <section className="learning-saved-sessions">
+      <h2>
+        <BookmarkSimple size={16} aria-hidden="true" />
         Saved Sessions &amp; Challenges
-      </summary>
+      </h2>
       <DataState
         loading={state.loading}
         hasData={state.data !== undefined}
@@ -384,6 +379,6 @@ function SavedSessions() {
         )}
       </DataState>
       <ErrorBox error={task.error} />
-    </details>
+    </section>
   );
 }

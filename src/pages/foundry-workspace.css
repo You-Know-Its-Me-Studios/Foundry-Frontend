@@ -1468,20 +1468,17 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   border-radius: var(--foundry-radius, 8px);
   background: var(--bg);
 }
-.project-role-card > summary {
+.project-role-card > .project-role-card-head {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 4px 12px;
   margin: 0;
   padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
   color: var(--text);
   font-size: 15px;
   font-weight: 600;
-}
-.project-role-card[open] > summary {
-  margin: 0;
-  border-bottom: 1px solid var(--line);
 }
 .project-role-fields {
   display: grid;
@@ -1869,23 +1866,16 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   flex-direction: column;
   gap: 14px;
 }
-.commerce-library-page .commerce-library-content > details {
-  padding: 0;
+.commerce-library-page .commerce-library-content > .commerce-library-section {
+  padding: 10px 0 0;
   border: 0;
+  border-top: 1px solid var(--line);
 }
-.commerce-library-page .commerce-library-content > details > summary {
-  display: inline-flex;
+.commerce-library-page .commerce-library-content > .commerce-library-section > h3 {
+  margin: 0 0 6px;
   padding: 0;
   color: var(--text);
   font: 600 14px/1.4 var(--body);
-  text-decoration: underline;
-  text-decoration-color: var(--control-boundary);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 5px;
-  cursor: pointer;
-}
-.commerce-library-page .commerce-library-content > details[open] > summary {
-  margin-bottom: 8px;
 }
 .commerce-library-page .commerce-library-content .market-file {
   margin: 0;
@@ -1930,9 +1920,10 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   padding: 14px 0;
   border-top: 1px solid var(--line);
 }
-.commerce-library-page .market-order > summary {
+.commerce-library-page .market-order > .market-order-heading {
+  margin: 0;
+  font-size: 16px;
   font-weight: 600;
-  cursor: pointer;
 }
 @media (max-width: 600px) {
   .commerce-library-page .market-library-grid > .market-library-item.commerce-library-card {

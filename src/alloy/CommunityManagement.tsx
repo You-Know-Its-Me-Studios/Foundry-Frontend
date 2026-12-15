@@ -15,7 +15,6 @@ import {
   ArrowLeft,
   ArrowUp,
   ArrowUpRight,
-  CaretDown,
   DotsThree,
   Hash,
   LinkBreak,
@@ -285,12 +284,11 @@ function CommunityAppearanceForm({
             </button>
           </div>
         </form>
-        <details className="alloy-hub-advanced">
-          <summary>
-            <SlidersHorizontal size={16} />
+        <section className="alloy-hub-advanced">
+          <h3>
+            <SlidersHorizontal size={16} aria-hidden="true" />
             Advanced
-            <CaretDown size={16} />
-          </summary>
+          </h3>
           <div>
             <Link
               className="alloy-secondary"
@@ -299,7 +297,7 @@ function CommunityAppearanceForm({
               Transfer Ownership
             </Link>
           </div>
-        </details>
+        </section>
         {/* Deleting stays on the settings page itself rather than inside Advanced, so owners can find it. */}
         <DeleteCommunity community={community} />
       </div>

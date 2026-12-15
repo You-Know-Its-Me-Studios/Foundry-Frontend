@@ -45,7 +45,7 @@ const show = () => act(async () => root.render(createElement(MemoryRouter, { ini
 const shippedTitles = () => [...host.querySelectorAll(".roadmap-updates h3")].map(heading => heading.textContent);
 const button = (text: string) => [...host.querySelectorAll("button")].find(item => item.textContent?.startsWith(text));
 
-it("shows what is in development with its target date, then Today, then the latest shipped updates", async () => {
+it("shows what is in development with its target date, then Today, then all shipped updates grouped by day", async () => {
   await show();
   const rows = [...host.querySelectorAll(".roadmap-row")];
   expect(rows[0].textContent).toContain("Nov 27, 2026");
@@ -55,19 +55,13 @@ it("shows what is in development with its target date, then Today, then the late
   expect(rows[1].querySelector(".roadmap-today")?.textContent).toBe("Today");
   expect(rows[2].textContent).toContain("Nov 21, 2026");
   expect(rows[2].querySelector(".roadmap-group-title")?.textContent).toBe("Shipped");
-  expect(shippedTitles()).toEqual(["shipped 1", "shipped 2", "shipped 3"]);
   expect(rows[2].textContent).toContain("Area 1");
-});
-
-it("opens every shipped update, grouped by the day it shipped, and closes again", async () => {
-  await show();
-  await act(async () => button("View All 8 Updates")!.click());
   expect(shippedTitles()).toHaveLength(8);
+  expect(shippedTitles().slice(0, 3)).toEqual(["shipped 1", "shipped 2", "shipped 3"]);
   const days = [...host.querySelectorAll(".roadmap-row .roadmap-when strong")].map(day => day.textContent);
   expect(days).toContain("Nov 10, 2026");
   expect(host.querySelectorAll(".roadmap-group-title")).toHaveLength(1);
-  await act(async () => button("Show Fewer Updates")!.click());
-  expect(shippedTitles()).toHaveLength(3);
+  expect(host.querySelector(".roadmap-more")).toBeNull();
 });
 
 it("asks a signed-out visitor to sign in before suggesting an idea", async () => {

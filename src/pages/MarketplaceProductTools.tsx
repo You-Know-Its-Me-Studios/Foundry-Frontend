@@ -67,10 +67,10 @@ export function MarketplaceProductTools({
     <div className="toolkit-stack" style={{ marginTop: 20 }}>
       <ErrorBox error={task.error} />
 
-      <details className="panel toolkit-card">
-        <summary style={{ cursor: "pointer", fontWeight: 600, fontSize: 16 }}>
+      <section className="panel toolkit-card">
+        <h2 style={{ fontWeight: 600, fontSize: 16, margin: 0 }}>
           License Keys, Release Notifications &amp; Co-Creator Splits
-        </summary>
+        </h2>
         <div className="toolkit-stack" style={{ marginTop: 14 }}>
           <div className="toolkit-card-head">
             <div>
@@ -235,7 +235,7 @@ export function MarketplaceProductTools({
 
           <CoCreatorSplitLedger productId={productId} />
         </div>
-      </details>
+      </section>
 
       {category === "small-games" && (
         <PlaytestVaultSection defaultBuildKind="desktop" compact />

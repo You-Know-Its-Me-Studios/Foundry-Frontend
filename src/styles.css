@@ -1357,7 +1357,8 @@ details[open]:where(
   background: var(--bg);
   position: sticky;
   top: calc(var(--site-header-height, 49px) + 20px);
-  align-self: start;
+  align-self: stretch;
+  width: 100%;
 }
 .application-panel h2 {
   margin-bottom: 24px;

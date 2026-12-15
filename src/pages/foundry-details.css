@@ -107,24 +107,15 @@
   border-radius: 0;
   background: none;
 }
-.app-content[data-application][data-layout] .foundry-page.detail-page :is(.project-content, .role-brief, .profile-body > div:first-child) > details.detail-section {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-}
-.app-content[data-application][data-layout] .foundry-page.detail-page .detail-section h2,
-.app-content[data-application][data-layout] .foundry-page.detail-page .detail-section > summary {
+.app-content[data-application][data-layout] .foundry-page.detail-page .detail-section h2 {
   margin: 0;
   font-family: var(--display);
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 600;
-  line-height: 1.15;
+  line-height: 1.2;
   letter-spacing: -0.01em;
 }
-.app-content[data-application][data-layout] .foundry-page.project-detail-page #overview > h2,
-.app-content[data-application][data-layout] .foundry-page.role-detail .detail-section.role-responsibilities > h2 {
+.app-content[data-application][data-layout] .foundry-page.project-detail-page #overview > h2 {
   font-size: 32px;
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -450,12 +441,6 @@
   margin: 0;
 }
 /* How AI is used: the owner's answers beside their questions. */
-.app-content[data-application][data-layout] .foundry-page.project-detail-page .project-ai-disclosure > summary {
-  cursor: pointer;
-}
-.project-detail-page .project-ai-disclosure[open] > summary {
-  margin-bottom: 20px;
-}
 .project-detail-page .project-ai-disclosure .editorial-dl {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -576,14 +561,23 @@
   background: transparent;
   font: 600 14px/1.2 var(--body);
 }
-.app-content[data-application][data-layout] .foundry-page.project-detail-page .project-metadata > summary {
+.project-detail-page .project-terms-block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: var(--rule-hair);
+}
+.project-detail-page .project-terms-block h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+.app-content[data-application][data-layout] .foundry-page.project-detail-page .project-metadata > h2 {
+  margin: 0;
   padding: 0;
   color: var(--text);
-  font: 600 20px/1.2 var(--display);
-  cursor: pointer;
-}
-.project-detail-page .project-metadata[open] > summary {
-  margin-bottom: 16px;
+  font: 600 18px/1.25 var(--display);
 }
 /* Engine & Stack: a label over its pills. */
 .foundry-page.project-detail-page .project-metadata > dl > dt:last-of-type {
@@ -629,7 +623,7 @@
   font-size: 14px;
   line-height: 1.5;
 }
-.project-detail-page .project-metadata > summary + .milestone-mini,
+.project-detail-page .project-metadata > h2 + .milestone-mini,
 .project-detail-page .project-metadata > p {
   margin-top: 0;
 }
@@ -654,15 +648,29 @@
 .role-detail > .passage-scope {
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 24px;
+}
+.role-detail .two-column {
+  gap: 28px 32px;
+}
+.role-detail .role-brief {
+  gap: 20px;
+}
+.role-detail .role-aside {
+  flex: 0 1 340px;
+  width: 100%;
+  max-width: 360px;
+  gap: 16px;
 }
 .role-detail .role-identity {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 14px;
+  gap: 10px;
   max-width: none;
   margin: 0;
+  padding-bottom: 20px;
+  border-bottom: var(--rule-hair);
 }
 .app-content[data-application][data-layout] .foundry-page.role-detail .role-identity h1 {
   margin: 0;
@@ -670,76 +678,97 @@
 }
 .role-detail .role-identity .lede {
   margin: 0;
+  color: var(--muted);
 }
 .role-detail .role-proposition {
-  max-width: 66ch;
+  max-width: 72ch;
   margin: 0;
   color: var(--text);
-  font-size: 16px;
-  line-height: 1.5;
+  font-size: 15px;
+  line-height: 1.55;
 }
-.role-detail .role-decision-facts {
-  margin: 0;
+.app-content[data-application][data-layout] .foundry-page.role-detail .role-brief > section.detail-section.role-section-card {
+  gap: 14px;
+  padding: 22px 24px;
+  border: 1px solid var(--foundry-line);
+  border-radius: var(--radius-panel);
+  background: var(--foundry-panel);
+}
+.role-detail .role-section-card > p {
   color: var(--text);
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.5;
+  font-size: 15px;
+  line-height: 1.55;
 }
-.role-detail .role-identity .actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 16px 24px;
-  margin: 0;
-}
-/* Compensation & Expectations: the terms beside their names. */
+/* Compensation & Terms: structured key-value grid with zero dropdowns. */
 .role-detail .terms-summary {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 .role-detail .terms-summary h3,
-.role-detail .terms-summary > .tags,
-.role-detail .terms-summary details {
+.role-detail .terms-summary > .tags {
   margin: 0;
 }
-.role-detail .terms-summary dl {
+.role-detail .terms-summary h3 {
+  font-size: 18px;
+  font-weight: 700;
+}
+.role-detail .terms-summary dl,
+.role-detail .fit-panel-dl {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 6px 20px;
+  grid-template-columns: minmax(120px, 160px) minmax(0, 1fr);
+  gap: 0 20px;
   margin: 0;
-  font-size: 16px;
+  font-size: 14px;
   line-height: 1.5;
 }
-.role-detail .terms-summary dl > div {
+.role-detail .terms-summary dl > div,
+.role-detail .fit-panel-dl > div {
   display: contents;
 }
-.role-detail .terms-summary dt {
+.role-detail .terms-summary dt,
+.role-detail .fit-panel-dl dt {
   margin: 0;
+  padding: 9px 0;
+  border-top: var(--rule-hair);
   color: var(--muted);
-  font-size: 16px;
-  font-weight: 400;
+  font-size: 13.5px;
+  font-weight: 500;
 }
-.role-detail .terms-summary dd {
+.role-detail .terms-summary dd,
+.role-detail .fit-panel-dl dd {
   margin: 0;
+  padding: 9px 0;
+  border-top: var(--rule-hair);
   color: var(--text);
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
   line-height: 1.5;
 }
-.role-detail .process-list {
+.role-detail .terms-principles {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  max-width: 66ch;
-  margin: 0;
-  padding-left: 22px;
-  color: var(--text);
-  font-size: 16px;
-  line-height: 1.5;
+  padding-top: 14px;
+  border-top: var(--rule-hair);
 }
-.role-detail .process-list li {
-  padding: 0;
+.role-detail .terms-principles h4 {
+  margin: 0;
+  color: var(--muted);
+  font: 600 12px/1.3 var(--font-mono, monospace);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+@media (max-width: 600px) {
+  .role-detail .terms-summary dl,
+  .role-detail .fit-panel-dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .role-detail .terms-summary dd,
+  .role-detail .fit-panel-dl dd {
+    padding-top: 0;
+    border-top: 0;
+  }
 }
 /* The application form on a panel card. */
 .role-detail .role-application-section .form-stack {
@@ -756,64 +785,72 @@
   margin: 0;
   font-size: 14px;
 }
-.role-detail .role-application-section fieldset {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-.role-detail .role-application-section legend {
-  margin: 0 0 8px;
-  padding: 0;
-  color: var(--muted);
-  font: 600 14px/1.4 var(--body);
-}
-.role-detail .role-application-section .check-row {
-  align-items: flex-start;
-  gap: 10px;
-  min-height: 28px;
-  padding: 0;
-  color: var(--text);
-  font-size: 16px;
-  line-height: 1.5;
-}
-.role-detail .role-application-section .check-row > input {
-  width: 20px;
-  height: 20px;
-  min-width: 20px;
-  margin: 2px 0 0;
-  accent-color: var(--foundry-accent);
-}
-.role-detail .role-application-section .check-row small {
-  font-size: 14px;
-  line-height: 1.5;
-}
 .role-detail .role-application-section .button.full {
   align-self: flex-start;
   width: auto;
 }
 .role-detail .application-panel {
   position: static;
+  align-self: stretch;
+  width: 100%;
   height: auto;
+  padding: 20px;
+  gap: 14px;
+}
+.role-detail .role-summary-facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  margin: 0;
+}
+.role-detail .role-summary-facts > div {
+  display: contents;
+}
+.role-detail .role-summary-facts dt,
+.role-detail .role-summary-facts dd {
+  margin: 0;
+  padding: 8px 0;
+  border-top: var(--rule-hair);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+.role-detail .role-summary-facts > div:first-child > :is(dt, dd) {
+  padding-top: 0;
+  border-top: 0;
+}
+.role-detail .role-summary-facts dt {
+  padding-right: 12px;
+  color: var(--muted);
+}
+.role-detail .role-summary-facts dd {
+  color: var(--text);
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: break-word;
+}
+.role-detail .role-aside-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: var(--rule-hair);
+}
+.role-detail .role-aside-actions > * {
+  flex: 1 1 auto;
 }
 .role-detail .application-panel > p {
   margin: 0;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 13.5px;
   line-height: 1.5;
 }
 .role-detail .application-panel > :is(.button, a.button) {
   width: 100%;
 }
-.role-detail .application-panel .field {
-  font-size: 14px;
-}
-.role-detail .application-panel fieldset {
-  margin: 0;
-  padding: 0;
-  border: 0;
+.role-detail .role-project-card {
+  width: 100%;
+  padding: 20px;
+  gap: 12px;
 }
 .role-detail .role-project-card > :is(img, .project-art, .project-evidence-preview, [data-media-state]) {
   width: 100%;
@@ -950,13 +987,19 @@
   flex-wrap: wrap;
   gap: 8px;
 }
-.person-detail .profile-work-copy details {
-  padding: 0;
-  border: 0;
+.person-detail .profile-work-copy .profile-work-ai {
+  padding-top: 8px;
+  border-top: var(--rule-hair);
   font-size: 14px;
 }
-.person-detail .profile-work-copy details dl {
-  margin: 8px 0 0;
+.person-detail .profile-work-copy .profile-work-ai h4 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.person-detail .profile-work-copy .profile-work-ai dl {
+  margin: 0;
 }
 .person-detail .professional-entry,
 .person-detail .technology-entry {

@@ -73,10 +73,10 @@
   margin-block: 16px;
   min-width: 0;
 }
-.storage-retention summary {
-  cursor: pointer;
+.storage-retention > h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
   font-weight: 600;
-  padding-block: 8px;
 }
 .storage-retention > .button {
   margin-top: 12px;
