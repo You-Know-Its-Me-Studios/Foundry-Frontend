@@ -253,7 +253,7 @@ describe("TestingDirectory", () => {
     expect(container.textContent).not.toContain("0% Fee");
     expect(container.textContent).not.toContain("TTL");
     expect(container.textContent).not.toContain("Free Community");
-    expect(container.textContent).toContain("24h to submit");
+    expect(container.textContent).not.toContain("24h to submit");
     expect(container.textContent).toContain("3/5 open");
     expect(container.textContent).toContain("Glint Playable");
     expect(container.textContent).toContain("4.8* · 96% review · 11h avg");

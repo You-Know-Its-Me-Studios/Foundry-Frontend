@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { ArrowRight, Bell, Check, Clock, MagnifyingGlass } from "@/components/icons";
+import { ArrowRight, Bell, Check, MagnifyingGlass } from "@/components/icons";
 import { useApp, usePerson } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
 import { PageFrame } from "../components/PageFrame";
@@ -502,13 +502,6 @@ export function TestingDirectory() {
                             <td className="testing-col-target" data-label="Target">
                               <div className="testing-card-meta">
                                 <span className="testing-chip">{formatTargetBadge(card)}</span>
-                                <span
-                                  className="testing-chip"
-                                  title={`You have ${card.claimTtlHours} hours after claiming a slot to submit your report.`}
-                                >
-                                  <Clock size={11} aria-hidden="true" />
-                                  {card.claimTtlHours}h to submit
-                                </span>
                                 {card.recordingRequirement &&
                                   card.recordingRequirement !== "optional" && (
                                     <span
