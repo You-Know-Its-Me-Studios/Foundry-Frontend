@@ -5,6 +5,8 @@ import { CourseInstruction } from "../courses/CourseInstruction";
 import { Link } from "../components/ApplicationNavigation";
 import { ArrowRight, ArrowUpRight } from "@/components/icons";
 import { openAmityWidget } from "../amity/amityWidgetStore";
+import { AmityNavButtons, renderAmityInline } from "../amity/AmityInline";
+import { extractAmityNavActions } from "../amity/amityNav";
 import { usePerson } from "../app/state";
 import { request } from "../services/api";
 import { useAction, useAlloy, useResource } from "./state";
@@ -312,54 +314,18 @@ export function AmityChangeCard({ message }: { message: Message }) {
   );
 }
 
-/** Foundry's own sites: the only places an answer may link to. */
-const FOUNDRY_SITES = ["https://joinfoundry.xyz", "https://alloy.joinfoundry.xyz", "https://glint.joinfoundry.xyz"];
-/** Assistant output is a small text-markup vocabulary, never HTML or arbitrary URLs. */
-function amityInline(text: string) {
-  return text
-    .split(
-      /(`[^`\n]+`|\*\*[^*\n]+\*\*|\[[^\]\n]{1,160}\]\((?:https:\/\/joinfoundry\.xyz)?\/(?:alloy|projects|people|marketplace|learning|profiles)\/[^\s)]+\)|\[[^\]\n]{1,160}\]\(https:\/\/(?:alloy\.|glint\.)?joinfoundry\.xyz\/[^\s)]*\))/g
-    )
-    .map((piece, index) => {
-      if (/^`[^`]+`$/.test(piece)) return <code key={index}>{piece.slice(1, -1)}</code>;
-      if (/^\*\*[^*]+\*\*$/.test(piece)) return <strong key={index}>{piece.slice(2, -2)}</strong>;
-      const link = piece.match(
-        /^\[([^\]\n]{1,160})\]\(((?:https:\/\/joinfoundry\.xyz)?\/(?:alloy|projects|people|marketplace|learning|profiles)\/[^\s)]+)\)$/
-      );
-      if (link) {
-        const target = new URL(link[2], "https://joinfoundry.xyz");
-        if (
-          target.origin === "https://joinfoundry.xyz" &&
-          /^\/(?:alloy|projects|people|marketplace|learning|profiles)\//.test(target.pathname) &&
-          !/%(?:2f|5c)/i.test(target.pathname)
-        )
-          return (
-            <Link key={index} to={`${target.pathname}${target.search}${target.hash}`}>
-              {link[1]}
-            </Link>
-          );
-      }
-      // Any other page on Foundry's own sites, such as a game's Glint Studio page, opens in a new tab.
-      const site = piece.match(/^\[([^\]\n]{1,160})\]\((https:\/\/[^\s)]+)\)$/);
-      if (site && URL.canParse(site[2])) {
-        const target = new URL(site[2]);
-        if (
-          FOUNDRY_SITES.includes(target.origin) &&
-          !target.username &&
-          !target.password &&
-          !/%(?:2f|5c)/i.test(target.pathname)
-        )
-          return (
-            <a key={index} href={target.href} target="_blank" rel="noopener noreferrer">
-              {site[1]}
-            </a>
-          );
-      }
-      return piece;
-    });
-}
 export function AmityAnswer({ body }: { body: string }) {
-  return <CourseInstruction text={body} renderInline={amityInline} className="alloy-amity-answer" />;
+  const { text, actions } = extractAmityNavActions(body);
+  return (
+    <div className="alloy-amity-answer">
+      {text && <CourseInstruction text={text} renderInline={line => renderAmityInline(line)} />}
+      <AmityNavButtons
+        actions={actions}
+        className="alloy-amity-nav-actions"
+        buttonClassName="alloy-amity-nav-btn"
+      />
+    </div>
+  );
 }
 
 type UsageView = {

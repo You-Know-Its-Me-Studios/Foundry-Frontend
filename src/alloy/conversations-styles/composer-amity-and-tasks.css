@@ -262,6 +262,35 @@
 .alloy-app .alloy-conversation .alloy-history .alloy-message .alloy-amity-answer a {
   color: var(--alloy-link);
 }
+.alloy-app .alloy-conversation .alloy-history .alloy-message .alloy-amity-answer .alloy-amity-nav-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.alloy-app .alloy-conversation .alloy-history .alloy-message .alloy-amity-answer a.alloy-amity-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 5px 12px;
+  border: 1px solid var(--alloy-primary);
+  border-radius: var(--radius-md);
+  background: var(--alloy-raised);
+  color: var(--alloy-text);
+  font: 600 13px/1.2 var(--font-sans);
+  text-decoration: none;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+.alloy-app .alloy-conversation .alloy-history .alloy-message .alloy-amity-answer a.alloy-amity-nav-btn:hover {
+  background: var(--alloy-primary);
+  border-color: var(--alloy-primary);
+  color: var(--alloy-primary-ink);
+  text-decoration: none;
+}
 .alloy-app .alloy-conversation .alloy-history .alloy-message .alloy-amity-answer :not(pre) > code {
   padding: 1px 5px;
   border-radius: var(--radius-sm);

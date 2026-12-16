@@ -32,6 +32,9 @@ vi.mock("../alloy/amityStream", () => ({
   watchAmityRequest: () => ({ stop: () => {} })
 }));
 
+import { AmityAnswerText } from "./AmityAnswerText";
+import { extractAmityNavActions } from "./amityNav";
+import { AmityAnswer } from "../alloy/Amity";
 import { AmityHeaderButton, AmityWidgetHost } from "./AmityWidget";
 import { AmityWidgetDialog } from "./AmityWidgetDialog";
 import { closeAmityWidget, openAmityWidget, resetAmityAvailabilityCache } from "./amityWidgetStore";
@@ -573,5 +576,49 @@ describe("AmityWidget", () => {
     expect(driftLink?.getAttribute("target")).toBeNull();
     expect(document.body.querySelector('a[href*="alloy.joinfoundry.xyz"]')).toBeNull();
     expect(document.body.querySelector('a[href*="glint.joinfoundry.xyz"]')).toBeNull();
+  });
+
+  it("renders safe contextual nav buttons and drops external or malformed nav tags", async () => {
+    const body = [
+      "Launch a playtest directly on Foundry UX Testing.",
+      "```text\n[[nav:Code Sample|/testing/new]]\n```",
+      "[[nav:Start a Playtest|/testing/new?projectId=proj_12]]",
+      "[[nav:Open Glint Studio|/glint/studio]]",
+      "[[nav:External Blocked|https://itch.io/playtest]]",
+      "[[nav:Protocol Blocked|//evil.example/x]]",
+      "[[nav:JS Blocked|javascript:alert(1)]]"
+    ].join("\n\n");
+
+    const parsed = extractAmityNavActions(body);
+    expect(parsed.actions).toEqual([
+      { label: "Start a Playtest", to: "/testing/new?projectId=proj_12", external: false },
+      { label: "Open Glint Studio", to: "/glint/studio", external: false }
+    ]);
+    expect(parsed.text).toContain("[[nav:Code Sample|/testing/new]]");
+    expect(parsed.text).not.toContain("External Blocked");
+
+    await act(async () => {
+      root.render(
+        createElement(
+          MemoryRouter,
+          null,
+          createElement(AmityAnswerText, { body, surface: "foundry" }),
+          createElement(AmityAnswer, { body })
+        )
+      );
+    });
+    await flush();
+
+    const widgetBtn = document.body.querySelector<HTMLAnchorElement>(
+      'a.amity-nav-btn[href="/testing/new?projectId=proj_12"]'
+    );
+    const alloyBtn = document.body.querySelector<HTMLAnchorElement>(
+      'a.alloy-amity-nav-btn[href="/testing/new?projectId=proj_12"]'
+    );
+    expect(widgetBtn?.textContent).toContain("Start a Playtest");
+    expect(widgetBtn?.getAttribute("target")).toBeNull();
+    expect(alloyBtn?.textContent).toContain("Start a Playtest");
+    expect(document.body.querySelector('a[href*="itch.io"]')).toBeNull();
+    expect(document.body.querySelector('a[href*="evil.example"]')).toBeNull();
   });
 });
