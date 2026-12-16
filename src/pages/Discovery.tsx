@@ -34,7 +34,7 @@ import {
 } from "../components/LiveControls";
 import { utcWindow } from "../domain/working-time";
 import { useSearchParams } from "react-router-dom";
-import { MagnifyingGlass, Play, SlidersHorizontal, X } from "@/components/icons";
+import { MagnifyingGlass, Play, Plus, SlidersHorizontal, X } from "@/components/icons";
 import { useApp } from "../app/state";
 import { useExpansion } from "../app/expansion";
 import { request } from "../services/api";
@@ -515,6 +515,14 @@ export function Discovery({ people = false }: { people?: boolean }) {
             <div className="project-header-copy">
               <h1>Projects</h1>
             </div>
+            {viewer && (
+              <div className="project-header-actions">
+                <Link className="button" to="/projects/new" prefetch="intent">
+                  <Plus size={15} aria-hidden="true" />
+                  Start a project
+                </Link>
+              </div>
+            )}
           </header>
         )}
 

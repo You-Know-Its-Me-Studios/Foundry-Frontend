@@ -147,8 +147,11 @@ it("keeps signed-out Discovery headers clean without redundant auth or creator C
 
   mocks.expansionResult.data = { items: [], total: 0, page: 1, pageSize: 15 };
   await renderAt("/projects", createElement(Discovery, { people: false }));
-  expect(container.querySelector(".project-header-actions")).toBeNull();
-  expect(container.textContent).not.toContain("Post a project");
+  const startProjectLink = container.querySelector<HTMLAnchorElement>(
+    '.project-header-actions a[href="/projects/new"]'
+  );
+  expect(startProjectLink).not.toBeNull();
+  expect(startProjectLink?.textContent).toContain("Start a project");
 });
 
 it("gates Reset All on active filters and keeps Marketplace focused on buyers without creator selling prompts", async () => {
