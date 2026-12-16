@@ -1,0 +1,570 @@
+/* The public membership offer is one comparison across both applications. */
+.membership-pricing-grid {
+  align-items: stretch;
+}
+/* Equal-height cards with every call to action on the same line. */
+.membership-pricing-grid .commerce-plan > ul,
+.membership-pricing-grid .commerce-plan > .commerce-plan-features {
+  flex: 1 0 auto;
+  width: 100%;
+}
+.commerce-plan-features {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.commerce-plan-unlocks {
+  display: grid;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.commerce-comparison table {
+  width: 100%;
+  border-collapse: collapse;
+}
+/* Ready to Sell: the paid-listing checklist in the product and course editors. */
+.ready-to-sell {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--foundry-radius, 8px);
+  background: var(--panel);
+}
+.ready-to-sell h3,
+.ready-to-sell p {
+  margin: 0;
+}
+.ready-to-sell-items {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ready-to-sell-items li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 14px;
+}
+.ready-to-sell-items li > svg {
+  flex: none;
+  color: var(--muted);
+}
+.ready-to-sell-items li[data-complete="true"] > svg {
+  color: var(--success);
+}
+.ready-to-sell-items li > span {
+  display: grid;
+  gap: 2px;
+}
+.ready-to-sell > .button {
+  justify-self: start;
+}
+/* One line that stands in for the store's default terms until the seller changes them. */
+.market-store-defaults {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: baseline;
+  margin: 0;
+  font-size: 14px;
+}
+/* My Store: store header, draft readiness, product list and Store Settings. */
+.commerce-studio-page .commerce-store-identity > .actions {
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+.commerce-store-mark img {
+  display: block;
+}
+.store-monogram {
+  font: 600 22px/1 var(--font-sans, "IBM Plex Sans", sans-serif);
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+.studio-store-title {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.studio-store-title h2 .badge {
+  font-size: 13px;
+}
+.store-handle {
+  margin: 0;
+  font-family: var(--font-mono, monospace);
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.studio-store-description {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.store-readiness {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin: 0 0 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--strong-line, var(--line));
+  border-radius: var(--foundry-radius, 8px);
+  background: var(--surface-panel, var(--panel));
+}
+.store-readiness-copy h2 {
+  margin: 0;
+  font-size: 16px;
+}
+.store-readiness-copy p {
+  margin: 2px 0 0;
+}
+.store-readiness-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.store-readiness-pills button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 14px;
+  cursor: pointer;
+}
+.store-readiness-pills button[data-complete="true"] {
+  color: var(--success);
+}
+.store-readiness-pills button[data-complete="false"] {
+  border-color: var(--strong-line, var(--line));
+}
+.store-readiness-action {
+  display: grid;
+  gap: 6px;
+  margin-left: auto;
+  justify-items: end;
+}
+.commerce-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.commerce-filter-pills > button {
+  min-height: 34px;
+  padding: 4px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 14px;
+  cursor: pointer;
+}
+.commerce-filter-pills > button.active {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+  color: var(--ink);
+  font-weight: 600;
+}
+.commerce-products-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 14px;
+}
+.commerce-products-search {
+  flex: 1 1 220px;
+  min-width: 0;
+  max-width: 360px;
+}
+.commerce-products-toolbar > .button {
+  margin-left: auto;
+}
+.store-settings {
+  display: grid;
+  gap: 16px;
+}
+.store-settings-form {
+  display: grid;
+  gap: 16px;
+}
+.store-settings-section {
+  display: grid;
+  gap: 16px;
+}
+.store-settings-section[hidden] {
+  display: none;
+}
+/* Live storefront header preview in Branding & Profile. */
+.store-header-preview {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--foundry-radius, 8px);
+  background: var(--panel);
+}
+.store-header-banner {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 1;
+  max-height: 320px;
+  background: var(--panel2);
+}
+.store-header-banner img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Solid surface fill so preview edit controls stay readable over dark, light or busy artwork. */
+.store-header-preview .store-header-media-action {
+  z-index: 1;
+  border: 2px solid var(--foundry-text, var(--text));
+  background: var(--foundry-panel, var(--panel));
+  color: var(--foundry-text, var(--text));
+}
+.store-header-preview .store-header-media-action:hover:not(:disabled) {
+  border-color: var(--foundry-text, var(--text));
+  background: var(--foundry-nav, var(--panel2));
+  color: var(--foundry-text, var(--text));
+}
+.store-header-preview .store-header-media-action:active:not(:disabled) {
+  border-color: var(--foundry-text, var(--text));
+  background: var(--foundry-line, var(--line));
+  color: var(--foundry-text, var(--text));
+}
+.store-header-preview .store-header-banner .store-header-banner-change {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  bottom: auto;
+  left: auto;
+  padding: 6px 12px;
+  white-space: nowrap;
+}
+.store-header-identity {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  padding: 0 16px 14px;
+}
+.store-header-logo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 96px;
+  height: 96px;
+  margin-top: -48px;
+  overflow: hidden;
+  border: 2px solid var(--panel);
+  border-radius: var(--foundry-radius, 8px);
+  background: var(--panel2);
+  font: 600 26px/1 var(--font-sans, "IBM Plex Sans", sans-serif);
+  color: var(--muted);
+}
+.store-header-logo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* One short line inside the logo's bottom-right corner. */
+.store-header-preview .store-header-logo .store-header-logo-change {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  left: auto;
+  width: auto;
+  min-width: 0;
+  min-height: 0;
+  padding: 3px 10px;
+  border-radius: var(--radius-small, 6px);
+  font-size: 12px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.store-header-name {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.store-header-name strong {
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+.store-image-specs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 8px 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--foundry-radius, 8px);
+  background: var(--surface-panel, var(--panel));
+  font-size: 13px;
+  color: var(--muted);
+}
+.store-image-specs p {
+  margin: 0;
+}
+.store-image-specs strong {
+  color: var(--text);
+  margin-right: 6px;
+}
+@media (max-width: 900px) {
+  .store-readiness-action {
+    margin-left: 0;
+    justify-items: start;
+  }
+  .commerce-products-toolbar > .button {
+    margin-left: 0;
+  }
+}
+/* Product editor: three sections on one page. */
+.commerce-product-editor .market-product-sections {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.market-product-section {
+  display: grid;
+  min-width: 0;
+  scroll-margin-top: 80px;
+}
+.market-product-section h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+.market-product-section h3 {
+  margin: 0 0 8px;
+}
+.market-section-number {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--strong-line, var(--line));
+  border-radius: 50%;
+  font-size: 14px;
+}
+.market-product-section :is(.form-grid, .field) {
+  min-width: 0;
+}
+.market-product-section :is(input, select, textarea) {
+  max-width: 100%;
+}
+.market-product-media {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.market-product-media > div {
+  display: grid;
+  gap: 12px;
+}
+.market-product-media > div > h3 {
+  margin: 0;
+}
+.market-product-media .upload-field {
+  margin: 12px 0 0;
+  padding: 0;
+  border: 0;
+}
+.market-product-media .upload-field-actions {
+  margin-top: 8px;
+}
+.market-first-package {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--foundry-radius, 8px);
+  background: var(--surface-panel, var(--panel2));
+}
+.market-first-package h3 {
+  margin: 0;
+}
+.market-first-package p {
+  margin: 0;
+}
+.market-first-package > .button {
+  justify-self: start;
+}
+.market-first-package-file {
+  display: grid;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.market-first-package-file-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.market-pricing-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 10px;
+}
+.market-pricing-card {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--foundry-radius, 8px);
+  background: var(--bg);
+  cursor: pointer;
+}
+.market-pricing-card input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+/* The radio is hidden, so the card carries the keyboard-only focus ring (see styles.css). */
+html[data-input-mode="keyboard"] .market-pricing-card:has(input:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.market-pricing-card span {
+  color: var(--muted);
+  font-size: 14px;
+}
+.market-pricing-card[data-selected="true"] {
+  border-color: var(--accent);
+  background: var(--foundry-selected);
+  color: var(--foundry-selected-text);
+}
+.market-pricing-card[data-selected="true"] span {
+  color: var(--foundry-selected-text);
+}
+.market-terms-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--foundry-radius, 8px);
+  background: var(--surface-panel, var(--panel2));
+  font-size: 14px;
+}
+.market-more-details {
+  display: block;
+}
+.market-more-details > h3 {
+  margin: 0 0 12px;
+  font-weight: 600;
+}
+.market-more-details-body {
+  display: grid;
+  gap: 16px;
+}
+.market-more-details-body > .button {
+  justify-self: start;
+}
+.market-more-details-body > h3 {
+  margin: 4px 0 0;
+}
+.market-add-video {
+  margin-top: 12px;
+}
+@media (max-width: 900px) {
+  .market-product-media {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.commerce-billing-page .billing-amity-packs {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.commerce-billing-page .billing-amity-packs h3 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+.commerce-billing-page .billing-amity-packs p,
+.commerce-billing-page .billing-amity-packs .actions {
+  margin: 0;
+}
+.commerce-billing-page .billing-amity-receipts {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.commerce-billing-page .billing-amity-receipts h3 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+.commerce-billing-page .billing-amity-receipts ul {
+  margin: 0;
+}
+/* Phones: the storefront mark and its name share one row; the policy links and Follow Creator
+ * wrap below it, Follow Creator at full width so neither the title nor the button is squeezed. */
+@media (max-width: 768px) {
+  .storefront-page .commerce-store-links {
+    flex: 1 1 100%;
+    gap: 10px 16px;
+  }
+  .storefront-page .commerce-store-links > .button {
+    flex: 1 1 100%;
+    min-height: 44px;
+    white-space: nowrap;
+  }
+}
+/* Phones: the billing toggle never runs wider than its column. */
+@media (max-width: 640px) {
+  .commerce-pricing-page .billing-toggle {
+    max-width: 100%;
+  }
+}
+/* Phones: the sticky release bar stays compact above the home indicator. */
+@media (max-width: 600px) {
+  .commerce-editor-footer {
+    gap: 8px;
+    padding: 8px 12px;
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+}
+/* Phones and tablets: 44px touch targets. */
+@media (max-width: 768px) {
+  .store-readiness-pills button,
+  .commerce-filter-pills > button,
+  .store-header-preview .store-header-logo .store-header-logo-change {
+    min-height: 44px;
+  }
+}
+

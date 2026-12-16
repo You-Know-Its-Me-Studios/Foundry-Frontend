@@ -1,0 +1,251 @@
+/* Pricing comparison (UX Playbook): equal border weight by default, wide semantic 3-column matrix
+ * (Free | Plus | Pro), narrow 2-column comparator. */
+.commerce-pricing-grid.membership-pricing-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+/* Amity AI credit packs use the plan cards, with one column per pack (--pack-columns, set by
+ * Pricing.tsx), so the row spans the same edges and gap as the plans above it. */
+.commerce-amity-packs .commerce-pricing-grid.membership-pricing-grid {
+  grid-template-columns: repeat(var(--pack-columns, 2), minmax(0, 1fr));
+}
+@media (max-width: 960px) {
+  .commerce-pricing-grid.membership-pricing-grid,
+  .commerce-amity-packs .commerce-pricing-grid.membership-pricing-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.commerce-plan {
+  cursor: pointer;
+}
+.commerce-comparison-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.commerce-compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel, 8px);
+}
+.commerce-compare-table th,
+.commerce-compare-table td {
+  padding: 12px 16px;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  vertical-align: middle;
+}
+.commerce-compare-table tbody th[scope="row"] {
+  font-weight: 600;
+  color: var(--text);
+  white-space: normal;
+  border-bottom: 1px solid var(--line);
+}
+.commerce-compare-feature-title {
+  display: block;
+  font-weight: 600;
+  color: var(--text);
+}
+.commerce-compare-feature-desc {
+  display: block;
+  margin-top: 3px;
+  max-width: 54ch;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.commerce-fee-calculator-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+.commerce-fee-calculator-head h2 {
+  margin: 0 0 6px;
+  font: 600 20px/1.25 var(--font-sans, "IBM Plex Sans", sans-serif);
+}
+.commerce-fee-calculator-head p {
+  margin: 0;
+  max-width: 64ch;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.commerce-fee-slider-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.commerce-fee-slider-label strong {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.commerce-fee-inputs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 136px;
+  align-items: center;
+  gap: 16px;
+}
+.commerce-fee-inputs input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.commerce-fee-number {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--control-boundary, var(--line));
+  border-radius: var(--foundry-radius, 8px);
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 14px;
+}
+.commerce-fee-number input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--text);
+  font: 600 15px/1.2 var(--body);
+  font-variant-numeric: tabular-nums;
+}
+.commerce-fee-number input:focus {
+  outline: none;
+}
+.commerce-fee-number:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.commerce-fee-results {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.commerce-fee-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--foundry-radius, 8px);
+  background: var(--bg);
+}
+.commerce-fee-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.commerce-fee-card-head h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+.commerce-fee-breakdown {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+.commerce-fee-breakdown > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.commerce-fee-breakdown dt {
+  margin: 0;
+  color: var(--muted);
+}
+.commerce-fee-breakdown dd {
+  margin: 0;
+  color: var(--text);
+  font-weight: 500;
+}
+.commerce-fee-net {
+  margin: auto 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+@media (max-width: 960px) {
+  .commerce-fee-results {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.commerce-pricing-page .commerce-comparison {
+  margin-top: 0;
+}
+
+/* Mobile-only Pricing page optimization (<720px):
+ * tighter header and notices, collapsible comparison table,
+ * and side-by-side compact Amity credit packs. */
+@media (max-width: 719px) {
+  .commerce-pricing-page .browse-header {
+    gap: 6px;
+  }
+  .commerce-pricing-page .browse-header h1 {
+    font-size: 30px;
+    line-height: 1.06;
+  }
+  .commerce-pricing-page .info-box {
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .commerce-pricing-page .commerce-comparison {
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card, 10px);
+    background: var(--panel);
+  }
+  .commerce-pricing-page .commerce-amity-packs h2 {
+    margin-bottom: 10px;
+  }
+  .commerce-pricing-page .commerce-amity-packs .commerce-pricing-grid.membership-pricing-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-top: 0;
+  }
+  .commerce-pricing-page .commerce-amity-packs .commerce-plan-price small {
+    margin-top: 2px;
+  }
+  .commerce-pricing-page .commerce-amity-packs .commerce-plan ul {
+    display: none;
+  }
+  .commerce-pricing-page .commerce-amity-packs .commerce-plan > .button,
+  .commerce-pricing-page .commerce-amity-packs .commerce-plan > form .button {
+    margin-top: auto;
+  }
+}
+
+/* Store headers from tablet width up: the buttons beside the store's name and description keep
+ * their size and their label on one line. They used to be squeezed until "Follow Creator" and
+ * "View Public Storefront" broke onto two lines. */
+@media (min-width: 720px) {
+  .commerce-store-identity > .button,
+  .commerce-studio-page .commerce-store-identity > .actions > .button {
+    flex: none;
+    white-space: nowrap;
+  }
+}
+
+/* Billing sections: explanatory paragraphs keep a reading measure instead of the full page width. */
+@media (min-width: 720px) {
+  .commerce-billing-page .billing-section > p {
+    max-width: 66ch;
+  }
+}

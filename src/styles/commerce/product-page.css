@@ -1,0 +1,548 @@
+/* ---------- Product page ----------
+ * Labels, title and byline across the top with the follow controls opposite; then the gallery,
+ * tabs and sections beside the sticky purchase panel (the detail-page pattern in styles.css). */
+.commerce-product-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+  margin: 0 0 32px;
+}
+.commerce-product-identity {
+  display: flex;
+  flex: 1 1 520px;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.commerce-product-labels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.commerce-product-labels > .badge {
+  white-space: nowrap;
+}
+.commerce-product-byline {
+  margin: 0;
+  color: var(--foundry-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.commerce-product-byline a {
+  color: var(--foundry-text);
+  text-decoration-color: var(--foundry-accent);
+  text-underline-offset: 3px;
+}
+.commerce-product-summary {
+  max-width: 66ch;
+  margin: 0;
+  color: var(--foundry-muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.commerce-product-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+.commerce-product-header-actions .text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+/* A quiet control beside a title: no outline until hovered. */
+.commerce-quiet-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--control-44);
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--foundry-text);
+  font: 600 14px/1.2 var(--font-sans);
+  cursor: pointer;
+}
+.commerce-quiet-button:hover:not(:disabled) {
+  background: var(--foundry-nav);
+}
+@media (min-width: 1001px) {
+  .commerce-product-main {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    min-width: 0;
+  }
+}
+.commerce-product-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+/* The gallery: a 16:9 stage with the art centred and whole, then 16:9 thumbnails of every
+ * preview, the one shown edged in the accent (R9, R10). */
+.commerce-product-preview {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  padding: 12px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--surface-2);
+}
+.commerce-product-preview > img,
+.commerce-product-preview > .image-lightbox-trigger > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.market-product-page .commerce-product-preview-message {
+  height: auto;
+  min-height: 180px;
+  aspect-ratio: auto;
+}
+.commerce-product-preview-message .empty {
+  min-width: 0;
+  max-width: 100%;
+}
+.commerce-preview-thumbnails {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 2px;
+}
+.commerce-preview-thumbnails > button {
+  display: grid;
+  flex: none;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+  width: 112px;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  background-clip: padding-box;
+  color: var(--ink-2);
+  font-size: 12px;
+  cursor: pointer;
+}
+.commerce-preview-thumbnails > button:hover:not([aria-pressed="true"]) {
+  border-color: var(--line-strong);
+}
+.commerce-preview-thumbnails > button[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+.commerce-preview-thumbnails img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+}
+.commerce-preview-error {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 16px;
+}
+.commerce-product-tabs {
+  margin: 0;
+}
+.commerce-product-overview {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  min-width: 0;
+}
+.commerce-product-overview > section,
+.commerce-product-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+.commerce-product-overview p {
+  max-width: 66ch;
+  margin: 0;
+  color: var(--foundry-text);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.commerce-product-overview .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+/* Empty notes in a tab ("No reviews yet."). */
+.commerce-product-section > p {
+  margin: 0;
+  color: var(--foundry-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.commerce-product-section > .commerce-product-release {
+  padding-top: 14px;
+  border-top: 1px solid var(--foundry-line);
+}
+.commerce-product-section > .commerce-product-release > h3 {
+  margin: 0 0 8px;
+  color: var(--foundry-text);
+  font-size: 16px;
+  font-weight: 600;
+}
+/* The public pages' theme sizes every heading for a reading page; these name blocks of a product,
+ * so they take the product page's own sizes. */
+.app-content[data-application="foundry"] .market-product-page .market-product-layout {
+  & .commerce-product-main h2 {
+    margin: 0;
+    font: 600 20px/1.15 var(--font-display);
+    letter-spacing: -0.01em;
+  }
+  & .commerce-product-main .commerce-product-receive > h2 {
+    font-size: 24px;
+  }
+  & .market-purchase > h2 {
+    margin: 0;
+    font: 700 40px/1.05 var(--font-display);
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+  & .market-purchase .market-free-download > h3 {
+    font: 600 16px/1.2 var(--font-display);
+    letter-spacing: 0;
+  }
+  & .market-purchase .commerce-purchase-facts h3 {
+    font-weight: 600;
+  }
+}
+/* Deliverables tab: summary, What's Inside and included products in one vertical rhythm. */
+.commerce-product-section.commerce-product-deliverables {
+  display: flex;
+  gap: 32px;
+}
+/* Included in Your Download: what the download contains, then a list of delivery facts. */
+.commerce-product-deliverables .commerce-deliverables-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.commerce-product-deliverables .commerce-deliverables-titlebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px 24px;
+}
+.commerce-product-deliverables .commerce-deliverables-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--foundry-muted);
+}
+.commerce-product-deliverables .commerce-deliverables-doc-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+.commerce-product-deliverables .commerce-deliverables-note {
+  max-width: 66ch;
+  margin: 0;
+  color: var(--foundry-text);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.commerce-product-deliverables .commerce-deliverables-facts {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+.commerce-product-deliverables .commerce-deliverables-facts > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+  padding: 10px 0;
+  border-top: 1px solid var(--foundry-line);
+}
+.commerce-product-deliverables .commerce-deliverables-facts dt {
+  margin: 0;
+  color: var(--foundry-muted);
+  font: 400 14px/1.5 var(--font-sans);
+}
+.commerce-product-deliverables .commerce-deliverables-facts dd {
+  margin: 0;
+  color: var(--foundry-text);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.commerce-product-deliverables > section[aria-labelledby="whats-inside-heading"] {
+  padding-top: 0;
+  border-top: 0;
+}
+.commerce-product-section.commerce-product-deliverables .commerce-included-products {
+  display: grid;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--foundry-line);
+}
+.commerce-product-section.commerce-product-deliverables .commerce-included-products h3 {
+  margin: 0;
+}
+.commerce-product-section.commerce-product-deliverables .commerce-included-products ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.commerce-purchase-panel {
+  min-width: 0;
+  --ink-fill: var(--surface-panel);
+}
+/* The purchase panel (.detail-panel): price, license, the main action, the spec sheet and terms,
+ * then the trust lines. Long license, team-seat and preorder controls scroll inside it on a
+ * desktop. */
+@media (min-width: 1001px) {
+  .market-product-layout > .market-purchase.commerce-purchase-panel {
+    max-height: calc(100dvh - var(--family-bar-height, 52px) - 48px);
+    overflow-y: auto;
+  }
+}
+.commerce-purchase-panel p {
+  margin: 0;
+}
+.market-license-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.market-license-choice > legend {
+  margin-bottom: 8px;
+  padding: 0;
+  color: var(--foundry-text);
+  font: 600 14px/1.4 var(--font-sans);
+}
+.market-license-choice .market-pricing-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.market-license-choice .market-pricing-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  box-shadow: none;
+  color: var(--ink);
+}
+.market-license-choice .market-pricing-card[data-selected="true"] {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+  box-shadow: none;
+}
+/* Here the radio itself shows the choice, as in any form. */
+.market-license-choice .market-pricing-card input {
+  position: static;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  opacity: 1;
+  pointer-events: auto;
+  accent-color: var(--foundry-accent);
+}
+.market-license-choice .market-pricing-card > strong {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 400;
+}
+.market-license-choice .market-pricing-card > span {
+  color: var(--foundry-text);
+  font-size: 16px;
+  font-weight: 600;
+}
+.commerce-purchase-actions {
+  display: grid;
+  gap: 10px;
+}
+.commerce-purchase-actions .button {
+  width: 100%;
+  justify-self: stretch;
+}
+.market-product-page .commerce-purchase-actions .button {
+  min-height: var(--control-44);
+  padding: 0 20px;
+}
+/* Release, delivery and date as a ruled spec sheet (.detail-specs), then the license and refund
+ * terms as two text disclosures on one line. */
+.commerce-purchase-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+}
+.commerce-purchase-metadata {
+  flex-basis: 100%;
+  border-bottom: 1px solid var(--line);
+}
+.commerce-purchase-metadata dt {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.commerce-purchase-metadata svg {
+  flex: none;
+  color: var(--ink-3);
+}
+.commerce-purchase-facts > .commerce-purchase-fact {
+  flex-basis: 100%;
+  min-width: 0;
+  padding: 6px 0 0;
+  border: 0;
+}
+.commerce-purchase-facts > .commerce-purchase-fact > h3 {
+  margin: 0 0 4px;
+  color: var(--foundry-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.commerce-purchase-facts > .commerce-purchase-fact > p {
+  padding: 0 0 8px;
+  color: var(--foundry-text);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.commerce-purchase-facts > .commerce-purchase-fact > p:last-child {
+  padding-bottom: 0;
+}
+.market-purchase-secondary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.market-trust-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--foundry-line);
+  list-style: none;
+  color: var(--foundry-text);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.market-trust-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.market-trust-list svg {
+  flex: none;
+  color: var(--success);
+}
+/* The card's quieter links: underlined in the control edge rather than the ember. */
+.commerce-purchase-panel :is(.market-trust-list, .market-purchase-secondary) .text-link {
+  font-size: 14px;
+  text-decoration-color: var(--control-boundary);
+}
+/* Package X-Ray: the mark and its label open the inspection summary. */
+.market-xray-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  margin: -4px -8px;
+  font: inherit;
+  line-height: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-md);
+}
+.market-xray-trigger > * {
+  pointer-events: none;
+}
+#package-xray-heading {
+  scroll-margin-top: 96px;
+}
+.market-xray-trigger:hover .xray-label {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.market-xray-trigger:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (max-width: 768px) {
+  .market-xray-trigger {
+    min-height: 44px;
+  }
+}
+.commerce-store-identity {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 12px 0 16px;
+}
+.commerce-store-mark {
+  height: 64px;
+  width: 64px;
+  flex: none;
+  border-radius: var(--foundry-radius, 12px);
+  overflow: hidden;
+  background: var(--panel2);
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+}
+.commerce-store-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.commerce-store-identity h1 {
+  font: 600 28px/1.2 var(--font-sans, "IBM Plex Sans", sans-serif);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 8px;
+}
+.commerce-store-identity p {
+  margin: 0 0 12px;
+  color: var(--muted);
+  max-width: 1000px;
+}

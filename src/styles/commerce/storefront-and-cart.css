@@ -1,0 +1,422 @@
+/* ---------- Storefront ----------
+ * The store's mark and name with its policies and follow control opposite, the tabs, a line of
+ * search and filters, then its products as cards. */
+.storefront-page .commerce-store-identity {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+  margin: 0 0 28px;
+}
+.commerce-store-heading {
+  display: flex;
+  flex: 1 1 520px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
+}
+.storefront-page .commerce-store-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-art-card);
+  background: var(--foundry-nav);
+  box-shadow: none;
+}
+/* Without a logo, the store's initial on an ink circle. */
+.storefront-page .commerce-store-initial {
+  border-radius: 0;
+  background: var(--foundry-text);
+  color: var(--foundry-bg);
+  font: 600 16px/1 var(--font-display);
+}
+.commerce-store-title {
+  display: flex;
+  flex: 1 1 420px;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.storefront-page .commerce-store-title h1 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.storefront-page .commerce-store-title > p {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--foundry-muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.storefront-page .commerce-store-title > .commerce-store-byline {
+  font-size: 14px;
+}
+.commerce-store-byline a {
+  color: var(--foundry-text);
+  text-decoration-color: var(--foundry-accent);
+  text-underline-offset: 3px;
+}
+.commerce-store-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.commerce-store-links .text-link {
+  font-size: 14px;
+  text-decoration-color: var(--control-boundary);
+}
+.commerce-store-tabs {
+  margin: 0 0 28px;
+}
+.commerce-store-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px 24px;
+  margin: 0 0 28px;
+}
+/* The store's search is a pill, like the family bar's; category and sort keep their labels above. */
+.storefront-page .commerce-store-toolbar .browse-search {
+  flex: 1 1 320px;
+  max-width: 560px;
+  min-width: 0;
+  min-height: var(--control-44);
+  gap: 10px;
+  padding: 0 16px;
+  border-radius: var(--radius-sm);
+}
+.storefront-page .commerce-store-toolbar .browse-search > svg {
+  width: 18px;
+  height: 18px;
+}
+.storefront-page .commerce-store-toolbar .browse-search input {
+  height: 42px;
+  font-size: 16px;
+}
+.storefront-page .commerce-store-toolbar .field {
+  display: flex;
+  flex: 0 1 240px;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+}
+.storefront-page .commerce-store-toolbar .browse-sort {
+  display: flex;
+  flex: 0 1 240px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 0;
+  color: var(--foundry-text);
+  font: 600 14px/1.4 var(--font-sans);
+  white-space: normal;
+}
+.storefront-page .commerce-store-toolbar select {
+  width: 100%;
+  max-width: none;
+  min-height: var(--control-44);
+  font: 400 16px/1.4 var(--font-sans);
+}
+.commerce-store-count {
+  margin: 0 0 0 auto;
+  align-self: center;
+  color: var(--foundry-muted);
+  font-size: 14px;
+}
+.commerce-store-about {
+  display: grid;
+  gap: 20px;
+  max-width: 850px;
+}
+.commerce-store-about > section {
+  display: grid;
+  gap: 16px;
+}
+/* Store section titles: the theme sizes public h2s for reading pages; these are 24px here. */
+.app-content[data-application="foundry"] .storefront-page {
+  & .commerce-store-about h2.storefront-section-title,
+  & .storefront-glint > h2.storefront-section-title {
+    margin: 0;
+    font: 600 24px/1.15 var(--font-display);
+    letter-spacing: -0.01em;
+  }
+}
+/* Store cards: an inset 4:3 cover inside a padded card, the link to the product under the pills.
+   These follow the shared card rules above and win at the same specificity. */
+.storefront-page .market-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 24px;
+}
+.storefront-page .market-grid > .market-card {
+  gap: 10px;
+  padding: 24px;
+}
+.storefront-page .market-card .browse-media {
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-art-card);
+}
+.storefront-page .market-card .browse-card-main {
+  gap: 10px;
+  padding: 0;
+}
+.storefront-page .market-card-category {
+  font: 600 14px/1.4 var(--font-sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.storefront-page .market-card .browse-card-aside {
+  margin: 4px 0 0;
+  padding: 0;
+  border-top: 0;
+}
+.storefront-page .market-card .browse-card-price {
+  font: 600 20px/1.2 var(--font-display);
+}
+.storefront-page .market-card .browse-card-actions .button {
+  min-height: var(--control-40);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--foundry-text);
+  font: 600 14px/1.4 var(--font-sans);
+  text-decoration: underline;
+  text-decoration-color: var(--foundry-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+.storefront-page .market-card .browse-card-actions .button:hover {
+  background: transparent;
+  color: var(--accent-text);
+}
+/* ---------- Cart ----------
+ * One card per seller (its products, then the discount code and checkout), beside a tan note on
+ * how checkout works. */
+.commerce-cart-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 400px);
+  align-items: start;
+  gap: 24px 40px;
+}
+.commerce-cart-layout .market-cart-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: none;
+}
+.commerce-cart-seller {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--foundry-line);
+  border-radius: var(--radius-card);
+  background: var(--foundry-panel);
+}
+.commerce-cart-seller > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0 0 16px;
+}
+.commerce-cart-seller-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-control);
+  background: var(--foundry-nav);
+  color: var(--foundry-muted);
+}
+.commerce-cart-page .market-cart-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px 24px;
+  margin: 0;
+  padding: 20px 0;
+  border-top: 1px solid var(--foundry-line);
+}
+.commerce-cart-image {
+  position: relative;
+  display: grid;
+  flex: 0 0 140px;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--radius-art-card);
+  background: var(--foundry-nav);
+  color: var(--foundry-muted);
+}
+.commerce-cart-image > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.commerce-cart-item {
+  display: flex;
+  flex: 1 1 280px;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.commerce-cart-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.commerce-cart-labels > .badge {
+  white-space: nowrap;
+}
+.commerce-cart-labels > .badge.available {
+  background: var(--success-bg);
+  color: var(--success);
+}
+.commerce-cart-item h3 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.commerce-cart-item h3 a {
+  color: var(--foundry-text);
+  text-decoration: none;
+}
+.commerce-cart-item h3 a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--foundry-accent);
+}
+.commerce-cart-item p {
+  margin: 0;
+  color: var(--foundry-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.commerce-cart-price {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+.commerce-cart-price > strong {
+  font: 600 20px/1.2 var(--font-display);
+}
+/* Remove reads as a quiet link, underlined in the control edge. */
+.commerce-cart-remove {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--foundry-text);
+  font: 600 14px/1.4 var(--font-sans);
+  text-decoration: underline;
+  text-decoration-color: var(--control-boundary);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  cursor: pointer;
+}
+.commerce-cart-remove:hover:not(:disabled) {
+  color: var(--foundry-accent);
+}
+.commerce-cart-seller > footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--foundry-line);
+}
+.commerce-discount-field {
+  display: flex;
+  flex: 0 1 280px;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.commerce-discount {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--foundry-text);
+  font: 600 14px/1.4 var(--font-sans);
+}
+.commerce-discount input {
+  width: 100%;
+  min-width: 0;
+}
+.commerce-discount-field > small {
+  color: var(--foundry-muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.commerce-cart-checkout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px 20px;
+  margin-left: auto;
+}
+.commerce-cart-checkout > p {
+  margin: 0;
+  color: var(--foundry-muted);
+  font-size: 14px;
+}
+.commerce-cart-checkout > p > strong {
+  color: var(--foundry-text);
+  font: 600 20px/1.2 var(--font-display);
+}
+.commerce-checkout-guide {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 24px;
+  border-radius: var(--radius-card);
+  background: var(--foundry-nav);
+}
+.commerce-checkout-guide p {
+  margin: 0;
+  color: var(--foundry-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.commerce-checkout-guide section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+/* Cart headings: the theme sizes public h2s and h3s for reading pages; these name a seller or a note. */
+.app-content[data-application="foundry"] .commerce-cart-page {
+  & .market-cart-groups .commerce-cart-seller h2,
+  & .commerce-cart-layout .commerce-checkout-guide h2 {
+    margin: 0;
+    font: 600 20px/1.15 var(--font-display);
+    letter-spacing: -0.01em;
+  }
+  & .commerce-cart-layout .commerce-checkout-guide h3 {
+    margin: 0;
+    font: 600 16px/1.2 var(--font-display);
+    letter-spacing: 0;
+  }
+  & .empty > .empty-icon + h2 {
+    font-size: 24px;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+}
