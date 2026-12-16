@@ -1,0 +1,515 @@
+/* Context rail: closed until asked for. The same element is a 340px column beside the
+   conversation from 1200px, or a drawer over it below that. */
+.alloy-app .alloy-room-sidebar {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  background: var(--alloy-sidebar);
+}
+.alloy-app .alloy-room-sidebar[data-presentation="column"] {
+  flex: 0 0 var(--alloy-inspector-width, 336px);
+  width: var(--alloy-inspector-width, 336px);
+  border-left: 1px solid var(--alloy-border);
+}
+/* The drawer and its backdrop start under the family bar, which stays in reach. */
+.alloy-app .alloy-room-sidebar[data-presentation="drawer"] {
+  position: fixed;
+  z-index: 80;
+  top: calc(var(--alloy-viewport-top, 0px) + var(--alloy-bar-height, 0px));
+  right: 0;
+  bottom: 0;
+  width: min(340px, calc(100vw - 48px));
+  height: calc(var(--alloy-viewport-height, 100dvh) - var(--alloy-bar-height, 0px));
+  border-left: 1px solid var(--alloy-border);
+  background: var(--alloy-surface);
+  box-shadow: var(--alloy-shadow);
+}
+.alloy-app .alloy-room-sidebar-backdrop {
+  position: fixed;
+  z-index: 79;
+  inset: calc(var(--alloy-viewport-top, 0px) + var(--alloy-bar-height, 0px)) 0 0;
+  background: color-mix(in srgb, var(--alloy-text) 20%, transparent);
+}
+html[data-theme="dark"] .alloy-app .alloy-room-sidebar-backdrop {
+  background: var(--theme-backdrop);
+}
+/* The tabs sit on a single crisp row across the 336px inspector header. */
+.alloy-app .alloy-room-sidebar > header {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 48px;
+  padding: 0 8px 0 10px;
+  border-bottom: 1px solid var(--alloy-border);
+}
+.alloy-app .alloy-room-sidebar .alloy-room-sidebar-tabs {
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  gap: 0 10px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 0;
+}
+.alloy-app .alloy-room-sidebar .alloy-room-sidebar-tabs::-webkit-scrollbar {
+  display: none;
+}
+.alloy-app .alloy-room-sidebar .alloy-room-sidebar-tabs > button {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 0 2px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.alloy-app .alloy-room-sidebar > header > .alloy-icon {
+  align-self: center;
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  min-height: 32px;
+}
+.alloy-app .alloy-room-sidebar-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 12px 16px;
+}
+/* A thread keeps its own history scroll and reply box inside the rail. */
+.alloy-app .alloy-room-sidebar[data-view="thread"] .alloy-room-sidebar-scroll {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+.alloy-app .alloy-room-sidebar .alloy-thread-panel {
+  flex: 1;
+  min-height: 0;
+}
+.alloy-app .alloy-rail-work {
+  display: grid;
+  gap: 12px;
+}
+.alloy-app .alloy-rail-work-add {
+  justify-self: start;
+}
+/* Contributions in the rail: ruled rows, each a button that opens the contribution. */
+.alloy-app .alloy-rail-work-list {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.alloy-app .alloy-rail-work-list > li + li {
+  border-top: 1px solid var(--alloy-border);
+}
+.alloy-app .alloy-rail-work-list button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--alloy-text);
+  text-align: left;
+}
+.alloy-app .alloy-rail-work-list button:hover {
+  background: var(--alloy-hover);
+}
+.alloy-app .alloy-rail-work-list button > svg {
+  flex-shrink: 0;
+  color: var(--alloy-secondary);
+}
+.alloy-app .alloy-rail-work-list button > span {
+  display: grid;
+  min-width: 0;
+}
+.alloy-app .alloy-rail-work-list :is(strong, small) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.alloy-app .alloy-rail-work-list small {
+  color: var(--alloy-secondary);
+  font-size: var(--alloy-meta-size);
+}
+.alloy-app .alloy-rail-work .alloy-room-requests {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--alloy-border);
+}
+.alloy-app .alloy-rail-work .alloy-room-requests > h3 {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.alloy-app .alloy-rail-work .alloy-request-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+.alloy-app .alloy-room-sidebar-scroll > * + button,
+.alloy-app .alloy-room-members > button,
+.alloy-app .alloy-anchor-list > button {
+  width: 100%;
+  margin-top: 8px;
+}
+/* Members in the rail: ruled rows of a portrait, the name and the handle. */
+.alloy-app .alloy-room-members ul {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.alloy-app .alloy-room-members li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 6px 4px;
+  border-radius: 0;
+}
+.alloy-app .alloy-room-members li + li {
+  border-top: 1px solid var(--alloy-border);
+}
+.alloy-app .alloy-room-members li:hover {
+  background: var(--alloy-hover);
+}
+.alloy-app .alloy-room-members li > a {
+  display: grid;
+  min-width: 0;
+  color: var(--alloy-text);
+  text-decoration: none;
+}
+.alloy-app .alloy-room-members li > a:hover strong {
+  text-decoration: underline;
+}
+.alloy-app .alloy-room-members strong,
+.alloy-app .alloy-room-members small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.alloy-app .alloy-room-members strong {
+  font-weight: 600;
+}
+.alloy-app .alloy-room-members small {
+  color: var(--alloy-secondary);
+  font-size: var(--alloy-meta-size);
+}
+.alloy-app .alloy-sidebar-empty {
+  max-width: 66ch;
+  padding: 12px 4px;
+  color: var(--alloy-secondary);
+}
+.alloy-app .alloy-anchor-row.compact {
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  padding: 12px 0;
+}
+.alloy-app .alloy-anchor-row.compact .alloy-anchor-icon {
+  width: 24px;
+  height: 24px;
+  flex-basis: 24px;
+}
+.alloy-app .alloy-anchor-row.compact .alloy-anchor-kind-cell {
+  flex: 1 1 auto;
+  width: auto;
+}
+.alloy-app .alloy-anchor-row.compact .alloy-anchor-content {
+  flex: 1 1 100%;
+}
+.alloy-app .alloy-anchor-row.compact .alloy-anchor-actions {
+  width: 100%;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+.alloy-app .alloy-anchor-content h3 {
+  font-size: var(--alloy-body-size);
+  font-weight: 600;
+  line-height: var(--alloy-body-line);
+  overflow-wrap: anywhere;
+}
+.alloy-app .alloy-room-anchors-toggle[aria-pressed="true"],
+.alloy-app .alloy-room-workbench-toggle[aria-pressed="true"],
+.alloy-app .alloy-room-members-toggle[aria-pressed="true"] {
+  border-color: var(--alloy-accent);
+  background: var(--alloy-selected);
+  color: var(--alloy-text);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .alloy-app .alloy-room-sidebar[data-presentation="drawer"] {
+    animation: alloy-drawer-in 0.16s ease-out;
+  }
+}
+@keyframes alloy-drawer-in {
+  from {
+    transform: translateX(16px);
+    opacity: 0.6;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+/* Room Settings: ruled sections under 20px condensed heads; standalone buttons keep their own
+ * width, and text actions keep a 36px target. */
+.alloy-app .alloy-room-settings {
+  display: grid;
+  gap: 24px;
+}
+.alloy-app .alloy-room-settings .alloy-settings-group {
+  display: grid;
+  gap: 12px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--alloy-border);
+}
+.alloy-app .alloy-room-settings .alloy-settings-group:last-child {
+  border-bottom: 0;
+}
+.alloy-app .alloy-room-settings .alloy-settings-group > h3 {
+  margin: 0;
+  font: 600 20px/1.2 var(--font-condensed);
+}
+.alloy-app .alloy-room-settings .alloy-settings-group > p {
+  max-width: 66ch;
+}
+.alloy-app .alloy-room-settings .alloy-settings-group > :is(button, a, .alloy-actions) {
+  align-self: flex-start;
+  justify-self: start;
+}
+.alloy-app .alloy-room-settings .alloy-settings-group > :is(.alloy-text-action, .alloy-danger-text) {
+  min-height: var(--alloy-button-height);
+  font-size: 14px;
+  font-weight: 600;
+}
+.alloy-app .alloy-github-steps > h4 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.alloy-app .alloy-github-steps > ol {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 0;
+}
+/* History padding and compact mobile room composer chrome. */
+@media (max-width: 768px) {
+  .alloy-app .alloy-history {
+    padding: 12px;
+  }
+  /* On phones/narrow panes, all composer actions live in the + menu so the strip does not steal chat height. */
+  .alloy-app .alloy-composer-bar > .alloy-composer-action {
+    display: none;
+  }
+  .alloy-app .alloy-composer-bar:not(:has(> .alloy-composer-amity-hint)) {
+    display: none;
+  }
+  .alloy-app .alloy-composer-bar > .alloy-composer-amity-hint {
+    margin-left: 0;
+  }
+}
+/* Phones: keep Room/DM headers and the composer on single compact rows so chat gets full breathing room. */
+@media (max-width: 600px) {
+  .alloy-app .alloy-conversation-heading {
+    flex-wrap: nowrap;
+    min-height: 38px;
+    padding: 4px 10px;
+  }
+  .alloy-app .alloy-conversation-heading .alloy-channel-title {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .alloy-app .alloy-conversation-tools {
+    flex-wrap: nowrap;
+    gap: 2px;
+  }
+  .alloy-app .alloy-history {
+    padding: 10px 12px;
+  }
+  .alloy-app .alloy-composer {
+    margin: 0 10px max(8px, env(safe-area-inset-bottom));
+    padding: 6px;
+  }
+  .alloy-app .alloy-conversation[data-kind="room"]:not(.alloy-thread-panel) .alloy-composer {
+    margin: 0;
+    padding: 6px 10px max(8px, env(safe-area-inset-bottom));
+  }
+  .alloy-app .alloy-composer-input {
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    gap: 6px;
+  }
+  .alloy-app .alloy-composer-input > textarea {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .alloy-app .alloy-composer-controls {
+    flex: none;
+    gap: 4px;
+  }
+  .alloy-app .alloy-composer .alloy-send {
+    height: 36px;
+    min-height: 36px;
+    padding: 0 12px;
+  }
+  .alloy-app .alloy-reply-to > button,
+  .alloy-app .alloy-attachments button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .alloy-app .alloy-room-sidebar[data-presentation="drawer"] {
+    width: 100%;
+    max-width: 100%;
+    border-left: 0;
+  }
+}
+
+/* The context inspector on the right is 336px wide. */
+.alloy-app .alloy-room-sidebar {
+  width: var(--alloy-inspector-width, 336px);
+}
+
+/* Mobile-only Amity AI conversation optimization (<720px):
+ * - Merge header controls into the single top toolbar (no duplicate Amity AI header or Credits row).
+ * - Inline small avatar with sender meta so replies span full width with zero URL overflow.
+ * - Compact two-row composer: textarea on row 1, Fast/Deep + Send aligned on row 2. */
+@media (max-width: 719px) {
+  .alloy-app .alloy-amity-conversation[data-mobile-header="merged"] > .alloy-conversation-heading {
+    display: none;
+  }
+  .alloy-app .alloy-amity-conversation .alloy-conversation-heading {
+    margin: 0;
+    padding: 6px 12px;
+  }
+  .alloy-app .alloy-amity-conversation .alloy-conversation-heading .alloy-status,
+  .alloy-app .alloy-amity-conversation .alloy-conversation-tools > a.alloy-secondary {
+    display: none;
+  }
+  .alloy-app .alloy-amity-conversation .alloy-history {
+    padding: 12px;
+  }
+  .alloy-app .alloy-amity-conversation .alloy-channel-search {
+    margin: 8px 12px 4px;
+  }
+  .alloy-app .alloy-amity-conversation .alloy-message {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr);
+    column-gap: 8px;
+    row-gap: 6px;
+    align-items: center;
+    margin-top: 14px;
+  }
+  .alloy-app .alloy-amity-conversation .alloy-message > .alloy-avatar {
+    grid-column: 1;
+    grid-row: 1;
+    width: 22px;
+    height: 22px;
+    min-width: 22px;
+    flex-basis: 22px;
+  }
+  .alloy-app .alloy-amity-conversation .alloy-message-continuation > .alloy-avatar,
+  .alloy-app .alloy-amity-conversation .alloy-message-continuation > .alloy-message-gutter-time {
+    display: none;
+  }
+  .alloy-app .alloy-amity-conversation .alloy-message-content {
+    display: contents;
+  }
+  .alloy-app .alloy-amity-conversation .alloy-message-content > .alloy-message-meta {
+    grid-column: 2;
+    grid-row: 1;
+    align-items: center;
+    margin-bottom: 0;
+  }
+  .alloy-app .alloy-amity-conversation .alloy-message-content > :not(.alloy-message-meta) {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+  .alloy-app .alloy-amity-conversation .alloy-history .alloy-message .alloy-amity-answer {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .alloy-app .alloy-amity-conversation .alloy-amity-answer :is(p, li, a, :not(pre) > code) {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .alloy-app .alloy-amity-conversation .alloy-amity-answer :is(ul, ol) {
+    padding-left: 18px;
+  }
+  .alloy-app .alloy-amity-conversation .alloy-amity-answer pre {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .alloy-app .alloy-amity-conversation .alloy-message-text {
+    max-width: 100%;
+    padding: 10px 12px;
+  }
+  .alloy-app.alloy-layout .alloy-amity-conversation .alloy-composer,
+  .alloy-app .alloy-amity-conversation .alloy-composer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    min-height: 0;
+    margin: 0;
+    padding: 8px 12px max(10px, env(safe-area-inset-bottom));
+  }
+  .alloy-app .alloy-amity-conversation .alloy-composer > * {
+    flex: 1 1 100%;
+    min-width: 0;
+    order: 0;
+  }
+  .alloy-app .alloy-amity-conversation .alloy-composer-input {
+    display: contents;
+  }
+  .alloy-app .alloy-amity-conversation .alloy-composer-input > textarea {
+    order: 10;
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+    min-height: 36px;
+    max-height: 120px;
+    padding: 4px 2px;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+  .alloy-app .alloy-amity-conversation .alloy-amity-mode {
+    order: 20;
+    flex: 0 0 auto;
+    width: fit-content;
+    margin: 0;
+  }
+  .alloy-app .alloy-amity-conversation .alloy-amity-mode button {
+    min-height: 36px;
+    padding: 4px 12px;
+    font-size: 14px;
+  }
+  .alloy-app .alloy-amity-conversation .alloy-composer-controls {
+    order: 21;
+    flex: 0 0 auto;
+    margin-left: auto;
+  }
+  .alloy-app .alloy-amity-conversation .alloy-send {
+    min-height: 36px;
+    padding: 6px 16px;
+  }
+  .alloy-app .alloy-amity-conversation .alloy-composer-status {
+    order: 30;
+    flex: 1 1 100%;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+}

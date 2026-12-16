@@ -1,0 +1,428 @@
+/* A field-shaped search box: the strong boundary and 4px corners of a field. */
+.alloy-app .alloy-search-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  border: 1px solid var(--alloy-border-hover);
+  border-radius: var(--radius-sm);
+  background: var(--alloy-input);
+  padding: 0 12px;
+}
+.alloy-app .alloy-search-field input {
+  flex: 1;
+  min-width: 0;
+  height: var(--alloy-input-height);
+  padding: 5px 0;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+  font-size: var(--alloy-input-size);
+}
+.alloy-app .alloy-search-field .alloy-icon {
+  min-height: var(--alloy-button-height);
+  height: var(--alloy-button-height);
+  padding: 6px;
+  border-radius: var(--radius-md);
+}
+
+/* Direct Messages and New Conversation sit in the shared content frame (alloy-shell.css:
+ * .alloy-pane-page, .alloy-page-title and .alloy-pane-body). The inbox keeps its parts closer. */
+.alloy-app .alloy-dm-inbox-body {
+  gap: 16px;
+}
+/* Views of the inbox: the shared text tabs, wrapping rather than scrolling. */
+.alloy-app .alloy-dm-inbox .alloy-tabs {
+  flex-wrap: wrap;
+  margin: 0;
+  overflow: visible;
+}
+.alloy-app :is(.alloy-inbox-search, .alloy-recipient-search) {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  max-width: 420px;
+  min-width: 0;
+  margin: 0;
+}
+/* Field labels: 14px/500 in ink. */
+.alloy-app :is(.alloy-inbox-search, .alloy-recipient-search) > label {
+  display: block;
+  margin: 0;
+  color: var(--alloy-text);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.alloy-app :is(.alloy-inbox-search, .alloy-recipient-search) .alloy-search-field {
+  gap: 2px;
+  padding: 0 10px 0 1px;
+}
+.alloy-app :is(.alloy-inbox-search, .alloy-recipient-search) .alloy-search-field input {
+  height: calc(var(--alloy-input-height) - 2px);
+  padding: 0;
+  font-size: var(--alloy-input-size);
+}
+.alloy-app :is(.alloy-inbox-search, .alloy-recipient-search) .alloy-search-field .alloy-icon {
+  width: calc(var(--alloy-input-height) - 4px);
+  min-width: 0;
+  height: calc(var(--alloy-input-height) - 4px);
+  min-height: 0;
+  padding: 0;
+}
+.alloy-app .alloy-conversation-list {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+}
+.alloy-app .alloy-conversation-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  width: 100%;
+  min-height: calc(var(--alloy-row-height) + 20px);
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--alloy-border);
+  background: transparent;
+}
+.alloy-app .alloy-conversation-row:hover {
+  background: var(--alloy-hover);
+}
+.alloy-app .alloy-conversation-row-copy {
+  flex: 1;
+  min-width: 0;
+}
+.alloy-app .alloy-conversation-row-copy > :is(strong, span) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.alloy-app .alloy-conversation-row-copy > strong {
+  font-size: var(--alloy-body-size);
+  font-weight: 600;
+  line-height: var(--alloy-body-line);
+}
+.alloy-app .alloy-conversation-row-copy > span {
+  color: var(--alloy-secondary);
+  font-size: var(--alloy-body-size);
+  line-height: var(--alloy-body-line);
+}
+.alloy-app .alloy-conversation-row-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--alloy-secondary);
+  font-size: var(--alloy-meta-size);
+  white-space: nowrap;
+}
+/* An unread count is a count badge: the copper pill, as in the rail. */
+.alloy-app .alloy-conversation-row-unread {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 0;
+  background: var(--alloy-accent);
+  color: var(--alloy-accent-ink);
+  font: 600 12px/20px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+/* Inbox rows: 56px ruled rows, a 36px portrait, the name over a 12px preview, the time at the
+ * end. */
+.alloy-app .alloy-dm-inbox .alloy-conversation-row {
+  min-height: 56px;
+  padding: 6px 0;
+  color: var(--alloy-text);
+  text-decoration: none;
+}
+.alloy-app .alloy-dm-inbox .alloy-conversation-row-copy > strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.alloy-app .alloy-dm-inbox .alloy-conversation-row-copy > span {
+  font-size: var(--alloy-meta-size);
+  line-height: 1.4;
+}
+.alloy-app .alloy-dm-inbox .alloy-conversation-list > .alloy-secondary {
+  align-self: flex-start;
+  margin-top: 16px;
+}
+.alloy-app :is(.alloy-dm-inbox, .alloy-compose-page) .alloy-conversation-avatar {
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+  flex-basis: 36px;
+  background: var(--alloy-selected);
+  color: var(--alloy-text);
+}
+.alloy-app :is(.alloy-dm-inbox, .alloy-compose-page) .alloy-conversation-avatar > .alloy-avatar {
+  border: 0;
+  background: var(--alloy-selected);
+  color: var(--alloy-text);
+}
+.alloy-app .alloy-conversation-avatar {
+  width: var(--alloy-avatar-size);
+  height: var(--alloy-avatar-size);
+  min-width: var(--alloy-avatar-size);
+  border-radius: 50%;
+  flex-basis: var(--alloy-avatar-size);
+}
+.alloy-app .alloy-conversation-avatar > .alloy-avatar {
+  width: 100%;
+  height: 100%;
+  min-width: 100%;
+}
+.alloy-group-avatars {
+  position: relative;
+  display: block;
+  width: var(--alloy-avatar-size);
+  height: var(--alloy-avatar-size);
+}
+.alloy-app .alloy-group-avatars .alloy-avatar {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  border: 2px solid var(--alloy-bg);
+}
+.alloy-group-avatars .alloy-avatar:first-child {
+  left: 0;
+  top: 0;
+}
+.alloy-group-avatars .alloy-avatar:last-child {
+  right: 0;
+  bottom: 0;
+}
+.alloy-conversation-bot-label {
+  margin-left: 8px;
+  vertical-align: middle;
+  font-size: var(--alloy-meta-size);
+}
+/* Requests: ruled rows, the actions on the name's row. */
+.alloy-app .alloy-dm-requests {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+}
+.alloy-app .alloy-dm-requests > .alloy-page-description {
+  margin: 0 0 8px;
+  color: var(--alloy-secondary);
+  font-size: var(--alloy-body-size);
+  line-height: 1.5;
+}
+.alloy-app .alloy-dm-requests > .alloy-secondary {
+  align-self: flex-start;
+  margin-top: 16px;
+}
+.alloy-app .alloy-dm-request {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  min-height: 56px;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid var(--alloy-border);
+  background: transparent;
+}
+.alloy-app .alloy-dm-request:first-of-type {
+  border-top: 1px solid var(--alloy-border);
+}
+.alloy-app .alloy-dm-request-copy {
+  display: flex;
+  flex: 1 1 240px;
+  flex-direction: column;
+  min-width: 0;
+}
+/* The requester's name leads its row in the row's own type, not a section heading's. */
+.alloy-app .alloy-dm-request h2 {
+  margin: 0;
+  font: 600 14px/1.4 var(--font-sans);
+}
+.alloy-dm-request h2 small {
+  margin-left: 8px;
+  font-size: var(--alloy-meta-size);
+  font-weight: 400;
+  color: var(--alloy-secondary);
+}
+.alloy-app .alloy-dm-request p {
+  margin: 0;
+  color: var(--alloy-secondary);
+  font-size: var(--alloy-meta-size);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.alloy-app .alloy-dm-request .alloy-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: 0;
+}
+.alloy-app .alloy-dm-request .alloy-actions > a:not(.alloy-primary, .alloy-secondary) {
+  color: var(--alloy-link);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.alloy-app .alloy-dm-request .alloy-actions > a:not(.alloy-primary, .alloy-secondary):hover {
+  text-decoration: underline;
+}
+/* The way back from a task page (Room Settings, a Work Request, Anchors, Members) is a secondary
+ * button above the page head, clearly clickable. */
+.alloy-app .alloy-task-page > .alloy-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  min-height: var(--alloy-button-height);
+  margin-bottom: 16px;
+  padding: 4px 16px 4px 12px;
+  border: 1px solid var(--alloy-border-hover);
+  border-radius: var(--radius-md);
+  background: var(--alloy-surface);
+  color: var(--alloy-text);
+  font: 600 14px/20px var(--font-sans);
+  cursor: pointer;
+}
+.alloy-app .alloy-task-page > .alloy-back-link:hover {
+  background: var(--alloy-hover);
+  color: var(--alloy-text);
+}
+.alloy-app .alloy-task-page > .alloy-back-link > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+/* New Conversation's way back sits in its page head as a secondary button (alloy.css). */
+.alloy-app .alloy-compose-page > .alloy-page-title > .alloy-back-link {
+  width: auto;
+  min-height: var(--alloy-button-height);
+  padding: 4px 16px 4px 12px;
+  font-size: 14px;
+}
+.alloy-app .alloy-recipient-form {
+  max-width: none;
+}
+.alloy-selected-recipients {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+/* Chosen people are interactive chips: 32px, 4px corners, 14px text on the selection tint. */
+.alloy-app .alloy-selected-recipients > button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 8px 0 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--alloy-selected);
+  color: var(--alloy-text);
+  font: 500 14px/1 var(--font-sans);
+}
+.alloy-app .alloy-selected-recipients > button:hover {
+  background: var(--alloy-raised);
+}
+.alloy-selected-recipients .alloy-avatar {
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+}
+.alloy-app :is(.alloy-recipient-list, .alloy-recipient-bots) {
+  max-width: 640px;
+  margin: 0;
+}
+/* Group labels: 12px/600 capitals in the secondary ink. */
+.alloy-app :is(.alloy-recipient-list, .alloy-recipient-bots) > h2 {
+  margin: 0 0 4px;
+  color: var(--alloy-secondary);
+  font: 600 12px/1.4 var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+/* People rows: 48px ruled rows, the checkbox beside the name and its one-line detail. */
+.alloy-app .alloy-recipient-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--alloy-border);
+  font-size: var(--alloy-body-size);
+  line-height: var(--alloy-body-line);
+}
+.alloy-recipient-row > input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--alloy-accent);
+}
+.alloy-recipient-row .alloy-avatar {
+  width: var(--alloy-avatar-size);
+  height: var(--alloy-avatar-size);
+  min-width: var(--alloy-avatar-size);
+}
+.alloy-recipient-row > span {
+  display: grid;
+  gap: 0;
+  min-width: 0;
+}
+.alloy-recipient-row strong {
+  font-size: var(--alloy-body-size);
+  font-weight: 600;
+}
+.alloy-recipient-row small {
+  font-size: var(--alloy-meta-size);
+  line-height: 1.4;
+  color: var(--alloy-secondary);
+}
+.alloy-recipient-row .alloy-secondary {
+  margin-left: auto;
+}
+.alloy-recipient-row .alloy-status {
+  margin-left: 8px;
+}
+.alloy-app .alloy-recipient-list > .alloy-secondary {
+  margin-top: 16px;
+}
+.alloy-app .alloy-recipient-list > .alloy-muted {
+  margin: 8px 0 0;
+  color: var(--alloy-secondary);
+}
+.alloy-app .alloy-recipient-count {
+  margin: 0;
+  color: var(--alloy-secondary);
+  font-size: var(--alloy-meta-size);
+  line-height: 1.4;
+}
+.alloy-app .alloy-recipient-form > .alloy-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: 0;
+}
+.alloy-app .alloy-conversation-layout {
+  display: flex;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+}

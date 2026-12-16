@@ -1,0 +1,584 @@
+/* Dedicated 220px Hub Room List rail beside Hub Rooms (zero Hub tab duplication). */
+.alloy-app .alloy-hub-rooms-rail {
+  display: flex;
+  flex: 0 0 220px;
+  width: 220px;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-right: 1px solid var(--alloy-border);
+  background: var(--alloy-sidebar);
+}
+.alloy-app .alloy-hub-rooms-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  height: 48px;
+  min-height: 48px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--alloy-border);
+}
+.alloy-app .alloy-hub-rooms-head h2 {
+  margin: 0;
+  color: var(--alloy-secondary);
+  font: 600 12px/1.4 var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.alloy-app .alloy-hub-rooms-count {
+  color: var(--alloy-secondary);
+  font: 600 12px/1 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.alloy-app .alloy-hub-rooms-list {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  min-height: 0;
+  padding: 8px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+.alloy-app .alloy-hub-room-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--alloy-secondary);
+  font: 500 14px/1.25 var(--font-sans);
+  text-decoration: none;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease,
+    box-shadow 160ms ease;
+}
+.alloy-app .alloy-hub-room-item > svg {
+  flex: none;
+  color: var(--ink-3);
+  transition: color 140ms ease;
+}
+.alloy-app .alloy-hub-room-item:hover {
+  background: var(--alloy-hover);
+  color: var(--alloy-text);
+}
+.alloy-app .alloy-hub-room-item:hover > svg {
+  color: var(--alloy-text);
+}
+.alloy-app .alloy-hub-room-item.has-unread {
+  color: var(--alloy-text);
+  font-weight: 600;
+}
+.alloy-app .alloy-hub-room-item:is(.active, [aria-current="page"]) {
+  border-color: var(--accent-border);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--accent) 18%, var(--surface-1)) 0%,
+    color-mix(in srgb, var(--accent) 8%, var(--surface-1)) 100%
+  );
+  box-shadow: var(--specular-top), 0 0 18px -8px var(--glow);
+  color: var(--alloy-text);
+  font-weight: 600;
+}
+.alloy-app .alloy-hub-room-item:is(.active, [aria-current="page"]) > svg {
+  color: var(--accent-text);
+}
+.alloy-app .alloy-hub-room-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.alloy-app .alloy-hub-room-unread {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 0;
+  background: var(--alloy-accent);
+  color: var(--alloy-accent-ink);
+  font: 600 12px/20px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.alloy-app .alloy-room-amity {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.alloy-app .alloy-hub-rooms-status {
+  padding: 8px 10px;
+  margin: 0;
+}
+.alloy-app .alloy-hub-rooms-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  margin-top: 4px;
+  padding: 0 10px;
+  border: 1px solid var(--alloy-border);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--alloy-secondary);
+  font: 500 13px/1 var(--font-sans);
+}
+.alloy-app .alloy-hub-rooms-more:hover:not(:disabled) {
+  background: var(--alloy-hover);
+  color: var(--alloy-text);
+}
+.alloy-app .alloy-hub-rooms-foot {
+  flex-shrink: 0;
+  padding: 8px;
+  border-top: 1px solid var(--alloy-border);
+}
+.alloy-app .alloy-hub-rooms-new {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: var(--radius-md);
+  color: var(--alloy-secondary);
+  font: 500 13px/1 var(--font-sans);
+  text-decoration: none;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.alloy-app .alloy-hub-rooms-new:hover {
+  background: var(--alloy-hover);
+  color: var(--alloy-text);
+}
+.alloy-app .alloy-room-picker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.alloy-app .alloy-room-picker-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 10px;
+  border-radius: var(--radius-md);
+  color: var(--alloy-text);
+  font: 500 14px/1.25 var(--font-sans);
+  text-decoration: none;
+}
+.alloy-app .alloy-room-picker-option:hover {
+  background: var(--alloy-hover);
+}
+.alloy-app .alloy-room-picker-option.active {
+  background: var(--alloy-selected);
+  font-weight: 600;
+}
+.alloy-app .alloy-conversation-workspace {
+  flex: 1;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  /* Settings, requests and member pages that replace the chat scroll here, once. */
+  overflow-y: auto;
+}
+.alloy-app .alloy-conversation {
+  --alloy-chat-surface: var(--alloy-surface);
+  --alloy-chat-feed: var(--alloy-surface);
+  container: alloy-chat / inline-size;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  gap: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--alloy-surface);
+  overflow: hidden;
+}
+/* Conversation header: tight single row (48px in Rooms, 52px in DMs). */
+.alloy-app .alloy-conversation-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px 12px;
+  min-height: 52px;
+  padding: 6px 16px;
+  border-bottom: 1px solid var(--alloy-border);
+  background: var(--alloy-surface);
+  flex-shrink: 0;
+}
+.alloy-app .alloy-conversation[data-kind="room"]:not(.alloy-thread-panel) .alloy-conversation-heading {
+  min-height: 48px;
+  padding: 6px 16px;
+}
+.alloy-app .alloy-conversation-heading h1 {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  color: var(--alloy-text);
+  font: 600 var(--alloy-title-size) / 1.2 var(--font-condensed);
+  white-space: nowrap;
+}
+.alloy-app .alloy-conversation-heading h1 > span:not(.alloy-status) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.alloy-app .alloy-conversation-heading h1 > svg {
+  flex: none;
+  color: var(--alloy-secondary);
+}
+.alloy-app .alloy-conversation-heading h1 > .alloy-status {
+  font-family: var(--font-sans);
+}
+.alloy-app .alloy-conversation-heading .alloy-channel-title {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  overflow: hidden;
+}
+.alloy-app .alloy-conversation[data-kind="room"] .alloy-channel-title {
+  flex-direction: row;
+  align-items: baseline;
+  flex-wrap: nowrap;
+  gap: 2px 10px;
+}
+.alloy-app .alloy-conversation[data-kind="room"] .alloy-conversation-heading h1 {
+  flex: 0 0 auto;
+  max-width: 55%;
+  line-height: 1.15;
+}
+.alloy-app .alloy-conversation[data-kind="room"] .alloy-conversation-heading h1:only-child {
+  flex: 0 1 auto;
+  max-width: 100%;
+}
+.alloy-app .alloy-mobile-room-heading {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  flex: 1 1 auto;
+  margin: 0;
+}
+.alloy-app .alloy-mobile-room-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 0;
+  height: 34px;
+  min-height: 34px;
+  padding: 0 8px 0 6px;
+  border: 1px solid var(--alloy-border);
+  border-radius: var(--radius-md);
+  background: var(--alloy-raised);
+  color: var(--alloy-text);
+  font: 600 15px/1.2 var(--font-condensed);
+  cursor: pointer;
+}
+.alloy-app .alloy-mobile-room-trigger:hover,
+.alloy-app .alloy-mobile-room-trigger[aria-expanded="true"] {
+  border-color: var(--alloy-border-hover);
+  background: var(--alloy-hover);
+}
+.alloy-app .alloy-mobile-room-trigger > svg {
+  flex: none;
+  color: var(--alloy-secondary);
+}
+.alloy-app .alloy-mobile-room-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.alloy-app .alloy-conversation-heading .alloy-channel-title > p {
+  margin: 0;
+  color: var(--alloy-secondary);
+  font-size: var(--alloy-meta-size);
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.alloy-app .alloy-conversation-heading > .alloy-conversation-avatar {
+  width: var(--alloy-avatar-size);
+  min-width: var(--alloy-avatar-size);
+  height: var(--alloy-avatar-size);
+  flex-basis: var(--alloy-avatar-size);
+  background: var(--alloy-selected);
+  color: var(--alloy-text);
+}
+.alloy-app .alloy-conversation-heading > .alloy-conversation-avatar > .alloy-avatar {
+  border: 0;
+  background: var(--alloy-selected);
+  color: var(--alloy-text);
+  font: 600 var(--alloy-meta-size) / 1 var(--font-sans);
+}
+.alloy-app .alloy-room-purpose {
+  flex: 1 1 0;
+  max-inline-size: 72ch;
+  min-width: 0;
+  margin: 0;
+  color: var(--alloy-secondary);
+  font-size: var(--alloy-meta-size);
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.alloy-app .alloy-conversation-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  margin-left: auto;
+}
+/* The rail toggles are secondary buttons (alloy.css); the rest are bare icon buttons. */
+.alloy-app .alloy-conversation-tools > .alloy-secondary {
+  height: var(--alloy-button-height);
+  min-height: var(--alloy-button-height);
+  padding: 0 10px;
+  gap: 6px;
+}
+.alloy-app .alloy-tool-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 0;
+  background: var(--alloy-raised);
+  color: var(--alloy-secondary);
+  font: 600 11px/1 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.alloy-app .alloy-conversation-tools > .alloy-secondary[aria-pressed="true"] .alloy-tool-count {
+  background: color-mix(in srgb, var(--alloy-accent) 24%, transparent);
+  color: var(--alloy-text);
+}
+.alloy-app .alloy-conversation-tools > .alloy-icon {
+  width: var(--alloy-button-height);
+  min-width: var(--alloy-button-height);
+  height: var(--alloy-button-height);
+  min-height: var(--alloy-button-height);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--alloy-secondary);
+}
+.alloy-app .alloy-conversation-tools > .alloy-icon:hover {
+  background: var(--alloy-hover);
+  color: var(--alloy-text);
+}
+.alloy-app .alloy-conversation-tools > .alloy-chat-members-button {
+  width: auto;
+  padding: 0 10px;
+}
+.alloy-app .alloy-conversation-heading .alloy-conversation-back {
+  width: var(--alloy-button-height);
+  min-width: var(--alloy-button-height);
+  height: var(--alloy-button-height);
+  min-height: var(--alloy-button-height);
+  padding: 0;
+  color: var(--alloy-secondary);
+}
+@media (min-width: 768px) {
+  .alloy-app .alloy-inbox-detail .alloy-conversation-back,
+  .alloy-app .alloy-conversation[data-embedded="true"] .alloy-conversation-back {
+    display: none;
+  }
+}
+.alloy-app .alloy-room-tool-label {
+  font-size: 14px;
+}
+.alloy-amity-conversation .alloy-room-tool-label {
+  display: none;
+}
+.alloy-app .alloy-conversation-body {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  gap: 0;
+}
+.alloy-app .alloy-chat-panel {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  gap: 0;
+  overflow: hidden;
+}
+/* Transcript: the paper ground, newest at the bottom, 14px between messages. */
+.alloy-app .alloy-history {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 16px 20px;
+  border: 0;
+  background: var(--alloy-bg);
+}
+.alloy-app .alloy-history-content {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+/* Push short transcripts to the bottom without flexbox flex-end top-clipping on overflow. */
+.alloy-app .alloy-history-content::before {
+  content: "";
+  flex: 1 0 0;
+}
+.alloy-history-content > * {
+  flex-shrink: 0;
+}
+.alloy-app .alloy-message {
+  margin-top: 14px;
+  gap: 12px;
+}
+.alloy-app .alloy-message:first-child {
+  margin-top: 0;
+}
+.alloy-app .alloy-message > .alloy-avatar {
+  width: var(--alloy-avatar-size);
+  height: var(--alloy-avatar-size);
+  min-width: var(--alloy-avatar-size);
+  flex-basis: var(--alloy-avatar-size);
+  border: 0;
+  border-radius: 50%;
+  background: var(--alloy-selected);
+  color: var(--alloy-text);
+  font: 600 var(--alloy-meta-size) / 1 var(--font-sans);
+}
+.alloy-app .alloy-message-meta {
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  line-height: var(--alloy-body-line);
+}
+.alloy-app .alloy-message-meta strong {
+  color: var(--alloy-text);
+  font-weight: 600;
+}
+.alloy-app .alloy-message-meta time {
+  color: var(--alloy-secondary);
+  font-size: var(--alloy-meta-size);
+  font-variant-numeric: tabular-nums;
+}
+.alloy-app .alloy-message-text {
+  max-width: min(100%, 72ch);
+  margin: 2px 0 0;
+  padding: 0;
+  font-size: var(--alloy-body-size);
+  line-height: var(--alloy-body-line);
+}
+/* The day marker: the label, then a hairline to the edge. */
+.alloy-app .alloy-message-day {
+  justify-content: flex-start;
+  gap: 12px;
+  margin: 14px 0 0;
+  color: var(--alloy-secondary);
+  font-size: var(--alloy-meta-size);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.alloy-app .alloy-message-day:first-child {
+  margin-top: 0;
+}
+.alloy-app .alloy-message-day::before {
+  display: none;
+}
+.alloy-app .alloy-message-day::after {
+  content: "";
+  display: block;
+  flex: 1 1 auto;
+  height: 1px;
+  background: var(--alloy-border);
+}
+.alloy-app .alloy-message[data-thread-selected] {
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--alloy-selected);
+}
+.alloy-app .alloy-message-continuation {
+  margin-top: 4px;
+}
+.alloy-app .alloy-message-quote {
+  border-left-color: var(--alloy-border-hover);
+}
+/* Reactions and the thread link are interactive chips (alloy.css) on the transcript's ground. */
+.alloy-app .alloy-reactions button {
+  background: var(--alloy-surface);
+}
+.alloy-app .alloy-thread-link {
+  padding: 0 10px;
+  background: var(--alloy-surface);
+}
+/* An attachment is a media card; a file shows an 88x56 tile in place of a preview. */
+.alloy-app .alloy-message-attachments .alloy-attachment {
+  width: min(480px, 100%);
+  border: 1px solid var(--alloy-border);
+  border-radius: var(--radius-lg);
+  background: var(--alloy-surface);
+}
+.alloy-app .alloy-message-attachments .alloy-attachment-preview {
+  width: calc(100% - 16px);
+  border-radius: var(--radius-sm);
+}
+.alloy-app .alloy-message-attachments .alloy-attachment figcaption {
+  padding: 8px;
+}
+.alloy-app .alloy-message-attachments .alloy-attachment-file figcaption {
+  grid-template-columns: 88px minmax(0, 1fr) var(--alloy-button-height);
+  gap: 12px;
+}
+.alloy-app .alloy-message-attachments .alloy-attachment-file figcaption > svg {
+  box-sizing: border-box;
+  width: 88px;
+  height: 56px;
+  padding: 17px 33px;
+  border-radius: var(--radius-sm);
+  background: var(--alloy-raised);
+  color: var(--alloy-secondary);
+}
+.alloy-app .alloy-message-attachments .alloy-attachment figcaption a {
+  color: var(--alloy-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+.alloy-app .alloy-message-attachments .alloy-attachment figcaption a:hover {
+  text-decoration: underline;
+}
+.alloy-app .alloy-message-attachments .alloy-attachment-details > span {
+  color: var(--alloy-secondary);
+  font-size: var(--alloy-meta-size);
+  line-height: 1.4;
+}
