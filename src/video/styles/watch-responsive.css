@@ -1,0 +1,331 @@
+/* Watch Responsive Breakpoints */
+@media (max-width: 1180px) {
+  .fw-video-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 960px) {
+  .fw-video-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fw-active-desktop.is-two-col {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .fw-page {
+    gap: 20px;
+  }
+
+  .fw-filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .fw-filter-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    max-width: 100%;
+    padding-bottom: 2px;
+  }
+
+  .fw-filter-chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .fw-filter-chips .fv-chip {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .fw-search-wrap {
+    width: 100%;
+  }
+
+  .fw-rail-arrows {
+    display: none;
+  }
+
+  .fw-live-desktop {
+    display: none;
+  }
+
+  .fw-live-mobile {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .fw-mobile-hero-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--surface-1);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    text-decoration: none;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .fw-mobile-hero-body {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px;
+    min-width: 0;
+  }
+
+  .fw-mobile-hero-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .fw-mobile-sd-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+    background: var(--surface-1);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    text-decoration: none;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .fw-mobile-sd-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11px;
+  }
+
+  .fw-mobile-sd-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .fw-mobile-sd-title-col {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .fw-mobile-sd-theme {
+    margin: 0;
+    font-family: var(--font-display, var(--font-sans));
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--ink);
+  }
+
+  .fw-mobile-sd-timer {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    flex-shrink: 0;
+  }
+
+  .fw-mobile-sd-timer .fw-sd-clock {
+    color: var(--ink);
+    font-size: 18px;
+  }
+
+  .fw-mobile-sd-stations {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .fw-mobile-sd-station {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .fw-mobile-sd-thumb {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    background: #171922;
+    border: 1px solid var(--line);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .fw-mobile-sd-handle {
+    font-size: 9.5px;
+    color: var(--ink-3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .fw-mobile-also {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .fw-mobile-also-rail {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    max-width: 100%;
+    padding-bottom: 2px;
+  }
+
+  .fw-mobile-also-rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  .fw-mobile-also-rail .fw-live-card {
+    flex: 0 0 218px;
+  }
+
+  .fw-mobile-also-rail .fw-live-card-showdown {
+    flex: 0 0 280px;
+  }
+
+  .fw-active-desktop {
+    display: none;
+  }
+
+  .fw-active-mobile {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .fw-active-mobile-rail {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    max-width: 100%;
+    padding-bottom: 4px;
+  }
+
+  .fw-active-mobile-rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  .fw-active-card {
+    flex: 0 0 216px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px;
+    background: var(--surface-1);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    text-decoration: none;
+    min-width: 0;
+  }
+
+  .fw-active-card-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .fw-active-card-foot {
+    margin-top: auto;
+    padding-top: 6px;
+    font-size: 11px;
+    color: var(--ink-3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (max-width: 640px) {
+  .fw-video-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .fw-mobile-collapsed-item {
+    display: none;
+  }
+
+  .fw-mobile-show-more-wrap {
+    display: block;
+  }
+}
+
+.fv-paywall-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 260px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.fv-paywall-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.16;
+  filter: blur(8px);
+  pointer-events: none;
+}
+
+.fv-paywall-card {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  max-width: 520px;
+  padding: 22px 24px;
+  background: color-mix(in srgb, var(--surface-1) 94%, transparent);
+  border: 1px solid var(--line-strong);
+}
+
+.fw-badge-ticket {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 2px 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: var(--accent);
+  color: var(--on-accent);
+}
