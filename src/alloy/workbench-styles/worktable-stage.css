@@ -1,0 +1,740 @@
+/* A contribution: a fluid app view. Single-row 48px Review Toolbar over an uncrushed stage
+ * (856px at 1440px) beside the 336px Inspector, with floating bottom-center canvas controls. */
+.alloy-app .alloy-worktable {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 336px;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--alloy-surface);
+}
+/* A collapsed inspector gives the stage the whole content area. */
+.alloy-app .alloy-worktable[data-inspector="closed"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.alloy-app .alloy-worktable.is-pinning .alloy-image-canvas img {
+  cursor: crosshair;
+}
+.alloy-app .alloy-contribution-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0;
+  overflow: auto;
+  background: var(--alloy-bg);
+}
+.alloy-app .alloy-worktable-bar {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  flex: none;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 48px;
+  min-height: 48px;
+  margin: 0;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--alloy-border);
+  background: var(--alloy-surface);
+}
+.alloy-app .alloy-worktable-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+.alloy-app .alloy-worktable-back {
+  flex: 0 0 auto;
+  min-height: 30px;
+  height: 30px;
+  padding: 0 8px;
+  gap: 4px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.alloy-app .alloy-worktable-heading {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+}
+.alloy-app .alloy-worktable-heading h1 {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font: 600 15px/1.2 var(--font-condensed);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Specificity (0,4,0) beats alloy.css :is(.alloy-app, .app-dialog[data-application="alloy"]) .alloy-select (0,3,0) width: 100%. */
+.alloy-app .alloy-worktable-bar .alloy-select.alloy-worktable-version-select {
+  flex: 0 0 auto;
+  width: auto;
+  max-width: 130px;
+}
+.alloy-app .alloy-worktable-bar .alloy-select.alloy-worktable-version-select .alloy-select-trigger {
+  width: auto;
+  height: 30px;
+  min-height: 30px;
+  gap: 6px;
+  padding: 0 8px 0 10px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.alloy-app .alloy-worktable-bar-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+}
+.alloy-app .alloy-worktable-bar-actions > :is(button, a) {
+  flex: 0 0 auto;
+  flex-shrink: 0;
+  min-height: 30px;
+  height: 30px;
+  padding: 0 8px;
+  gap: 5px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.alloy-app .alloy-worktable-wide-label {
+  display: none;
+}
+@media (min-width: 1560px) {
+  .alloy-app .alloy-worktable-wide-label {
+    display: inline;
+  }
+}
+.alloy-app .alloy-worktable-bar-actions > .alloy-icon {
+  width: 30px;
+  min-width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--alloy-secondary);
+}
+.alloy-app .alloy-worktable-bar-actions > .alloy-inspector-toggle[aria-pressed="true"] {
+  border-color: var(--accent-border-strong, var(--alloy-accent));
+  background: var(--alloy-selected);
+  color: var(--alloy-text);
+}
+.alloy-app .alloy-worktable-accept {
+  border-color: var(--alloy-border-hover);
+  color: var(--alloy-text);
+}
+.alloy-app .alloy-worktable-accepted {
+  border-color: color-mix(in srgb, var(--success) 55%, transparent);
+  background: var(--success-bg);
+  color: var(--alloy-success);
+}
+.alloy-app .alloy-artifact-byline {
+  display: none;
+  align-items: center;
+  flex: none;
+  gap: 6px;
+  color: var(--alloy-secondary);
+  font-size: var(--alloy-meta-size);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.alloy-app .alloy-artifact-byline-text {
+  display: none;
+}
+@media (min-width: 1560px) {
+  .alloy-app .alloy-artifact-byline {
+    display: flex;
+  }
+  .alloy-app .alloy-artifact-byline-text {
+    display: inline;
+  }
+}
+.alloy-app .alloy-artifact-byline .alloy-avatar {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  border: 0;
+  background: var(--alloy-raised);
+  color: var(--alloy-text);
+}
+.alloy-app .alloy-contribution-main > :is(.alloy-iteration-notice, .alloy-error) {
+  margin: 10px 16px 0;
+}
+/* The stage: full artwork space with floating bottom-center crisp studio canvas controls. */
+.alloy-app .alloy-viewer {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 16px 16px 20px;
+}
+.alloy-app .alloy-canvas-pin-hint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 12px;
+  border: 1px solid var(--accent-border-strong, var(--alloy-accent));
+  border-radius: var(--radius-md);
+  background: var(--alloy-selected);
+  color: var(--alloy-text);
+  font-size: 13px;
+}
+.alloy-app .alloy-canvas-pill {
+  position: sticky;
+  bottom: 14px;
+  z-index: 6;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: auto;
+  padding: 4px 8px;
+  border: 1px solid var(--alloy-border-hover);
+  border-radius: 0;
+  background: var(--alloy-surface);
+  box-shadow: var(--alloy-shadow);
+}
+.alloy-app .alloy-canvas-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--alloy-text);
+  font: 500 13px/1 var(--font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.alloy-app .alloy-canvas-pill-btn:hover {
+  background: var(--alloy-hover);
+}
+.alloy-app .alloy-canvas-pill-btn.is-active {
+  background: var(--alloy-accent);
+  color: var(--alloy-accent-ink);
+}
+.alloy-app .alloy-canvas-pill-zoom {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 4px;
+  border-inline: 1px solid var(--alloy-border);
+}
+.alloy-app .alloy-canvas-pill-percent {
+  min-width: 40px;
+  color: var(--alloy-text);
+  font-size: 12px;
+  line-height: 1;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.alloy-app .alloy-canvas-pill .alloy-icon {
+  width: 30px;
+  min-width: 30px;
+  height: 30px;
+  min-height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--alloy-secondary);
+}
+.alloy-app .alloy-canvas-pill .alloy-icon:hover:not(:disabled) {
+  background: var(--alloy-hover);
+  color: var(--alloy-text);
+}
+.alloy-app .alloy-inspector-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.alloy-app .alloy-inspector-sheet-bar,
+.alloy-app .alloy-inspector-backdrop,
+.alloy-app .alloy-inspector-sheet-handle {
+  display: none;
+}
+/* Focus mode: the viewer alone, filling the screen. */
+.alloy-app .alloy-viewer:fullscreen {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  overflow: auto;
+  background: var(--alloy-bg);
+  --alloy-image-fit-height: calc(100dvh - 96px);
+}
+.alloy-app .alloy-viewer:fullscreen .alloy-image-canvas {
+  --alloy-image-fit-height: calc(100dvh - 96px);
+}
+.alloy-app .alloy-anchor-saved {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.alloy-app .alloy-anchor-saved > svg {
+  color: var(--success);
+}
+.alloy-app .alloy-image-viewport {
+  overflow: auto;
+  border-radius: var(--radius-lg);
+  min-height: 0;
+  max-width: 100%;
+}
+.alloy-app .alloy-image-canvas {
+  position: relative;
+  margin-inline: auto;
+  max-width: none;
+  --alloy-image-fit-height: 700px;
+}
+.alloy-app .alloy-image-canvas img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border: 1px solid var(--alloy-border);
+  border-radius: var(--radius-lg);
+}
+/* Observation pins: 28px numbered discs on the image, surface-1 ringed in ink at rest and the
+ * accent when chosen. */
+.alloy-app .alloy-image-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  min-height: 0;
+  padding: 0;
+  border: 2px solid var(--alloy-text);
+  border-radius: 50%;
+  background: var(--alloy-surface);
+  color: var(--alloy-text);
+  font: 600 12px/1 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.alloy-app .alloy-image-pin.selected {
+  background: var(--alloy-accent);
+  color: var(--alloy-accent-ink);
+}
+@media (max-width: 899px), (pointer: coarse) {
+  .alloy-app .alloy-image-pin {
+    width: 44px;
+    height: 44px;
+  }
+}
+.alloy-app .alloy-image-pin.is-active {
+  background: var(--alloy-accent);
+  color: var(--alloy-accent-ink);
+  outline: 2px solid var(--alloy-surface);
+}
+.alloy-app .alloy-media-preview {
+  display: grid;
+  gap: 16px;
+}
+.alloy-app .alloy-media-preview :is(video, audio) {
+  display: block;
+  max-width: 100%;
+  width: 100%;
+  max-height: 520px;
+}
+.alloy-app .alloy-iteration-notes {
+  max-width: 66ch;
+  color: var(--alloy-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* Inspector: the secondary column beside the stage, underlined 44px tabs over the chosen panel. */
+.alloy-app .alloy-inspector {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-left: 1px solid var(--alloy-border);
+  background: var(--alloy-surface);
+}
+.alloy-app .alloy-inspector[hidden] {
+  display: none;
+}
+.alloy-app .alloy-inspector .alloy-inspector-tabs {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: nowrap;
+  gap: 0 10px;
+  padding: 0 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--alloy-border);
+}
+.alloy-app .alloy-inspector .alloy-inspector-tabs::-webkit-scrollbar {
+  display: none;
+}
+.alloy-app .alloy-inspector .alloy-inspector-tabs > button {
+  flex: 0 0 auto;
+  height: 40px;
+  min-height: 40px;
+  margin-bottom: -1px;
+  padding: 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--alloy-secondary);
+  font: 600 12px/1 var(--font-sans);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.alloy-app .alloy-inspector .alloy-inspector-tabs > button:hover {
+  background: transparent;
+  color: var(--alloy-text);
+}
+.alloy-app .alloy-inspector .alloy-inspector-tabs > button[aria-selected="true"] {
+  background: transparent;
+  border-bottom-color: var(--alloy-accent);
+  box-shadow: none;
+  color: var(--alloy-text);
+}
+.alloy-app .alloy-inspector > section {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px 14px 16px;
+}
+.alloy-app .alloy-inspector > section[hidden] {
+  display: none;
+}
+.alloy-app .alloy-inspector-details dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 12px;
+  margin: 0 0 12px;
+  font-size: var(--alloy-meta-size);
+}
+.alloy-app .alloy-inspector-details dt {
+  color: var(--alloy-secondary);
+}
+.alloy-app .alloy-inspector-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.alloy-app .alloy-observation-trigger {
+  flex-shrink: 0;
+  width: 100%;
+  min-height: 40px;
+  margin-top: auto;
+  padding: 8px 12px;
+  border: 1px solid var(--alloy-border-hover);
+  border-radius: var(--radius-sm);
+  background: var(--alloy-input);
+  color: var(--alloy-secondary);
+  text-align: left;
+}
+.alloy-app .alloy-observation-trigger:hover {
+  border-color: var(--alloy-text);
+}
+.alloy-app .alloy-iteration-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-block: 8px;
+  border-top: 1px solid var(--alloy-border);
+}
+.alloy-app .alloy-iteration-choice {
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  flex: 1;
+  min-width: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--alloy-text);
+  padding: 8px;
+}
+.alloy-app .alloy-iteration-choice[aria-pressed="true"] {
+  background: var(--alloy-selected);
+}
+.alloy-app .alloy-iteration-choice small {
+  overflow-wrap: anywhere;
+  white-space: normal;
+  color: var(--alloy-secondary);
+  font-size: var(--alloy-meta-size);
+}
+.alloy-app .alloy-iteration-compare {
+  flex: 0 0 auto;
+}
+/* Other work in the conversation: ruled rows under a small heading. */
+.alloy-app .alloy-related-work {
+  margin-top: 24px;
+}
+.alloy-app .alloy-related-work h3 {
+  margin-bottom: 4px;
+  font: 600 16px/1.3 var(--font-condensed);
+}
+.alloy-app .alloy-related-list {
+  display: grid;
+}
+.alloy-app .alloy-related-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--alloy-border);
+  color: var(--alloy-text);
+  text-decoration: none;
+}
+.alloy-app .alloy-related-item > svg {
+  color: var(--alloy-secondary);
+}
+.alloy-app .alloy-related-item:hover strong {
+  text-decoration: underline;
+}
+.alloy-app .alloy-related-item strong,
+.alloy-app .alloy-related-item small {
+  display: block;
+}
+.alloy-app .alloy-related-item small {
+  margin-top: 4px;
+  color: var(--alloy-secondary);
+  font-size: var(--alloy-meta-size);
+}
+.alloy-app .alloy-inspector > .alloy-annotations {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.alloy-app .alloy-inspector > .alloy-annotations > .alloy-observation-list {
+  flex: 1;
+}
+.alloy-app .alloy-observation-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+/* An observation: a 24px portrait and the name, its spot as a small outlined chip at the end
+ * of the row, then the note. */
+.alloy-app .alloy-annotation {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 0;
+  margin: 0;
+  border-bottom: 1px solid var(--alloy-border);
+}
+.alloy-app .alloy-annotation > .alloy-avatar {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  border: 0;
+  background: var(--alloy-raised);
+  color: var(--alloy-text);
+}
+.alloy-app .alloy-annotation > div {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+  min-width: 0;
+}
+.alloy-app .alloy-annotation .alloy-message-meta {
+  display: inline-flex;
+  gap: 8px;
+  min-height: 24px;
+  align-items: center;
+  font-size: var(--alloy-body-size);
+}
+.alloy-app .alloy-annotation .alloy-message-meta strong {
+  font-weight: 600;
+}
+/* The observation's spot: an outlined 32px chip that jumps to it. */
+.alloy-app .alloy-anchor-label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  margin: 0 0 0 auto;
+  padding: 0 10px;
+  border: 1px solid var(--alloy-border-hover);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--alloy-text);
+  font: 500 14px/1.2 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.alloy-app .alloy-anchor-label:hover {
+  background: var(--alloy-hover);
+}
+.alloy-app .alloy-annotation > div > :not(.alloy-message-meta, .alloy-anchor-label) {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+.alloy-app .alloy-annotation p {
+  margin: 8px 0 0;
+  line-height: var(--alloy-body-line);
+  overflow-wrap: anywhere;
+}
+.alloy-app .alloy-annotation .alloy-observation-date {
+  margin: 6px 0 0;
+  color: var(--alloy-secondary);
+  font-size: var(--alloy-meta-size);
+  line-height: 1.4;
+}
+.alloy-app .alloy-annotation-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 12px 0 0;
+  border: 0;
+  border-top: 1px solid var(--alloy-border);
+  border-radius: 0;
+  background: transparent;
+}
+.alloy-app .alloy-annotation-form .alloy-list-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+  padding: 0;
+  border: 0;
+}
+.alloy-app .alloy-annotation-form .alloy-list-row > label {
+  font-size: 14px;
+  font-weight: 500;
+}
+.alloy-app .alloy-annotation-form textarea {
+  width: 100%;
+  min-height: 96px;
+  margin: 0;
+  resize: vertical;
+}
+.alloy-app .alloy-annotation-form .alloy-primary {
+  width: 100%;
+  min-height: var(--alloy-button-height);
+}
+.alloy-app .alloy-text-preview {
+  min-width: 0;
+  border: 1px solid var(--alloy-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--alloy-surface);
+}
+.alloy-app .alloy-text-preview pre {
+  padding: 8px 10px 16px 0;
+  margin: 0;
+  min-height: 312px;
+  overflow: auto;
+  font: var(--alloy-body-size) / 1.55 var(--font-mono);
+}
+/* The chosen line: the selection tint. */
+.alloy-app .alloy-text-preview pre > div {
+  display: flex;
+  align-items: baseline;
+}
+.alloy-app .alloy-text-preview pre > div.selected {
+  background: var(--alloy-selected);
+}
+.alloy-app .alloy-text-preview pre > div > button {
+  width: 48px;
+  flex: 0 0 48px;
+  min-height: 0;
+  margin-right: 10px;
+  padding: 0 8px;
+  border: 0;
+  border-right: 1px solid var(--alloy-border);
+  border-radius: 0;
+  background: var(--alloy-raised);
+  color: var(--alloy-secondary);
+  font: inherit;
+  font-size: var(--alloy-meta-size);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.alloy-app .alloy-text-preview pre code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+}
+.alloy-app .alloy-text-preview.text pre {
+  font-family: var(--font-sans);
+}
+.alloy-app .alloy-text-preview.text pre code {
+  font-family: inherit;
+}
+.alloy-app .alloy-text-comparison {
+  min-width: 0;
+}
+.alloy-app .alloy-text-comparison.comparing {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 3px;
+}
+.alloy-app .alloy-image-comparison {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 3px;
+}
+.alloy-app .alloy-image-comparison-pane {
+  min-width: 0;
+  border: 1px solid var(--alloy-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--alloy-surface);
+}
+.alloy-app .alloy-comparison-image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.alloy-app .alloy-comparison-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--alloy-border);
+  background: var(--alloy-raised);
+}
+.alloy-app .alloy-comparison-heading h3 {
+  margin: 0;
+  font: 600 16px/1.3 var(--font-condensed);
+}
+.alloy-app .alloy-comparison-heading .alloy-select {
+  width: 148px;
+}
+.alloy-app .alloy-comparison-heading .alloy-select-trigger {
+  height: var(--alloy-input-height);
+  min-height: var(--alloy-input-height);
+  padding-block: 4px;
+  line-height: var(--alloy-body-line);
+}
+.alloy-app .alloy-comparison-heading p {
+  margin: 0;
+  width: 100%;
+  line-height: 20px;
+}
+.alloy-app .alloy-worktable.alloy-iteration-editor {
+  display: block;
+  overflow: auto;
+}
+

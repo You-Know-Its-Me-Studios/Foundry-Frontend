@@ -1,0 +1,595 @@
+/* Below 1024px stack inspector under the stage on tablets; on mobile <=768px it becomes a bottom sheet. */
+@media (min-width: 769px) and (max-width: 1023px) {
+  .alloy-app .alloy-worktable {
+    display: block;
+    height: auto;
+    overflow: visible;
+  }
+  .alloy-app .alloy-contribution-main {
+    overflow: visible;
+  }
+  .alloy-app .alloy-inspector {
+    width: auto;
+    min-height: 300px;
+    border-left: 0;
+    border-top: 1px solid var(--alloy-border);
+  }
+  .alloy-app .alloy-worktable-bar {
+    height: auto;
+    flex-wrap: wrap;
+    padding: 8px 12px;
+    position: static;
+  }
+  .alloy-app .alloy-worktable-bar-actions {
+    flex-wrap: wrap;
+  }
+  .alloy-app .alloy-observation-list {
+    max-height: 420px;
+  }
+  .alloy-app .alloy-contribution-editor {
+    padding: 16px 20px 32px;
+  }
+}
+@media (max-width: 650px) {
+  .alloy-app .alloy-workbench-toolbar {
+    flex-wrap: wrap;
+  }
+  .alloy-app :is(.alloy-workbench-search, .alloy-workbench-room-filter, .alloy-workbench-kind-filter) {
+    flex-basis: 100%;
+  }
+  .alloy-app .alloy-workbench-view-toggle {
+    margin-left: 0;
+  }
+  .alloy-app .alloy-workbench-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .alloy-app .alloy-workbench-collection {
+    padding: 16px 16px 32px;
+  }
+  .alloy-app .alloy-contribution-columns {
+    display: none;
+  }
+  .alloy-app .alloy-contribution-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    padding: 12px 0;
+    gap: 8px 12px;
+  }
+  .alloy-app .alloy-contribution-identity {
+    grid-column: 1/-1;
+  }
+  .alloy-app .alloy-contribution-updated {
+    grid-column: 1/-1;
+  }
+  .alloy-app .alloy-contribution-fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .alloy-app .alloy-iteration-row {
+    flex-wrap: wrap;
+  }
+  .alloy-app .alloy-iteration-compare {
+    margin-left: auto;
+  }
+  .alloy-app .alloy-text-comparison.comparing {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .alloy-app .alloy-image-comparison {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .alloy-app .alloy-board-search {
+    flex-basis: 100%;
+  }
+  .alloy-app .alloy-board-bar {
+    padding: 16px 20px 0;
+  }
+  .alloy-app .alloy-board-body {
+    padding: 16px 20px;
+  }
+  .alloy-app .alloy-task-drawer {
+    width: 100%;
+    border-left: 0;
+  }
+  .alloy-app .alloy-task-drawer-header {
+    padding: 8px 12px 8px 16px;
+  }
+  .alloy-app .alloy-task-form-body {
+    padding: 0 16px 20px;
+  }
+  .alloy-app :is(.alloy-task-capsules, .alloy-task-comments) {
+    margin: 0 16px;
+  }
+  .alloy-app .alloy-task-detail-actions {
+    padding: 12px 16px;
+  }
+  .alloy-app :is(.alloy-task-conflict, .alloy-task-confirm) {
+    margin: 12px 16px;
+  }
+  .alloy-app .alloy-task-detail > .alloy-error {
+    margin: 12px 16px 0;
+  }
+}
+
+@media (max-width: 899px), (pointer: coarse) {
+  .alloy-app .alloy-task-controls button,
+  .alloy-app .alloy-task-chip > button,
+  .alloy-app .alloy-board-column > header .alloy-column-rename-trigger {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .alloy-app .alloy-task-add {
+    min-height: 44px;
+  }
+  .alloy-app .alloy-board-column > header .alloy-column-rename-trigger {
+    opacity: 1;
+  }
+}
+
+/* Where the viewer cannot go fullscreen itself (iOS Safari), it fills the window instead. */
+.alloy-app .alloy-viewer[data-fullscreen="true"] {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100dvw;
+  height: 100dvh;
+  padding: 16px;
+  overflow: auto;
+  background: var(--alloy-bg);
+  --alloy-image-fit-height: calc(100dvh - 96px);
+}
+.alloy-app .alloy-viewer[data-fullscreen="true"] .alloy-image-canvas {
+  --alloy-image-fit-height: calc(100dvh - 96px);
+}
+/* Exit Fullscreen inside the viewer, where it stays reachable in either fullscreen mode. */
+.alloy-app .alloy-viewer-exit {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  align-self: flex-end;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  border: 1px solid var(--alloy-border-hover);
+  border-radius: var(--radius-md);
+  background: var(--alloy-surface);
+}
+/* The inspector's own Close button exists for phones only. */
+.alloy-app .alloy-inspector-close {
+  display: none;
+}
+/* Phones and tablets. */
+@media (max-width: 768px) {
+  /* Briefing: 20px gutters; the head stacks and its actions wrap. */
+  .alloy-app .alloy-briefing {
+    padding: 16px 20px 32px;
+  }
+  .alloy-app .alloy-briefing-heading {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .alloy-app .alloy-briefing-heading > div:first-child {
+    flex: none;
+  }
+  .alloy-app .alloy-briefing-actions {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+  /* Worktable mobile 390px: full-bleed stage + collapsible bottom sheet for Observations | Iterations | Details. */
+  .alloy-app .alloy-worktable {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .alloy-app .alloy-contribution-main {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+  }
+  .alloy-app .alloy-worktable-bar {
+    height: auto;
+    min-height: 44px;
+    padding: 6px 10px;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+  .alloy-app .alloy-worktable-back {
+    padding: 0 8px;
+  }
+  .alloy-app .alloy-worktable-back-label,
+  .alloy-app .alloy-artifact-byline,
+  .alloy-app .alloy-worktable-action-label {
+    display: none;
+  }
+  .alloy-app .alloy-worktable-heading {
+    min-width: 0;
+  }
+  .alloy-app .alloy-worktable-heading h1 {
+    max-width: none;
+    font-size: 15px;
+  }
+  .alloy-app .alloy-worktable-bar .alloy-select.alloy-worktable-version-select {
+    max-width: 108px;
+  }
+  .alloy-app .alloy-viewer {
+    padding: 0 0 68px;
+  }
+  .alloy-app .alloy-image-viewport {
+    border-radius: 0;
+  }
+  .alloy-app .alloy-image-canvas img {
+    border-radius: 0;
+    border-inline: 0;
+  }
+  .alloy-app .alloy-canvas-pill {
+    bottom: 12px;
+    max-width: calc(100% - 16px);
+    padding: 3px 6px;
+  }
+  .alloy-app .alloy-canvas-pill-btn > span {
+    display: none;
+  }
+  .alloy-app .alloy-contribution-main > :is(.alloy-iteration-notice, .alloy-error) {
+    margin-inline: 12px;
+  }
+  .alloy-app .alloy-image-canvas {
+    --alloy-image-fit-height: min(65dvh, 520px);
+  }
+  .alloy-app .alloy-inspector-sheet-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    flex: none;
+    border-top: 1px solid var(--alloy-border-hover);
+    background: var(--alloy-surface);
+  }
+  .alloy-app .alloy-inspector-sheet-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 44px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--alloy-text);
+    font: 600 12px/1 var(--font-sans);
+    white-space: nowrap;
+  }
+  .alloy-app .alloy-inspector-sheet-trigger + .alloy-inspector-sheet-trigger {
+    border-left: 1px solid var(--alloy-border);
+  }
+  .alloy-app .alloy-inspector-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 54;
+    background: var(--theme-backdrop, rgba(0, 0, 0, 0.55));
+  }
+  .alloy-app .alloy-inspector-sheet-handle {
+    display: block;
+    flex: none;
+    width: 36px;
+    height: 4px;
+    margin: 8px auto 2px;
+    border-radius: 0;
+    background: var(--alloy-border-hover);
+  }
+  .alloy-app .alloy-inspector {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 55;
+    width: 100%;
+    max-height: 70dvh;
+    border-left: 0;
+    border-top: 1px solid var(--alloy-border-hover);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    box-shadow: var(--alloy-shadow);
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+  .alloy-app .alloy-observation-list {
+    max-height: none;
+  }
+  .alloy-app .alloy-inspector-close {
+    display: inline-grid;
+    place-items: center;
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    min-height: 36px;
+    margin: 0;
+  }
+  /* A task opens full width. */
+  .alloy-app .alloy-task-drawer {
+    width: 100%;
+    border-left: 0;
+  }
+  /* Mobile Kanban: single non-wrapping pill switcher + single active column (no duplicate title). */
+  .alloy-app .alloy-board-status-switcher-wrap {
+    display: block;
+  }
+  .alloy-app.alloy-layout .alloy-board-columns,
+  .alloy-app .alloy-board-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    overflow-x: hidden;
+  }
+  .alloy-app .alloy-board-column {
+    flex: none;
+    min-width: 0;
+  }
+  .alloy-app .alloy-board-column:not(.is-mobile-active) {
+    display: none;
+  }
+  .alloy-app .alloy-board-column > header:not(:has(input)) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+/* Touch: the drag grip is hidden (drag needs a mouse), the card's Move menu is always shown in
+ * the card's reserved corner, the column's Create button is a 44px target, and a tap anywhere
+ * on the card opens it. */
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
+  .alloy-app .alloy-task-grip {
+    display: none;
+  }
+  .alloy-app .alloy-task-controls {
+    position: relative;
+    z-index: 2;
+    margin: -8px -8px 0 0;
+    padding: 0;
+    opacity: 1;
+    pointer-events: auto;
+    border-color: transparent;
+    background: transparent;
+  }
+  .alloy-app .alloy-task-controls button {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
+  .alloy-app .alloy-task-open::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  .alloy-app .alloy-task-card :is(a, button):not(.alloy-task-open) {
+    position: relative;
+    z-index: 2;
+  }
+  .alloy-app .alloy-board-column > header .alloy-icon {
+    width: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+@media (max-width: 600px) {
+  .alloy-app .alloy-board-column {
+    flex-basis: 86vw;
+  }
+  .alloy-app .alloy-workbench-room-filter {
+    flex-basis: 100%;
+  }
+}
+
+/* Briefing prose keeps a 66ch measure; the Kanban Board shows one lane at a time in a narrow pane;
+ * inline video is capped at 360px; the Undo and Iteration notices; the empty Hub's first steps. */
+.alloy-app .alloy-briefing-lead,
+.alloy-app .alloy-briefing-description,
+.alloy-app .alloy-briefing-prose {
+  max-width: 66ch;
+  white-space: normal;
+}
+/* An empty Hub's first steps (spec 5): flush left in the column, not boxed. */
+.alloy-app .alloy-briefing-starter {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  max-width: 66ch;
+  padding: 24px 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+}
+.alloy-app .alloy-briefing-starter > svg {
+  color: var(--alloy-secondary);
+}
+.alloy-app .alloy-briefing-starter > h2 {
+  margin: 0;
+  font: 600 20px/1.2 var(--font-condensed);
+}
+.alloy-app .alloy-briefing-starter > p {
+  margin: 0;
+  color: var(--alloy-secondary);
+  line-height: 1.5;
+}
+.alloy-app .alloy-briefing-starter > .alloy-actions {
+  gap: 8px;
+  margin-top: 4px;
+}
+/* Notices: information on its tint, flush, with their actions at the end. */
+.alloy-app .alloy-iteration-notice,
+.alloy-app .alloy-board-undo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 8px 8px 16px;
+  margin-bottom: 12px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--info-bg);
+  color: var(--alloy-text);
+  font-size: 14px;
+}
+.alloy-app .alloy-media-preview video {
+  max-height: 360px;
+  width: 100%;
+  object-fit: contain;
+  background: var(--alloy-bg);
+  border-radius: var(--radius-lg);
+}
+.alloy-app .alloy-inspector {
+  width: var(--alloy-inspector-width, 336px);
+}
+/* One lane at a time on mobile/narrow panes: single non-wrapping horizontally scrollable pill bar
+ * with subtle right-edge fade mask so Done never wraps onto an orphan second row. */
+.alloy-app .alloy-board-status-switcher-wrap {
+  display: none;
+  position: relative;
+  min-width: 0;
+  flex: none;
+}
+.alloy-app .alloy-board-status-switcher-wrap::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 28px;
+  pointer-events: none;
+  background: linear-gradient(to right, transparent, var(--alloy-bg));
+}
+.alloy-app .alloy-board-status-switcher {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 28px 4px 0;
+  margin: 0;
+  border-bottom: 0;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.alloy-app .alloy-board-status-switcher::-webkit-scrollbar {
+  display: none;
+}
+.alloy-app .alloy-board-status-switcher button {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--alloy-border);
+  border-radius: 0;
+  background: var(--alloy-surface);
+  box-shadow: none;
+  color: var(--alloy-secondary);
+  font: 600 13px/1 var(--font-sans);
+  white-space: nowrap;
+}
+.alloy-app .alloy-board-status-switcher button.is-active {
+  border-color: var(--alloy-accent);
+  background: var(--alloy-selected);
+  color: var(--alloy-text);
+  box-shadow: none;
+}
+@container alloy-work (width < 768px) {
+  .alloy-app .alloy-board-status-switcher-wrap {
+    display: block;
+  }
+  .alloy-app.alloy-layout .alloy-board-columns,
+  .alloy-app .alloy-board-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    overflow-x: hidden;
+  }
+  .alloy-app .alloy-board-column:not(.is-mobile-active) {
+    display: none;
+  }
+  .alloy-app .alloy-board-column > header:not(:has(input)) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+@container alloy-work (width >= 768px) {
+  .alloy-app.alloy-layout .alloy-board-columns,
+  .alloy-app .alloy-board-columns {
+    grid-template-columns: repeat(4, minmax(220px, 1fr));
+    grid-auto-columns: unset;
+    grid-auto-flow: row;
+    gap: 14px;
+  }
+}
+
+/* Tablet, laptop and desktop (720px and wider). Phones keep every rule above. */
+
+/* Workbench list in a tablet or small-laptop pane: columns left the name a sliver, three lines
+   deep. Each contribution reads as a ruled block instead: its name across the top, then purpose,
+   Room and iteration, then the date. */
+@media (min-width: 720px) and (max-width: 1279px) {
+  .alloy-app .alloy-contribution-columns {
+    display: none;
+  }
+  .alloy-app .alloy-contribution-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px 16px;
+  }
+  .alloy-app .alloy-contribution-identity,
+  .alloy-app .alloy-contribution-row > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* The single-row Review Toolbar stays compact on desktop >= 1024px; inspector sits beside it cleanly. */
+@media (min-width: 1024px) {
+  .alloy-app .alloy-worktable .alloy-inspector {
+    width: auto;
+  }
+}
+
+/* One lane at a time (a board pane under 768px wide): the lane uses the pane's width instead of
+   a 272px strip beside empty space. */
+@media (min-width: 720px) {
+  @container alloy-work (width < 768px) {
+    .alloy-app.alloy-layout .alloy-board-columns {
+      grid-template-columns: minmax(0, 1fr);
+      grid-auto-columns: unset;
+    }
+  }
+}
+
+@media (min-width: 720px) {
+  /* A notice in place of a contribution keeps its own height. */
+  .alloy-app .alloy-worktable > .alloy-error {
+    grid-column: 1 / -1;
+    align-self: start;
+  }
+  /* Briefing excerpts keep a readable measure. */
+  .alloy-app .alloy-briefing-item > p {
+    max-width: 66ch;
+  }
+}

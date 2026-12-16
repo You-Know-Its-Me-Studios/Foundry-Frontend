@@ -1,0 +1,346 @@
+/* Back: a quiet 36px action led by its arrow. */
+.alloy-app .alloy-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  padding: 0;
+  min-height: 36px;
+  border: 0;
+  background: transparent;
+  color: var(--alloy-text);
+  font: 500 14px/1.4 var(--font-sans);
+  text-decoration: none;
+}
+/* Briefing: a document page in the content frame (spec 1). The 32px page head carries the Hub's
+ * purpose and its actions; the Hub's sections follow in up to two columns, each under its own
+ * rule, their entries as ruled rows. */
+.alloy-app .alloy-briefing {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 20px 28px 40px;
+}
+.alloy-app .alloy-briefing-heading {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 32px;
+  margin: 0 0 24px;
+  padding: 0;
+  border: 0;
+}
+.alloy-app .alloy-briefing-heading > div:first-child {
+  display: flex;
+  flex: 1 1 320px;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.alloy-app .alloy-briefing-heading h1 {
+  margin: 0;
+  font: 600 32px/1.1 var(--font-condensed);
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.alloy-app .alloy-briefing-heading .alloy-briefing-lead {
+  margin: 0;
+  color: var(--alloy-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.alloy-app .alloy-briefing-actions {
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.alloy-app .alloy-briefing-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 28px;
+  min-width: 0;
+}
+.alloy-app .alloy-briefing-body > .alloy-error {
+  margin: 0;
+}
+.alloy-app .alloy-briefing-locks {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 16px;
+  border: 1px solid var(--alloy-border);
+  border-radius: var(--radius-md);
+  background: var(--alloy-surface);
+}
+.alloy-app .alloy-briefing-locks-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.alloy-app .alloy-briefing-locks-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--alloy-text);
+  font-size: 14px;
+}
+.alloy-app .alloy-briefing-locks-title > svg {
+  color: var(--alloy-secondary);
+}
+.alloy-app .alloy-briefing-locks-conflict {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  background: var(--alloy-warning-bg);
+  color: var(--alloy-warning);
+  font: 600 12px/1 var(--font-sans);
+}
+.alloy-app .alloy-briefing-locks-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.alloy-app .alloy-briefing-lock-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 4px 10px;
+  border: 1px solid var(--alloy-border);
+  border-radius: var(--radius-sm);
+  background: var(--alloy-raised);
+  color: var(--alloy-text);
+  font-size: 12px;
+  text-decoration: none;
+}
+.alloy-app .alloy-briefing-lock-chip:hover {
+  border-color: var(--alloy-border-hover);
+}
+.alloy-app .alloy-briefing-lock-chip.has-conflict {
+  border-color: var(--alloy-warning-border);
+  background: var(--alloy-warning-bg);
+}
+.alloy-app .alloy-briefing-lock-card {
+  font-weight: 600;
+  color: var(--alloy-text);
+}
+.alloy-app .alloy-briefing-lock-chip code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--alloy-secondary);
+}
+.alloy-app .alloy-briefing-lock-owner {
+  color: var(--alloy-secondary);
+}
+/* The sections with nothing to report, named on one ruled line beside the Board and Workbench. */
+.alloy-app .alloy-briefing-quiet {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin: 0;
+  padding: 16px 0 0;
+  border: 0;
+  border-top: 1px solid var(--alloy-border);
+  background: transparent;
+  color: var(--alloy-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.alloy-app .alloy-briefing-quiet > p {
+  max-width: 66ch;
+  margin: 0;
+}
+.alloy-app .alloy-briefing-quiet > span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+.alloy-app .alloy-briefing-quiet a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  color: var(--alloy-link);
+  font-weight: 600;
+  text-decoration: none;
+}
+.alloy-app .alloy-briefing-quiet a:hover {
+  text-decoration: underline;
+}
+.alloy-app .alloy-briefing-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 36px;
+}
+@media (max-width: 899px) {
+  .alloy-app .alloy-briefing-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+}
+.alloy-app .alloy-briefing-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 16px 0 0;
+  border: 0;
+  border-top: 1px solid var(--alloy-border-hover);
+  background: transparent;
+}
+.alloy-app .alloy-briefing-section h2 {
+  margin: 0;
+  color: var(--alloy-text);
+  font: 600 20px/1.2 var(--font-condensed);
+}
+.alloy-app .alloy-briefing-description {
+  margin: 0;
+  color: var(--alloy-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.alloy-app .alloy-briefing-section > :is(.alloy-muted, .alloy-error) {
+  margin: 0;
+}
+.alloy-app .alloy-briefing-section > ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.alloy-app .alloy-briefing-section-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 24px;
+  margin: 0;
+  font-size: 14px;
+}
+.alloy-app .alloy-briefing-section-links :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--alloy-link);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+.alloy-app .alloy-briefing-section-links :is(a, button):hover {
+  text-decoration: underline;
+}
+/* One ruled row per entry: the title, its meta and an arrow; a longer excerpt wraps beneath. */
+.alloy-app .alloy-briefing-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+  min-height: 44px;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 1px solid var(--alloy-border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--alloy-text);
+  text-decoration: none;
+}
+.alloy-app .alloy-briefing-item:hover strong {
+  text-decoration: underline;
+}
+.alloy-app .alloy-briefing-item-icon {
+  display: flex;
+  flex: none;
+  color: var(--alloy-secondary);
+}
+.alloy-app .alloy-briefing-item-heading {
+  display: flex;
+  flex: 1 1 160px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  min-width: 0;
+}
+.alloy-app .alloy-briefing-item strong {
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.alloy-app .alloy-briefing-meta {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 8px;
+  color: var(--alloy-secondary);
+  font-size: var(--alloy-meta-size);
+  line-height: 1.4;
+}
+.alloy-app .alloy-briefing-owner {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--alloy-secondary);
+  font-size: var(--alloy-meta-size);
+}
+.alloy-app .alloy-briefing-owner .alloy-avatar {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+}
+.alloy-app .alloy-briefing-room {
+  flex: none;
+  color: var(--alloy-secondary);
+  font-size: var(--alloy-meta-size);
+}
+.alloy-app .alloy-briefing-open {
+  flex: none;
+  order: 1;
+  color: var(--alloy-secondary);
+}
+.alloy-app .alloy-briefing-item > p {
+  flex: 1 1 100%;
+  order: 2;
+  margin: 0;
+  padding-left: 28px;
+  color: var(--alloy-secondary);
+  font-size: var(--alloy-meta-size);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.alloy-app .alloy-briefing-section:is(.problems, .work) .alloy-briefing-item-icon {
+  display: none;
+}
+.alloy-app .alloy-briefing-section:is(.problems, .work) .alloy-briefing-item > p {
+  padding-left: 0;
+}
+/* A blocker sits on the vermilion signal tint with a crisp left rail. */
+.alloy-app .alloy-briefing-section.problems .alloy-briefing-item {
+  padding: 8px 12px;
+  border: 1px solid var(--alloy-blocker-border);
+  border-left: 3px solid var(--alloy-blocker);
+  border-radius: var(--radius-md);
+  background: var(--alloy-blocker-bg);
+}
+

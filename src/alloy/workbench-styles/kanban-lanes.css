@@ -1,0 +1,544 @@
+/* Kanban Board: a fluid app view on the ground. The page head and toolbar stay put; each lane
+ * scrolls on its own. */
+.alloy-app .alloy-board {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: transparent;
+}
+.alloy-app .alloy-board-working {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.alloy-app .alloy-board-bar {
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  padding: 16px 24px 0;
+}
+.alloy-app .alloy-board-heading {
+  display: flex;
+  flex: 1 1 320px;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.alloy-app .alloy-board-heading h1 {
+  margin: 0;
+  font: 600 32px/1.1 var(--font-condensed);
+  letter-spacing: -0.01em;
+}
+.alloy-app .alloy-board-count {
+  overflow: hidden;
+  color: var(--alloy-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.alloy-app .alloy-board-bar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.alloy-app .alloy-board-bar-actions > .alloy-icon {
+  width: var(--alloy-button-height);
+  min-width: var(--alloy-button-height);
+  height: var(--alloy-button-height);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--alloy-secondary);
+}
+.alloy-app .alloy-board-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  min-height: 0;
+  padding: 16px 24px 20px;
+}
+.alloy-app .alloy-board-body > :is(.alloy-error, .alloy-board-undo) {
+  flex: none;
+  margin: 0;
+}
+.alloy-app .alloy-board-toolbar {
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.alloy-app .alloy-board-search {
+  display: flex;
+  flex: 0 1 320px;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.alloy-app .alloy-board-search > label {
+  color: var(--alloy-text);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.alloy-app .alloy-board-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.alloy-app .alloy-board-quick-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.alloy-app .alloy-board-quick-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--alloy-input-height);
+  padding: 0 12px;
+  border: 1px solid var(--alloy-border-hover);
+  border-radius: var(--radius-md);
+  background: var(--alloy-surface);
+  color: var(--alloy-text);
+  font: 500 13px/1 var(--font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.alloy-app .alloy-board-quick-chip:hover {
+  background: var(--alloy-hover);
+}
+.alloy-app .alloy-board-quick-chip.is-active {
+  border-color: var(--alloy-accent);
+  background: var(--alloy-selected);
+  color: var(--alloy-text);
+  font-weight: 600;
+}
+.alloy-app .alloy-board-quick-chip.has-conflict:not(.is-active) {
+  border-color: var(--alloy-warning-border);
+  background: var(--alloy-warning-bg);
+  color: var(--alloy-warning);
+}
+/* An applied filter: a 32px chip that removes itself. */
+.alloy-app .alloy-board-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 0 10px 0 12px;
+  border: 1px solid var(--alloy-border-hover);
+  border-radius: var(--radius-sm);
+  background: var(--alloy-selected);
+  color: var(--alloy-text);
+  font: 500 14px/1.2 var(--font-sans);
+}
+.alloy-app .alloy-board-chip:hover {
+  border-color: var(--alloy-text);
+}
+.alloy-app .alloy-board-filters {
+  display: grid;
+  gap: 14px;
+}
+.alloy-app .alloy-board-filters label {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+/* Lanes: all 4 columns (Backlog, In Progress, In Review, Done) fit side-by-side at 1440px
+ * (1192px canvas) with zero horizontal clipping, overriding alloy-shell.css fixed 272px rule. */
+.alloy-app.alloy-layout .alloy-board-columns,
+.alloy-app .alloy-board-columns {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(220px, 1fr));
+  grid-auto-columns: unset;
+  grid-auto-flow: row;
+  justify-content: stretch;
+  gap: 14px;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  align-items: stretch;
+}
+.alloy-app .alloy-board-column {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+.alloy-app .alloy-board-column > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-height: 38px;
+  margin: 0;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--alloy-border-hover);
+}
+.alloy-app .alloy-board-column h2 {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  color: var(--alloy-text);
+  font: 600 18px/1.2 var(--font-condensed);
+  white-space: nowrap;
+}
+.alloy-app .alloy-board-column h2 > .alloy-count {
+  min-width: 0;
+  height: auto;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--alloy-secondary);
+  font: 400 14px/1.4 var(--font-sans);
+}
+.alloy-app .alloy-board-column > header .alloy-icon {
+  width: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  background: transparent;
+  color: var(--alloy-secondary);
+}
+.alloy-app .alloy-board-column > header .alloy-icon:hover:not(:disabled) {
+  background: var(--alloy-hover);
+  color: var(--alloy-text);
+}
+.alloy-app .alloy-column-title {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+}
+.alloy-app button.alloy-column-title {
+  border: 0;
+  padding: 0;
+  min-height: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: text;
+}
+.alloy-app button.alloy-column-title:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.alloy-app .alloy-column-rename {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0 8px;
+  min-height: 36px;
+  height: 36px;
+  font: 600 14px/1.2 var(--font-sans);
+  color: var(--alloy-text);
+}
+.alloy-app .alloy-board-column > header .alloy-column-rename-trigger {
+  color: var(--alloy-secondary);
+  opacity: 0;
+}
+.alloy-app .alloy-board-column > header:is(:hover, :focus-within) .alloy-column-rename-trigger {
+  opacity: 1;
+}
+.alloy-app .alloy-column-error {
+  margin: 0;
+  font-size: 14px;
+  color: var(--alloy-error-text);
+  overflow-wrap: anywhere;
+}
+/* Status dots: Backlog muted, In Progress accent (work under way), In Review warning, Done
+ * success. */
+.alloy-app .alloy-column-dot {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--alloy-muted);
+  flex: 0 0 8px;
+}
+.alloy-app [data-column="in-progress"] .alloy-column-dot {
+  background: var(--alloy-accent);
+}
+.alloy-app [data-column="in-review"] .alloy-column-dot {
+  background: var(--warning);
+}
+.alloy-app [data-column="done"] .alloy-column-dot {
+  background: var(--success);
+}
+.alloy-app .alloy-board-cards {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  align-content: start;
+  gap: 8px;
+  padding-bottom: 2px;
+}
+/* Where a dragged task will land: a dashed outline the size of the card. */
+.alloy-app .alloy-task-ghost {
+  border: 2px dashed var(--alloy-border-hover);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--alloy-border) 12%, transparent);
+}
+/* A task card, a discrete object: the title, its labels, then priority, scope, dates and people.
+ * 8px corners, crisp 1px hairline, no shadow, sharp border contrast on hover. */
+.alloy-app .alloy-task-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  padding: 10px 12px;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--alloy-border);
+  border-radius: var(--radius-lg);
+  background: var(--alloy-surface);
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+.alloy-app .alloy-task-card:hover {
+  border-color: var(--alloy-border-hover);
+  background: var(--alloy-surface);
+}
+.alloy-app .alloy-task-card.is-selected {
+  border-color: var(--accent-border-strong, var(--alloy-accent));
+  background: var(--alloy-selected);
+}
+.alloy-app .alloy-task-card.is-grabbed {
+  outline: 2px dashed var(--alloy-accent);
+  outline-offset: 3px;
+}
+/* Card header keeps the title and Move controls side-by-side so focus rings and buttons never overlap title text. */
+.alloy-app .alloy-task-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+.alloy-app .alloy-task-open {
+  display: flex;
+  align-items: flex-start;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 8px;
+  border: 0;
+  padding: 0;
+  min-height: 0;
+  width: auto;
+  background: transparent;
+  color: var(--alloy-text);
+  font-size: var(--alloy-body-size);
+  line-height: var(--alloy-body-line);
+  font-weight: 600;
+  text-align: left;
+  white-space: normal;
+}
+/* The title clamps to two lines inside the flex row, beside the Done check. */
+.alloy-app .alloy-task-title {
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.alloy-app .alloy-task-completed {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  border-radius: 50%;
+  background: var(--success-bg);
+  color: var(--success);
+  display: grid;
+  place-items: center;
+  margin-top: 1px;
+}
+.alloy-app .alloy-task-completed > svg {
+  width: 14px;
+  height: 14px;
+}
+.alloy-app .alloy-task-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+}
+.alloy-app .alloy-task-labels:empty {
+  display: none;
+}
+/* Labels are 24px tags: 12px/600 on surface-2. */
+.alloy-app .alloy-task-labels > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--alloy-raised);
+  color: var(--alloy-text);
+  font: 600 12px/1.4 var(--font-sans);
+  white-space: nowrap;
+}
+.alloy-app .alloy-task-labels > .alloy-task-blocked {
+  border: 1px solid var(--alloy-blocker-border);
+  color: var(--alloy-blocker-text);
+  background: var(--alloy-blocker-bg);
+}
+/* Priority dots: Low muted, Medium info, High warning, Urgent vermilion blocker signal. */
+.alloy-app .alloy-task-priority > span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--info);
+}
+.alloy-app .alloy-task-priority.priority-low > span {
+  background: var(--alloy-muted);
+}
+.alloy-app .alloy-task-priority.priority-high > span {
+  background: var(--warning);
+}
+.alloy-app .alloy-task-priority.priority-urgent > span {
+  background: var(--alloy-blocker);
+}
+.alloy-app .alloy-task-card footer {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 0;
+  font-size: var(--alloy-meta-size);
+  line-height: 1.4;
+  color: var(--alloy-secondary);
+  min-height: 20px;
+}
+.alloy-app .alloy-task-card footer > span {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.alloy-app .alloy-task-card footer .alloy-task-assignees {
+  gap: 2px;
+  margin-left: auto;
+}
+/* People on a card: 24px initials portraits. */
+.alloy-app .alloy-task-assignees > span {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--alloy-raised);
+  color: var(--alloy-text);
+  font: 600 12px/1 var(--font-sans);
+}
+.alloy-app .alloy-task-controls {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  margin: -4px -4px 0 0;
+  padding: 0;
+  opacity: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  transition: opacity 120ms ease;
+}
+.alloy-app .alloy-task-card:is(:hover, :focus-within) .alloy-task-controls {
+  opacity: 1;
+  border-color: var(--alloy-border);
+  background: var(--alloy-surface);
+}
+.alloy-app .alloy-task-controls button {
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--alloy-secondary);
+}
+.alloy-app .alloy-task-controls button:hover:not(:disabled) {
+  background: var(--alloy-hover);
+  color: var(--alloy-text);
+}
+.alloy-app .alloy-task-grip {
+  cursor: grab;
+}
+.alloy-app .alloy-board-empty {
+  margin: 0;
+  padding: 12px 0;
+  color: var(--alloy-secondary);
+  font-size: 14px;
+}
+.alloy-app .alloy-board-options {
+  display: grid;
+  gap: 10px;
+  padding: 10px 0;
+  min-width: 0;
+}
+.alloy-app .alloy-board-options > input {
+  width: 100%;
+  margin: 0;
+}
+.alloy-app .alloy-board-options ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: 220px;
+  overflow: auto;
+}
+.alloy-app .alloy-board-options li button {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--alloy-text);
+  text-align: left;
+  justify-content: flex-start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.alloy-app .alloy-board-options li button:hover {
+  background: var(--alloy-hover);
+}
+.alloy-app .alloy-task-move-popover label {
+  display: grid;
+  gap: 8px;
+}
+.alloy-app .alloy-task-move-popover .alloy-secondary {
+  justify-content: flex-start;
+}
