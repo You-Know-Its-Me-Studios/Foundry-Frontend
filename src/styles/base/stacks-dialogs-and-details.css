@@ -1,0 +1,813 @@
+/* Stack owners supply the gap; their children do not add a second margin. */
+.form-stack > *,
+.panel.form-stack > *,
+.panel .form-stack > * {
+  margin-block: 0;
+  min-width: 0;
+}
+.content-stack > *,
+.panel.content-stack > *,
+.panel .content-stack > * {
+  margin-block: 0;
+  min-width: 0;
+}
+.form-stack > .button,
+.form-stack > .text-link,
+.content-stack > .button,
+.content-stack > .text-link {
+  justify-self: start;
+}
+/* Form layout is explicit; adding a field or action never changes its owner. */
+.market-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  min-width: 0;
+}
+.market-form > * {
+  margin-block: 0;
+  min-width: 0;
+}
+.market-form > .button,
+.market-form > .text-link {
+  justify-self: start;
+}
+.panel > :first-child {
+  margin-top: 0;
+}
+.panel > :last-child {
+  margin-bottom: 0;
+}
+.button > svg,
+.text-link > svg,
+.back-link > svg {
+  flex-shrink: 0;
+}
+.section-heading > *,
+.dialog-head > *,
+.compact-row > *,
+.setting-row > *,
+.record-actions > *,
+.roster-row > * {
+  min-width: 0;
+}
+.section-heading > h2,
+.section-heading > h3 {
+  margin: 0;
+}
+.error-box > div,
+.info-box,
+.success-box,
+.inline-error,
+.field-error {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.workspace-main > .container.section {
+  width: 100%;
+  padding: 0;
+}
+.form-row > .field,
+.form-grid > .field,
+.settings-form .form-row > .field {
+  margin: 0;
+  min-width: 0;
+}
+.compact-definition dt,
+.compact-definition dd,
+.session-facts dt,
+.session-facts dd,
+.price-breakdown dt,
+.price-breakdown dd {
+  margin: 0;
+}
+.tags,
+.chips {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.tags > span:not(.badge),
+.chips > span {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.roster-row .grow {
+  flex: 1 1 12rem;
+}
+.milestone-card > .grow {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+.account-status {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+.account-status > * {
+  margin-block: 0;
+}
+.account-status > .button,
+.account-status > .text-link {
+  justify-self: start;
+}
+.community-header {
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+.community-header > .page-head,
+.community-header > .resource-byline {
+  margin: 0;
+}
+.resource-section > * {
+  margin-block: 0;
+  min-width: 0;
+}
+.resource-body.content-stack > .actions {
+  margin-block: 0;
+}
+.record-row {
+  flex-wrap: wrap;
+}
+.managed-record {
+  flex-wrap: wrap;
+}
+.activity-row > .activity-copy {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+.ledger-row > div {
+  flex: 1 1 14rem;
+}
+.resource-body .resource-section > .actions {
+  margin-block: 0;
+}
+.info-box.form-stack > * {
+  margin-block: 0;
+}
+
+.finance-balances {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--space-4);
+  margin: 0;
+}
+.finance-balances > div {
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  min-width: 0;
+}
+.finance-balances dd {
+  margin: 0.5rem 0 0;
+  font-size: 1.5rem;
+  overflow-wrap: anywhere;
+}
+.finance-history {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block: var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+.finance-history > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .information-contents {
+    grid-template-columns: 1fr;
+    gap: 9px;
+    padding: 22px 0;
+  }
+}
+
+/* Shared control sizes apply equally to legacy and component-based buttons. */
+.ui-button {
+  font-family: var(--body);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  border-radius: var(--control-radius);
+}
+.control-default {
+  min-height: var(--control-default-height);
+  padding: 8px 16px;
+}
+.control-compact {
+  min-height: var(--control-compact-height);
+  padding: 5px 10px;
+  font-size: 14px;
+}
+.control-large {
+  min-height: var(--control-large-height);
+  padding: 12px 24px;
+  font-size: 14px;
+}
+.control-icon {
+  width: var(--control-icon-size);
+  min-height: var(--control-icon-size);
+  padding: 8px;
+}
+.page-head-operational h1 {
+  font-family: var(--body);
+  font-size: clamp(24px, 2.2vw, 30px);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: normal;
+}
+.page-head-operational .actions {
+  margin-top: 0;
+  gap: 12px;
+}
+.page-head-operational .lede {
+  font-size: 14px;
+  line-height: 1.6;
+}
+.metadata,
+.card-meta,
+.pagination span,
+.badge,
+.demo-label,
+.date-label {
+  font-size: var(--type-meta-size);
+  line-height: var(--type-support-line);
+}
+.help-text,
+.field small,
+.setting-row small {
+  font-size: var(--type-help-size);
+  line-height: var(--type-support-line);
+  color: var(--muted);
+}
+.count,
+.notification-count,
+.tab-count {
+  font-size: var(--type-count-size);
+  line-height: var(--type-support-line);
+  font-variant-numeric: tabular-nums;
+}
+.badge,
+.demo-label {
+  font-family: var(--body);
+  font-weight: 500;
+}
+.error-box-inline {
+  margin-block: 8px;
+  padding: 10px 12px;
+  background: transparent;
+}
+.error-box-page {
+  max-width: 760px;
+  margin: 32px auto;
+  padding: 24px;
+}
+.error-box > div {
+  min-width: 0;
+}
+.error-box .button {
+  margin-top: 12px;
+}
+.data-state {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  background: var(--panel);
+}
+.data-state-inline {
+  padding: 10px 12px;
+  background: transparent;
+}
+.data-state-page {
+  max-width: 760px;
+  margin: 32px auto;
+  padding: 28px;
+}
+/* A page placeholder occupies the page column, so arriving content does not pull the footer up and back. */
+.refresh-indicator {
+  float: right;
+  position: relative;
+  z-index: 3;
+  width: 0;
+  height: 0;
+  margin: 0;
+  overflow: visible;
+}
+.refresh-indicator > span {
+  position: absolute;
+  top: 4px;
+  right: 0;
+  display: inline-flex;
+  pointer-events: none;
+}
+.data-state h2 {
+  font: 600 20px/1.4 var(--body);
+}
+.panel > .error-box:first-child,
+.panel > .data-state:first-child {
+  margin-top: 0;
+}
+.alloy-app {
+  --focus-ring: var(--alloy-primary, var(--accent));
+  --control-radius: var(--alloy-control-radius, 0px);
+  --type-meta-size: var(--alloy-meta-size, 12px);
+  --type-help-size: var(--alloy-body-size, 13px);
+}
+/* Native top-layer dialogs retain the application's appearance outside its shell. */
+.app-dialog[data-application="alloy"] {
+  --bg: var(--alloy-bg, var(--foundry-bg));
+  --panel: var(--alloy-surface, var(--foundry-panel));
+  --panel2: var(--alloy-raised, var(--foundry-panel-raised));
+  --surface: var(--panel);
+  --text: var(--alloy-text, var(--foundry-text));
+  --muted: var(--alloy-muted, var(--foundry-muted));
+  --line: var(--alloy-border, var(--foundry-line));
+  --nav: var(--alloy-sidebar, var(--foundry-nav));
+  --accent: var(--alloy-primary, var(--foundry-accent));
+  --accent-hover: var(--alloy-accent-hover, var(--foundry-accent-hover));
+  --amber: var(--warning);
+  --focus-ring: var(--accent);
+  --control-radius: var(--radius-md);
+  --popover-radius: var(--radius-md);
+  --control-default-height: var(--alloy-button-height, 40px);
+  --control-icon-size: var(--alloy-button-height, 40px);
+  --type-meta-size: var(--alloy-meta-size, 13px);
+  --type-help-size: var(--alloy-body-size, 15px);
+  border-radius: var(--radius-lg);
+  padding: var(--alloy-panel-padding, 24px);
+  font-family: var(--body);
+  font-size: var(--alloy-body-size, 15px);
+}
+.app-dialog[data-application="alloy"] .dialog-head {
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.app-dialog[data-application="alloy"] .dialog-head h2 {
+  font: 600 var(--alloy-section-size, 19px)/1.4 var(--body);
+  letter-spacing: normal;
+}
+.app-dialog[data-application="alloy"] :is(.button, input, select, textarea) {
+  border-radius: var(--control-radius);
+  font-size: var(--alloy-body-size, 14px);
+}
+.app-dialog[data-application="alloy"]
+  :is(.button, input:not([type="checkbox"]):not([type="radio"]), select) {
+  min-height: var(--alloy-button-height, 34px);
+  padding: 5px 10px;
+}
+.app-dialog[data-application="alloy"] :is(input, select, textarea) {
+  font-size: var(--alloy-input-size, 14px);
+}
+.app-dialog[data-application="alloy"] :is(.form-stack, .form-grid, .form-row) {
+  gap: 12px;
+}
+.app-dialog[data-application="alloy"] .field {
+  margin-bottom: 12px;
+}
+.app-dialog[data-application="alloy"] :is(.button, .icon-button) > svg {
+  width: 18px;
+  height: 18px;
+}
+.app-dialog[data-application="alloy"] :is(.upload-summary, .upload-queue-name) {
+  font-size: var(--alloy-body-size, 14px);
+}
+.app-dialog[data-application="alloy"]
+  :is(
+    .upload-queue-status,
+    .upload-queue-name > span,
+    .upload-drop-zone small,
+    .upload-manager-footer > span
+  ) {
+  font-size: var(--alloy-meta-size, 13px);
+}
+.app-dialog[data-application="alloy"] .upload-queue-row {
+  padding-block: 12px;
+}
+.app-dialog[data-application="alloy"] .upload-queue-controls button {
+  width: var(--alloy-button-height, 34px);
+  height: var(--alloy-button-height, 34px);
+}
+@media (max-width: 899px), (pointer: coarse) {
+  .app-dialog[data-application="alloy"] {
+    --control-default-height: 44px;
+    --control-icon-size: 44px;
+  }
+  .app-dialog[data-application="alloy"]
+    :is(.button, input:not([type="checkbox"]):not([type="radio"]), select) {
+    min-height: 44px;
+  }
+  .app-dialog[data-application="alloy"] :is(input, select, textarea) {
+    font-size: max(16px, var(--alloy-body-size, 14px));
+  }
+  .app-dialog[data-application="alloy"] .upload-queue-controls button {
+    width: 44px;
+    height: 44px;
+  }
+}
+.app-dialog[data-application="alloy"] .button.danger {
+  color: var(--error);
+  --ink-fill: var(--panel);
+  --ink-line: var(--error-border);
+}
+@media (pointer: coarse) {
+  :root {
+    --control-compact-height: 40px;
+    --control-default-height: 44px;
+    --control-icon-size: 44px;
+  }
+}
+
+.badge,
+.demo-label {
+  font-size: var(--type-badge-size);
+}
+.panel > .error-box-section {
+  border-width: 0 0 0 2px;
+  border-radius: 0;
+  background: transparent;
+  padding: 10px 12px;
+}
+
+.app-dialog .dialog-head h2,
+.empty h2 {
+  font-family: var(--body);
+  font-weight: 600;
+}
+
+.my-files[data-application="alloy"] .button:not(.subtle):not(.danger),
+.app-dialog[data-application="alloy"] .button:not(.subtle):not(.danger) {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.my-files[data-application="alloy"] .button:not(.subtle):not(.danger):hover:not(:disabled),
+.app-dialog[data-application="alloy"] .button:not(.subtle):not(.danger):hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.bento-pricing-label,
+.bento-price-text {
+  font-family: var(--body);
+}
+.bento-pricing-label {
+  font-weight: 600;
+}
+.profile-photo-field {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+.profile-photo-copy {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  min-width: 0;
+}
+.profile-photo-label {
+  font-size: var(--foundry-label-size, 14px);
+  font-weight: 600;
+}
+.profile-photo-copy small {
+  font-size: var(--type-help-size);
+  line-height: 1.5;
+  color: var(--muted);
+}
+.profile-photo-field > :not(.avatar):not(.profile-photo-copy) {
+  grid-column: 2;
+}
+.profile-photo-field[data-application="alloy"] {
+  --text: var(--alloy-text);
+  --muted: var(--alloy-muted);
+  --panel: var(--alloy-surface);
+  --panel2: var(--alloy-raised);
+  --line: var(--alloy-border);
+  --accent: var(--alloy-primary);
+}
+.profile-photo-field[data-application="alloy"] .avatar {
+  border-radius: 50%;
+  font: 600 16px/1 var(--body);
+}
+.profile-photo-field[data-application="alloy"] .profile-photo-label {
+  font-size: var(--alloy-body-size);
+}
+
+/* Foundry dialogs live in the top layer, outside the page's density tokens. */
+.app-dialog[data-application="foundry"] {
+  --control-default-height: 34px;
+  --control-compact-height: 30px;
+  --control-large-height: 36px;
+  --control-icon-size: 32px;
+  --type-meta-size: 12px;
+  --type-help-size: 13px;
+  font-size: 14px;
+  padding: 16px;
+}
+.app-dialog[data-application="foundry"] .dialog-head {
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.app-dialog[data-application="foundry"] .dialog-head h2 {
+  font: 600 20px/1.3 var(--body);
+}
+.app-dialog[data-application="foundry"]
+  :is(
+    .button,
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"]),
+    select
+  ) {
+  min-height: 40px;
+  padding: 6px 10px;
+  font-size: 14px;
+}
+.app-dialog[data-application="foundry"] textarea {
+  padding: 8px 10px;
+  font-size: 14px;
+}
+.app-dialog[data-application="foundry"] :is(.form-stack, .form-grid, .form-row) {
+  gap: 12px;
+}
+.app-dialog[data-application="foundry"] .field {
+  margin-bottom: 12px;
+}
+.app-dialog[data-application="foundry"] :is(.button, .icon-button) > svg {
+  width: 17px;
+  height: 17px;
+}
+@media (max-width: 760px), (pointer: coarse) {
+  .app-dialog[data-application="foundry"] {
+    --control-default-height: 44px;
+    --control-compact-height: 40px;
+    --control-icon-size: 44px;
+  }
+  .app-dialog[data-application="foundry"]
+    :is(
+      .button,
+      input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"]),
+      select
+    ) {
+    min-height: 44px;
+  }
+  .app-dialog[data-application="foundry"]
+    :is(
+      input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"]),
+      select,
+      textarea
+    ) {
+    font-size: 16px;
+  }
+}
+
+.resource-editor :is(.editor-fieldset-invalid, .editor-record-invalid, .resource-panel-invalid) {
+  border-color: var(--error);
+}
+.resource-editor [data-field],
+.resource-editor .editor-record {
+  scroll-margin-top: calc(var(--site-header-height) + 24px);
+}
+.resource-error-summary .text-link {
+  text-align: left;
+}
+.resource-license {
+  margin: 8px 0 16px;
+  font-size: 14px;
+}
+.resource-license p {
+  margin: 6px 0;
+  color: var(--muted);
+}
+.resource-saved-terms {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.resource-form-controls {
+  display: contents;
+}
+.upload-field-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+/* Text (a handle or heading) followed by badges, on one line with a gap. */
+.inline-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.inline-badges > h1 {
+  margin: 0;
+}
+.selling-requirements-steps {
+  list-style: none;
+  counter-reset: selling-step;
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+}
+.selling-requirements-steps li {
+  counter-increment: selling-step;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 1.4;
+}
+.selling-requirements-steps li::before {
+  content: counter(selling-step) ".";
+  min-width: 1.4em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.selling-requirements-steps li svg {
+  flex: none;
+  display: block;
+}
+.selling-requirements-steps li[data-complete="true"] svg {
+  color: var(--success, var(--accent));
+}
+
+/* Cards open from anywhere inside them. The card's main link (`.card-link`, the title) stretches
+ * over the whole card, so a click, middle-click or "open in new tab" anywhere opens the item; the
+ * card's other links and controls (save, creator, actions) stay above it and keep working. */
+:is(.card-clickable, .browse-card) {
+  position: relative;
+  isolation: isolate;
+}
+:is(.card-clickable, .browse-card) .card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+:is(.card-clickable, .browse-card)
+  :is(a, button, input, select, textarea, label, summary, [role="button"]):not(.card-link) {
+  position: relative;
+  z-index: 2;
+}
+:is(.card-clickable, .browse-card):has(.card-link:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.multi-select-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.multi-select-summary .multi-select-toggle {
+  margin-left: auto;
+}
+
+/* ---------- Detail pages: one pattern for products and courses ----------
+ * A 14px breadcrumb, the title with its Share button, then the content column beside a sticky
+ * 360px panel whose top is level with the media. The panel is the page's one box: price and the
+ * main action are unmissable there (R9). In one column the media leads, the panel follows it, and
+ * the rest of the page comes after. */
+.detail-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0 0 24px;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: break-word;
+}
+.detail-breadcrumb a,
+.detail-breadcrumb .text-link {
+  min-height: 0;
+  color: var(--ink-2);
+  font: 400 14px/1.4 var(--font-sans);
+  text-decoration: none;
+}
+.detail-breadcrumb a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-text);
+  text-underline-offset: 3px;
+}
+.detail-breadcrumb > span[aria-hidden="true"] {
+  color: var(--ink-3);
+}
+.detail-breadcrumb [aria-current="page"] {
+  min-width: 0;
+  color: var(--ink);
+  font-weight: 600;
+}
+.detail-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.detail-title-row h1 {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: break-word;
+}
+.detail-title-row > :not(h1) {
+  flex: none;
+}
+.detail-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+  align-items: start;
+  gap: 40px 48px;
+}
+.detail-layout > .detail-main {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+}
+.detail-layout > .detail-aside {
+  grid-column: 2;
+  grid-row: 1;
+  position: sticky;
+  top: calc(var(--site-header-height, 49px) + 20px);
+  align-self: start;
+  min-width: 0;
+}
+/* Doubled with the layout so it outranks the theme's flat inset for .commerce-purchase-panel. */
+.detail-layout .detail-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+}
+.detail-price {
+  margin: 0;
+  color: var(--ink);
+  font: 700 40px/1.05 var(--font-condensed);
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+/* A scannable spec sheet: label and value on one ruled line each. */
+.detail-specs {
+  display: grid;
+  margin: 0;
+}
+.detail-specs > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.detail-specs dt {
+  flex: none;
+  margin: 0;
+  color: var(--ink-2);
+  font: 400 14px/1.5 var(--font-sans);
+}
+.detail-specs dd {
+  min-width: 0;
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: break-word;
+}
+@media (max-width: 1000px) {
+  .detail-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  /* The content column's own children join the page's one column so the panel can follow the
+   * media rather than the whole page. */
+  .detail-layout > .detail-main {
+    display: contents;
+  }
+  .detail-layout > .detail-main > * {
+    order: 2;
+    min-width: 0;
+  }
+  .detail-layout > .detail-main > .detail-media {
+    order: 0;
+  }
+  .detail-layout > .detail-aside {
+    order: 1;
+    grid-column: auto;
+    grid-row: auto;
+    position: static;
+  }
+}

@@ -1,0 +1,630 @@
+/* A Workspace page head carries the 40px size of an action. */
+.workspace-main .page-head .button {
+  min-height: var(--control-40);
+  padding: 2px 14px;
+  font-size: 14px;
+}
+.summary-grid {
+  display: grid;
+  gap: 17px;
+  margin-bottom: 40px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+.summary-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  padding: 21px 22px;
+  position: relative;
+}
+.summary-card > span {
+  width: 100%;
+  font-size: 14px;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+.summary-card > strong {
+  font: 400 37px/1 var(--display);
+  color: var(--text);
+}
+.summary-card > svg {
+  margin-left: auto;
+  color: var(--muted);
+}
+.summary-card:hover {
+  border-color: var(--accent);
+}
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr);
+  gap: 35px;
+}
+.dashboard-grid > aside > h2 {
+  margin-bottom: 25px;
+}
+.dashboard-projects {
+  border-top: 1px solid var(--line);
+}
+.dashboard-project {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+}
+.dashboard-project > div {
+  flex: 1;
+  min-width: 0;
+}
+.dashboard-project h3 {
+  margin-bottom: 6px;
+}
+.dashboard-project p {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.dashboard-project > .badge {
+  flex-shrink: 0;
+}
+.project-monogram {
+  display: grid;
+  place-items: center;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  font-family: var(--display);
+  font-size: 24px;
+  width: 43px;
+  height: 48px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.attention-card {
+  display: block;
+  border: 1px solid var(--warning-border);
+  background: var(--panel);
+  padding: 22px;
+  margin-bottom: 18px;
+}
+.attention-card h3 {
+  margin: 14px 0 8px;
+}
+.attention-card p {
+  font-size: 14px;
+  color: var(--muted);
+}
+.attention-card .text-link {
+  font-size: 14px;
+  margin-top: 14px;
+}
+.attention-notification {
+  display: flex;
+  gap: 13px;
+  padding: 19px 0;
+  border-bottom: 1px solid var(--line);
+}
+.attention-notification > svg {
+  flex-shrink: 0;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.attention-notification strong {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.7;
+}
+.attention-notification p {
+  font-size: 14px;
+  color: var(--muted);
+  margin-top: 5px;
+}
+.compact-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 17px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+.compact-row > span:not(.badge):not(.count) {
+  flex: 1;
+}
+.compact-row > :is(.badge, .count) {
+  flex: 0 0 auto;
+}
+.compact-row > svg {
+  color: var(--muted);
+}
+/* Tab bars. The strip itself (its baseline, the accent under the current tab, scrolling and the
+ * tab type) is the shared tab strip in foundry-theme.css; these rules set the rest. */
+.tab-bar {
+  display: flex;
+  margin-bottom: var(--foundry-section-gap, 28px);
+}
+.tab-bar > button,
+.tab-bar > a {
+  font-size: var(--foundry-control-font-size, 13px);
+  color: var(--muted);
+  min-height: var(--foundry-control-height);
+  padding: var(--foundry-control-padding, 15px 18px 16px);
+  white-space: normal;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border-bottom: 2px solid transparent;
+  max-width: 100%;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.tab-bar span {
+  font-size: 14px;
+  padding: 2px 5px;
+  background: var(--panel2);
+  color: var(--muted);
+  min-width: 17px;
+  text-align: center;
+}
+.tab-bar .count {
+  font: 600 14px/1.4 var(--body);
+  background: var(--surface-panel);
+  color: var(--outline);
+  border-radius: var(--radius-md);
+}
+.workspace-project-card p {
+  font-size: 14px;
+  line-height: 1.9;
+}
+.workspace-project-card .actions {
+  flex-wrap: wrap;
+}
+.workspace-project-card .button {
+  font-size: 14px;
+}
+.recruitment-filters {
+  display: flex;
+  gap: 25px;
+  margin-bottom: 15px;
+  flex-wrap: wrap;
+}
+.recruitment-filters > .field {
+  width: 240px;
+  max-width: 100%;
+}
+.recruitment-filters select {
+  font-size: 14px;
+}
+.saved-search-row {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  padding-block: 16px;
+  border-block-end: 1px solid var(--line);
+}
+.saved-search-row:hover {
+  background: var(--panel);
+}
+.saved-search-summary {
+  display: grid;
+  flex: 1 1 11rem;
+  min-inline-size: 0;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+.saved-search-summary h3 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.35;
+}
+.saved-search-link {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.saved-search-link:hover {
+  color: var(--ink);
+}
+.saved-search-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-inline-start: auto;
+  max-inline-size: 100%;
+}
+.activity-list {
+  border-top: 1px solid var(--line);
+}
+.activity-row {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  padding: 22px 5px;
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.activity-row:hover {
+  background: var(--panel);
+}
+.activity-copy {
+  flex: 1;
+  min-width: 0;
+}
+.activity-row h3 {
+  margin: 6px 0 !important;
+}
+.activity-row p {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.8;
+}
+.activity-row > .avatar {
+  width: 45px;
+  height: 45px;
+}
+.activity-row > svg {
+  flex-shrink: 0;
+}
+.activity-row > .badge {
+  flex-shrink: 0;
+}
+.activity-row > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.activity-row .muted {
+  font-size: 14px;
+}
+.recruitment-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(270px, 1fr);
+  gap: 28px;
+}
+.recruitment-detail > .panel {
+  margin-bottom: 0;
+}
+.recruitment-detail > .panel p {
+  font-size: 14px;
+}
+.recruitment-detail > .panel time {
+  font-size: 14px;
+  color: var(--muted);
+}
+.recruitment-detail .team-person {
+  margin-bottom: 30px;
+}
+.recruitment-detail .team-person h2 {
+  margin: 0;
+}
+.recruitment-detail .panel > h3 {
+  margin-top: 25px;
+}
+.recruitment-detail .panel > p {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.9;
+}
+.recruitment-detail aside > .panel > .button.full {
+  margin-bottom: 16px;
+}
+.recruitment-detail aside > .panel > .text-link {
+  margin-bottom: 16px;
+}
+.recruitment-detail aside .stack-actions {
+  margin-bottom: 23px;
+}
+.recruitment-detail aside > p {
+  font-size: 14px !important;
+}
+.recruitment-detail aside > .button.full {
+  margin: 18px 0;
+}
+.recruitment-detail aside .actions {
+  margin: 23px 0;
+}
+.revision-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.revision-number {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  padding: 5px 8px;
+  font-size: 14px;
+}
+.revision-row > div {
+  flex: 1;
+  min-width: 0;
+}
+.revision-row strong {
+  font-size: 14px;
+}
+.revision-row p {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 5px 0;
+}
+.revision-row time {
+  font-size: 14px;
+  color: var(--muted);
+}
+.revision-row > .text-link {
+  flex-shrink: 0;
+  font-size: 14px;
+}
+.feed {
+  max-width: 850px;
+}
+.feed .panel > p {
+  font-size: 14px;
+  line-height: 1.9;
+  color: var(--muted);
+}
+.feed .section-heading {
+  font-size: 14px;
+}
+.feed time {
+  font-size: 14px;
+  color: var(--muted);
+}
+.notification-row {
+  display: flex;
+  color: inherit;
+  width: 100%;
+  text-align: left;
+  align-items: flex-start;
+  gap: 18px;
+  border-bottom: 1px solid var(--line);
+  padding: 25px 18px;
+  flex-wrap: wrap;
+}
+.notification-row.unread {
+  background: var(--accent-tint);
+}
+.notification-row > div {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+.notification-row strong {
+  font-size: 14px;
+  font-weight: 500;
+}
+.notification-row p {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 6px 0;
+}
+.notification-row time {
+  font-size: 14px;
+  color: var(--muted);
+}
+.notification-row > svg {
+  flex-shrink: 0;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.settings-form {
+  max-width: 790px;
+}
+.settings-form h2 {
+  margin-top: 28px;
+  margin-bottom: 22px;
+}
+.settings-form > .panel h2 {
+  margin-top: 0;
+}
+.settings-form > .panel p {
+  font-size: 14px;
+}
+.settings-form > p {
+  font-size: 14px;
+}
+.settings-form > .field {
+  margin-bottom: 25px;
+}
+.settings-form .portfolio-item {
+  margin-bottom: 20px;
+}
+.settings-form .panel > .text-link {
+  font-size: 14px;
+}
+.settings-form .check-row {
+  padding: 12px 0;
+}
+.settings-form .form-footer {
+  margin-top: 35px;
+}
+.editor-page .page-head h1 {
+  max-width: 800px;
+}
+.editor-page .page-head .lede {
+  font-size: 14px;
+  max-width: 750px;
+}
+.editor-page .page-head .actions {
+  max-width: 265px;
+}
+.editor-page .page-head .actions > .small {
+  font-size: 14px;
+}
+.editor-layout {
+  display: grid;
+  grid-template-columns: 205px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--layout-gap);
+}
+
+.role-editor .field > label {
+  font-size: var(--foundry-label-size);
+}
+
+.editor-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-top: 1px solid var(--line);
+  margin-top: 40px;
+  padding-top: 27px;
+  flex-wrap: wrap;
+}
+.editor-footer .button {
+  font-size: 14px;
+}
+
+.draft-preview > .project-art {
+  aspect-ratio: 2;
+  max-height: 300px;
+  margin-bottom: 25px;
+}
+.draft-preview h2 {
+  margin: 20px 0 13px;
+}
+.draft-preview p {
+  font-size: 14px;
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+.draft-preview .lede {
+  font-size: 16px;
+}
+.draft-preview h3 {
+  margin: 20px 0 13px;
+}
+.draft-preview .role-card {
+  display: block;
+}
+.management-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  gap: 25px;
+}
+.management-overview .panel {
+  margin: 0;
+}
+.management-overview .panel p {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 20px 0 28px;
+}
+.summary-grid.small-grid {
+  gap: 12px;
+  margin: 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+.small-grid .summary-card {
+  padding: 14px 22px;
+}
+.small-grid .summary-card > span {
+  width: auto;
+  flex: 1;
+  margin: 0;
+}
+.small-grid .summary-card > strong {
+  font-size: 30px;
+}
+.management-overview + .panel {
+  margin-top: 30px;
+}
+.management-overview + .panel p {
+  font-size: 14px;
+  color: var(--muted);
+}
+.manage-role-list .panel {
+  padding-bottom: 20px;
+}
+.manage-role-list .activity-row {
+  padding: 19px 0;
+}
+.manage-role-list > .panel > .actions {
+  margin-top: 25px;
+}
+.roster-row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  border-top: 1px solid var(--line);
+  padding: 25px 0;
+  flex-wrap: wrap;
+}
+.roster-row .grow h3 {
+  margin: 0 0 6px;
+}
+.roster-row p {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin-bottom: 6px;
+}
+.roster-row .small {
+  font-size: 14px;
+}
+.manage-split {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 30px;
+  align-items: start;
+}
+.manage-split .panel {
+  min-width: 0;
+}
+.manage-split > .panel > p {
+  font-size: 14px;
+  color: var(--muted);
+}
+.manage-split > section > h2 {
+  margin-bottom: 24px;
+}
+.manage-split .panel p {
+  font-size: 14px;
+}
+.manage-split .panel time {
+  font-size: 14px;
+  color: var(--muted);
+}
+.manage-split .panel .section-heading {
+  margin-bottom: 18px;
+}
+.milestone-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.milestone-card > svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+.milestone-card select {
+  width: 120px;
+  flex-shrink: 0;
+  padding: 8px;
+  font-size: 14px;
+}
+.report-card {
+  max-width: 980px;
+  margin-bottom: 25px;
+}
+.report-card > .text-link {
+  margin-bottom: 20px;
+}
+.report-card > h3 {
+  margin-top: 25px;
+}
+.report-card > p {
+  font-size: 14px;
+  color: var(--muted);
+}
+.report-card .small {
+  font-size: 14px;
+}

@@ -1,0 +1,928 @@
+@media (max-width: 1280px) {
+  .dashboard-grid {
+    grid-template-columns: minmax(0, 1.5fr) minmax(235px, 1fr);
+    gap: 25px;
+  }
+  .summary-grid {
+    gap: 12px;
+  }
+  .summary-card {
+    padding: 18px;
+  }
+  .summary-card > span {
+    font-size: 14px;
+  }
+  .workspace-main .page-head {
+    gap: 20px;
+  }
+  .recruitment-detail {
+    grid-template-columns: minmax(0, 1.65fr) minmax(245px, 1fr);
+    gap: 22px;
+  }
+  .recruitment-detail .panel {
+    padding: 23px;
+  }
+  .project-detail-body,
+  .profile-body {
+    gap: 45px;
+  }
+  .editor-layout {
+    grid-template-columns: 190px minmax(0, 1fr);
+  }
+
+  .manage-split {
+    gap: 23px;
+  }
+  .milestone-card {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 1000px) {
+  .project-grid {
+    gap: 28px 20px;
+  }
+  .project-detail-body,
+  .profile-body {
+    grid-template-columns: minmax(0, 1.9fr) minmax(235px, 1fr);
+    gap: 30px;
+  }
+  .detail-heading {
+    align-items: flex-start;
+  }
+  .detail-heading > .actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: 200px;
+  }
+  .detail-heading .lede {
+    font-size: 16px;
+  }
+  .sidebar-box {
+    padding: 20px;
+  }
+  .profile-header {
+    gap: 23px;
+    flex-wrap: wrap;
+  }
+  .profile-header > .actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .avatar.hero {
+    width: 120px;
+    height: 120px;
+  }
+  .workspace-main .page-head {
+    align-items: flex-start;
+    gap: 22px;
+  }
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+  .dashboard-grid > aside {
+    margin-top: 20px;
+  }
+  .dashboard-grid > aside {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .dashboard-grid > aside > h2 {
+    grid-column: 1/-1;
+    margin-bottom: 0;
+  }
+  .dashboard-grid .attention-card {
+    margin: 0;
+  }
+  .recruitment-detail {
+    grid-template-columns: 1fr;
+  }
+  .recruitment-detail > aside > .panel {
+    margin-bottom: 0;
+  }
+  .workspace-project-card .button {
+    font-size: 14px;
+    padding: 10px 12px;
+  }
+  .activity-row {
+    gap: 13px;
+  }
+  .activity-row .avatar {
+    width: 38px;
+    height: 38px;
+  }
+  .activity-row p {
+    font-size: 14px;
+  }
+  .activity-row .small {
+    font-size: 14px;
+  }
+  .activity-row > .badge {
+    font-size: 14px;
+    max-width: 90px;
+  }
+  .editor-layout {
+    grid-template-columns: 160px minmax(0, 1fr);
+  }
+
+  .editor-page .page-head {
+    align-items: flex-start;
+  }
+  .editor-page .page-head .actions {
+    justify-content: flex-end;
+  }
+  .management-overview {
+    grid-template-columns: 1fr;
+  }
+  .small-grid .summary-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 20px;
+  }
+  .small-grid .summary-card > span {
+    font-size: 14px;
+  }
+  .manage-split {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 767px) {
+  .app-content,
+  .site-header,
+  .workspace-navigation {
+    --foundry-control-height: 44px;
+  }
+  .notification-link {
+    width: 30px;
+    min-width: 30px;
+  }
+  .page-head .eyebrow {
+    font-size: 14px;
+  }
+  .page-head .lede {
+    font-size: var(--foundry-body-size, 15px);
+    line-height: var(--foundry-body-line-height, 1.8);
+  }
+  .search-input {
+    max-width: none;
+  }
+  .project-grid {
+    gap: 30px 20px;
+  }
+  .people-grid {
+    gap: 20px;
+  }
+  .pagination {
+    gap: 16px;
+    margin-top: 32px;
+  }
+  .pagination .button {
+    padding: 10px 15px;
+    min-height: 40px;
+    font-size: 14px;
+  }
+  .pagination span {
+    font-size: 14px;
+  }
+  .empty {
+    padding: 38px 12px;
+  }
+  .empty p {
+    font-size: 14px;
+  }
+  .detail-top {
+    padding-top: 25px;
+    padding-bottom: 27px;
+  }
+  .detail-heading {
+    display: block;
+  }
+  .detail-heading h1 {
+    margin: 19px 0 13px;
+  }
+  .detail-heading .lede {
+    font-size: 16px;
+  }
+  .detail-heading > .actions {
+    max-width: none;
+    justify-content: flex-start;
+    margin-top: 23px;
+  }
+  .detail-heading .button {
+    font-size: 14px;
+    padding: 12px 18px;
+  }
+  .detail-top .back-link {
+    margin-bottom: 25px;
+  }
+  .back-link {
+    font-size: 14px;
+  }
+  .project-detail-body {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 40px;
+  }
+  .anchor-nav {
+    gap: 23px;
+    padding: 20px 0;
+    font-size: 14px;
+  }
+  .project-sidebar {
+    padding-top: 30px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .project-sidebar > .sidebar-box {
+    margin: 0;
+  }
+  .project-sidebar > .text-link,
+  .project-sidebar > .report-actions {
+    grid-column: 1/-1;
+    margin: 0;
+  }
+  .detail-section {
+    padding: 30px 0;
+  }
+  .detail-section h2 {
+    margin-bottom: 20px;
+  }
+  .detail-section p {
+    font-size: 14px;
+    line-height: 1.9;
+  }
+  .body-large {
+    font-size: 14px !important;
+    line-height: 1.9 !important;
+  }
+  .next-block {
+    padding: 20px;
+  }
+  .evidence-card {
+    gap: 15px;
+  }
+  .evidence-card > svg {
+    width: 21px;
+  }
+  .evidence-card h3 {
+    margin-top: 12px;
+  }
+  .evidence-card p {
+    font-size: 14px;
+  }
+  .role-card {
+    gap: 15px;
+  }
+  .role-card p {
+    font-size: 14px;
+  }
+  .role-card .role-pay {
+    font-size: 14px;
+  }
+  .role-card > .icon-button {
+    width: 35px;
+    height: 38px;
+  }
+  .editorial-dl dd {
+    font-size: 14px;
+  }
+  .team-grid {
+    gap: 25px 20px;
+  }
+  .team-person {
+    gap: 14px;
+  }
+  .team-person > .avatar {
+    width: 50px;
+    height: 52px;
+  }
+  .team-person a {
+    font-size: 14px;
+  }
+  .team-person p {
+    font-size: 14px;
+  }
+  .sidebar-box {
+    padding: 21px;
+  }
+  .sidebar-box dt {
+    font-size: 14px;
+  }
+  .sidebar-box dd {
+    font-size: 14px;
+  }
+  .role-detail h1 {
+    margin-top: 22px;
+  }
+  .role-detail .lede {
+    font-size: 14px;
+  }
+  .application-panel {
+    position: static;
+    margin-top: 30px;
+    padding: 24px;
+  }
+  .terms-summary dt {
+    font-size: 14px;
+  }
+  .terms-summary dd {
+    font-size: 14px;
+  }
+  .process-list {
+    font-size: 14px;
+  }
+  .profile-header {
+    gap: 18px;
+  }
+  .avatar.hero {
+    width: 80px;
+    height: 80px;
+  }
+  .avatar.hero.initials {
+    font-size: 40px;
+  }
+  .profile-heading .eyebrow {
+    font-size: 14px;
+    letter-spacing: 0.13em;
+    line-height: 1.7;
+  }
+  .profile-heading .lede {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .profile-header > .actions {
+    gap: 13px;
+  }
+  .profile-header .button {
+    font-size: 14px;
+    padding: 12px 16px;
+  }
+  .profile-body {
+    display: block;
+  }
+  .portfolio-item {
+    gap: 15px;
+  }
+  .portfolio-item p {
+    font-size: 14px;
+  }
+  .report-actions {
+    gap: 14px;
+  }
+  .prose-page .page-head .lede {
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .prose-page .page-head {
+    padding-bottom: 28px;
+  }
+  .prose-sections > section {
+    padding: 28px 0;
+  }
+  .prose-page > .actions {
+    flex-wrap: wrap;
+  }
+  .faq-list summary {
+    font-size: 14px;
+  }
+  .faq-list details p {
+    font-size: 14px;
+  }
+  .field {
+    margin-bottom: 20px;
+  }
+  .field > label {
+    font-size: var(--foundry-label-size);
+  }
+  .field input,
+  .field textarea,
+  .field select {
+    font-size: 16px;
+  }
+  .check-row {
+    font-size: var(--foundry-label-size);
+  }
+  .check-row small {
+    font-size: var(--foundry-help-size);
+  }
+  .choice-chip {
+    font-size: var(--foundry-label-size);
+    padding: 8px 10px;
+  }
+  .terms-editor-details > .field {
+    margin-bottom: 20px;
+  }
+  .form-footer {
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  .upload-field {
+    padding: 17px;
+  }
+  .upload-field input {
+    font-size: 14px;
+  }
+  .error-box {
+    padding: 14px;
+    font-size: 14px;
+  }
+  .error-box > svg {
+    width: 19px;
+  }
+  .info-box {
+    padding: 18px;
+    font-size: 14px;
+  }
+  .info-box p {
+    font-size: 14px;
+  }
+  .success-box {
+    padding: 18px;
+    font-size: 14px;
+  }
+  dialog {
+    width: calc(100% - 28px);
+    max-height: 92dvh;
+  }
+  .dialog-head {
+    margin-bottom: 22px;
+  }
+  .dialog-head .icon-button {
+    min-width: 32px;
+  }
+  .toast {
+    font-size: 14px;
+    max-width: calc(100% - 35px);
+    width: max-content;
+    bottom: 47px;
+    padding: 12px 18px;
+  }
+  .workspace-main .page-head .lede {
+    font-size: 14px;
+  }
+  .workspace-main .page-head {
+    margin-bottom: 28px;
+  }
+  .summary-grid {
+    gap: 14px;
+    margin-bottom: 32px;
+  }
+  .summary-card {
+    padding: 18px;
+  }
+  .summary-card > span {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .summary-card > strong {
+    font-size: 35px;
+  }
+  .dashboard-grid {
+    gap: 28px;
+  }
+  .dashboard-grid > aside {
+    gap: 18px;
+    margin-top: 0;
+  }
+  .dashboard-project {
+    padding: 21px 0;
+    gap: 13px;
+  }
+  .dashboard-project p {
+    font-size: 14px;
+  }
+  .dashboard-project > .badge {
+    font-size: 14px;
+    max-width: 100px;
+  }
+  .dashboard-project > .project-monogram {
+    width: 38px;
+    height: 44px;
+  }
+  .dashboard-project > svg {
+    display: none;
+  }
+  .attention-card {
+    padding: 20px;
+  }
+  .attention-card p {
+    font-size: 14px;
+  }
+  .attention-notification strong {
+    font-size: 14px;
+  }
+  .attention-notification p {
+    font-size: 14px;
+  }
+  .tab-bar {
+    margin-bottom: 23px;
+  }
+  .tab-bar > button,
+  .tab-bar > a {
+    padding-block: 13px;
+  }
+  .workspace-project-card p {
+    font-size: 14px;
+  }
+  .workspace-project-card .button {
+    font-size: 14px;
+    padding: 12px 17px;
+  }
+  .recruitment-filters {
+    gap: 15px;
+    margin-bottom: 8px;
+  }
+  .recruitment-filters > .field {
+    width: 50%;
+  }
+  .recruitment-filters .field > label {
+    font-size: var(--foundry-label-size);
+  }
+  .recruitment-filters .field select {
+    font-size: 14px;
+  }
+  .activity-row {
+    padding: 20px 0;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .activity-row > .avatar {
+    width: 39px;
+    height: 41px;
+  }
+  .activity-row > .activity-copy {
+    flex: 1;
+  }
+  .activity-row .activity-copy > p {
+    font-size: 14px;
+    line-height: 1.8;
+    margin-top: 5px;
+  }
+  .activity-row .activity-copy > .small {
+    font-size: 14px;
+  }
+  .activity-row > .badge {
+    font-size: 14px;
+  }
+  .activity-row > svg {
+    width: 16px;
+  }
+  .recruitment-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .recruitment-detail .panel {
+    padding: 23px;
+  }
+  .recruitment-detail > aside {
+    order: -1;
+  }
+  .recruitment-detail > aside > .panel {
+    margin-bottom: 23px;
+  }
+  .recruitment-detail .terms-summary dd {
+    font-size: 14px;
+  }
+  .recruitment-detail > .panel time {
+    font-size: 14px;
+  }
+  .recruitment-detail .section-heading {
+    flex-wrap: wrap;
+  }
+  .recruitment-detail .section-heading .field {
+    width: 100%;
+    max-width: 280px;
+  }
+  .revision-row {
+    gap: 13px;
+    flex-wrap: wrap;
+  }
+  .notification-row {
+    padding: 22px 12px;
+    gap: 13px;
+    flex-wrap: wrap;
+  }
+  .notification-row > div {
+    flex: 1;
+  }
+  .notification-row > svg {
+    width: 18px;
+  }
+  .notification-row p {
+    font-size: 14px;
+  }
+  .notification-row strong {
+    font-size: 14px;
+  }
+  .notification-row > .badge {
+    font-size: 14px;
+  }
+  .notification-row > svg:last-child {
+    margin-left: auto;
+  }
+  .notification-row time {
+    font-size: 14px;
+  }
+  .settings-form .field {
+    margin-bottom: 20px;
+  }
+  .feed .section-heading {
+    gap: 15px;
+    flex-wrap: wrap;
+    font-size: 14px;
+  }
+  .feed .panel > p {
+    font-size: 14px;
+  }
+  .feed .panel time {
+    font-size: 14px;
+  }
+  .editor-page .page-head {
+    display: block;
+  }
+  .editor-page .page-head .lede {
+    font-size: 14px;
+  }
+  .editor-page .page-head .actions {
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .editor-layout {
+    display: block;
+  }
+
+  .editor-footer {
+    gap: 12px;
+    padding-top: 23px;
+    margin-top: 30px;
+    align-items: flex-start;
+  }
+  .editor-footer .actions {
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: flex-end;
+  }
+  .editor-footer .button {
+    padding: 11px 16px;
+    font-size: 14px;
+    min-height: 42px;
+  }
+
+  .draft-preview .role-card {
+    padding: 20px 0;
+  }
+  .draft-preview .terms-summary dd {
+    font-size: 14px;
+  }
+  .draft-preview > .project-art {
+    margin-bottom: 20px;
+  }
+  .management-overview .panel {
+    padding: 23px;
+  }
+  .management-overview .panel p {
+    font-size: 14px;
+  }
+  .summary-grid.small-grid {
+    gap: 11px;
+  }
+  .small-grid .summary-card {
+    padding: 15px;
+  }
+  .small-grid .summary-card > span {
+    font-size: 14px;
+  }
+  .small-grid .summary-card > strong {
+    font-size: 28px;
+  }
+  .management-overview + .panel {
+    margin-top: 25px;
+  }
+  .manage-role-list > .panel > .section-heading {
+    flex-wrap: wrap;
+  }
+  .manage-role-list .activity-row {
+    flex-wrap: wrap;
+  }
+  .manage-role-list > .panel > .actions {
+    flex-wrap: wrap;
+    gap: 18px;
+  }
+  .roster-row {
+    gap: 15px;
+    padding: 23px 0;
+  }
+  .roster-row > .avatar {
+    width: 47px;
+    height: 49px;
+  }
+  .roster-row > .button {
+    margin-left: auto;
+    font-size: 14px;
+  }
+  .manage-split {
+    gap: 4px;
+  }
+  .manage-split > .panel > p {
+    font-size: 14px;
+  }
+  .manage-split .panel {
+    padding: 22px;
+  }
+  .manage-split .field input,
+  .manage-split .field textarea {
+    font-size: 16px;
+  }
+  .manage-split > section > h2 {
+    margin-bottom: 23px;
+  }
+  .milestone-card {
+    gap: 13px;
+  }
+  .milestone-card select {
+    width: 135px;
+  }
+  .report-card {
+    padding: 23px;
+  }
+  .report-card > .small {
+    font-size: 14px;
+  }
+  .report-card > p {
+    font-size: 14px;
+  }
+  .report-card .actions {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 520px) {
+  .project-grid {
+    gap: 30px;
+  }
+  .people-grid {
+    gap: 20px;
+  }
+  .project-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .project-sidebar .sidebar-box {
+    width: 100%;
+  }
+  .project-sidebar > .report-actions {
+    margin-top: 6px;
+  }
+  .team-grid {
+    gap: 25px;
+  }
+  .profile-header .avatar.hero {
+    width: 80px;
+    height: 92px;
+  }
+  .profile-header {
+    gap: 17px;
+  }
+  .profile-heading .eyebrow {
+    font-size: 14px;
+  }
+  .profile-heading .lede {
+    font-size: 14px;
+  }
+  .profile-heading > .muted {
+    font-size: 14px;
+  }
+  .profile-header > .actions {
+    gap: 11px;
+  }
+  .profile-header .button {
+    font-size: 14px;
+    padding: 12px 15px;
+    gap: 9px;
+  }
+  .profile-header .save-control .button {
+    padding-inline: 14px;
+  }
+  .profile-body .detail-section {
+    padding: 28px 0;
+  }
+  .prose-page .page-head .lede {
+    font-size: 14px;
+  }
+  .field input,
+  .field select,
+  .field textarea {
+    font-size: 16px;
+  }
+  .field small {
+    font-size: var(--foundry-help-size);
+  }
+  .dialog-head {
+    gap: 15px;
+  }
+  .compensation-editor .form-row .field > label {
+    font-size: var(--foundry-label-size);
+  }
+  .compensation-editor .form-row .field > input {
+    font-size: 14px;
+  }
+  .dashboard-grid > aside {
+    display: block;
+  }
+  .dashboard-grid > aside > h2 {
+    margin-bottom: 22px;
+  }
+  .dashboard-grid .attention-card {
+    margin-bottom: 18px;
+  }
+  .summary-grid {
+    gap: 12px;
+  }
+  .summary-card {
+    padding: 17px;
+  }
+  .summary-card > span {
+    font-size: 14px;
+  }
+  .dashboard-project > .badge {
+    max-width: 85px;
+    font-size: 14px;
+    padding: 5px 7px;
+  }
+  .recruitment-detail .panel {
+    padding: 22px 20px;
+  }
+  .recruitment-detail .terms-summary dd {
+    font-size: 14px;
+  }
+  .recruitment-detail .panel > p {
+    font-size: 14px;
+  }
+  .activity-row > .activity-copy + .badge {
+    max-width: 130px;
+  }
+  .activity-row > svg:last-child {
+    margin-left: auto;
+  }
+  .recruitment-filters {
+    gap: 12px;
+  }
+  .recruitment-filters .field select {
+    padding-inline: 9px;
+  }
+  .editor-page .page-head .actions > .small {
+    font-size: 14px;
+  }
+
+  .management-overview .panel {
+    padding: 22px;
+  }
+  .small-grid .summary-card {
+    padding: 14px 11px;
+  }
+  .small-grid .summary-card > span {
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .small-grid .summary-card > strong {
+    font-size: 29px;
+  }
+  .manage-role-list > .panel {
+    padding: 22px 19px;
+  }
+  .manage-role-list > .panel > .section-heading .actions {
+    gap: 12px;
+  }
+  .manage-split .panel {
+    padding: 22px 20px;
+  }
+  .roster-row > .text-link {
+    font-size: 14px;
+  }
+  .roster-row > .button {
+    font-size: 14px;
+  }
+  .report-card .actions .button {
+    font-size: 14px;
+    padding: 12px 15px;
+  }
+  .report-card .section-heading {
+    gap: 15px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *:before,
+  *:after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
