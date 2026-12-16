@@ -53,7 +53,8 @@ const ALLOWED = {
   "components/ListingImages.tsx": ["hint"],
   "components/MarketplacePreviewEditor.tsx": ["hint"],
   "components/ui/upload-field.tsx": ["hint"],
-  "pages/CommunityEditor.tsx": ["hint"],
+  "pages/community-editor/ComplexFieldRenderers.tsx": ["hint"],
+  "pages/community-editor/CommunityEditorPanels.tsx": ["hint"],
   "components/LiveControls.tsx": ["working-window-row"],
   "components/CollaborationFields.tsx": ["is-bare"],
   // Foundry-only header slot classes on components shared with Alloy and Glint.
