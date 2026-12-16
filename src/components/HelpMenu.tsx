@@ -12,7 +12,7 @@ import { FeedbackDialog } from "../platform/FeedbackDialog";
 import { Link } from "./ApplicationNavigation";
 import "./help-menu.css";
 
-/** Top-bar Help (?) button and compact popover menu. Serves as the anchor for Step 6 of the
+/** Top-bar Help (?) button and compact popover menu. Serves as the anchor for the final step of the
  * guided tour and the post-skip "The tour lives in Help" nudge across desktop and mobile. */
 export function HelpMenu() {
   const location = useLocation();

@@ -6,6 +6,7 @@ export type TourStepKind =
   | "workspace"
   | "build-doors"
   | "xray"
+  | "proofline"
   | "replay";
 
 export interface TourStepVariant {
@@ -19,6 +20,8 @@ export interface TourStepVariant {
 export interface TourStepDef {
   id: string;
   kind: TourStepKind;
+  /** Route to navigate to when this step's in-page spotlight target is not present on the current page. */
+  fallbackPath?: string;
   desktop: TourStepVariant;
   mobile: TourStepVariant;
 }
@@ -68,6 +71,23 @@ export const XRAY_CHECKS: readonly string[] = [
   "System access",
   "SHA-256 checksum"
 ];
+
+export const PROOFLINE_MILESTONES: readonly string[] = [
+  "Verified identity",
+  "Shipped work",
+  "Member traction",
+  "Good standing"
+];
+
+const XRAY_SELECTORS: readonly string[] = [
+  ".front-market-card .xray-badge",
+  ".market-studio-card .xray-badge",
+  ".xray-badge.xray-small",
+  ".xray-badge.xray-large",
+  ".xray-badge"
+];
+
+const PROOFLINE_SELECTORS: readonly string[] = ['.proofline-mark[data-earned="true"]'];
 
 export const GUIDED_TOUR_STEPS: readonly TourStepDef[] = [
   {
@@ -144,17 +164,36 @@ export const GUIDED_TOUR_STEPS: readonly TourStepDef[] = [
   {
     id: "xray",
     kind: "xray",
+    fallbackPath: "/marketplace",
     desktop: {
       title: "Package X-Ray",
       body: "Uploaded APKs, ZIPs, Glint builds, and Marketplace releases run through automated static inspection before download. Nothing is executed.",
-      selectors: [".xray-badge", '.front-utility-bar a[href="/try/package-xray"]'],
+      selectors: XRAY_SELECTORS,
       placement: "bottom",
       spotlightPadding: 6
     },
     mobile: {
       title: "Package X-Ray",
       body: "Uploaded APKs, ZIPs, Glint builds, and Marketplace releases run through automated static inspection before download. Nothing is executed.",
-      selectors: [".xray-badge", '.front-utility-bar a[href="/try/package-xray"]'],
+      selectors: XRAY_SELECTORS,
+      placement: "bottom",
+      spotlightPadding: 6
+    }
+  },
+  {
+    id: "proofline",
+    kind: "proofline",
+    desktop: {
+      title: "Proofline",
+      body: "An earned badge shown next to verified creators across profiles, storefronts, Glint games, and Alloy posts.",
+      selectors: PROOFLINE_SELECTORS,
+      placement: "bottom",
+      spotlightPadding: 6
+    },
+    mobile: {
+      title: "Proofline",
+      body: "An earned badge shown next to verified creators across profiles, storefronts, Glint games, and Alloy posts.",
+      selectors: PROOFLINE_SELECTORS,
       placement: "bottom",
       spotlightPadding: 6
     }

@@ -1,4 +1,4 @@
-/* 6-step Shepherd.js-style guided tour + non-blocking "The tour lives in Help" nudge.
+/* 7-step Shepherd.js-style guided tour + non-blocking "The tour lives in Help" nudge.
  * Uses Foundry tokens.css: Warm Bone light / Matte Charcoal dark, Signal Yellow (#fcc800)
  * spotlight ring and primary actions, 0px industrial corners, IBM Plex fonts. */
 
@@ -132,6 +132,24 @@
 .guided-tour-close:focus-visible {
   background: var(--surface-2);
   color: var(--ink);
+}
+
+.guided-tour-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.guided-tour-title-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--ground);
 }
 
 .guided-tour-title {
@@ -333,7 +351,7 @@
   line-height: 1.45;
 }
 
-/* Step 5: Package X-Ray 2x2 grid */
+/* Steps 5 & 6: Package X-Ray & Proofline 2x2 grid */
 .guided-tour-xray-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -351,7 +369,7 @@
   line-height: 1.3;
 }
 
-/* Step 6: Search shortcut callout */
+/* Step 7: Search shortcut callout */
 .guided-tour-shortcut {
   display: flex;
   align-items: center;
@@ -382,7 +400,7 @@
   font-weight: 600;
 }
 
-/* Footer: progress bars + Back / Next (or wide goal CTA on Step 6) */
+/* Footer: progress bars + Back / Next (or wide goal CTA on final step) */
 .guided-tour-foot {
   display: flex;
   align-items: center;

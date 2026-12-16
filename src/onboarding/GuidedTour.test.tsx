@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act } from "react";
+import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -37,7 +37,17 @@ function LocationProbe() {
   return <output data-testid="path">{location.pathname}</output>;
 }
 
-function StubShell() {
+function StubShell({
+  showXRay = true,
+  showProofline = false,
+  unearnedProofline = false,
+  extra
+}: {
+  showXRay?: boolean;
+  showProofline?: boolean;
+  unearnedProofline?: boolean;
+  extra?: ReactNode;
+} = {}) {
   return (
     <>
       <header className="family-bar">
@@ -52,12 +62,31 @@ function StubShell() {
           <a href="/glint/studio">Studio &amp; SDK</a>
         </div>
       </nav>
-      <span className="xray-badge xray-small">X-Ray</span>
+      {showXRay && <span className="xray-badge xray-small">X-Ray</span>}
+      {showProofline && (
+        <span className="proofline-mark proofline-mark-icon" data-earned="true">
+          Proofline
+        </span>
+      )}
+      {unearnedProofline && (
+        <span className="proofline-mark proofline-mark-icon" data-earned="false">
+          Proofline Progress
+        </span>
+      )}
+      {extra}
     </>
   );
 }
 
-async function renderHost(initialPath = "/") {
+async function renderHost(
+  initialPath = "/",
+  shellOptions?: {
+    showXRay?: boolean;
+    showProofline?: boolean;
+    unearnedProofline?: boolean;
+    extra?: ReactNode;
+  }
+) {
   const app = {
     application: "foundry",
     data: { ...emptyPublicView(), profiles: [member], session: { profileId: member.id } },
@@ -71,7 +100,7 @@ async function renderHost(initialPath = "/") {
     root.render(
       <MemoryRouter initialEntries={[initialPath]}>
         <AppContext.Provider value={app}>
-          <StubShell />
+          <StubShell {...shellOptions} />
           <GuidedTourHost />
           <LocationProbe />
         </AppContext.Provider>
@@ -136,7 +165,7 @@ afterEach(async () => {
   resetOnboardingStoreForTests();
 });
 
-it("walks through all 6 tour steps and routes to a preserved picker goal on Step 6", async () => {
+it("walks through all 7 tour steps and routes to a preserved picker goal on Step 7", async () => {
   await renderHost("/");
   await act(async () => {
     startGuidedTour({
@@ -151,28 +180,38 @@ it("walks through all 6 tour steps and routes to a preserved picker goal on Step
   });
 
   const popover = () => host.querySelector<HTMLElement>(".guided-tour-popover")!;
-  expect(popover().textContent).toContain("Quick tour · 1 of 6");
+  expect(popover().textContent).toContain("Quick tour · 1 of 7");
   expect(popover().textContent).toContain("Four spaces, one account");
 
   await act(async () => popover().querySelector<HTMLButtonElement>(".guided-tour-btn-next")!.click());
-  expect(popover().textContent).toContain("Quick tour · 2 of 6");
+  expect(popover().textContent).toContain("Quick tour · 2 of 7");
   expect(popover().textContent).toContain("Projects");
 
   await act(async () => popover().querySelector<HTMLButtonElement>(".guided-tour-btn-next")!.click());
-  expect(popover().textContent).toContain("Quick tour · 3 of 6");
+  expect(popover().textContent).toContain("Quick tour · 3 of 7");
   expect(popover().textContent).toContain("Workspace");
   expect(popover().textContent).toContain("Separate from Glint Studio & SDK");
 
   await act(async () => popover().querySelector<HTMLButtonElement>(".guided-tour-btn-next")!.click());
-  expect(popover().textContent).toContain("Quick tour · 4 of 6");
+  expect(popover().textContent).toContain("Quick tour · 4 of 7");
   expect(popover().textContent).toContain("Publishing & testing builds");
 
   await act(async () => popover().querySelector<HTMLButtonElement>(".guided-tour-btn-next")!.click());
-  expect(popover().textContent).toContain("Quick tour · 5 of 6");
+  expect(popover().textContent).toContain("Quick tour · 5 of 7");
   expect(popover().textContent).toContain("Package X-Ray");
+  expect(host.querySelector('[data-testid="path"]')?.textContent).toBe("/");
+  expect(host.querySelector(".guided-tour-ring")).not.toBeNull();
+  expect(host.querySelector('[data-testid="tour-inline-mark-xray"]')).toBeNull();
 
   await act(async () => popover().querySelector<HTMLButtonElement>(".guided-tour-btn-next")!.click());
-  expect(popover().textContent).toContain("Quick tour · 6 of 6");
+  expect(popover().textContent).toContain("Quick tour · 6 of 7");
+  expect(popover().textContent).toContain("Proofline");
+  expect(popover().textContent).toContain("Verified identity");
+  expect(popover().textContent).toContain("Earned automatically and cannot be bought.");
+  expect(host.querySelector('[data-testid="tour-inline-mark-proofline"] .proofline-mark')).not.toBeNull();
+
+  await act(async () => popover().querySelector<HTMLButtonElement>(".guided-tour-btn-next")!.click());
+  expect(popover().textContent).toContain("Quick tour · 7 of 7");
   expect(popover().textContent).toContain("Help & search");
   const finishBtn = popover().querySelector<HTMLButtonElement>(".guided-tour-btn-next")!;
   expect(finishBtn.textContent).toContain("Go to New project draft");
@@ -184,10 +223,88 @@ it("walks through all 6 tour steps and routes to a preserved picker goal on Step
   expect(host.querySelector(".guided-tour-popover")).toBeNull();
 });
 
-it("shows Done on Step 6 when launched manually without a pending goal", async () => {
-  await renderHost("/");
+it("navigates to /marketplace on Step 5 when the current page has no Package X-Ray icon and locks onto async badges", async () => {
+  function RouteAwareMarketplaceStub() {
+    const location = useLocation();
+    return location.pathname === "/marketplace" ? (
+      <article className="market-studio-card">
+        <span className="xray-badge xray-small" data-testid="market-card-xray">
+          X-Ray
+        </span>
+      </article>
+    ) : null;
+  }
+
+  await renderHost("/creators", {
+    showXRay: false,
+    extra: <RouteAwareMarketplaceStub />
+  });
+
+  await act(async () => {
+    startGuidedTour({ source: "manual", stepIndex: 4 });
+  });
+
+  expect(host.querySelector('[data-testid="path"]')?.textContent).toBe("/marketplace");
+  expect(host.querySelector(".guided-tour-ring")).not.toBeNull();
+  expect(host.querySelector('[data-testid="tour-inline-mark-xray"]')).toBeNull();
+});
+
+it("shows the Package X-Ray icon inside the tour card when no badge exists on the page and switches to spotlight once one mounts", async () => {
+  await renderHost("/marketplace", { showXRay: false });
+
+  await act(async () => {
+    startGuidedTour({ source: "manual", stepIndex: 4 });
+  });
+
+  expect(host.querySelector(".guided-tour-ring")).toBeNull();
+  expect(host.querySelector('[data-testid="tour-inline-mark-xray"] .xray-badge')).not.toBeNull();
+
+  // Simulate async Marketplace card mounting after initial render.
+  const card = document.createElement("article");
+  card.className = "market-studio-card";
+  const badge = document.createElement("span");
+  badge.className = "xray-badge xray-small";
+  card.append(badge);
+
+  await act(async () => {
+    host.append(card);
+    await new Promise(resolve => window.requestAnimationFrame(() => resolve(undefined)));
+  });
+
+  expect(host.querySelector(".guided-tour-ring")).not.toBeNull();
+  expect(host.querySelector('[data-testid="tour-inline-mark-xray"]')).toBeNull();
+});
+
+it("spotlights an earned on-page Proofline badge on Step 6 and ignores unearned muted marks", async () => {
+  await renderHost("/workspace/settings", { showXRay: false, unearnedProofline: true });
+
   await act(async () => {
     startGuidedTour({ source: "manual", stepIndex: 5 });
+  });
+
+  expect(host.querySelector(".guided-tour-ring")).toBeNull();
+  expect(
+    host.querySelector('[data-testid="tour-inline-mark-proofline"] .proofline-mark[data-earned="true"]')
+  ).not.toBeNull();
+
+  // Mount an earned Proofline badge on the page and confirm the spotlight locks onto it.
+  const earned = document.createElement("span");
+  earned.className = "proofline-mark proofline-mark-icon";
+  earned.setAttribute("data-earned", "true");
+
+  await act(async () => {
+    host.append(earned);
+    await new Promise(resolve => window.requestAnimationFrame(() => resolve(undefined)));
+  });
+
+  expect(host.querySelector(".guided-tour-ring")).not.toBeNull();
+  expect(host.querySelector('[data-testid="tour-inline-mark-proofline"]')).toBeNull();
+});
+
+it("shows Done on Step 7 when launched manually without a pending goal", async () => {
+  await renderHost("/");
+  await act(async () => {
+    startGuidedTour({ source: "manual", stepIndex: 6 });
   });
 
   const finishBtn = host.querySelector<HTMLButtonElement>(".guided-tour-btn-next")!;
@@ -254,5 +371,5 @@ it("renders the post-skip Help nudge and lets the user dismiss or start the tour
   await act(async () => startBtn.click());
 
   expect(host.querySelector('[data-testid="help-tour-nudge"]')).toBeNull();
-  expect(host.querySelector(".guided-tour-popover")?.textContent).toContain("Quick tour · 1 of 6");
+  expect(host.querySelector(".guided-tour-popover")?.textContent).toContain("Quick tour · 1 of 7");
 });

@@ -24,8 +24,8 @@ async function registerFreshMember(page: Page) {
   return { email, handle };
 }
 
-test.describe("First-visit intent picker, 6-step guided tour, and Help nudge", () => {
-  test("desktop (light & dark): sign-up opens picker over Discover, tour runs all 6 steps with preserved goal CTA, Skip shows Help nudge, and Help replays", async ({
+test.describe("First-visit intent picker, 7-step guided tour, and Help nudge", () => {
+  test("desktop (light & dark): sign-up opens picker over Discover, tour runs all 7 steps with preserved goal CTA, Skip shows Help nudge, and Help replays from /creators", async ({
     page
   }) => {
     const errors: string[] = [];
@@ -69,50 +69,63 @@ test.describe("First-visit intent picker, 6-step guided tour, and Help nudge", (
     await maybeShot(page, "03-picker-selected-dark");
     await page.evaluate(() => document.documentElement.setAttribute("data-theme", "light"));
 
-    // 3. Click "Take the 1-minute tour" -> moves to / (Discover), starts Step 1 of 6.
+    // 3. Click "Take the 1-minute tour" -> moves to / (Discover), starts Step 1 of 7.
     await picker.getByRole("button", { name: "Take the 1-minute tour" }).click();
     await expect(page).toHaveURL(/\/$/);
     const popover = page.locator(".guided-tour-popover");
     await expect(popover).toBeVisible();
-    await expect(popover).toContainText("Quick tour · 1 of 6");
+    await expect(popover).toContainText("Quick tour · 1 of 7");
     await expect(popover).toContainText("Four spaces, one account");
     await expect(page.locator(".guided-tour-ring")).toBeVisible();
     await maybeShot(page, "04-tour-step1-desktop-light");
 
     // Step 2: Projects
     await popover.getByRole("button", { name: "Next" }).click();
-    await expect(popover).toContainText("Quick tour · 2 of 6");
+    await expect(popover).toContainText("Quick tour · 2 of 7");
     await expect(popover).toContainText("Team listings with progress updates");
     await maybeShot(page, "05-tour-step2-projects");
 
     // Step 3: Workspace
     await popover.getByRole("button", { name: "Next" }).click();
-    await expect(popover).toContainText("Quick tour · 3 of 6");
+    await expect(popover).toContainText("Quick tour · 3 of 7");
     await expect(popover).toContainText("Workspace");
     await expect(popover).toContainText("Separate from Glint Studio & SDK");
 
     // Step 4: Build doors
     await popover.getByRole("button", { name: "Next" }).click();
-    await expect(popover).toContainText("Quick tour · 4 of 6");
+    await expect(popover).toContainText("Quick tour · 4 of 7");
     await expect(popover).toContainText("Publishing & testing builds");
 
-    // Step 5: Package X-Ray
+    // Step 5: Package X-Ray (auto-navigates to /marketplace if no badge on current page, spotlights or falls back to inline icon)
     await popover.getByRole("button", { name: "Next" }).click();
-    await expect(popover).toContainText("Quick tour · 5 of 6");
+    await expect(popover).toContainText("Quick tour · 5 of 7");
     await expect(popover).toContainText("Package X-Ray");
+    await expect(
+      page.locator('.guided-tour-ring, [data-testid="tour-inline-mark-xray"]').first()
+    ).toBeVisible();
     await maybeShot(page, "06-tour-step5-xray");
 
-    // Step 6: Replay in Help + preserved goal button ("Go to New project draft")
+    // Step 6: Proofline
     await popover.getByRole("button", { name: "Next" }).click();
-    await expect(popover).toContainText("Quick tour · 6 of 6");
+    await expect(popover).toContainText("Quick tour · 6 of 7");
+    await expect(popover).toContainText("Proofline");
+    await expect(popover).toContainText("Verified identity");
+    await expect(
+      page.locator('.guided-tour-ring, [data-testid="tour-inline-mark-proofline"]').first()
+    ).toBeVisible();
+    await maybeShot(page, "06b-tour-step6-proofline");
+
+    // Step 7: Replay in Help + preserved goal button ("Go to New project draft")
+    await popover.getByRole("button", { name: "Next" }).click();
+    await expect(popover).toContainText("Quick tour · 7 of 7");
     await expect(popover).toContainText("Help & search");
     const finalBtn = popover.getByRole("button", { name: /Go to New project draft/ });
     await expect(finalBtn).toBeVisible();
-    await maybeShot(page, "07-tour-step6-help-light");
+    await maybeShot(page, "07-tour-step7-help-light");
 
-    // Capture Step 6 in dark mode too.
+    // Capture Step 7 in dark mode too.
     await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
-    await maybeShot(page, "08-tour-step6-help-dark");
+    await maybeShot(page, "08-tour-step7-help-dark");
     await page.evaluate(() => document.documentElement.setAttribute("data-theme", "light"));
 
     // Finish tour -> persists goal + completed status and navigates straight to /projects/new.
@@ -124,6 +137,25 @@ test.describe("First-visit intent picker, 6-step guided tour, and Help nudge", (
     await page.goto("/");
     await page.waitForTimeout(400);
     await expect(picker).toHaveCount(0);
+    await expect(popover).toHaveCount(0);
+
+    // Launch tour straight from /creators (no Package X-Ray badge on page) and confirm Step 5 navigates to /marketplace.
+    await page.goto("/creators");
+    await page.locator(".family-bar-help").click();
+    await page.getByRole("menuitem", { name: "Take the 1-minute tour" }).click();
+    await expect(popover).toBeVisible();
+    await popover.getByRole("button", { name: "Go to step 5 of 7" }).click();
+    await expect(page).toHaveURL(/\/marketplace$/);
+    await expect(popover).toContainText("Quick tour · 5 of 7");
+    await expect(page.locator(".guided-tour-ring")).toBeVisible();
+    await maybeShot(page, "08b-tour-step5-from-creators-marketplace");
+
+    // Step 6 Proofline from Marketplace shows the Proofline mark in the tour card when no earned badge is on page.
+    await popover.getByRole("button", { name: "Next" }).click();
+    await expect(popover).toContainText("Quick tour · 6 of 7");
+    await expect(page.getByTestId("tour-inline-mark-proofline")).toBeVisible();
+    await maybeShot(page, "08c-tour-step6-proofline-inline-mark");
+    await page.keyboard.press("Escape");
     await expect(popover).toHaveCount(0);
 
     // 5. Open top-bar Help (?) -> Choose a starting point -> Skip for now -> shows Page 11 nudge.
@@ -183,12 +215,12 @@ test.describe("First-visit intent picker, 6-step guided tour, and Help nudge", (
     await picker.getByRole("button", { name: "Take the 1-minute tour" }).click();
     const popover = page.locator(".guided-tour-popover");
     await expect(popover).toBeVisible();
-    await expect(popover).toContainText("Quick tour · 1 of 6");
+    await expect(popover).toContainText("Quick tour · 1 of 7");
     await maybeShot(page, "12-tour-step1-mobile");
 
     // Step 2 (Projects tab) -> verify popover fits strictly inside 390x844 viewport.
     await popover.getByRole("button", { name: "Next" }).click();
-    await expect(popover).toContainText("Quick tour · 2 of 6");
+    await expect(popover).toContainText("Quick tour · 2 of 7");
     const box = await popover.boundingBox();
     expect(box).not.toBeNull();
     expect(box!.x).toBeGreaterThanOrEqual(0);
@@ -197,11 +229,11 @@ test.describe("First-visit intent picker, 6-step guided tour, and Help nudge", (
     expect(box!.y + box!.height).toBeLessThanOrEqual(844);
     await maybeShot(page, "13-tour-step2-mobile");
 
-    // Jump to Step 6 via progress dot and confirm "Go to Studio & SDK" button is shown.
-    await popover.getByRole("button", { name: "Go to step 6 of 6" }).click();
-    await expect(popover).toContainText("Quick tour · 6 of 6");
+    // Jump to Step 7 via progress dot and confirm "Go to Studio & SDK" button is shown.
+    await popover.getByRole("button", { name: "Go to step 7 of 7" }).click();
+    await expect(popover).toContainText("Quick tour · 7 of 7");
     await expect(popover.getByRole("button", { name: /Go to Studio & SDK/ })).toBeVisible();
-    await maybeShot(page, "14-tour-step6-mobile");
+    await maybeShot(page, "14-tour-step7-mobile");
 
     await popover.getByRole("button", { name: /Go to Studio & SDK/ }).click();
     await expect(page).toHaveURL(/\/glint\/studio$/);

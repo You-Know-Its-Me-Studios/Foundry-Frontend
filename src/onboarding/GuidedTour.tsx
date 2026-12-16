@@ -19,6 +19,11 @@ import {
 } from "@/components/icons";
 import { useApp, usePerson } from "../app/state";
 import { useNavigate } from "../components/ApplicationNavigation";
+import {
+  PackageXRayBadge,
+  PROOFLINE_APPROVED_LABEL,
+  ProoflineBadge
+} from "../components/BrandMarks";
 import { setTourRailExpanded } from "../components/shell/railState";
 import { onboardingApi, type TourStatus } from "./api";
 import { FirstVisitPicker } from "./FirstVisitPicker";
@@ -26,6 +31,7 @@ import {
   GUIDED_TOUR_STEPS,
   PROJECT_ALTERNATIVES_DESKTOP,
   PROJECT_ALTERNATIVES_MOBILE,
+  PROOFLINE_MILESTONES,
   SPACE_ROWS,
   WORKSPACE_CHIPS,
   XRAY_CHECKS,
@@ -75,6 +81,7 @@ function findTargetElement(selectors: readonly string[]): HTMLElement | null {
   for (const selector of selectors) {
     const matches = document.querySelectorAll(selector);
     for (const node of matches) {
+      if (node.closest(".guided-tour-root")) continue;
       if (isVisibleElement(node)) return node;
     }
   }
@@ -279,6 +286,23 @@ function StepBody({
           </p>
         </>
       );
+    case "proofline":
+      return (
+        <>
+          {variant.body && <p className="guided-tour-body">{variant.body}</p>}
+          <p className="guided-tour-sublabel">How it is earned</p>
+          <div className="guided-tour-xray-grid">
+            {PROOFLINE_MILESTONES.map(item => (
+              <span className="guided-tour-xray-item" key={item}>
+                {item}
+              </span>
+            ))}
+          </div>
+          <p className="guided-tour-footnote">
+            Earned automatically and cannot be bought. Track progress in Profile Settings.
+          </p>
+        </>
+      );
     case "replay":
       return (
         <>
@@ -412,7 +436,7 @@ function HelpNudge() {
   );
 }
 
-/** Coordinates first-visit intent picker, 6-step Shepherd.js-style guided tour, and
+/** Coordinates first-visit intent picker, 7-step Shepherd.js-style guided tour, and
  * post-skip Help nudge across the unified Foundry shell. */
 export function GuidedTourHost() {
   const overlay = useOnboardingOverlayState();
@@ -422,9 +446,11 @@ export function GuidedTourHost() {
   const navigate = useNavigate();
   const maskId = useId();
   const titleId = useId();
+  const tourRootRef = useRef<HTMLDivElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
   const autoCheckedProfileRef = useRef<string | null>(null);
-  const scrolledStepRef = useRef<string | null>(null);
+  const scrolledTargetRef = useRef<{ stepKey: string; node: HTMLElement | null } | null>(null);
+  const fallbackNavigatedStepRef = useRef<string | null>(null);
 
   const [mobile, setMobile] = useState<boolean>(isMobileViewport);
   const [spotlightRect, setSpotlightRect] = useState<RectBox | null>(null);
@@ -476,7 +502,8 @@ export function GuidedTourHost() {
   useEffect(() => {
     if (!overlay.tourOpen) {
       setTourRailExpanded(false);
-      scrolledStepRef.current = null;
+      scrolledTargetRef.current = null;
+      fallbackNavigatedStepRef.current = null;
       return;
     }
     setTourRailExpanded(true);
@@ -485,6 +512,26 @@ export function GuidedTourHost() {
 
   const currentStep = GUIDED_TOUR_STEPS[overlay.stepIndex] ?? GUIDED_TOUR_STEPS[0];
   const currentVariant = mobile ? currentStep.mobile : currentStep.desktop;
+
+  // If a step targets an in-page mark (such as Package X-Ray) that is absent on the current page,
+  // navigate once to its fallback route so the user can see the real icon in place.
+  useEffect(() => {
+    if (!overlay.tourOpen) {
+      fallbackNavigatedStepRef.current = null;
+      return;
+    }
+    if (fallbackNavigatedStepRef.current && fallbackNavigatedStepRef.current !== currentStep.id) {
+      fallbackNavigatedStepRef.current = null;
+    }
+    if (overlay.tourTargetPath || !currentStep.fallbackPath) return;
+    const isMob = isMobileViewport();
+    const variant = isMob ? currentStep.mobile : currentStep.desktop;
+    if (findTargetElement(variant.selectors)) return;
+    if (location.pathname === currentStep.fallbackPath) return;
+    if (fallbackNavigatedStepRef.current === currentStep.id) return;
+    fallbackNavigatedStepRef.current = currentStep.id;
+    navigate(currentStep.fallbackPath);
+  }, [overlay.tourOpen, overlay.tourTargetPath, currentStep, location.pathname, navigate]);
 
   const measureTarget = useCallback(() => {
     const isMob = isMobileViewport();
@@ -500,17 +547,22 @@ export function GuidedTourHost() {
       setSpotlightRect(null);
       return;
     }
-    // For in-page elements like Package X-Ray badge on Step 5, scroll into view once per step entry.
+    // For in-page trust marks (Package X-Ray, Proofline), scroll the resolved target into view once.
     const stepKey = `${step.id}:${isMob ? "m" : "d"}`;
-    if (step.kind === "xray" && scrolledStepRef.current !== stepKey) {
-      scrolledStepRef.current = stepKey;
-      const initialBox = node.getBoundingClientRect();
-      if (initialBox.top < 72 || initialBox.bottom > window.innerHeight - 160) {
-        node.scrollIntoView({ block: "center", behavior: "instant" as ScrollBehavior });
+    if (step.kind === "xray" || step.kind === "proofline") {
+      if (scrolledTargetRef.current?.stepKey !== stepKey || scrolledTargetRef.current.node !== node) {
+        scrolledTargetRef.current = { stepKey, node };
+        const initialBox = node.getBoundingClientRect();
+        if (
+          (initialBox.top < 72 || initialBox.bottom > window.innerHeight - 160) &&
+          typeof node.scrollIntoView === "function"
+        ) {
+          node.scrollIntoView({ block: "center", behavior: "instant" as ScrollBehavior });
+        }
       }
-    } else if (step.kind === "replay" && scrolledStepRef.current !== stepKey) {
-      scrolledStepRef.current = stepKey;
-      if (window.scrollY > 0) {
+    } else if (step.kind === "replay" && scrolledTargetRef.current?.stepKey !== stepKey) {
+      scrolledTargetRef.current = { stepKey, node };
+      if (window.scrollY > 0 && typeof window.scrollTo === "function") {
         window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
       }
     }
@@ -520,12 +572,21 @@ export function GuidedTourHost() {
       return;
     }
     const pad = variant.spotlightPadding ?? 4;
-    setSpotlightRect({
+    const nextRect: RectBox = {
       top: Math.max(2, Math.round(box.top - pad)),
       left: Math.max(2, Math.round(box.left - pad)),
       width: Math.round(box.width + pad * 2),
       height: Math.round(box.height + pad * 2)
-    });
+    };
+    setSpotlightRect(prev =>
+      prev &&
+      prev.top === nextRect.top &&
+      prev.left === nextRect.left &&
+      prev.width === nextRect.width &&
+      prev.height === nextRect.height
+        ? prev
+        : nextRect
+    );
   }, [overlay.tourOpen, overlay.stepIndex]);
 
   useLayoutEffect(() => {
@@ -535,12 +596,42 @@ export function GuidedTourHost() {
     const onViewportChange = () => measureTarget();
     window.addEventListener("resize", onViewportChange);
     window.addEventListener("scroll", onViewportChange, true);
+
+    // Watch for async route content (e.g. Marketplace cards after navigating for Step 5)
+    // so the spotlight locks onto the in-page badge as soon as it mounts.
+    let observer: MutationObserver | undefined;
+    let mutationRaf: number | null = null;
+    if (
+      typeof MutationObserver !== "undefined" &&
+      (currentStep.kind === "xray" || currentStep.kind === "proofline")
+    ) {
+      observer = new MutationObserver(records => {
+        const externalMutation = records.some(
+          record =>
+            !(record.target instanceof Node && tourRootRef.current?.contains(record.target))
+        );
+        if (!externalMutation || mutationRaf !== null) return;
+        mutationRaf = window.requestAnimationFrame(() => {
+          mutationRaf = null;
+          measureTarget();
+        });
+      });
+      observer.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["class", "style", "hidden", "data-earned"]
+      });
+    }
+
     return () => {
       window.cancelAnimationFrame(raf);
       window.removeEventListener("resize", onViewportChange);
       window.removeEventListener("scroll", onViewportChange, true);
+      observer?.disconnect();
+      if (mutationRaf !== null) window.cancelAnimationFrame(mutationRaf);
     };
-  }, [overlay.tourOpen, overlay.stepIndex, location.pathname, measureTarget]);
+  }, [overlay.tourOpen, overlay.stepIndex, currentStep.kind, location.pathname, measureTarget]);
 
   useLayoutEffect(() => {
     if (!overlay.tourOpen || !popoverRef.current) return;
@@ -635,6 +726,8 @@ export function GuidedTourHost() {
 
   const isFirst = overlay.stepIndex === 0;
   const isLast = overlay.stepIndex === GUIDED_TOUR_STEPS.length - 1;
+  const showInlineMark =
+    !spotlightRect && (currentStep.kind === "xray" || currentStep.kind === "proofline");
   const geometry = overlay.tourOpen
     ? computePopoverGeometry(
         spotlightRect,
@@ -649,7 +742,7 @@ export function GuidedTourHost() {
       <FirstVisitPicker />
       <HelpNudge />
       {overlay.tourOpen && geometry && (
-        <div className="guided-tour-root" data-testid="guided-tour">
+        <div ref={tourRootRef} className="guided-tour-root" data-testid="guided-tour">
           <svg
             className="guided-tour-scrim"
             aria-hidden="true"
@@ -729,9 +822,29 @@ export function GuidedTourHost() {
                 </button>
               </div>
 
-              <h2 id={titleId} className="guided-tour-title">
-                {currentVariant.title}
-              </h2>
+              <div className="guided-tour-title-row">
+                {showInlineMark && (
+                  <span
+                    className="guided-tour-title-mark"
+                    data-testid={`tour-inline-mark-${currentStep.kind}`}
+                  >
+                    {currentStep.kind === "xray" ? (
+                      <PackageXRayBadge size="icon" iconSize={20} label="" title="Package X-Ray" />
+                    ) : (
+                      <ProoflineBadge
+                        size="icon"
+                        earned
+                        iconSize={20}
+                        label=""
+                        title={PROOFLINE_APPROVED_LABEL}
+                      />
+                    )}
+                  </span>
+                )}
+                <h2 id={titleId} className="guided-tour-title">
+                  {currentVariant.title}
+                </h2>
+              </div>
 
               <StepBody step={currentStep} mobile={mobile} />
 

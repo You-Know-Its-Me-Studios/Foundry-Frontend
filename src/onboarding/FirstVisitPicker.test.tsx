@@ -160,7 +160,7 @@ it("Skip for now dismisses picker, moves off /welcome to /, and opens the Help t
   expect(state).toMatchObject({ pickerOpen: false, tourOpen: false, nudgeOpen: true });
 });
 
-it("Take the 1-minute tour preserves the selected goal for Step 6", async () => {
+it("Take the 1-minute tour preserves the selected goal for the final step", async () => {
   openFirstVisitPicker({ source: "welcome" });
   await renderPicker("/welcome");
 
