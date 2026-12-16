@@ -1,0 +1,435 @@
+/* ---------- Course test ---------- */
+.learning-assessment-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 28px;
+  padding: 0;
+  border: 0;
+}
+.learning-assessment-heading > div {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.learning-assessment-heading h1 {
+  margin: 0;
+  color: var(--text);
+  font: 700 clamp(36px, 5vw, 56px) / 1.04 var(--display);
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+.learning-assessment-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.learning-assessment-heading > span {
+  color: var(--muted);
+  font-size: 14px;
+}
+.learning-assessment-page .learning-assessment-content > .course-reader-content {
+  padding: 0;
+}
+.learning-assessment-page .course-test {
+  padding: 0;
+  border: 0;
+}
+.learning-assessment-page .course-test form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+/* Progress and the question numbers | the question | the test details with Submit. The side
+ * panels take the full width once they wrap under the question. */
+.learning-assessment-grid {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 24px 40px;
+}
+.learning-question-nav {
+  display: flex;
+  flex: 1 1 280px;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 24px;
+  border: 0;
+  border-radius: var(--radius-panel);
+  background: var(--foundry-nav);
+}
+.course-test .learning-question-nav h2 {
+  margin: 4px 0 0;
+  padding: 0;
+  color: var(--text);
+  font: 600 20px/1.2 var(--display);
+  letter-spacing: 0;
+}
+.learning-question-nav ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* A question's number: answered in the success colour, the current one on an ink plate. */
+.learning-question-nav li button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--panel);
+  color: var(--text);
+  font: 600 14px/1 var(--body);
+  cursor: pointer;
+}
+.learning-question-nav li button[data-answered] {
+  background: var(--success-bg);
+  color: var(--success);
+}
+.learning-question-nav li button[aria-current="step"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.learning-question-nav li button:disabled {
+  cursor: not-allowed;
+}
+.learning-test-progress {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.learning-test-progress strong {
+  font-weight: 600;
+  line-height: 1.4;
+}
+.learning-test-progress progress {
+  width: 100%;
+}
+.learning-assessment-grid .course-test-questions {
+  display: flex;
+  flex: 999 1 420px;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 0;
+}
+.learning-question-number {
+  margin: 0;
+  color: var(--muted);
+  font: 600 14px/1.4 var(--body);
+}
+.learning-assessment-grid .course-test-questions fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+/* "Question 3 of 8" above already names the question on screen; the legend still names the group
+ * for assistive technology. */
+.learning-assessment-grid .course-test-questions legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.learning-assessment-grid .course-test-questions fieldset > .learning-instruction {
+  max-width: none;
+}
+.learning-assessment-grid .course-test-questions fieldset > .learning-instruction > p:first-child {
+  margin: 0 0 4px;
+  color: var(--text);
+  font: 600 24px/1.15 var(--display);
+  letter-spacing: -0.01em;
+}
+.learning-assessment-grid .course-test-questions fieldset > p {
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+.learning-assessment-grid .course-test-choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--control-boundary);
+  border-radius: var(--radius-control);
+  background: var(--panel);
+  font-size: 16px;
+  line-height: 1.4;
+}
+.learning-assessment-grid .course-test-choice[data-selected] {
+  padding: 11px 15px;
+  border: 2px solid var(--foundry-text);
+}
+.learning-assessment-grid .course-test-choice input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--foundry-accent);
+}
+.learning-question-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  margin-top: 8px;
+}
+.learning-test-details {
+  display: flex;
+  flex: 1 1 300px;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.course-test .learning-test-details h2 {
+  margin: 0;
+  color: var(--text);
+  font: 600 20px/1.2 var(--display);
+  letter-spacing: 0;
+}
+.learning-test-details dl {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+.learning-test-details dl > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: var(--rule-hair);
+}
+.learning-test-details dt {
+  color: var(--muted);
+  font-size: 14px;
+}
+.learning-test-details dd {
+  margin: 0;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+  text-align: right;
+}
+.learning-test-details p {
+  margin: 0;
+}
+.learning-test-details .actions {
+  display: grid;
+  gap: 12px;
+}
+.learning-test-details .actions .button {
+  justify-content: center;
+  width: 100%;
+}
+/* Tests inside a lesson stack their parts in the lesson's column. */
+.course-test-embedded .learning-assessment-grid {
+  flex-direction: column;
+  align-items: stretch;
+}
+.course-test-embedded .learning-assessment-grid > * {
+  flex: none;
+}
+.course-test-embedded .learning-question-nav,
+.course-test-embedded .learning-test-details {
+  padding: 20px;
+}
+.foundry-page .course-downloads li > a.icon-button {
+  flex: 0 0 auto;
+  padding: 0;
+  min-height: 24px;
+}
+.learning-course-dashboard .course-version-history {
+  font-size: 13px;
+  margin-block: 16px;
+}
+.learning-dashboard-tabs {
+  display: flex;
+  gap: 16px;
+  border-bottom: 1px solid var(--line);
+  margin: 16px 0;
+  overflow-x: auto;
+}
+.learning-dashboard-tabs button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  margin-bottom: -1px;
+  padding: 0 0 15px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  color: var(--muted);
+  background: transparent;
+  font: 500 14px/1.4 var(--body);
+  cursor: pointer;
+}
+.learning-dashboard-tabs button:hover {
+  color: var(--text);
+}
+.learning-dashboard-tabs button[aria-pressed="true"] {
+  border-bottom-color: var(--accent);
+  color: var(--text);
+}
+/* A tab's count is a count badge. */
+.learning-dashboard-tabs button > span {
+  min-width: 20px;
+  border-radius: 0;
+  background: var(--surface-2);
+  color: var(--text);
+  padding: 1px 7px;
+  font: 600 12px/18px var(--body);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.learning-dashboard-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  gap: 16px;
+  align-items: start;
+}
+.learning-dashboard-layout > * {
+  min-width: 0;
+}
+.learning-dashboard-layout .course-dashboard-section {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.learning-dashboard-layout .course-dashboard-section > h2 {
+  margin: 0 0 16px;
+}
+.learning-dashboard-layout .course-table-scroll {
+  border: 1px solid var(--line);
+  border-radius: var(--foundry-radius, 9px);
+}
+.learning-dashboard-layout table {
+  font-size: 14px;
+}
+.learning-dashboard-layout th {
+  font-weight: 500;
+}
+.learning-dashboard-layout thead {
+  background: var(--panel2);
+  color: var(--muted);
+  font-size: 13px;
+}
+.learning-dashboard-layout td,
+.learning-dashboard-layout th {
+  padding: 15px 14px;
+}
+.learning-dashboard-layout tr[data-selected] {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.learning-dashboard-layout .course-problem {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--foundry-radius, 9px);
+  background: var(--panel);
+}
+.learning-dashboard-layout .course-problem form {
+  max-width: none;
+}
+.learning-report-details {
+  display: grid;
+  gap: 14px;
+  margin: 16px 0 16px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.learning-report-details > div {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: 16px;
+}
+.learning-report-details dt {
+  color: var(--muted);
+}
+.learning-report-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.learning-dashboard-summary {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--foundry-radius, 10px);
+  padding: 16px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.learning-dashboard-summary h2 {
+  font: 600 18px/1.4 var(--body);
+  color: var(--text);
+  margin: 0 0 12px;
+}
+.learning-dashboard-summary dl {
+  display: grid;
+  gap: 12px;
+  border-block: 1px solid var(--line);
+  padding: 16px 0;
+}
+.learning-dashboard-summary dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.learning-dashboard-summary dd {
+  color: var(--text);
+  margin: 0;
+  font-weight: 600;
+}
+.learning-course-commercial {
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.learning-course-commercial > h2 {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+.foundry-page .course-operational :is(.course-question-editor, .course-moderation-corrections) {
+  border-radius: var(--foundry-radius, 9px);
+}
+.foundry-page .course-dashboard-stats {
+  gap: 14px;
+}
+.foundry-page .course-dashboard-stats > div {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--foundry-radius, 9px);
+  background: var(--panel);
+}

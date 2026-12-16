@@ -1,0 +1,430 @@
+/* ---------- Resource, Session and Challenge pages ---------- */
+.learning-record-page > .back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--control-44);
+  margin: 0 0 12px;
+  text-decoration: none;
+}
+/* The heading block: kind and sample pills, the title, its introduction, Save, then the byline. */
+.learning-record-page .community-header {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.learning-record-page .community-header .page-head {
+  align-items: flex-end;
+  gap: 16px 32px;
+  margin: 0;
+}
+.learning-record-page .community-header .page-head h1 {
+  margin: 0;
+  color: var(--text);
+  font: 700 clamp(36px, 5vw, 56px) / 1.04 var(--display);
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+.learning-record-page .community-header .page-head .lede {
+  max-width: 60ch;
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 20px;
+  line-height: 1.5;
+}
+.learning-record-page .community-header .tags {
+  margin: 0;
+  font-size: 14px;
+}
+.learning-record-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+}
+.learning-record-page .resource-byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.learning-record-page .resource-byline a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+}
+.learning-record-page .resource-byline .avatar {
+  width: 24px;
+  height: 24px;
+}
+/* The content column beside the access card; the card moves under the content on narrow screens. */
+.learning-session-composition,
+.learning-resource-composition {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 400px);
+  gap: 40px 56px;
+  align-items: start;
+}
+:is(.learning-session-composition, .learning-resource-composition) > .community-header {
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+:is(.learning-session-composition, .learning-resource-composition) > .resource-body {
+  display: flex;
+  flex-direction: column;
+  grid-column: 1;
+  grid-row: 2;
+  gap: 40px;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  line-height: 1.5;
+}
+:is(.learning-session-composition, .learning-resource-composition) > .resource-aside {
+  display: flex;
+  flex-direction: column;
+  grid-column: 2;
+  grid-row: 2;
+  gap: 20px;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.learning-record-page .resource-body p {
+  color: var(--text);
+  line-height: 1.5;
+}
+.learning-report-listing {
+  align-self: flex-start;
+  font-size: 14px;
+  text-decoration-color: var(--control-boundary);
+}
+/* Sessions and Challenges: the price card is the panel with its facts as hairline rows. */
+.learning-record-page .resource-aside .bento-pricing-card {
+  gap: 16px;
+  padding: 24px;
+  border-radius: var(--radius-panel);
+}
+.learning-record-page .resource-aside .bento-pricing-card > :is(.bento-pricing-header, .bento-pricing-body, .bento-pricing-content, .bento-pricing-footer) {
+  padding: 0;
+}
+.learning-record-page .resource-aside .bento-pricing-label {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: 600 20px/1.15 var(--display);
+  letter-spacing: -0.01em;
+}
+.learning-record-page .resource-aside .bento-price-value {
+  font: 600 24px/1.2 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+.learning-record-page .resource-aside .bento-pricing-content {
+  gap: 16px;
+}
+.learning-session-artwork {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4.85;
+  width: 100%;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-panel);
+  background: var(--foundry-nav);
+}
+.learning-session-artwork-empty {
+  align-content: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.learning-session-image-preview {
+  width: min(100%, 600px);
+  max-height: 220px;
+  object-fit: contain;
+  border-radius: var(--radius-control);
+  display: block;
+}
+.learning-session-booking .session-facts {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 16px;
+}
+.learning-session-booking .session-facts > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: var(--rule-hair);
+}
+.learning-session-booking .session-facts dt {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+.learning-session-booking .session-facts dd {
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.learning-session-booking .session-facts .learning-session-capacity dd {
+  color: var(--text);
+}
+.learning-session-booking dt {
+  color: var(--muted);
+  font-size: 14px;
+}
+.learning-session-booking dd {
+  margin: 0;
+  line-height: 1.5;
+}
+.learning-session-booking .actions {
+  display: grid;
+  gap: 12px;
+}
+.learning-session-booking .button {
+  width: 100%;
+  min-height: var(--control-44);
+  justify-content: center;
+}
+.learning-session-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  gap: 24px 40px;
+}
+.learning-session-content > section:first-child {
+  grid-column: 1;
+}
+.learning-session-content > section:nth-child(2) {
+  grid-column: 2;
+}
+.learning-session-content > .info-box,
+.learning-session-content > .record-row,
+.learning-session-content > p {
+  grid-column: 1/-1;
+}
+.learning-record-page .resource-section {
+  display: block;
+  margin: 0 0 40px;
+  padding: 0;
+  border: 0;
+}
+.learning-record-page .resource-section h2,
+.learning-record-page .learning-session-content h2,
+.learning-record-page .resource-body .detail-section > h2,
+.learning-session-facilitator h2,
+.learning-session-related h2 {
+  margin: 0 0 20px;
+  color: var(--text);
+  font: 600 24px/1.15 var(--display);
+  letter-spacing: -0.01em;
+}
+/* The first section of a listing introduces it, a step larger than the rest. */
+.learning-record-page .learning-resource-content > .resource-section:first-child > h2,
+.learning-record-page .learning-session-content > section:first-child > h2 {
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.learning-session-facilitator > a {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  color: var(--text);
+  text-decoration: none;
+}
+.learning-session-facilitator .avatar {
+  width: 56px;
+  height: 56px;
+}
+.learning-session-facilitator > a > div {
+  display: grid;
+  gap: 2px;
+}
+.learning-session-facilitator strong {
+  font-size: 16px;
+  font-weight: 600;
+}
+.learning-session-facilitator span {
+  color: var(--muted);
+  font-size: 14px;
+}
+.learning-related-resource {
+  display: grid;
+  gap: 8px;
+  max-width: 440px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--panel);
+  color: var(--text);
+  text-decoration: none;
+}
+.learning-related-resource strong {
+  font: 600 20px/1.2 var(--display);
+}
+.learning-related-resource span {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+/* One column unless the resource has a contents list to sit beside it. */
+.learning-resource-reader {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+.learning-resource-reader:has(> .learning-resource-contents) {
+  grid-template-columns: 232px minmax(0, 1fr);
+}
+.learning-resource-contents {
+  position: sticky;
+  top: calc(var(--site-header-height) + 24px);
+  min-width: 0;
+  padding: 20px;
+  border-radius: var(--radius-panel);
+  background: var(--foundry-nav);
+}
+.learning-resource-contents h2 {
+  margin: 0 0 12px;
+  color: var(--text);
+  font: 600 20px/1.2 var(--display);
+}
+.learning-resource-contents ol {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.learning-resource-contents li {
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  font-weight: 600;
+}
+.learning-resource-content {
+  min-width: 0;
+}
+.learning-resource-content .learning-instruction {
+  line-height: 1.5;
+}
+.learning-resource-content .resource-section {
+  scroll-margin-top: calc(var(--site-header-height) + 24px);
+}
+/* Files: one hairline row each, the name, its type and size, and Download. */
+.learning-resource-files {
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--panel);
+}
+.learning-resource-files h2 {
+  margin: 0 0 8px;
+  color: var(--text);
+  font: 600 20px/1.2 var(--display);
+}
+.learning-resource-files > p {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.learning-resource-files ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.learning-resource-files li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.learning-resource-files li > svg {
+  flex: none;
+  color: var(--muted);
+}
+.learning-resource-files li > div {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+.learning-resource-files strong {
+  font-size: 16px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.learning-resource-files span {
+  color: var(--muted);
+  font-size: 14px;
+}
+.learning-resource-files .button {
+  min-height: var(--control-36);
+  padding: 2px 14px;
+  font-size: 14px;
+}
+/* The resource's access card: price and format, then what the reader can do. */
+.learning-resource-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--panel);
+  font-size: 14px;
+}
+.learning-resource-access {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.learning-resource-access > strong {
+  color: var(--text);
+  font: 600 24px/1.2 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+.learning-resource-access > span {
+  color: var(--muted);
+  font-size: 14px;
+}
+.learning-resource-actions > .tags {
+  margin: 0;
+}
+.learning-resource-actions > .text-link {
+  align-self: flex-start;
+  font-size: 14px;
+}
+.learning-resource-actions .record-management {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
