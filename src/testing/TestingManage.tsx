@@ -121,6 +121,11 @@ export function TestingManage() {
       ]}
       actions={
         <>
+          {request.status === "draft" && (request.draftOnly || !request.buildFileId) && (
+            <Link className="button" to={`/testing/new?draft=${encodeURIComponent(request.id)}`}>
+              Continue Editing Draft
+            </Link>
+          )}
           {request.status === "paused_broken_build" && (
             <button
               type="button"

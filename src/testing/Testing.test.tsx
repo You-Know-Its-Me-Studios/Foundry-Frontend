@@ -327,6 +327,7 @@ describe("TestingCreate", () => {
     vi.spyOn(testingApi, "listMyAlloyHubs").mockResolvedValue([
       { id: "hub-1", name: "Core Game Studio" }
     ]);
+    vi.spyOn(testingApi, "listMyProjects").mockResolvedValue([]);
     vi.spyOn(testingApi, "reputation").mockResolvedValue({
       reputation: makeReputation({ tier: "probation" }),
       nextTierProgress: { currentTier: "probation", nextTier: "trusted", requirements: [] },
@@ -545,6 +546,142 @@ describe("TestingCreate", () => {
       expect.objectContaining({
         targetKind: "web",
         webDeviceTarget: "mobile"
+      })
+    );
+  });
+
+  it("prefills title and milestone from a selected project, saves incomplete drafts without requiring tasks, and keeps 2 required tasks enforced on publish", async () => {
+    stubCreateDependencies({ paidEnabled: true });
+    vi.spyOn(testingApi, "listMyProjects").mockResolvedValue([
+      {
+        id: "proj-1",
+        name: "Ashfall Co-op",
+        tagline: "Co-op roguelite in Godot 4",
+        stage: "prototype",
+        nextMilestone: "v0.4 Vertical Slice",
+        status: "draft",
+        previewUrl: "https://ashfall.example.dev"
+      }
+    ]);
+    const saveDraftSpy = vi.spyOn(testingApi, "saveDraft").mockResolvedValue({
+      request: makeRequestCard({
+        id: "test-draft-1",
+        status: "draft",
+        draftOnly: true,
+        projectId: "proj-1",
+        title: "Ashfall Co-op",
+        versionLabel: "v0.4 Vertical Slice"
+      })
+    });
+    const publishDraftSpy = vi.spyOn(testingApi, "publishDraft").mockResolvedValue({
+      request: makeRequestCard({
+        id: "test-draft-1",
+        status: "open",
+        projectId: "proj-1",
+        title: "Ashfall Co-op"
+      })
+    });
+
+    await renderAt("/testing/new", <TestingCreate />, "/testing/new");
+
+    // Starts with 2 empty required tasks (no prefilled fake task).
+    expect(container.querySelectorAll('input[aria-label$="title"]')).toHaveLength(2);
+    expect(
+      container.querySelector<HTMLInputElement>('input[aria-label="Task 1 title"]')?.value
+    ).toBe("");
+
+    // Selecting a project pre-fills title, milestone, brief, and preview URL.
+    const projectSelect = container.querySelector<HTMLSelectElement>(
+      'select[aria-label="Fill from a Project (Optional)"]'
+    )!;
+    await act(async () => {
+      setInputValue(projectSelect, "proj-1");
+    });
+
+    expect(container.querySelector<HTMLInputElement>('[data-field="title"] input')?.value).toBe(
+      "Ashfall Co-op"
+    );
+    expect(
+      container.querySelector<HTMLInputElement>('[data-field="versionLabel"] input')?.value
+    ).toBe("v0.4 Vertical Slice");
+    expect(
+      container.querySelector<HTMLInputElement>('[data-field="targetUrl"] input')?.value
+    ).toBe("https://ashfall.example.dev");
+    expect(
+      container.querySelector<HTMLTextAreaElement>('[data-field="instructions"] textarea')?.value
+    ).toContain("Milestone: v0.4 Vertical Slice");
+
+    // Save Draft succeeds even with 0 completed tasks.
+    const saveBtn = Array.from(container.querySelectorAll<HTMLButtonElement>("button")).find(
+      b => b.textContent?.trim() === "Save Draft"
+    )!;
+    await act(async () => saveBtn.click());
+    await flush();
+
+    expect(saveDraftSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: "Ashfall Co-op",
+        versionLabel: "v0.4 Vertical Slice",
+        projectId: "proj-1"
+      })
+    );
+    expect(container.textContent).toContain("Draft saved");
+
+    // Switching to Paid and unchecking Task 2 required MUST block publish (needs >= 2 required tasks).
+    const paidPill = Array.from(container.querySelectorAll<HTMLButtonElement>("button")).find(b =>
+      b.textContent?.includes("Paid Direct to Tester")
+    )!;
+    await act(async () => paidPill.click());
+
+    await act(async () => {
+      setInputValue(
+        container.querySelector<HTMLInputElement>('input[aria-label="Task 1 title"]')!,
+        "First boss loop"
+      );
+      setInputValue(
+        container.querySelector<HTMLTextAreaElement>('textarea[aria-label="Task 1 instructions"]')!,
+        "Reach the first arena boss and complete one fight."
+      );
+      setInputValue(
+        container.querySelector<HTMLInputElement>('input[aria-label="Task 2 title"]')!,
+        "Audio check"
+      );
+      setInputValue(
+        container.querySelector<HTMLTextAreaElement>('textarea[aria-label="Task 2 instructions"]')!,
+        "Check whether hit sound effects clip during multi-enemy hits."
+      );
+    });
+
+    const requiredCheckboxes = container.querySelectorAll<HTMLInputElement>(
+      '.testing-scenario-row input[type="checkbox"]'
+    );
+    await act(async () => requiredCheckboxes[1].click());
+
+    await act(async () => {
+      container.querySelector<HTMLFormElement>("form")!.dispatchEvent(
+        new Event("submit", { bubbles: true, cancelable: true })
+      );
+    });
+    await flush();
+
+    expect(publishDraftSpy).not.toHaveBeenCalled();
+    expect(container.textContent).toContain("Paid tests need at least 2 required tasks");
+
+    // Re-checking Task 2 required allows publishing the saved draft via publishDraft.
+    await act(async () => requiredCheckboxes[1].click());
+    await act(async () => {
+      container.querySelector<HTMLFormElement>("form")!.dispatchEvent(
+        new Event("submit", { bubbles: true, cancelable: true })
+      );
+    });
+    await flush();
+
+    expect(publishDraftSpy).toHaveBeenCalledWith(
+      "test-draft-1",
+      expect.objectContaining({
+        title: "Ashfall Co-op",
+        projectId: "proj-1",
+        bountyPerTesterCents: 1000
       })
     );
   });

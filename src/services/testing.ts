@@ -295,6 +295,8 @@ export interface TestCreatorSummary {
 export interface PublicTestRequestCard {
   id: string;
   creatorId: string;
+  projectId?: string;
+  draftOnly?: boolean;
   creator: TestCreatorSummary;
   title: string;
   versionLabel: string;
@@ -692,6 +694,51 @@ export interface CreateTestRequestInput {
   initialInviteCodeCount?: number;
   allowlistEmails?: string[];
   alloyHubId?: string;
+  projectId?: string;
+}
+
+export interface SaveDraftTestRequestInput {
+  title?: string;
+  versionLabel?: string;
+  targetKind?: TestTargetKind;
+  webDeviceTarget?: WebDeviceTarget;
+  gameId?: string;
+  targetUrl?: string;
+  instructions?: string;
+  scenarios?: Array<{
+    id?: string;
+    title?: string;
+    instructions?: string;
+    expectedOutcome?: string;
+    required?: boolean;
+    responseType?: ScenarioResponseType;
+    minChars?: number;
+    maxChars?: number;
+    evidenceType?: ScenarioEvidenceType;
+  }>;
+  sequentialTasks?: boolean;
+  screenerQuestions?: Array<{
+    id?: string;
+    prompt?: string;
+    options?: string[];
+    acceptedOptionIndexes?: number[];
+  }>;
+  knownIssues?: string[];
+  slotCredentials?: string[];
+  benchEarlyAccess?: boolean;
+  totalSlots?: number;
+  bountyPerTesterCents?: number;
+  minTesterTier?: MinTesterTier;
+  claimTtlHours?: 12 | 24 | 48 | 72;
+  minTestMinutes?: number;
+  durationDays?: number;
+  minGlintSeconds?: number;
+  recordingRequirement?: TestRecordingRequirement;
+  visibility?: TestVisibility;
+  initialInviteCodeCount?: number;
+  allowlistEmails?: string[];
+  alloyHubId?: string;
+  projectId?: string;
 }
 
 export interface CreateTestRequestResponse {
@@ -807,6 +854,16 @@ export interface GlintGameOption {
 export interface AlloyHubOption {
   id: string;
   name: string;
+}
+
+export interface MyProjectOption {
+  id: string;
+  name: string;
+  tagline: string;
+  stage: string;
+  nextMilestone: string;
+  status: "draft" | "published";
+  previewUrl?: string;
 }
 
 export function formatCents(cents: number, wholeIfZeroCents = false): string {
@@ -1011,6 +1068,23 @@ export const testingApi = {
 
   create: (input: CreateTestRequestInput) =>
     request<CreateTestRequestResponse>("/testing", "POST", input),
+
+  saveDraft: (input: SaveDraftTestRequestInput) =>
+    request<{ request: PublicTestRequestCard }>("/testing/drafts", "POST", input),
+
+  updateDraft: (requestId: string, input: SaveDraftTestRequestInput) =>
+    request<{ request: PublicTestRequestCard }>(
+      `/testing/${encodeURIComponent(requestId)}/draft`,
+      "PUT",
+      input
+    ),
+
+  publishDraft: (requestId: string, input: CreateTestRequestInput) =>
+    request<CreateTestRequestResponse>(
+      `/testing/${encodeURIComponent(requestId)}/publish`,
+      "POST",
+      input
+    ),
 
   uploadBuild: (requestId: string, file: File) => {
     const body = new FormData();
@@ -1264,5 +1338,12 @@ export const testingApi = {
       signal
     })
       .then(res => res.items || [])
-      .catch(() => [] as AlloyHubOption[])
+      .catch(() => [] as AlloyHubOption[]),
+
+  listMyProjects: (signal?: AbortSignal) =>
+    request<{ items?: MyProjectOption[] }>("/testing/my-projects", "GET", undefined, {
+      signal
+    })
+      .then(res => res.items || [])
+      .catch(() => [] as MyProjectOption[])
 };

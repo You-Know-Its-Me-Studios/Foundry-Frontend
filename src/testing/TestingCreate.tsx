@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Eye, Plus, ShieldCheck, Trash, Warning } from "@/components/icons";
-import { usePerson } from "../app/state";
+import { ArrowLeft, Check, Eye, Plus, ShieldCheck, Trash, Warning } from "@/components/icons";
+import { useApp, usePerson } from "../app/state";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { PageFrame } from "../components/PageFrame";
 import { ContentLoading, ErrorBox, Field, Modal, PageHead } from "../components/ui";
@@ -16,6 +16,8 @@ import {
   type AlloyHubOption,
   type GlintGameOption,
   type MinTesterTier,
+  type MyProjectOption,
+  type SaveDraftTestRequestInput,
   type ScenarioEvidenceType,
   type ScenarioResponseType,
   type TestRecordingRequirement,
@@ -99,23 +101,65 @@ function allowedMinTiers(bountyCents: number, creatorTier: TesterTier | null): M
   return ["trusted", "verified"];
 }
 
+function applyProjectPrefill(
+  project: MyProjectOption,
+  current: { instructions: string; targetKind: TestTargetKind; targetUrl: string }
+) {
+  const milestone = project.nextMilestone.trim();
+  const stageLabel = project.stage ? project.stage.replace(/[-_]+/g, " ").trim() : "";
+  const formattedStage = stageLabel
+    ? stageLabel.charAt(0).toUpperCase() + stageLabel.slice(1)
+    : "";
+  const versionLabel =
+    milestone && milestone.length <= 40
+      ? milestone
+      : formattedStage && formattedStage.length <= 40
+        ? formattedStage
+        : "0.1.0";
+  const instructions = current.instructions.trim()
+    ? current.instructions
+    : [milestone ? `Milestone: ${milestone}` : "", project.tagline || ""]
+        .filter(Boolean)
+        .join("\n\n");
+  const targetUrl =
+    current.targetKind === "web" && !current.targetUrl.trim() && project.previewUrl
+      ? project.previewUrl
+      : current.targetUrl;
+  return {
+    title: project.name,
+    versionLabel,
+    instructions,
+    targetUrl
+  };
+}
+
 export function TestingCreate() {
   const person = usePerson();
+  const { toast } = useApp();
   const navigate = useNavigate();
   const location = useLocation();
   const [params] = useSearchParams();
 
   const initialHubId = params.get("hubId") || "";
   const initialGlintGameId = params.get("glintGameId") || "";
+  const initialProjectId = params.get("projectId") || "";
   const cloneId = params.get("clone") || "";
+  const initialDraftId = params.get("draft") || "";
 
   const [config, setConfig] = useState<TestingConfigResponse | null>(null);
   const [configLoading, setConfigLoading] = useState(true);
   const [glintGames, setGlintGames] = useState<GlintGameOption[]>([]);
   const [alloyHubs, setAlloyHubs] = useState<AlloyHubOption[]>([]);
+  const [myProjects, setMyProjects] = useState<MyProjectOption[]>([]);
   const [creatorTier, setCreatorTier] = useState<TesterTier | null>(null);
   const [paidTestingBanned, setPaidTestingBanned] = useState(false);
   const [clonedFromTitle, setClonedFromTitle] = useState<string | null>(null);
+  const [draftId, setDraftId] = useState<string | null>(initialDraftId || null);
+  const [draftSavedAt, setDraftSavedAt] = useState<string | null>(null);
+  const [savingDraft, setSavingDraft] = useState(false);
+  const [selectedProjectId, setSelectedProjectId] = useState(initialProjectId);
+  const initialProjectAppliedRef = useRef(false);
+  const lastSavedDraftIdRef = useRef<string | null>(null);
 
   const [targetKind, setTargetKind] = useState<TestTargetKind>(initialGlintGameId ? "glint" : "web");
   const [webDeviceTarget, setWebDeviceTarget] = useState<WebDeviceTarget>("desktop");
@@ -159,12 +203,17 @@ export function TestingCreate() {
   }, []);
 
   useEffect(() => {
+    if (initialDraftId && initialDraftId === lastSavedDraftIdRef.current) {
+      return;
+    }
     const controller = new AbortController();
     setConfigLoading(true);
+    const sourceId = initialDraftId || cloneId;
     Promise.all([
       testingApi.config(controller.signal).catch(() => null),
       person ? testingApi.listMyGlintGames(controller.signal) : Promise.resolve([]),
       person ? testingApi.listMyAlloyHubs(controller.signal) : Promise.resolve([]),
+      person ? testingApi.listMyProjects(controller.signal) : Promise.resolve([]),
       person
         ? testingApi
             .reputation(person.id, controller.signal)
@@ -172,34 +221,43 @@ export function TestingCreate() {
             .catch(() => null)
         : Promise.resolve(null),
       person ? testingApi.me(controller.signal).catch(() => null) : Promise.resolve(null),
-      person && cloneId ? testingApi.get(cloneId, controller.signal).catch(() => null) : Promise.resolve(null)
-    ]).then(([cfg, games, hubs, tier, me, cloned]) => {
+      person && sourceId ? testingApi.get(sourceId, controller.signal).catch(() => null) : Promise.resolve(null)
+    ]).then(([cfg, games, hubs, projects, tier, me, loaded]) => {
       if (controller.signal.aborted) return;
       setConfig(cfg);
       setGlintGames(games);
       setAlloyHubs(hubs);
+      setMyProjects(projects);
       setCreatorTier(tier ?? me?.reputation?.tier ?? null);
       setPaidTestingBanned(Boolean(me?.paidTestingBanned));
-      if (cloned?.request) {
-        const src = cloned.request;
-        setClonedFromTitle(src.title);
+      if (loaded?.request) {
+        const src = loaded.request;
+        const isResumingDraft = Boolean(initialDraftId && src.status === "draft");
+        if (isResumingDraft) {
+          setDraftId(src.id);
+          setDraftSavedAt(src.updatedAt);
+          setClonedFromTitle(null);
+        } else if (cloneId) {
+          setClonedFromTitle(src.title);
+        }
         setTargetKind(src.targetKind);
         if (src.webDeviceTarget) setWebDeviceTarget(src.webDeviceTarget);
         if (src.gameId) setGameId(src.gameId);
         if (src.targetUrl) setTargetUrl(src.targetUrl);
-        setTitle(src.title);
-        setVersionLabel(bumpVersionLabel(src.versionLabel));
+        if (src.projectId) setSelectedProjectId(src.projectId);
+        setTitle(isResumingDraft && src.title === "Untitled Test Draft" ? "" : src.title);
+        setVersionLabel(isResumingDraft ? src.versionLabel || "0.1.0" : bumpVersionLabel(src.versionLabel));
         setInstructions(src.instructions);
         setMinTestMinutes(src.minTestMinutes ?? 0);
         setRecordingRequirement(src.recordingRequirement || "optional");
         setSequentialTasks(Boolean(src.sequentialTasks));
         setKnownIssuesText((src.knownIssues || []).join("\n"));
-        if (cloned.creatorSlotCredentials?.length) {
-          setSlotCredentialsText(cloned.creatorSlotCredentials.join("\n"));
+        if (loaded.creatorSlotCredentials?.length) {
+          setSlotCredentialsText(loaded.creatorSlotCredentials.join("\n"));
         }
-        if (cloned.creatorScreenerQuestions?.length) {
+        if (loaded.creatorScreenerQuestions?.length) {
           setScreenerQuestions(
-            cloned.creatorScreenerQuestions.map(q => ({
+            loaded.creatorScreenerQuestions.map(q => ({
               id: q.id,
               prompt: q.prompt,
               options: [...q.options],
@@ -208,20 +266,22 @@ export function TestingCreate() {
           );
         }
         setBenchEarlyAccess(Boolean(src.benchEarlyAccess));
-        if (src.scenarios.length >= TESTING_LIMITS.minScenarios) {
-          setScenarios(
-            src.scenarios.map(s => ({
-              id: s.id,
-              title: s.title,
-              instructions: s.instructions,
-              expectedOutcome: s.expectedOutcome || "",
-              required: s.required,
-              responseType: s.responseType,
-              minChars: s.minChars,
-              maxChars: s.maxChars ? String(s.maxChars) : "",
-              evidenceType: s.evidenceType
-            }))
-          );
+        if (src.scenarios.length > 0) {
+          const restored: ScenarioDraft[] = src.scenarios.map(s => ({
+            id: s.id,
+            title: s.title,
+            instructions: s.instructions,
+            expectedOutcome: s.expectedOutcome || "",
+            required: s.required,
+            responseType: s.responseType,
+            minChars: s.minChars,
+            maxChars: s.maxChars ? String(s.maxChars) : "",
+            evidenceType: s.evidenceType
+          }));
+          while (restored.length < TESTING_LIMITS.minScenarios) {
+            restored.push(createEmptyScenario(restored.length + 1));
+          }
+          setScenarios(restored);
         }
         setTotalSlots(src.totalSlots);
         if (src.bountyPerTesterCents > 0) {
@@ -235,11 +295,26 @@ export function TestingCreate() {
         setMinGlintMinutes(Math.max(3, Math.round(src.minGlintSeconds / 60)));
         setVisibility(src.visibility);
         if (src.alloyHubId) setAlloyHubId(src.alloyHubId);
+      } else if (initialProjectId && !initialProjectAppliedRef.current) {
+        const matched = projects.find(p => p.id === initialProjectId);
+        if (matched) {
+          initialProjectAppliedRef.current = true;
+          const filled = applyProjectPrefill(matched, {
+            instructions: "",
+            targetKind: initialGlintGameId ? "glint" : "web",
+            targetUrl: ""
+          });
+          setSelectedProjectId(matched.id);
+          setTitle(filled.title);
+          setVersionLabel(filled.versionLabel);
+          setInstructions(filled.instructions);
+          if (filled.targetUrl) setTargetUrl(filled.targetUrl);
+        }
       }
       setConfigLoading(false);
     });
     return () => controller.abort();
-  }, [person, cloneId]);
+  }, [person, cloneId, initialDraftId, initialProjectId, initialGlintGameId]);
 
   const bountyPerTesterCents = useMemo(() => {
     if (pricingMode === "free") return 0;
@@ -264,6 +339,120 @@ export function TestingCreate() {
 
   function updateScenario(index: number, patch: Partial<ScenarioDraft>) {
     setScenarios(prev => prev.map((item, i) => (i === index ? { ...item, ...patch } : item)));
+  }
+
+  const handleSelectProject = useCallback(
+    (nextProjectId: string) => {
+      setSelectedProjectId(nextProjectId);
+      if (!nextProjectId) return;
+      const project = myProjects.find(item => item.id === nextProjectId);
+      if (!project) return;
+      const filled = applyProjectPrefill(project, {
+        instructions,
+        targetKind,
+        targetUrl
+      });
+      setTitle(filled.title);
+      setVersionLabel(filled.versionLabel);
+      setInstructions(filled.instructions);
+      if (filled.targetUrl !== targetUrl) setTargetUrl(filled.targetUrl);
+    },
+    [myProjects, instructions, targetKind, targetUrl]
+  );
+
+  async function handleSaveDraft() {
+    if (savingDraft || submitting) return;
+    setError(undefined);
+    setSavingDraft(true);
+
+    const draftScenarios = scenarios
+      .map(s => {
+        const minChars = Math.max(
+          TESTING_LIMITS.minTaskCharsFloor,
+          Math.min(2000, Math.round(Number(s.minChars) || TESTING_LIMITS.defaultTaskMinChars))
+        );
+        const parsedMax = s.maxChars.trim() ? Math.round(Number(s.maxChars)) : undefined;
+        return {
+          title: s.title.trim(),
+          instructions: s.instructions.trim(),
+          ...(s.expectedOutcome.trim() ? { expectedOutcome: s.expectedOutcome.trim() } : {}),
+          required: s.required,
+          responseType: s.responseType,
+          minChars,
+          ...(parsedMax !== undefined && Number.isFinite(parsedMax) && parsedMax >= minChars
+            ? { maxChars: parsedMax }
+            : {}),
+          evidenceType: s.evidenceType
+        };
+      })
+      .filter(s => s.title || s.instructions || s.expectedOutcome);
+
+    const draftScreeners = screenerQuestions
+      .map(q => ({
+        prompt: q.prompt.trim(),
+        options: q.options.map(opt => opt.trim()),
+        acceptedOptionIndexes: q.acceptedOptionIndexes
+      }))
+      .filter(q => q.prompt || q.options.some(Boolean));
+
+    const knownIssues = knownIssuesText
+      .split(/\r?\n/)
+      .map(line => line.trim())
+      .filter(Boolean)
+      .slice(0, TESTING_LIMITS.maxKnownIssues);
+
+    const slotCredentials = slotCredentialsText
+      .split(/\r?\n/)
+      .map(line => line.trim())
+      .filter(Boolean)
+      .slice(0, TESTING_LIMITS.maxSlotCredentials);
+
+    const payload: SaveDraftTestRequestInput = {
+      title: title.trim(),
+      versionLabel: versionLabel.trim() || "0.1.0",
+      targetKind,
+      ...(targetKind === "web" ? { webDeviceTarget } : {}),
+      ...(targetKind === "glint" && gameId.trim() ? { gameId: gameId.trim() } : {}),
+      ...((targetKind === "web" || targetKind === "testflight") && targetUrl.trim()
+        ? { targetUrl: targetUrl.trim() }
+        : {}),
+      instructions: instructions.trim(),
+      scenarios: draftScenarios,
+      sequentialTasks,
+      screenerQuestions: draftScreeners,
+      knownIssues,
+      slotCredentials,
+      benchEarlyAccess,
+      totalSlots,
+      bountyPerTesterCents,
+      minTesterTier,
+      claimTtlHours,
+      minTestMinutes,
+      durationDays,
+      minGlintSeconds: minGlintMinutes * 60,
+      recordingRequirement,
+      visibility,
+      ...(visibility === "invite_only" ? { initialInviteCodeCount } : {}),
+      ...(alloyHubId.trim() ? { alloyHubId: alloyHubId.trim() } : {}),
+      ...(selectedProjectId.trim() ? { projectId: selectedProjectId.trim() } : {})
+    };
+
+    try {
+      const saved = draftId
+        ? await testingApi.updateDraft(draftId, payload)
+        : await testingApi.saveDraft(payload);
+      lastSavedDraftIdRef.current = saved.request.id;
+      setDraftId(saved.request.id);
+      setDraftSavedAt(saved.request.updatedAt || new Date().toISOString());
+      if (params.get("draft") !== saved.request.id) {
+        navigate(`/testing/new?draft=${encodeURIComponent(saved.request.id)}`, { replace: true });
+      }
+      toast("Playtest draft saved. Resume anytime from My Tests.");
+    } catch (err) {
+      setError(err instanceof Error ? err : "Could not save draft.");
+    } finally {
+      setSavingDraft(false);
+    }
   }
 
   async function handleCreateSubmit(event: FormEvent) {
@@ -390,7 +579,7 @@ export function TestingCreate() {
 
     setSubmitting(true);
     try {
-      const created = await testingApi.create({
+      const payload = {
         title: title.trim(),
         versionLabel: versionLabel.trim() || "0.1.0",
         targetKind,
@@ -414,8 +603,13 @@ export function TestingCreate() {
         recordingRequirement,
         visibility,
         ...(visibility === "invite_only" ? { initialInviteCodeCount } : {}),
-        ...(alloyHubId.trim() ? { alloyHubId: alloyHubId.trim() } : {})
-      });
+        ...(alloyHubId.trim() ? { alloyHubId: alloyHubId.trim() } : {}),
+        ...(selectedProjectId.trim() ? { projectId: selectedProjectId.trim() } : {})
+      };
+
+      const created = draftId
+        ? await testingApi.publishDraft(draftId, payload)
+        : await testingApi.create(payload);
 
       let latestRequest = created.request;
       if ((targetKind === "apk" || targetKind === "desktop_zip") && buildFile) {
@@ -471,6 +665,14 @@ export function TestingCreate() {
               <button
                 type="button"
                 className="button subtle small"
+                disabled={savingDraft || submitting || configLoading}
+                onClick={() => void handleSaveDraft()}
+              >
+                {savingDraft ? "Saving..." : draftId ? "Update Draft" : "Save Draft"}
+              </button>
+              <button
+                type="button"
+                className="button subtle small"
                 onClick={() => setShowTesterPreview(true)}
               >
                 <Eye size={14} aria-hidden="true" />
@@ -483,6 +685,22 @@ export function TestingCreate() {
             </div>
           }
         />
+
+        {draftId && (
+          <div className="testing-banner is-info" role="status">
+            <strong style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <Check size={15} aria-hidden="true" />
+              {draftSavedAt ? "Draft saved" : "Editing saved draft"}
+            </strong>
+            <p>
+              This draft stays private until you publish. You can leave and resume it anytime from{" "}
+              <Link className="text-link" to="/workspace/testing">
+                My Tests
+              </Link>
+              .
+            </p>
+          </div>
+        )}
 
         {clonedFromTitle && (
           <div className="testing-banner is-info" role="status">
@@ -653,6 +871,30 @@ export function TestingCreate() {
             {/* 2. Brief & Strict Curated Task Builder */}
             <section className="testing-panel" aria-labelledby="create-brief-heading">
               <h2 id="create-brief-heading">2. Test Brief &amp; Curated Tasks</h2>
+
+              {myProjects.length > 0 && (
+                <Field
+                  label="Fill from a Project (Optional)"
+                  name="projectId"
+                  hint="Pre-fills the test title and milestone from an existing project."
+                >
+                  <select
+                    aria-label="Fill from a Project (Optional)"
+                    value={selectedProjectId}
+                    onChange={e => handleSelectProject(e.target.value)}
+                  >
+                    <option value="">None (standalone test)</option>
+                    {myProjects.map(project => (
+                      <option key={project.id} value={project.id}>
+                        {project.name}
+                        {project.nextMilestone ? ` · ${project.nextMilestone}` : ""}
+                        {project.status === "draft" ? " (Draft)" : ""}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              )}
+
               <div className="testing-form-grid-3">
                 <Field label="Test Title" name="title" required>
                   <input
@@ -1341,6 +1583,14 @@ export function TestingCreate() {
                 <button
                   type="button"
                   className="button subtle"
+                  disabled={savingDraft || submitting}
+                  onClick={() => void handleSaveDraft()}
+                >
+                  {savingDraft ? "Saving Draft..." : draftId ? "Update Draft" : "Save Draft"}
+                </button>
+                <button
+                  type="button"
+                  className="button subtle"
                   onClick={() => setShowTesterPreview(true)}
                 >
                   <Eye size={14} aria-hidden="true" />
@@ -1351,6 +1601,7 @@ export function TestingCreate() {
                   className="button"
                   disabled={
                     submitting ||
+                    savingDraft ||
                     (pricingMode === "paid" &&
                       (!paidEnabled ||
                         paidTestingBanned ||

@@ -605,7 +605,23 @@ export function WorkspaceTesting() {
                         </p>
                       </div>
                       <div className="testing-row">
-                        <Link className="button small" to={`/testing/manage/${req.id}`}>
+                        {req.status === "draft" && (req.draftOnly || !req.buildFileId) && (
+                          <Link
+                            className="button small"
+                            to={`/testing/new?draft=${encodeURIComponent(req.id)}`}
+                          >
+                            Continue Draft
+                            <ArrowRight size={14} aria-hidden="true" />
+                          </Link>
+                        )}
+                        <Link
+                          className={
+                            req.status === "draft" && (req.draftOnly || !req.buildFileId)
+                              ? "button subtle small"
+                              : "button small"
+                          }
+                          to={`/testing/manage/${req.id}`}
+                        >
                           Review &amp; Manage
                           <ArrowRight size={14} aria-hidden="true" />
                         </Link>
