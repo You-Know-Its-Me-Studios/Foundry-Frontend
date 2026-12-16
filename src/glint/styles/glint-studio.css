@@ -1,0 +1,1030 @@
+/* =========================================================================
+ * 4. GLINT STUDIO
+ * The makers' console: the family bar with GLINT Studio current, the shared rail (Releases, Orders,
+ * Payouts, Storage and Docs) and one column, at most 1200px inside the same gutters as Foundry.
+ * Page titles sit over a 1px rule; lists are ruled rows and tables on the page ground; fields and
+ * buttons are the platform's. The one primary button on a sheet is emerald and moves a release
+ * forward.
+ * ========================================================================= */
+.glint-studio-site {
+  --studio-edge: 20px;
+}
+@media (min-width: 768px) {
+  .glint-studio-site {
+    --studio-edge: 32px;
+  }
+}
+
+.glint-studio-site h3:where(:not(.family-bar *, .phone-drawer *, .amity-widget-panel *, .authentication-sheet *)) {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 600;
+}
+.glint-studio-site :is(code, .glint-mono) {
+  font-family: var(--font-mono);
+}
+.glint-studio-site .glint-page {
+  gap: 32px;
+}
+
+/* ---------- Beside the shared rail ---------- */
+.studio-body {
+  display: flex;
+  flex: 1 0 auto;
+  align-items: stretch;
+  min-width: 0;
+}
+/* The publisher, named at the head of the rail. */
+.studio-publisher {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+.studio-publisher-label {
+  color: var(--ink-2);
+  font: 600 12px/1.4 var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.studio-publisher-name {
+  overflow: hidden;
+  min-width: 0;
+  color: var(--ink);
+  font: 500 14px/1.4 var(--font-sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.studio-register-main {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: calc(1200px + 2 * var(--studio-edge));
+  margin: 0 auto;
+  padding: 32px var(--studio-edge) 64px;
+}
+
+/* ---------- Fields and choices ---------- */
+:is(.glint-upload, .glint-seller) > :is(label, .glint-field, fieldset) {
+  width: 100%;
+}
+.glint-studio-site :is(.glint-sdk-form, .glint-seller, .glint-request) > .glint-button {
+  align-self: flex-start;
+  width: auto;
+}
+.glint-studio-site fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.glint-studio-site fieldset.glint-radio-stack {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 10px;
+}
+.glint-studio-site fieldset > legend {
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 0;
+  color: var(--ink);
+  font: 600 14px/1.4 var(--font-sans);
+}
+.glint-studio-site .glint-meter-bar {
+  max-width: 760px;
+  height: 12px;
+}
+
+/* A status: its icon and word in the status's colour on that status's tint. */
+.studio-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font: 600 12px/1.4 var(--font-sans);
+  white-space: nowrap;
+}
+.studio-status-square {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  background: currentcolor;
+}
+.studio-status-badge.is-ready {
+  background: var(--success-bg);
+  color: var(--success);
+}
+.studio-status-badge.is-blocked {
+  border: 1px solid color-mix(in srgb, var(--live-signal) 34%, var(--line));
+  background: var(--live-signal-bg);
+  color: var(--live-signal-text);
+}
+.studio-status-badge.is-checking {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+/* ---------- Sheet heading ---------- */
+.studio-head {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 20px 48px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--line);
+}
+.studio-head-copy {
+  display: grid;
+  flex: 1 1 380px;
+  gap: 8px;
+  min-width: 0;
+  max-width: 66ch;
+}
+.studio-head-copy > p {
+  margin: 0;
+}
+.glint-studio-site a.studio-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  min-height: 32px;
+  color: var(--ink-2);
+  font: 600 14px/1 var(--font-sans);
+  text-decoration: none;
+}
+.glint-studio-site a.studio-back:hover {
+  color: var(--ink);
+}
+.glint-studio-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+.studio-head-address {
+  color: var(--ink-2);
+  font-size: 14px;
+}
+/* Start a release: a name and the button that opens its sheet, pixel-aligned on one line. */
+.studio-new-entry {
+  display: flex;
+  align-items: flex-end;
+  flex: 0 1 430px;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+}
+.studio-new-entry .glint-field {
+  flex: 1 1 210px;
+  gap: 6px;
+}
+.studio-new-entry .glint-field input,
+.studio-new-entry .glint-button {
+  box-sizing: border-box;
+  height: var(--control-40);
+  min-height: var(--control-40);
+}
+.studio-new-entry .glint-form-error {
+  flex-basis: 100%;
+  margin: 0;
+}
+.studio-sheet-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  max-width: 760px;
+}
+.studio-sheet-body > :is(p, ul, .glint-meter-bar, .studio-payout-step) {
+  width: 100%;
+  margin: 0;
+}
+/* A step toward payouts: its title, what it needs and the way to do it, between two rules. */
+.studio-payout-step {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.studio-payout-step > p {
+  margin: 0;
+}
+.glint-site .studio-payout-step-title {
+  margin: 0;
+  font-size: 20px;
+}
+.glint-studio-site a.studio-link {
+  font-weight: 600;
+}
+/* Nothing listed yet: one sentence in ink-2, flush left. */
+.studio-blank {
+  width: 100%;
+  max-width: 66ch;
+  margin: 0;
+  padding: 24px 0;
+  color: var(--ink-2);
+  font-size: 16px;
+}
+.studio-blank code {
+  color: var(--ink);
+  font-size: 14px;
+}
+.studio-figure {
+  font-size: 16px;
+}
+.studio-figure .glint-num {
+  color: var(--ink);
+  font: 600 32px/1.1 var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+/* ---------- The release log ---------- */
+/* A ruled table: the column names as small capitals, one row per game, the row under the pointer
+ * or opened on surface-2 (reaching 12px past the column either side). */
+.studio-register-table {
+  border-bottom: 1px solid var(--line);
+}
+.studio-register-head,
+.studio-register-cells {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 2.3fr) minmax(0, 0.65fr) minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 16px;
+  margin-inline: -12px;
+  padding-inline: 12px;
+}
+.studio-register-head {
+  min-height: 38px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-2);
+  font: 600 11.5px/1.4 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.studio-register-head > span:last-child {
+  min-width: 248px;
+}
+.studio-register-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.studio-register-row + .studio-register-row {
+  border-top: 1px solid var(--line);
+}
+.studio-register-cells {
+  min-height: 64px;
+  padding-block: 12px;
+}
+.studio-register-row:hover > .studio-register-cells,
+.studio-register-row.is-expanded > .studio-register-cells {
+  background: var(--surface-2);
+}
+.studio-register-date {
+  color: var(--ink-2);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+.studio-register-build {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.glint-studio-site a.studio-register-title {
+  overflow: hidden;
+  width: fit-content;
+  max-width: 100%;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.glint-studio-site a.studio-register-title strong {
+  font-weight: 600;
+}
+.glint-studio-site a.studio-register-title:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-text);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+.studio-register-subrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  line-height: 1.35;
+}
+.studio-register-slug {
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.studio-register-sep {
+  flex: none;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+.glint-studio-site a.studio-register-sublink {
+  flex: none;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.glint-studio-site a.studio-register-sublink:hover {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-text);
+  text-underline-offset: 3px;
+}
+.studio-register-cell {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  font-size: 14px;
+}
+.studio-register-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 248px;
+  white-space: nowrap;
+}
+.glint-studio-site .studio-row-expand,
+.studio-row-expand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  min-height: 32px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-2);
+  font: 600 13px/1 var(--font-sans);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+.glint-studio-site .studio-row-expand:hover,
+.studio-row-expand:hover {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  color: var(--ink);
+  text-decoration: none;
+}
+.studio-register-actions .glint-button-small {
+  box-sizing: border-box;
+  height: 32px;
+  min-height: 32px;
+  margin-left: 6px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+.studio-register-drawer {
+  margin-inline: -12px;
+  padding: 16px 16px 18px 100px;
+  border-top: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.studio-register-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px 32px;
+  margin: 0;
+}
+.studio-register-meta dt {
+  color: var(--ink-2);
+  font: 600 12px/1.4 var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.studio-register-meta dd {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+@media (max-width: 899px) {
+  .studio-register-head {
+    display: none;
+  }
+  .studio-register-table {
+    border-top: 1px solid var(--line);
+  }
+  .studio-register-cells {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 16px;
+    padding-block: 16px;
+  }
+  .studio-register-date {
+    order: -1;
+    grid-column: 1 / -1;
+  }
+  .studio-register-build,
+  .studio-register-actions {
+    grid-column: 1 / -1;
+  }
+  .studio-register-actions {
+    justify-content: flex-start;
+  }
+  .studio-register-cell {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  .studio-register-cell::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--ink-2);
+    font: 600 12px/1.4 var(--font-sans);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .studio-register-drawer {
+    padding-left: 12px;
+  }
+}
+
+/* ---------- A game's sheet ---------- */
+.studio-delete-confirm {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 16px;
+  border: 1px solid var(--error);
+  border-radius: var(--radius-md);
+  background: var(--error-bg);
+}
+.studio-delete-confirm p {
+  margin: 0;
+}
+/* The release sequence: five steps in one ruled strip. Done steps carry a success numeral; the
+ * current one sits on the accent's tint over a 2px underline. */
+.studio-release-sequence {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  list-style: none;
+}
+.studio-release-sequence li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 16px;
+  border-bottom: 2px solid transparent;
+  border-left: 1px solid var(--line);
+  color: var(--ink-2);
+  font: 600 14px/1.2 var(--font-sans);
+}
+.studio-release-sequence li:first-child {
+  border-left: 0;
+}
+.studio-step-num {
+  font: 600 20px/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+.studio-release-sequence li.is-done {
+  color: var(--ink);
+}
+.studio-release-sequence li.is-done .studio-step-num {
+  color: var(--success);
+}
+.studio-release-sequence li.is-current {
+  border-bottom-color: var(--accent-text);
+  background: var(--accent-tint);
+  color: var(--ink);
+}
+@media (max-width: 719px) {
+  .studio-release-sequence {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .studio-release-sequence li {
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+  .studio-release-sequence li:first-child {
+    border-top: 0;
+  }
+}
+.studio-head--compact {
+  padding-bottom: 18px;
+}
+.studio-rail-rights {
+  display: grid;
+  gap: 8px;
+}
+.studio-rail-rights .glint-check {
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.asset-rail-main .studio-sections {
+  margin-bottom: 0;
+}
+.asset-rail-main .studio-tab-panel {
+  padding-top: 0;
+}
+.asset-rail-main .studio-entry-body > :is(p, ul, ol, form, fieldset, details, .glint-field, .glint-upload, .glint-shots, .glint-facts, .glint-table-wrap, .glint-sdk-list, .glint-meter-bar, .glint-note, .glint-form-error, .rating-questions, .glint-ai-disclosure-editor, .studio-preflight-card),
+.asset-rail-main .studio-preflight-card {
+  max-width: 100%;
+}
+/* The sheet's tabs inside the left column. */
+.studio-sections {
+  position: sticky;
+  top: var(--glint-bar-height);
+  z-index: 15;
+  display: flex;
+  gap: 0 24px;
+  margin-bottom: -32px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-bottom: 1px solid var(--line);
+  background: var(--ground);
+  scrollbar-width: none;
+}
+.studio-sections::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+.glint-studio-site .studio-tabs .studio-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  min-height: var(--control-44);
+  padding: 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font: 500 14px/1.2 var(--font-sans);
+  cursor: pointer;
+}
+.glint-studio-site .studio-tabs .studio-tab:hover {
+  color: var(--ink);
+}
+.glint-studio-site .studio-tabs .studio-tab.is-active {
+  border-bottom-color: var(--accent-text);
+  color: var(--ink);
+}
+.glint-studio-site .studio-tabs .studio-tab:focus-visible {
+  outline-offset: -3px;
+}
+/* On a phone keep the tab row compact and horizontally scrollable while sticking under the header. */
+@media (max-width: 767px) {
+  .studio-sections {
+    gap: 0 20px;
+  }
+}
+/* Something on that tab needs attention. */
+.studio-tab-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-text);
+}
+.studio-tab-panel {
+  padding-top: 24px;
+  min-height: calc(100dvh - var(--glint-bar-height, 129px) - 48px);
+}
+/* A build sent from Alloy, waiting to be promoted: a quiet block over the release log, each game
+ * it could go to under its own rule. */
+.studio-promote-banner {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding: 18px 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+}
+.studio-promote-head {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.studio-promote-head > div {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.glint-site .studio-promote-head h2 {
+  margin: 4px 0 0;
+  font-size: 20px;
+}
+.studio-promote-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 0 24px;
+}
+.studio-promote-card {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line-strong);
+}
+.glint-site .studio-promote-card h3 {
+  margin: 0;
+  font: 600 16px/1.3 var(--font-sans);
+}
+.studio-entries {
+  display: grid;
+}
+.glint-studio-form {
+  display: contents;
+}
+/* An entry on a sheet: its name over its content, each entry closed by a rule. */
+.studio-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 32px 0;
+  border-bottom: 1px solid var(--line);
+  scroll-margin-top: calc(var(--glint-bar-height) + 60px);
+}
+.glint-site .studio-entry > h2 {
+  font-size: 20px;
+}
+.studio-entry-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  min-width: 0;
+  max-width: 760px;
+}
+.studio-entry-body > :is(p, ul, ol, form, fieldset, details, .glint-field, .glint-upload, .glint-shots, .glint-facts, .glint-table-wrap, .glint-sdk-list, .glint-meter-bar, .glint-note, .glint-form-error, .rating-questions, .glint-ai-disclosure-editor, .studio-preflight-card) {
+  width: 100%;
+  margin: 0;
+}
+.glint-studio-images {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+/* The cover as uploaded: whole, at the 16:10 it is uploaded in. */
+.glint-studio-cover {
+  width: min(360px, 100%);
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+}
+.glint-studio-site .glint-cover-blank {
+  color: var(--ink-3);
+  font: 600 24px/1 var(--font-sans);
+}
+.glint-studio-shot {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+}
+/* Screenshots as uploaded, whole. */
+.glint-studio-site .glint-shot {
+  height: 120px;
+  aspect-ratio: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+.glint-upload,
+.glint-seller {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+/* A build slot is a dashed tray: what is there now, then the way to replace it. */
+.glint-studio-site .glint-upload {
+  padding: 24px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+}
+.glint-upload > p {
+  margin: 0;
+}
+/* ---------- The upload pipeline: one bar from upload to Ready ---------- */
+/* A step at work is info blue; waiting is warning, a failure error and Ready success. */
+.studio-pipeline {
+  --pipeline-color: var(--info);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+.studio-pipeline[data-tone="waiting"] {
+  --pipeline-color: var(--warning);
+}
+.studio-pipeline[data-tone="failed"] {
+  --pipeline-color: var(--error);
+}
+.studio-pipeline[data-tone="done"] {
+  --pipeline-color: var(--success);
+}
+.studio-pipeline p {
+  margin: 0;
+}
+.studio-pipeline-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font: 600 16px/1.35 var(--font-display);
+}
+.studio-pipeline .studio-pipeline-status {
+  color: var(--pipeline-color);
+}
+.studio-pipeline-detail {
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+.studio-pipeline-bar {
+  display: flex;
+  align-self: stretch;
+  gap: 4px;
+  height: 12px;
+}
+.studio-pipeline-bar > span {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-1);
+}
+.studio-pipeline-bar > span > span {
+  display: block;
+  height: 100%;
+  background: var(--pipeline-color);
+  transition: width 0.3s ease, background-color 0.3s ease;
+}
+/* Stripes mark the step running now; they move while it works and hold still while it waits. */
+.studio-pipeline-bar > .is-current::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(
+    -45deg,
+    var(--pipeline-color) 25%,
+    transparent 25% 50%,
+    var(--pipeline-color) 50% 75%,
+    transparent 75%
+  );
+  background-size: 16px 16px;
+  opacity: 0.4;
+  animation: studio-pipeline-stripes 0.8s linear infinite;
+}
+.studio-pipeline:is([data-tone="waiting"], [data-tone="failed"]) .studio-pipeline-bar > .is-current::after {
+  animation: none;
+}
+@keyframes studio-pipeline-stripes {
+  to {
+    background-position: 16px 0;
+  }
+}
+.studio-pipeline-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+  list-style: none;
+}
+.studio-pipeline-steps li {
+  --step-color: var(--info);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-2);
+}
+.studio-pipeline-steps li[data-step="rating"] {
+  --step-color: var(--warning);
+}
+.studio-pipeline-steps li[data-step="ready"] {
+  --step-color: var(--success);
+}
+.studio-pipeline-steps .is-done {
+  color: var(--ink);
+}
+.studio-pipeline-steps .is-current {
+  color: var(--ink);
+  font-weight: 600;
+}
+.studio-pipeline-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  color: var(--step-color);
+}
+.studio-pipeline[data-tone="failed"] .is-current .studio-pipeline-mark {
+  color: var(--error);
+}
+.studio-pipeline-steps .is-next .studio-pipeline-mark::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--step-color);
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-pipeline-bar > .is-current::after {
+    animation: none;
+  }
+  .studio-pipeline-bar > span > span {
+    transition: none;
+  }
+}
+
+/* ---------- Release review ---------- */
+/* What is about to go public, as a ruled list in the release review dialog. */
+.glint-publish-review-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.glint-publish-review-list {
+  display: grid;
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+.glint-publish-review-list > div {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.glint-publish-review-list dt {
+  color: var(--ink-2);
+}
+.glint-publish-review-list dd {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Embedded Inside Foundry Unified Layout ---------- */
+.glint-site.glint-embedded {
+  --glint-embedded-nav-height: 43px;
+  --glint-bar-height: calc(var(--site-header-height, 49px) + var(--glint-embedded-nav-height));
+  min-height: calc(100dvh - var(--site-header-height, 49px));
+}
+.glint-site.glint-embedded.glint-studio-site {
+  --glint-embedded-nav-height: 80px;
+}
+.glint-embedded-header {
+  position: sticky;
+  top: var(--site-header-height, 49px);
+  z-index: 35;
+  background: var(--surface-1);
+}
+.glint-embedded-bar {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 42px;
+  padding: 0 var(--arcade-edge, var(--studio-edge, 24px));
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-1);
+}
+.glint-embedded-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.glint-embedded-tabs::-webkit-scrollbar {
+  display: none;
+}
+.glint-embedded-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  padding: 0 10px;
+  border-bottom: 2px solid transparent;
+  color: var(--ink-2);
+  font: 500 13px/1 var(--font-sans);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 120ms ease, border-color 120ms ease;
+}
+.glint-embedded-tab:hover {
+  color: var(--ink);
+}
+.glint-embedded-tab.is-active,
+.glint-embedded-tab[aria-current="page"] {
+  border-bottom-color: var(--surface-accent, var(--app-glint-accent));
+  color: var(--ink);
+  font-weight: 600;
+}
+.glint-embedded-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.glint-embedded-subbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 36px;
+  padding: 0 var(--studio-edge, 24px);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.glint-embedded-subbar::-webkit-scrollbar {
+  display: none;
+}
+.glint-embedded-sublink {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  padding: 4px 2px;
+  color: var(--ink-2);
+  font: 500 12.5px/1.2 var(--font-sans);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.glint-embedded-sublink:hover {
+  color: var(--ink);
+}
+.glint-embedded-sublink.is-active,
+.glint-embedded-sublink[aria-current="page"] {
+  color: var(--ink);
+  font-weight: 600;
+}
+.glint-site.glint-embedded .glint-main,
+.glint-site.glint-embedded .studio-register-main {
+  padding-top: 24px;
+}
+
+/* Forced colours drop backgrounds, so the current step and tab keep a real edge. */
+@media (forced-colors: active) {
+  .studio-release-sequence li.is-current {
+    border-bottom-color: Highlight;
+  }
+  .glint-studio-site .studio-tabs .studio-tab.is-active,
+  .glint-tabs button:is(.is-active, [aria-selected="true"]) {
+    border-bottom-color: Highlight;
+  }
+  .studio-pipeline-bar > span > span {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+  .studio-pipeline-bar > .is-current::after {
+    forced-color-adjust: none;
+    background-image: linear-gradient(-45deg, Highlight 25%, transparent 25% 50%, Highlight 50% 75%, transparent 75%);
+  }
+}
+

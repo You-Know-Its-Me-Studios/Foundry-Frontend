@@ -1,0 +1,956 @@
+/* =========================================================================
+ * 2. THE ARCADE
+ * The family bar, the shared rail, then the games. Art is the content: the featured game's cover
+ * fills a 920 by 430 header and every other cover a 16:9 tile, on cards with a line edge and 10px
+ * corners. Everything else is type on the page ground, divided by 1px rules. Nothing moves on its
+ * own.
+ * ========================================================================= */
+.glint-arcade-site {
+  --arcade-edge: 20px;
+  --arcade-card: 248px;
+}
+@media (min-width: 640px) {
+  .glint-arcade-site {
+    --arcade-card: 280px;
+  }
+}
+@media (min-width: 768px) {
+  .glint-arcade-site {
+    --arcade-edge: 32px;
+  }
+}
+/* Four shelf cards fill the 1200px column exactly, in step with the walls and grids under them. */
+@media (min-width: 1100px) {
+  .glint-arcade-site {
+    --arcade-card: 282px;
+  }
+}
+
+/* Catalogue landings (browse, a genre, Rooms and Glint Pass) title at 40px. */
+.glint-arcade-site :is(.glint-browse, .glint-rooms) > .glint-page-head h1,
+.glint-arcade-site .glint-pass-head h1 {
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+/* ---------- Family bar ---------- */
+/* Free play left this month, ahead of the bar's controls, as a crisp 1px hairline meter chip. */
+.glint-arcade-site a.glint-ticket-stub {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 11px;
+  border: 1px solid var(--family-bar-field-edge, var(--line-strong));
+  border-radius: var(--radius-md);
+  background: var(--family-bar-field-bg, var(--surface-2));
+  box-shadow: none;
+  color: var(--family-bar-ink, var(--ink));
+  font: 600 13px/1 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+.glint-arcade-site a.glint-ticket-stub > svg {
+  color: var(--app-glint-bar-accent, var(--accent));
+}
+.glint-arcade-site a.glint-ticket-stub:hover {
+  border-color: var(--app-glint-bar-accent, var(--accent));
+  background: color-mix(in srgb, var(--app-glint-bar-accent, var(--accent)) 12%, var(--family-bar-field-bg, var(--surface-2)));
+  box-shadow: none;
+  color: var(--family-bar-ink, var(--ink));
+}
+.glint-arcade-site a.glint-ticket-stub.is-low {
+  border-color: var(--family-bar-warning);
+  color: var(--family-bar-warning);
+}
+/* ---------- The floor beside the shared rail ---------- */
+.glint-arcade-body {
+  display: flex;
+  flex: 1 0 auto;
+  align-items: stretch;
+  min-width: 0;
+}
+.glint-arcade-site .app-rail {
+  max-height: calc(100dvh - var(--site-header-height, var(--glint-bar-height, 53px)));
+  overflow: hidden;
+}
+.glint-arcade-site .app-rail-scroll {
+  padding-bottom: 24px;
+  scroll-padding-bottom: 24px;
+}
+.glint-arcade-site .app-rail-foot {
+  position: relative;
+  z-index: 2;
+  border-top: 1px solid var(--line);
+  background: var(--surface-1);
+  box-shadow: none;
+}
+@media (min-width: 768px) and (pointer: fine) {
+  .glint-arcade-site .app-rail-item {
+    min-height: 36px;
+  }
+}
+.glint-arcade-column {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+}
+/* The content frame, as on Foundry: at most 1200px wide inside 32px gutters (20px on phones). */
+.glint-main {
+  flex: 1 0 auto;
+  width: 100%;
+  max-width: calc(1200px + 2 * var(--arcade-edge));
+  margin: 0 auto;
+  padding: 32px var(--arcade-edge) 64px;
+}
+/* 48px between the sections of a page. */
+.glint-page {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+.glint-narrow {
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+}
+.glint-footer {
+  border-top: 1px solid var(--line);
+}
+.glint-footer-inner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px 40px;
+  width: 100%;
+  max-width: calc(1200px + 2 * var(--arcade-edge));
+  margin: 0 auto;
+  padding: 24px var(--arcade-edge);
+}
+.glint-footer-brand {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.glint-footer-brand .glint-wordmark {
+  height: auto;
+}
+.glint-footer-brand .glint-wordmark-icon {
+  height: 20px;
+}
+.glint-footer-parent {
+  color: var(--ink-2);
+  font-size: 14px;
+}
+.glint-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+.glint-arcade-site .glint-footer nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  color: var(--ink-2);
+  font: 500 14px/1.4 var(--font-sans);
+  text-decoration: none;
+}
+.glint-arcade-site .glint-footer nav a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-text);
+}
+
+/* ---------- Page heads ---------- */
+/* The title, any page action at the right end of its line, then its lede on a line of its own. */
+.glint-page-head {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+}
+.glint-page-head .glint-lede,
+.glint-page-head > p.glint-muted {
+  flex-basis: 100%;
+  max-width: 66ch;
+  margin: 0;
+}
+.glint-page-count {
+  margin: 0;
+  color: var(--ink-2);
+  font: 400 16px/1.5 var(--font-sans);
+}
+
+/* ---------- The featured game ---------- */
+/* One crisp studio showcase card: cover at 920 by 430 header ratio, then copy beside Play button. */
+.glint-marquee {
+  display: grid;
+  grid-template-areas: "art" "plate" "play";
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  box-shadow: none;
+}
+.glint-arcade-site a.glint-marquee-art {
+  display: block;
+  grid-area: art;
+  aspect-ratio: 920 / 430;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+  text-decoration: none;
+}
+.glint-marquee-art > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.glint-marquee-plate {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  grid-area: plate;
+  min-width: 0;
+  padding: 18px 22px 20px;
+}
+.glint-marquee-plate .glint-eyebrow {
+  margin-bottom: 6px;
+}
+/* The game's title keeps the arcade's uppercase as a content treatment. */
+.glint-arcade-site .glint-marquee-title {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+.glint-arcade-site .glint-marquee-title a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.glint-arcade-site .glint-marquee-title a:hover {
+  color: var(--accent-text);
+}
+.glint-marquee-by {
+  margin: 8px 0 0;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+.glint-marquee-summary {
+  max-width: 66ch;
+  margin: 8px 0 0;
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.6;
+}
+.glint-marquee-flags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.glint-marquee-flags:empty {
+  display: none;
+}
+.glint-marquee-play {
+  grid-area: play;
+  justify-self: start;
+  margin: 0 24px 24px;
+}
+@media (min-width: 720px) {
+  .glint-marquee {
+    grid-template-areas: "art art" "plate play";
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .glint-marquee-play {
+    align-self: end;
+    margin: 0 24px 24px 0;
+  }
+}
+
+/* ---------- Continue Playing: tickets back into a game ---------- */
+.glint-continue-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.glint-arcade-site a.glint-continue-item {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding-right: 16px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  box-shadow: none;
+  color: var(--ink-2);
+  text-decoration: none;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+.glint-continue-art {
+  display: block;
+  align-self: start;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: var(--surface-2);
+}
+.glint-continue-art > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.glint-continue-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.glint-continue-copy strong {
+  overflow: hidden;
+  color: var(--ink);
+  font: 600 16px/1.3 var(--font-sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.glint-continue-copy span {
+  overflow: hidden;
+  font: 400 14px/1.4 var(--font-sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.glint-arcade-site a.glint-continue-item:is(:hover, :focus-visible) {
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+  box-shadow: none;
+  color: var(--ink);
+}
+
+/* ---------- The chart: a ranked table ---------- */
+.glint-chart-list {
+  display: grid;
+  grid-auto-flow: row;
+  column-gap: clamp(24px, 4vw, 48px);
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+.glint-chart-list > li {
+  border-bottom: 1px solid var(--line);
+}
+.glint-arcade-site a.glint-chart-row {
+  display: grid;
+  grid-template-columns: 40px 112px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 80px;
+  padding: 8px 12px 8px 0;
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.glint-chart-rank {
+  color: var(--ink-2);
+  font: 600 24px/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.glint-chart-list > li:nth-child(-n + 3) .glint-chart-rank {
+  color: var(--ink);
+}
+.glint-chart-art {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.glint-chart-art > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.glint-chart-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.glint-chart-copy strong {
+  overflow: hidden;
+  color: var(--ink);
+  font: 600 16px/1.3 var(--font-sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.glint-chart-copy span {
+  overflow: hidden;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.glint-chart-price {
+  color: var(--ink);
+  font: 600 14px/1 var(--font-sans);
+}
+.glint-arcade-site a.glint-chart-row:is(:hover, :focus-visible) {
+  background: var(--surface-2);
+}
+@media (min-width: 900px) {
+  .glint-chart-list {
+    grid-auto-flow: column;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(var(--glint-chart-rows, 5), auto);
+  }
+}
+
+/* ---------- Shelves, walls and grids ---------- */
+.glint-shelf-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.glint-arcade-site .glint-shelf-header .glint-section-head {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-bottom: 0;
+}
+.glint-shelf-arrows {
+  display: none;
+  flex: none;
+  gap: 8px;
+}
+@media (min-width: 640px) {
+  .glint-shelf-arrows {
+    display: flex;
+  }
+}
+.glint-shelf-arrow {
+  display: grid;
+  place-items: center;
+  width: var(--control-40);
+  height: var(--control-40);
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--ink);
+  cursor: pointer;
+}
+.glint-row:not([data-scrolls]) .glint-shelf-arrows {
+  display: none;
+}
+.glint-shelf-arrow:hover {
+  background: var(--surface-2);
+}
+.glint-shelf-track {
+  display: grid;
+  grid-auto-columns: var(--arcade-card);
+  grid-auto-flow: column;
+  gap: 24px;
+  margin-inline: calc(-1 * var(--arcade-edge));
+  padding: 2px var(--arcade-edge) 8px;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scroll-padding-inline: var(--arcade-edge);
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+.glint-shelf-track::-webkit-scrollbar {
+  display: none;
+}
+.glint-shelf-track > .glint-tile {
+  scroll-snap-align: start;
+}
+.glint-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 248px), 1fr));
+  gap: 24px;
+}
+.glint-wall-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+@media (min-width: 640px) {
+  .glint-wall-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .glint-wall-grid > .glint-tile-lead {
+    grid-column: span 2;
+  }
+}
+@media (min-width: 1100px) {
+  .glint-wall-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .glint-wall-grid > .glint-tile-lead {
+    grid-row: span 2;
+  }
+}
+@media (max-width: 639px) {
+  .glint-wall-grid > .glint-tile:nth-child(n + 6) {
+    display: none;
+  }
+}
+
+/* A game card: crisp studio card with 1px hairline border and 8px corners. */
+.glint-tile {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  box-shadow: none;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+.glint-tile:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-1);
+  box-shadow: none;
+}
+.glint-arcade-site a.glint-tile-cover {
+  position: relative;
+  display: block;
+  flex: none;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+  text-decoration: none;
+}
+.glint-tile-cover > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.glint-cover-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* A game without a cover yet: its initial over the signal, on surface-2. */
+.glint-site .glint-cover-blank {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  align-content: center;
+  gap: 10px;
+  background: var(--surface-2);
+  color: var(--ink-3);
+  font: 700 56px/1 var(--font-display);
+}
+.glint-cover-blank .glint-signal {
+  width: 44px;
+  height: 28px;
+}
+.glint-site :is(.glint-chart-art, .glint-continue-art) .glint-cover-blank {
+  gap: 4px;
+  font-size: 24px;
+}
+:is(.glint-chart-art, .glint-continue-art) .glint-cover-blank .glint-signal {
+  width: 22px;
+  height: 14px;
+}
+.glint-tile-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 12px 12px 14px 14px;
+}
+.glint-tile-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.glint-arcade-site a.glint-tile-link {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 4px;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+.glint-tile-title {
+  color: var(--ink);
+  font: 600 16px/1.3 var(--font-sans);
+  overflow-wrap: anywhere;
+}
+.glint-tile:has(> .glint-tile-cover:hover) .glint-tile-title,
+.glint-tile-link:is(:hover, :focus-visible) .glint-tile-title {
+  text-decoration: underline;
+  text-decoration-color: var(--accent-text);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+.glint-tile-summary {
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.glint-tile-meta {
+  color: var(--ink-2);
+  font: 400 14px/1.4 var(--font-sans);
+}
+.glint-tile-indicators {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  min-width: 0;
+  margin-top: auto;
+}
+.glint-rating-unrated {
+  color: var(--ink-2);
+  font: 400 12px/1.4 var(--font-sans);
+}
+/* The wishlist control: a quiet 36px button; saved, its heart fills in the accent's text colour. */
+.glint-tile-save {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--control-36);
+  height: var(--control-36);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.glint-tile-save:is(:hover, :focus-visible) {
+  background: var(--surface-3);
+  color: var(--ink);
+}
+.glint-tile-save.is-saved {
+  color: var(--accent-text);
+}
+.glint-tile-save:disabled {
+  cursor: progress;
+}
+.glint-tile-lead .glint-tile-title {
+  font: 600 24px/1.15 var(--font-display);
+  text-transform: uppercase;
+}
+.glint-tile-lead a.glint-tile-link {
+  gap: 8px;
+}
+
+/* ---------- Glint Pass band ---------- */
+/* A crisp recessed callout band framed by a 1px hairline border. */
+.glint-band {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px 40px;
+  padding: 20px 24px;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+  box-shadow: none;
+}
+.glint-band-copy {
+  display: grid;
+  gap: 6px;
+  max-width: 66ch;
+}
+.glint-band-copy p:not(.glint-eyebrow) {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 16px;
+}
+
+/* ---------- The arcade before its first game ---------- */
+/* Crisp studio header card above three structured play-time tier cards. */
+.glint-opening {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.glint-opening-copy {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 28px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  box-shadow: none;
+}
+.glint-opening-ribbon {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.25;
+}
+:root:not([data-theme="dark"]) .glint-opening-ribbon {
+  opacity: 0.18;
+}
+.glint-opening-copy > :not(.glint-opening-ribbon) {
+  position: relative;
+  z-index: 1;
+}
+@media (max-width: 719px) {
+  .glint-opening-copy {
+    padding: 20px;
+  }
+  .glint-band {
+    padding: 18px 20px;
+  }
+}
+.glint-arcade-site .glint-opening-copy h1 {
+  color: var(--ink);
+  font-size: clamp(32px, 4.2vw, 44px);
+  font-weight: 700;
+  line-height: 1.08;
+}
+.glint-opening-copy .glint-actions {
+  margin-top: 6px;
+}
+.glint-terms-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 16px;
+  margin: 16px 0 0;
+}
+.glint-terms-list > div {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  padding: 18px 20px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  box-shadow: none;
+  transition: border-color 140ms ease;
+}
+.glint-terms-list > div:hover {
+  border-color: var(--line-strong);
+}
+.glint-terms-list > div:last-child {
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+}
+.glint-terms-list dt {
+  color: var(--ink);
+  font: 600 20px/1.2 var(--font-display);
+}
+.glint-terms-list > div:last-child dt {
+  color: var(--accent-text);
+}
+.glint-terms-list dd {
+  max-width: 66ch;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ---------- Browse ---------- */
+/* Filters sit in one wrapping row: labelled selects and toggle chips on a shared baseline. */
+.glint-filters {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+}
+.glint-filters .glint-select {
+  display: flex;
+  flex: 0 1 220px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 0;
+}
+.glint-filters > .glint-select:first-child {
+  flex-basis: 200px;
+}
+.glint-filters select {
+  width: 100%;
+  cursor: pointer;
+}
+.glint-filters .glint-link-button {
+  min-height: var(--control-40);
+}
+.glint-arcade-site .glint-browse {
+  gap: 24px;
+}
+/* The catalogue head: the way back to all games, the title, then the count. */
+.glint-arcade-site .glint-browse .glint-page-head {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 8px;
+}
+.glint-arcade-site a.glint-back-link {
+  color: var(--ink-2);
+  font: 600 14px/1.4 var(--font-sans);
+  text-decoration: none;
+}
+.glint-arcade-site a.glint-back-link:hover {
+  color: var(--ink);
+}
+/* From 1024px the rail lists the genres by name, so the catalogue does not repeat them as chips. */
+@media (min-width: 1024px) {
+  .glint-browse > .glint-chips {
+    display: none;
+  }
+}
+.glint-pages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 8px;
+  font-family: var(--font-sans);
+}
+
+/* ---------- Rooms ---------- */
+/* One card per online game: its art and name, then its open rooms as ruled rows. */
+.glint-room-boards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr));
+  gap: 24px;
+}
+.glint-room-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+}
+.glint-arcade-site a.glint-room-board-game {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 16px;
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.glint-room-board-art {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+.glint-room-board-art > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.glint-room-board-copy {
+  display: grid;
+  gap: 2px;
+}
+.glint-room-board-copy strong {
+  color: var(--ink);
+  font: 600 16px/1.3 var(--font-sans);
+}
+.glint-room-board-copy span {
+  font: 400 14px/1.4 var(--font-sans);
+}
+.glint-room-board-game:is(:hover, :focus-visible) strong {
+  text-decoration: underline;
+  text-decoration-color: var(--accent-text);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+.glint-room-board-rooms {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border-top: 1px solid var(--line);
+}
+.glint-room-board-rooms > p {
+  margin: 0;
+}
+.glint-room-seats {
+  display: grid;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+.glint-room-seats > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.glint-room-seat-count {
+  min-width: 52px;
+  color: var(--ink);
+  font: 600 20px/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+.glint-room-seat-copy {
+  display: grid;
+  min-width: 0;
+}
+.glint-room-seat-copy strong {
+  color: var(--ink);
+  font: 600 14px/1.4 var(--font-sans);
+}
+.glint-room-seat-copy span {
+  color: var(--ink-2);
+  font-size: 14px;
+}
+@media (min-width: 640px) {
+  .glint-room-board {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+  .glint-room-board-rooms {
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
+}
+

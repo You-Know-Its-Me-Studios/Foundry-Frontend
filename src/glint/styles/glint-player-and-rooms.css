@@ -1,0 +1,841 @@
+/* =========================================================================
+ * 3. SHARED WIDGETS
+ * ========================================================================= */
+
+/* ---------- The shared account forms inside Glint ---------- */
+/* Sign-in is the shared page (components/AuthenticationFrame.tsx and auth.css), styled the same in
+ * every app, so nothing here reaches it. The account's security controls sit inside a ruled
+ * section of the Account page, so their own panels drop their frame and stack in one column. */
+.glint-security .form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.glint-security .panel {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.glint-security label {
+  color: var(--ink);
+  font-weight: 500;
+}
+.glint-security input:not([type="checkbox"]) {
+  width: 100%;
+}
+.glint-security :is(.security-settings, .security-columns) {
+  display: block;
+}
+.glint-security .recovery-codes {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.glint-site .profile-photo-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+
+/* ---------- The full-screen player and its room rail ---------- */
+/* The game fills a black stage; the toolbar above it follows the theme and hides while the player
+ * plays. */
+.glint-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--glint-stage);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+.glint-fullscreen .glint-preview-banner {
+  flex: none;
+  z-index: 12;
+  border-top: 0;
+  border-right: 0;
+  border-left: 0;
+  border-radius: 0;
+}
+
+.glint-fullscreen-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: row;
+  align-items: stretch;
+  min-height: 0;
+}
+
+.glint-fullscreen-stage {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--glint-stage);
+}
+
+.glint-fullscreen-canvas {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  background: var(--glint-stage);
+}
+
+.glint-fullscreen .glint-frame {
+  position: absolute;
+  inset: 0;
+}
+
+.glint-player-bar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+  min-height: 52px;
+  padding: 4px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-1);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 150ms ease, visibility 150ms ease;
+}
+
+.glint-player-bar.is-chrome-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.glint-fullscreen.is-touch-theater .glint-player-bar {
+  position: static;
+  min-height: var(--control-44);
+  padding: 6px 10px;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.glint-player-bar-left,
+.glint-player-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.glint-player-title {
+  overflow: hidden;
+  color: var(--ink);
+  font: 600 20px/1.2 var(--font-display);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* While the player bar is hidden, one target stays in the corner to bring it back. */
+.glint-theater-menu-trigger {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 25;
+  min-width: var(--control-44);
+  min-height: var(--control-44);
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--ink);
+  font: 600 14px/1 var(--font-sans);
+  cursor: pointer;
+}
+.glint-theater-menu-trigger:hover {
+  background: var(--surface-2);
+}
+
+/* The player's own controls are secondary buttons at 36px. */
+.glint-fullscreen-exit,
+.glint-fullscreen a.glint-fullscreen-exit,
+.glint-fullscreen-rail-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--control-36);
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--ink);
+  font: 600 14px/1.2 var(--font-sans);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.glint-fullscreen-mute {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--control-36);
+  height: var(--control-36);
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--ink);
+  cursor: pointer;
+}
+:is(.glint-fullscreen-exit, .glint-fullscreen-rail-toggle, .glint-fullscreen-mute):hover {
+  background: var(--surface-2);
+}
+.glint-fullscreen-mute[aria-pressed="true"] {
+  border-color: var(--accent-text);
+  background: var(--accent-tint);
+}
+
+/* Unread room messages: a count badge, the accent's plate. */
+.glint-fullscreen-unread {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 0;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 600 12px/1 var(--font-sans);
+}
+
+.glint-fullscreen-rating {
+  display: inline-flex;
+  align-items: center;
+}
+
+.glint-fullscreen-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 24px;
+  text-align: center;
+}
+
+/* ---------- The multiplayer room rail ---------- */
+.glint-room-rail {
+  z-index: 8;
+  display: flex;
+  flex: 0 0 320px;
+  flex-direction: column;
+  width: 320px;
+  height: 100%;
+  border-left: 1px solid var(--line);
+  background: var(--surface-1);
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.glint-room-rail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.glint-room-rail-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 16px/1.3 var(--font-sans);
+}
+
+.glint-room-rail-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.glint-room-rail-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-36);
+  height: var(--control-36);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.glint-room-rail-icon-btn:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.glint-room-rail-identity {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.glint-room-rail-dot,
+.glint-room-status-dot {
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--success);
+}
+.glint-room-rail-dot {
+  width: 8px;
+  height: 8px;
+}
+
+.glint-room-rail-lobby {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  overflow-y: auto;
+}
+
+.glint-room-rail-hint {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.glint-room-code-form,
+.glint-room-composer {
+  display: flex;
+  gap: 8px;
+}
+
+.glint-room-code-form input,
+.glint-room-composer input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Join and Send are the rail's primary actions. */
+.glint-room-code-form button,
+.glint-room-open-row button,
+.glint-room-composer button {
+  min-height: var(--control-40);
+  padding: 0 12px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-md);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 600 14px/1.2 var(--font-sans);
+  cursor: pointer;
+}
+.glint-room-code-form button:hover:not(:disabled),
+.glint-room-open-row button:hover:not(:disabled),
+.glint-room-composer button:hover:not(:disabled) {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+}
+
+.glint-room-code-form button:disabled,
+.glint-room-composer button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.glint-room-section-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  color: var(--ink-2);
+  font: 600 12px/1.4 var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.glint-room-open-list ul,
+.glint-room-roster ul {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.glint-room-roster ul {
+  gap: 2px;
+}
+
+/* Open rooms are ruled rows. */
+.glint-room-open-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.glint-room-open-row > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.glint-room-open-row span {
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+.glint-room-voice {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.glint-room-voice-join,
+.glint-room-voice-ctrl,
+.glint-room-voice-leave {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--control-36);
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--ink);
+  font: 600 14px/1.2 var(--font-sans);
+  cursor: pointer;
+}
+.glint-room-voice-join {
+  width: 100%;
+  min-height: var(--control-40);
+  color: var(--success);
+}
+.glint-room-voice-ctrl {
+  flex: 1 1 auto;
+}
+:is(.glint-room-voice-join, .glint-room-voice-ctrl, .glint-room-voice-leave):hover:not(:disabled) {
+  background: var(--surface-2);
+}
+.glint-room-voice-ctrl.is-off,
+.glint-room-voice-leave {
+  border-color: var(--error);
+  color: var(--error);
+}
+
+.glint-room-voice-join:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.glint-room-voice-active {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.glint-room-voice-note {
+  margin: 6px 0 0;
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+.glint-room-voice-error,
+.glint-room-chat-error {
+  margin: 6px 16px 0;
+  color: var(--error);
+  font-size: 14px;
+}
+
+.glint-room-voice .glint-room-voice-error {
+  margin: 6px 0 0;
+}
+
+.glint-room-roster {
+  max-height: 156px;
+  padding: 10px 16px;
+  overflow-y: auto;
+  border-bottom: 1px solid var(--line);
+}
+
+.glint-room-player {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 6px;
+  border-radius: var(--radius-md);
+}
+
+.glint-room-player.is-speaking {
+  background: var(--surface-2);
+}
+
+.glint-room-player-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.glint-room-status-dot {
+  width: 7px;
+  height: 7px;
+}
+
+.glint-room-status-dot.status-away {
+  background: var(--warning);
+}
+
+.glint-room-status-dot.status-reconnecting {
+  background: var(--error);
+}
+
+.glint-room-host-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--warning-bg);
+  color: var(--warning);
+  font: 600 12px/1.4 var(--font-sans);
+}
+
+.glint-room-voice-tag {
+  display: inline-flex;
+  align-items: center;
+  color: var(--ink-2);
+}
+
+.glint-room-voice-tag.is-speaking {
+  color: var(--success);
+}
+
+.glint-room-player-actions {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+}
+
+.glint-room-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.glint-room-mini-btn:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.glint-room-mini-btn.is-muted {
+  color: var(--error);
+}
+
+.glint-room-feed {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px;
+  overflow-y: auto;
+}
+
+.glint-room-empty {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.glint-room-msg {
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+
+.glint-room-msg.is-self {
+  background: var(--accent-tint);
+}
+
+.glint-room-msg-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 2px;
+  font-size: 12px;
+}
+
+.glint-room-msg-head strong {
+  color: var(--ink);
+}
+
+.glint-room-msg-head span {
+  color: var(--ink-2);
+}
+
+.glint-room-report-btn {
+  margin-left: auto;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.glint-room-report-btn:hover {
+  background: var(--surface-3);
+  color: var(--ink);
+}
+
+.glint-room-msg p {
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+/* Quick messages are small chips. */
+.glint-room-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 16px 4px;
+  border-top: 1px solid var(--line);
+}
+
+.glint-room-quick button {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-1);
+  color: var(--ink);
+  font: 600 12px/1.2 var(--font-sans);
+  cursor: pointer;
+}
+.glint-room-quick button:hover {
+  background: var(--surface-2);
+}
+
+.glint-room-composer {
+  padding: 8px 16px 12px;
+}
+
+@media (max-width: 860px) {
+  .glint-room-rail {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(320px, 88vw);
+    box-shadow: var(--shadow-float);
+  }
+  .glint-stage-body .glint-room-rail {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    height: auto;
+  }
+}
+
+.glint-xray,
+.glint-policy {
+  display: grid;
+  gap: 8px;
+}
+
+.glint-site .glint-xray > .glint-xray-title,
+.glint-site .glint-policy > .glint-policy-title,
+.glint-studio-site .glint-xray > .glint-xray-title,
+.glint-studio-site .glint-policy > .glint-policy-title {
+  margin: 0;
+  color: var(--ink);
+  font: 600 14px/1.4 var(--font-sans);
+}
+
+/* ---------- Purchases, orders and support threads ---------- */
+.glint-buy {
+  gap: 12px;
+}
+
+.glint-price-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  color: var(--ink);
+  font: 600 20px/1.2 var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Purchases and Studio's orders are ruled rows. */
+.glint-purchases {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  list-style: none;
+}
+
+.glint-purchases > li,
+.glint-order {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 12px 0;
+}
+.glint-purchases > li + li {
+  border-top: 1px solid var(--line);
+}
+
+.glint-purchase-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+/* A request on an order, or the form that answers it: a quiet block under its row. */
+.glint-request {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+
+.glint-request p {
+  margin: 0;
+}
+
+.glint-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.glint-thread-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.glint-thread-messages li {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+}
+
+.glint-thread-messages li.is-mine {
+  background: var(--accent-tint);
+}
+
+.glint-thread-messages p {
+  margin: 4px 0 0;
+}
+
+.glint-thread-reply {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ---------- Rating badges, rating questions and the identity gate ---------- */
+.glint-site .content-rating {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.glint-site .rating-questions {
+  border-radius: var(--radius-lg);
+}
+
+.glint-site .rating-questions .rating-choice {
+  border-radius: var(--radius-md);
+}
+
+.glint-site .glint-rating-check {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 10px;
+  padding: 0;
+  border: 0;
+}
+
+.glint-site .glint-rating-check legend {
+  margin-bottom: 4px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.glint-site .identity-gate {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--ink);
+  text-align: left;
+}
+
+.glint-site .identity-gate h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.glint-site .identity-gate p {
+  margin: 0;
+}
+

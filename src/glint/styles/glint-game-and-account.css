@@ -1,0 +1,1205 @@
+/* ---------- Game page ---------- */
+.glint-game {
+  gap: 24px;
+}
+.glint-game-head {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 32px;
+}
+.glint-game-head-copy {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+/* The genres over the title, as tags. */
+.glint-genres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+.glint-site .glint-genres .glint-chip {
+  min-height: 24px;
+  padding: 2px 8px;
+  border: 0;
+  background: var(--surface-2);
+  font-size: 12px;
+}
+.glint-site .glint-genres .glint-chip:hover {
+  background: var(--surface-3);
+}
+/* The game's title keeps the arcade's uppercase as a content treatment. */
+.glint-arcade-site .glint-game-head h1 {
+  font-size: 32px;
+  line-height: 1.1;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+.glint-side-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+/* "by" the creator, with Follow beside the name. */
+.glint-creator {
+  display: flex;
+  align-items: center;
+  gap: 8px 12px;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+.glint-creator::before {
+  content: "by";
+  color: var(--ink-2);
+  font: 400 14px/1 var(--font-sans);
+}
+.glint-arcade-site a.glint-creator-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: var(--control-44);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.glint-arcade-site a.glint-creator-link:hover {
+  color: var(--accent-text);
+}
+.glint-creator-verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.glint-verified-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: var(--surface-2);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink-2);
+}
+.glint-creator .glint-button {
+  min-height: var(--control-36);
+  padding: 0 12px;
+}
+.glint-game-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+.glint-game-stage,
+.glint-game-body,
+.glint-game-side,
+.glint-game-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.glint-game-stage {
+  gap: 16px;
+}
+.glint-game-body {
+  gap: 32px;
+}
+/* Body sections head with their title and a rule, as the shelves do. */
+.glint-game-body > .glint-section {
+  gap: 16px;
+}
+.glint-game-body > .glint-section > h2 {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.glint-game-body > .glint-section > h2::after {
+  content: "";
+  flex: 1 1 24px;
+  min-width: 24px;
+  height: 1px;
+  background: var(--line);
+}
+/* The buy column: the way to play, then the facts as a ruled spec sheet. */
+.glint-game-panel {
+  gap: 16px;
+}
+.glint-game-panel + .glint-game-panel {
+  margin-top: 24px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+@media (min-width: 1100px) {
+  .glint-game-layout {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-areas:
+      "stage side"
+      "body side";
+    column-gap: 32px;
+  }
+  .glint-game-stage {
+    grid-area: stage;
+  }
+  .glint-game-body {
+    grid-area: body;
+  }
+  .glint-arcade-site .glint-game-side {
+    position: sticky;
+    top: calc(var(--glint-bar-height) + 20px);
+    align-self: start;
+    grid-area: side;
+  }
+}
+.glint-access-box,
+.glint-access-primary {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.glint-access-box > p {
+  margin: 0;
+}
+.glint-access-primary > .glint-button {
+  width: 100%;
+  min-height: var(--control-44);
+}
+.glint-access-primary > .glint-button-play {
+  min-height: 48px;
+}
+.glint-access-box > .glint-muted {
+  font-size: 14px;
+}
+.glint-access-status {
+  margin: 0;
+  color: var(--success);
+  font: 600 14px/1.4 var(--font-sans);
+}
+.glint-access-skeleton {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 600;
+}
+.glint-game-panel > .glint-actions {
+  gap: 8px 12px;
+}
+.glint-game-panel > .glint-actions > .glint-button {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.glint-game-side .content-rating {
+  margin: 0;
+  color: var(--ink-2);
+}
+.glint-preview-banner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--warning);
+  border-radius: var(--radius-md);
+  background: var(--warning-bg);
+}
+.glint-preview-banner-info {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+
+/* The stage: the game's screen, black in both themes, with its cover shown until play starts and
+ * the game's toolbar on surface-1 above it. */
+.glint-stage {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--glint-stage);
+}
+.glint-stage-idle {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+.glint-stage-idle > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.glint-stage-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-1);
+}
+.glint-stage-bar-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  min-width: 0;
+}
+.glint-stage-bar-title {
+  color: var(--ink);
+  font: 600 16px/1.3 var(--font-sans);
+}
+.glint-stage-bar-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.glint-stage-body {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  width: 100%;
+}
+.glint-stage-canvas {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--glint-stage);
+}
+.glint-refill-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.glint-refill-trigger {
+  font-size: 12px;
+}
+.glint-refill-popover {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 30;
+  width: min(16rem, calc(100vw - 32px));
+  margin-top: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  box-shadow: var(--shadow-float);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.45;
+}
+@media (max-width: 640px) {
+  .glint-refill-popover {
+    left: auto;
+    right: 0;
+  }
+}
+.glint-threshold-notice {
+  font-size: 12px;
+}
+.glint-stage-ended {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 280px;
+  padding: 28px 20px;
+  background: var(--surface-2);
+}
+.glint-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: var(--glint-stage);
+}
+.glint-timer {
+  color: var(--warning);
+  font: 600 14px/1 var(--font-sans);
+}
+.glint-out {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: 480px;
+  text-align: center;
+}
+.glint-out p {
+  margin: 0;
+}
+.glint-stage-error {
+  margin: 0;
+  color: var(--error);
+  font-weight: 600;
+}
+/* Screenshots: a row of 16:9 thumbnails; each opens whole in the lightbox. */
+.glint-shots {
+  display: flex;
+  gap: 12px;
+  padding-bottom: 6px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.glint-shot-button {
+  flex: none;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  cursor: zoom-in;
+}
+.glint-shot {
+  display: block;
+  width: auto;
+  height: 150px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.glint-shot-button:is(:hover, :focus-visible) .glint-shot {
+  opacity: 0.82;
+}
+.glint-about {
+  max-width: 66ch;
+  margin: 0;
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+.glint-controls p {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+.glint-rate fieldset {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.glint-rate legend {
+  margin-bottom: 6px;
+  color: var(--ink);
+  font-weight: 600;
+}
+.glint-rate fieldset label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+.glint-rate fieldset label.is-on {
+  color: var(--accent-text);
+}
+.glint-rate fieldset input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.glint-reviews {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.glint-reviews li {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.glint-reviews li:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.glint-reviews p {
+  max-width: 66ch;
+  margin: 0 0 6px;
+}
+.glint-reviews p:last-child {
+  margin-bottom: 0;
+}
+.glint-game-plates {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+}
+.glint-game-plates > .glint-card {
+  align-content: start;
+}
+
+/* ---------- Creator ---------- */
+/* The creator's portrait, name and counts, with Follow at the end of the line, over one rule. */
+.glint-channel {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px 32px;
+  padding-bottom: 32px;
+  border-bottom: 1px solid var(--line);
+}
+.glint-channel > .avatar {
+  flex: none;
+  width: 96px;
+  height: 96px;
+  border-radius: var(--radius-pill);
+}
+.glint-channel > .avatar.initials {
+  font: 600 32px/1 var(--font-display);
+}
+.glint-channel-copy {
+  display: flex;
+  flex: 1 1 360px;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.glint-channel-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 40px;
+  margin: 0;
+}
+/* The number reads first, its name under it. */
+.glint-channel-counts > div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.glint-channel-counts dt {
+  margin-top: 4px;
+  color: var(--ink-2);
+  font: 400 14px/1.4 var(--font-sans);
+}
+.glint-channel-counts dd {
+  margin: 0;
+  color: var(--ink);
+  font: 600 32px/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* ---------- Library ---------- */
+/* The shelves of the library beside the free-time block. */
+.glint-library {
+  gap: 32px;
+}
+.glint-library-layout {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 32px 40px;
+}
+.glint-library-main {
+  display: flex;
+  flex: 999 1 520px;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+.glint-library .glint-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+}
+/* Free play this month: a ruled block, the time left at 32px, then its bar. */
+.glint-meter {
+  display: grid;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.glint-library-layout > .glint-meter {
+  flex: 0 1 320px;
+  min-width: 0;
+}
+.glint-site .glint-meter-time {
+  font-size: 32px;
+  line-height: 1.1;
+}
+.glint-meter > p {
+  margin: 0;
+  font-size: 14px;
+}
+.glint-meter-bar {
+  width: 100%;
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--surface-3);
+}
+.glint-meter-bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent-text);
+}
+.glint-meter-bar.is-low span {
+  background: var(--warning);
+}
+
+/* ---------- Notifications ---------- */
+.glint-arcade-site .glint-notifications {
+  gap: 24px;
+}
+.glint-page-head-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+}
+.glint-arcade-site a.glint-head-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-40);
+  font: 600 14px/1.4 var(--font-sans);
+}
+/* Ruled rows: the date, the title and its line. An unread one carries the accent's tint and a 3px
+ * bar on its left edge, as the rail marks its current item. */
+.glint-notices {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+.glint-arcade-site .glint-notices li a {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 2px 16px;
+  padding: 16px 12px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.glint-notices li a time {
+  grid-row: span 2;
+  padding-top: 2px;
+  font: 600 14px/1.4 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.glint-notices li a strong {
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+}
+.glint-arcade-site .glint-notices li.is-unread a {
+  background: var(--accent-tint);
+}
+.glint-arcade-site .glint-notices li a:is(:hover, :focus-visible) {
+  background: var(--surface-2);
+}
+
+/* ---------- Pages with a section index: Help and Account ---------- */
+.glint-index-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px 48px;
+}
+/* Narrow, the index is a row of chips; from 1100px a column of links beside the content, marked
+ * like the rail's items. */
+.glint-index-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.glint-arcade-site .glint-index-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-36);
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-1);
+  color: var(--ink);
+  font: 600 14px/1.2 var(--font-sans);
+  text-decoration: none;
+}
+.glint-arcade-site .glint-index-nav a:hover {
+  background: var(--surface-2);
+}
+@media (min-width: 1100px) {
+  .glint-index-layout {
+    grid-template-columns: 220px minmax(0, 1fr);
+    align-items: start;
+  }
+  .glint-index-nav {
+    position: sticky;
+    top: calc(var(--glint-bar-height) + 20px);
+    align-self: start;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 2px;
+  }
+  .glint-arcade-site .glint-index-nav a {
+    min-height: var(--control-40);
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--ink-2);
+    font-weight: 500;
+  }
+  .glint-arcade-site .glint-index-nav a:hover {
+    background: var(--surface-2);
+    color: var(--ink);
+  }
+}
+.glint-help-topics {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  min-width: 0;
+}
+.glint-arcade-site .glint-help {
+  gap: 32px;
+}
+.glint-help-topic {
+  display: grid;
+  gap: 8px;
+  scroll-margin-top: calc(var(--glint-bar-height) + 24px);
+}
+.glint-help-topic :is(p, ul) {
+  max-width: 66ch;
+  margin: 0;
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.6;
+}
+.glint-help-topics > .glint-muted {
+  margin: 0;
+  font-size: 14px;
+}
+.glint-help-topic ul {
+  display: grid;
+  gap: 8px;
+  padding-left: 20px;
+}
+.glint-help-topic a svg {
+  vertical-align: -2px;
+}
+/* Account: one ruled section per part of the account, in a reading column. */
+.glint-arcade-site .glint-account-page {
+  gap: 32px;
+}
+.glint-account-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  min-width: 0;
+  max-width: 760px;
+}
+.glint-account-sections > * {
+  min-width: 0;
+}
+.glint-account-sections > .glint-card {
+  scroll-margin-top: calc(var(--glint-bar-height) + 24px);
+}
+.glint-profile-form > form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.glint-profile-form > form > :is(.glint-field, p) {
+  align-self: stretch;
+}
+
+/* ---------- Glint Pass ---------- */
+.glint-pass-head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+/* The offer beside what it includes, each under a rule; the price is the largest figure on the page. */
+.glint-pass-layout {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 32px 56px;
+}
+.glint-pass-ticket {
+  display: flex;
+  flex: 0 1 420px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  min-width: 0;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.glint-pass-ticket > p {
+  margin: 0;
+}
+.glint-pass-ticket > .glint-muted {
+  font-size: 14px;
+}
+.glint-price {
+  margin: 0;
+  color: var(--ink);
+  font: 700 56px/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+.glint-price .glint-muted {
+  font: 400 16px/1 var(--font-sans);
+  letter-spacing: 0;
+}
+.glint-pass-ticket > .glint-button-accent {
+  width: 100%;
+}
+.glint-pass-included {
+  display: flex;
+  flex: 1 1 380px;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.glint-check-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  font-size: 16px;
+  list-style: none;
+}
+.glint-check-list > li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.glint-check-list svg {
+  flex: none;
+  color: var(--accent-text);
+}
+/* Tables are ruled rows on the page, with the column names as small capitals above them. */
+.glint-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line);
+}
+.glint-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.glint-table th,
+.glint-table td {
+  min-height: 44px;
+  padding: 12px 16px 12px 0;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  vertical-align: middle;
+}
+.glint-table td {
+  font-variant-numeric: tabular-nums;
+}
+.glint-table thead th {
+  border-top: 0;
+  color: var(--ink-2);
+  font: 600 12px/1.4 var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  word-break: normal;
+}
+.glint-table tbody th {
+  color: var(--ink);
+  font-weight: 400;
+}
+@media (max-width: 600px) {
+  .glint-table {
+    font-size: 13px;
+  }
+  .glint-table th,
+  .glint-table td {
+    padding: 10px 10px 10px 0;
+  }
+  .glint-table thead th {
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    white-space: normal;
+  }
+}
+/* Phones (under 720px): the arcade's home, shelves and pages, compact so the games surface above
+ * the fold. */
+@media (max-width: 719px) {
+  .glint-arcade-site {
+    --arcade-card: clamp(192px, 56vw, 224px);
+  }
+  .glint-arcade-site .glint-main {
+    padding: 20px var(--arcade-edge) 32px;
+  }
+  .glint-arcade-site .glint-page {
+    gap: 32px;
+  }
+  .glint-arcade-site :is(.glint-browse, .glint-rooms) > .glint-page-head h1,
+  .glint-arcade-site .glint-pass-head h1 {
+    font-size: 32px;
+    font-weight: 600;
+  }
+  /* The genre chips sit directly above these per-genre shelves; the duplicate rows stay off. */
+  .glint-arcade-site .glint-home .glint-genre-row {
+    display: none;
+  }
+
+  /* The featured game: a tighter plate and a full-width Play button. */
+  .glint-marquee-plate {
+    align-items: stretch;
+    padding: 14px 16px 16px;
+  }
+  .glint-arcade-site .glint-marquee-title {
+    font-size: 32px;
+    font-weight: 600;
+  }
+  .glint-marquee-by {
+    margin-top: 6px;
+  }
+  .glint-marquee-summary {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .glint-marquee-flags {
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .glint-arcade-site .glint-marquee-play {
+    justify-self: stretch;
+    margin: 0 16px 16px;
+  }
+
+  /* Section heads */
+  .glint-arcade-site .glint-home h2 {
+    font-size: 20px;
+  }
+  .glint-arcade-site .glint-home .glint-section-head {
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .glint-arcade-site .glint-home .glint-shelf-header {
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .glint-arcade-site .glint-home .glint-shelf-header .glint-section-head {
+    margin-bottom: 0;
+  }
+  .glint-arcade-site :is(.glint-home, .glint-rooms) .glint-section-more {
+    min-height: 36px;
+    text-underline-offset: 4px;
+  }
+
+  /* Continue Playing: compact tickets, three at most (the Library has the rest). */
+  .glint-continue-list {
+    gap: 8px;
+  }
+  .glint-continue-list > li:nth-child(n + 4) {
+    display: none;
+  }
+  .glint-arcade-site a.glint-continue-item {
+    grid-template-columns: 96px minmax(0, 1fr) auto;
+    gap: 12px;
+    padding-right: 12px;
+  }
+  .glint-continue-copy span {
+    font-size: 12px;
+  }
+
+  /* The chart */
+  .glint-arcade-site a.glint-chart-row {
+    grid-template-columns: 28px 80px minmax(0, 1fr) auto;
+    gap: 10px;
+    min-height: 64px;
+    padding: 8px 4px 8px 0;
+  }
+  .glint-chart-rank {
+    font-size: 16px;
+  }
+  .glint-chart-copy span {
+    font-size: 12px;
+  }
+
+  /* Shelves, cards and the wall */
+  .glint-home .glint-shelf-track {
+    gap: 12px;
+  }
+  .glint-site :is(.glint-home, .glint-rooms, .glint-library) .glint-tile-body {
+    gap: 6px;
+    padding: 10px 8px 12px 12px;
+  }
+  .glint-arcade-site :is(.glint-home, .glint-rooms, .glint-library) a.glint-tile-link {
+    gap: 2px;
+  }
+  .glint-home .glint-tile-summary {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  :is(.glint-home, .glint-rooms, .glint-library) .glint-tile-meta {
+    font-size: 12px;
+  }
+  :is(.glint-home, .glint-rooms, .glint-library) .glint-tile-indicators {
+    gap: 4px 6px;
+  }
+  :is(.glint-home, .glint-rooms, .glint-library) .glint-tile-save {
+    width: 32px;
+    height: 32px;
+  }
+  :is(.glint-home, .glint-rooms, .glint-library) :is(.glint-sale-badge, .glint-mobile-badge, .glint-fast-badge, .glint-live-badge) {
+    max-width: 100%;
+    overflow: hidden;
+    padding: 1px 6px;
+    text-overflow: ellipsis;
+  }
+
+  /* A shelf or grid of one game is a single wide card: the cover beside its copy. */
+  .glint-home .glint-shelf-track[data-single="true"] {
+    grid-auto-columns: minmax(0, 1fr);
+    margin-inline: 0;
+    padding: 0;
+    overflow-x: visible;
+  }
+  .glint-home .glint-shelf-track[data-single="true"] > .glint-tile,
+  :is(.glint-rooms, .glint-library) .glint-grid[data-single="true"] > .glint-tile {
+    display: grid;
+    grid-template-columns: 128px minmax(0, 1fr);
+    align-items: start;
+  }
+  :is(.glint-rooms, .glint-library) .glint-grid[data-single="true"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The wall: one lead card over a balanced 2 by 2 grid. */
+  .glint-home .glint-wall-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .glint-home .glint-wall-grid > .glint-tile-lead {
+    grid-column: span 2;
+  }
+  .glint-home .glint-wall-grid > .glint-tile-lead .glint-tile-title {
+    font-size: 20px;
+  }
+  .glint-home .glint-wall-grid > .glint-tile:not(.glint-tile-lead) .glint-tile-title,
+  :is(.glint-rooms, .glint-library) .glint-grid:not([data-single]) .glint-tile-title {
+    font-size: 14px;
+  }
+
+  /* The Glint Pass band */
+  .glint-band {
+    gap: 12px;
+    padding: 20px;
+  }
+  .glint-arcade-site .glint-band h2 {
+    font-size: 20px;
+  }
+  .glint-band-copy p:not(.glint-eyebrow) {
+    font-size: 14px;
+  }
+  .glint-band > .glint-button {
+    width: 100%;
+  }
+
+  /* The arcade before its first game */
+  .glint-opening {
+    gap: 32px;
+  }
+  .glint-opening .glint-actions {
+    width: 100%;
+  }
+  .glint-opening .glint-actions .glint-button {
+    flex: 1 1 auto;
+  }
+
+  /* Rooms */
+  .glint-arcade-site .glint-rooms .glint-page-head .glint-lede {
+    font-size: 14px;
+  }
+  .glint-arcade-site .glint-rooms h2 {
+    font-size: 20px;
+  }
+  .glint-arcade-site .glint-rooms .glint-section-head {
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .glint-rooms .glint-room-boards {
+    gap: 12px;
+  }
+  .glint-arcade-site .glint-rooms a.glint-room-board-game {
+    grid-template-columns: 96px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+  }
+  .glint-rooms .glint-room-board-art {
+    border-radius: var(--radius-sm);
+  }
+  .glint-rooms .glint-room-board-copy span {
+    font-size: 12px;
+  }
+  .glint-rooms .glint-room-board-rooms {
+    gap: 8px;
+    padding: 12px;
+  }
+  .glint-rooms .glint-room-seats > li {
+    gap: 10px;
+    min-height: 48px;
+    padding: 6px 0;
+  }
+  .glint-rooms .glint-room-seat-count {
+    min-width: 40px;
+    font-size: 16px;
+  }
+  .glint-rooms .glint-room-seat-copy span {
+    font-size: 12px;
+  }
+
+  /* Library: the free-time block comes first, compact. */
+  .glint-arcade-site .glint-library {
+    gap: 16px;
+  }
+  .glint-library-layout {
+    gap: 16px;
+  }
+  .glint-library-layout > .glint-meter {
+    flex-basis: 100%;
+    order: -1;
+  }
+  .glint-library .glint-meter {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 8px 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .glint-site .glint-library .glint-meter-time {
+    font-size: 20px;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .glint-library .glint-meter-bar,
+  .glint-library .glint-meter > p:not(.glint-eyebrow) {
+    grid-column: 1 / -1;
+  }
+  .glint-library .glint-meter > p:not(.glint-eyebrow) {
+    font-size: 12px;
+  }
+  .glint-library-main {
+    gap: 16px;
+  }
+  /* The tabs scroll sideways rather than wrap. */
+  .glint-library .glint-tabs {
+    flex-wrap: nowrap;
+    gap: 0 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .glint-library .glint-tabs button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  :is(.glint-rooms, .glint-library) .glint-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  /* Account */
+  .glint-arcade-site .glint-account-page {
+    gap: 16px;
+  }
+  .glint-arcade-site .glint-account-page .glint-page-head > p {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+  .glint-arcade-site .glint-account-page .glint-index-nav {
+    flex-wrap: nowrap;
+    gap: 6px;
+    margin-inline: calc(-1 * var(--arcade-edge));
+    padding: 0 var(--arcade-edge) 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .glint-arcade-site .glint-account-page .glint-index-nav a {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  .glint-account-sections {
+    gap: 24px;
+  }
+  .glint-account-sections > .glint-card {
+    padding-top: 16px;
+    scroll-margin-top: calc(var(--glint-bar-height) + 16px);
+  }
+  .glint-account-sections .glint-card > :is(.glint-button, .button),
+  .glint-account-sections .glint-card > form > .glint-button {
+    align-self: stretch;
+  }
+  .glint-account-sections .glint-card .glint-actions > .glint-button {
+    flex: 1 1 140px;
+  }
+
+  .glint-arcade-site .glint-footer-inner {
+    gap: 10px 16px;
+    padding-block: 16px;
+  }
+  .glint-arcade-site .glint-footer-brand .glint-wordmark {
+    height: auto;
+  }
+  .glint-arcade-site .glint-footer-brand .glint-wordmark-icon {
+    height: 18px;
+  }
+  .glint-arcade-site .glint-footer-parent {
+    font-size: 12px;
+  }
+  .glint-arcade-site .glint-footer nav {
+    gap: 2px 16px;
+  }
+  .glint-arcade-site .glint-footer nav a {
+    min-height: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glint-tile,
+  .glint-tile-save,
+  .glint-button,
+  .glint-icon-button {
+    transition: none;
+  }
+  .glint-shelf-track {
+    scroll-behavior: auto;
+  }
+}
+

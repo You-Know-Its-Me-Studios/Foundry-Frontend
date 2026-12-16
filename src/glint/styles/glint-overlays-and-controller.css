@@ -1,0 +1,785 @@
+/* ---------- SDK overlays, leaderboards, achievements, the lightbox and moderation ---------- */
+.glint-stage-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: color-mix(in srgb, var(--ground) 94%, transparent);
+  pointer-events: none;
+}
+
+.glint-stage-loader-bar {
+  width: min(260px, 65%);
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--surface-3);
+}
+
+.glint-stage-loader-bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent-text);
+  transition: width 160ms ease;
+}
+
+/* An achievement unlocked during play: a toast on the floating layer. */
+.glint-ach-toast {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 340px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  box-shadow: var(--shadow-float);
+  pointer-events: none;
+}
+
+.glint-ach-toast-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--accent-text);
+}
+
+.glint-ach-toast-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.glint-ach-toast-eyebrow {
+  color: var(--ink-2);
+  font: 600 12px/1.4 var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Dialogs (invites, release review, the controller): surface-1, 10px corners, a 24px pad, a line
+ * edge and the floating shadow over the theme's backdrop. */
+.glint-invite-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: var(--theme-backdrop);
+}
+
+.glint-invite-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: min(440px, 100%);
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  box-shadow: var(--shadow-float);
+}
+
+.glint-invite-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+:is(.glint-invite-head, .glint-publish-review-head) :is(h2, h3) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.glint-invite-code {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--ink);
+  font: 600 24px/1.2 var(--font-mono);
+  letter-spacing: 0.14em;
+  text-align: center;
+}
+
+.glint-sdk-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  font-size: 14px;
+}
+
+.glint-sdk-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.glint-sdk-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.glint-sdk-row-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.glint-sdk-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 6px;
+}
+
+.glint-sdk-inline {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.glint-section-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.glint-lb-table tr.is-me {
+  background: var(--accent-tint);
+}
+
+.glint-ach-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.glint-ach-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+}
+
+.glint-ach-item.is-unlocked {
+  border-color: var(--accent-text);
+}
+
+.glint-ach-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--ink-3);
+}
+
+.glint-ach-item.is-unlocked .glint-ach-icon {
+  color: var(--accent-text);
+}
+
+.glint-ach-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.glint-ach-info p {
+  margin: 0;
+}
+
+.glint-ach-meta {
+  font-size: 14px;
+}
+
+/* Screenshots open whole on a black backdrop, as media viewers do. */
+.glint-lightbox-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: color-mix(in srgb, var(--glint-stage) 92%, transparent);
+}
+
+.glint-lightbox {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(1100px, 100%);
+  max-height: 92vh;
+}
+
+.glint-lightbox-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 0;
+}
+
+.glint-lightbox-body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 0;
+}
+
+.glint-lightbox-img {
+  width: auto;
+  max-width: calc(100% - 104px);
+  height: auto;
+  max-height: 80vh;
+  border-radius: var(--radius-lg);
+  object-fit: contain;
+}
+
+/* Over the black backdrop the lightbox's buttons sit on surface-1 so they read in either theme. */
+.glint-lightbox .glint-icon-button {
+  border-color: var(--line);
+  background: var(--surface-1);
+  color: var(--ink);
+}
+.glint-lightbox .glint-icon-button:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.glint-lightbox-nav {
+  flex: none;
+}
+
+.glint-changelog-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+/* A game's PDFs on its page: the title opens the file, with its size beside it. */
+.glint-documents-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.glint-documents-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+.glint-documents-list a {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+/* Glint Studio Docs: one ruled row per PDF with its title, file, status and Remove. */
+.studio-docs-game {
+  max-width: 420px;
+  margin-bottom: 20px;
+}
+.studio-docs-list {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  list-style: none;
+}
+.studio-docs-list li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 64px;
+  padding: 16px 0;
+}
+.studio-docs-list li + li {
+  border-top: 1px solid var(--line);
+}
+.studio-docs-list li > .glint-field {
+  width: 100%;
+  max-width: 520px;
+}
+.studio-docs-list li > p {
+  margin: 0;
+}
+.studio-docs-list li[data-status="ready"] .studio-docs-status {
+  color: var(--success);
+}
+.studio-docs-list li[data-status="failed"] .studio-docs-status {
+  color: var(--error);
+}
+
+.glint-mod-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+
+/* ---------- The controller remapper ---------- */
+.glint-fullscreen-mute.is-ctrl-connected,
+.glint-icon-button.is-ctrl-connected {
+  color: var(--success);
+}
+
+.glint-ctrl-modal {
+  width: min(740px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.glint-ctrl {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.glint-ctrl-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+
+.glint-ctrl-status-main {
+  display: flex;
+  flex: 1 1 240px;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.glint-ctrl-status-main > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.glint-ctrl-sub {
+  font-size: 14px;
+}
+
+.glint-ctrl-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+
+.glint-ctrl-dot.is-on {
+  background: var(--success);
+}
+
+.glint-ctrl-device-select select {
+  max-width: 100%;
+}
+
+/* Waiting for a button press: the accent's tint inside its text colour. */
+.glint-ctrl-capture {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--accent-text);
+  border-radius: var(--radius-md);
+  background: var(--accent-tint);
+}
+
+.glint-ctrl-capture > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.glint-ctrl-capture-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.glint-ctrl-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.glint-ctrl-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.glint-ctrl-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.glint-ctrl-settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.glint-ctrl-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.glint-ctrl-sticks-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+
+.glint-ctrl-stick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+/* A stick's travel, drawn as the round well it is. */
+.glint-ctrl-stick-pad {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--surface-1);
+}
+
+.glint-ctrl-stick-pad.is-active {
+  border-color: var(--accent-text);
+}
+
+.glint-ctrl-stick-dz {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border: 1px dashed var(--line-strong);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.glint-ctrl-stick-dot {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent-text);
+  transform: translate(-50%, -50%);
+}
+
+.glint-ctrl-stick-label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.glint-ctrl-stick-coords {
+  font-size: 12px;
+}
+
+.glint-ctrl-stick-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.glint-ctrl-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 24px;
+}
+
+.glint-ctrl-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.glint-site .glint-ctrl-group h3,
+.glint-ctrl-group h3 {
+  margin: 0;
+  color: var(--ink-2);
+  font: 600 12px/1.4 var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Bindings are ruled rows; the one pressed or being set takes the accent's tint. */
+.glint-ctrl-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.glint-ctrl-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+.glint-ctrl-row.is-pressed,
+.glint-ctrl-row.is-capturing {
+  background: var(--accent-tint);
+}
+
+.glint-ctrl-row-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.glint-ctrl-row-right {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+
+/* A button's glyph, keycap-like: 4px corners on surface-2. */
+.glint-ctrl-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  padding: 2px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--ink);
+  font: 600 14px/1.4 var(--font-sans);
+  white-space: nowrap;
+}
+
+.glint-ctrl-badge.is-custom {
+  border-color: var(--accent-text);
+  color: var(--accent-text);
+}
+
+.glint-ctrl-badge.is-lit {
+  border-color: var(--accent-text);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.glint-ctrl-raw {
+  font-size: 12px;
+}
+
+.glint-ctrl-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.glint-ctrl .glint-ctrl-groups-toggle {
+  display: none;
+}
+
+@media (max-width: 719px) {
+  .glint-ctrl {
+    gap: 12px;
+  }
+  .glint-ctrl-status {
+    gap: 8px;
+    padding: 10px 12px;
+  }
+  .glint-ctrl-status-main {
+    flex: 1 1 100%;
+  }
+  .glint-ctrl-sub {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .glint-ctrl-section {
+    gap: 12px;
+  }
+  .glint-ctrl-settings-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .glint-ctrl-toggles {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .glint-ctrl-sticks-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 12px;
+    padding: 12px;
+  }
+  .glint-ctrl-stick-pad {
+    width: 58px;
+    height: 58px;
+  }
+  .glint-ctrl-stick-actions {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 8px;
+    width: 100%;
+    margin-left: 0;
+  }
+  .glint-ctrl-stick-actions .glint-button-small {
+    flex: 1 1 130px;
+  }
+  .glint-ctrl .glint-ctrl-groups-toggle {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+  }
+  .glint-ctrl-groups {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .glint-ctrl-groups[data-mobile-collapsed="true"] {
+    display: none;
+  }
+  .glint-ctrl-row {
+    gap: 8px;
+  }
+  .glint-ctrl-row-info {
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    gap: 8px;
+    min-width: 0;
+  }
+  .glint-ctrl-row-info > .glint-muted {
+    overflow: hidden;
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .glint-ctrl-row-right {
+    gap: 6px;
+  }
+  .glint-ctrl-badge {
+    padding: 2px 6px;
+    font-size: 12px;
+  }
+  .glint-ctrl-raw {
+    white-space: nowrap;
+  }
+  .glint-ctrl-foot {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    font-size: 12px;
+  }
+}
+
+.glint-controls-gamepad {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+/* A game's default controller bindings: ruled pairs of action and button. */
+.glint-controls-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.glint-controls-actions li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+

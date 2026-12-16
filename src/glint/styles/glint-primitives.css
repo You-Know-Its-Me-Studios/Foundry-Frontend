@@ -1,0 +1,658 @@
+/* Glint on the platform system (styles/tokens.css): the same warm industrial palette, type,
+ * crisp 1px hairlines and ruled structure as Foundry and Alloy. brand.css maps Glint's older names
+ * onto the tokens; this sheet uses the tokens themselves.
+ *   - Signal accent is a fill under black ink (--on-accent): primary buttons, the Play button,
+ *     chosen chips, the sale badge and count badges. Every link, indicator line, selected edge and
+ *     accent-coloured word uses --accent-text, which holds contrast on both grounds.
+ *   - Cards are kept for games (art in fixed 16:9 tiles and a 920 by 430 header) with crisp 1px
+ *     hairlines and 8px corners; everything else is type on the page ground, divided by 1px rules.
+ * Order in this file:
+ *   1. Shared structure: type, links, buttons, fields, tabs, chips, badges, notes and sections.
+ *   2. The arcade (.glint-arcade-site): its frame, the featured game, shelves, walls and every
+ *      player page.
+ *   3. Shared widgets: account forms, the player, rooms, purchases, ratings, the controller.
+ *   4. Glint Studio (.glint-studio-site): the release log and every Studio sheet. */
+
+.glint-site {
+  --glint-bar-height: var(--site-header-height, calc(var(--family-bar-height, 48px) + 1px));
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  overflow-x: clip;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+}
+/* The game's own screen stays black in both themes, as in every video and game player. */
+.glint-site,
+.glint-fullscreen {
+  --glint-stage: #000000;
+}
+
+.glint-site *,
+.glint-fullscreen * {
+  box-sizing: border-box;
+}
+
+/* Headings: the condensed cut at 600, sentence case. Page titles are 32px (40px at 700 on the
+ * catalogue landings), sections 24px and sub-sections 20px. The shared shell, Amity and the shared
+ * sign-in page set their own. */
+.glint-site :is(h1, h2, h3):where(:not(.family-bar *, .phone-drawer *, .amity-widget-panel *, .authentication-sheet *)) {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.glint-site h1:where(:not(.family-bar *, .phone-drawer *, .amity-widget-panel *, .authentication-sheet *)) {
+  font-size: 32px;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  overflow-wrap: break-word;
+}
+.glint-site h2:where(:not(.family-bar *, .phone-drawer *, .amity-widget-panel *, .authentication-sheet *)) {
+  font-size: 24px;
+}
+.glint-site h3:where(:not(.family-bar *, .phone-drawer *, .amity-widget-panel *, .authentication-sheet *)) {
+  font-size: 20px;
+}
+
+/* Links read as ink over an underline in the accent's text colour, as on Foundry. The shared shell,
+ * the shared sign-in page and Glint Kids style their own links, and buttons, chips and the section
+ * link style themselves; the :where() keeps those exclusions from adding weight. */
+.glint-site a:where(:not(.family-bar *, .app-rail *, .phone-tabs *, .phone-drawer *, .amity-widget-panel *, .authentication-sheet *, .kids-shell *, .glint-embedded-header *, .button, .glint-button, .glint-chip, .glint-section-more)),
+.glint-fullscreen a:where(:not(.button, .glint-button, .glint-fullscreen-exit)) {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-text);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+.glint-site a:where(:not(.family-bar *, .app-rail *, .phone-tabs *, .phone-drawer *, .amity-widget-panel *, .authentication-sheet *, .kids-shell *, .glint-embedded-header *, .button, .glint-button, .glint-chip, .glint-section-more)):hover,
+.glint-fullscreen a:where(:not(.button, .glint-button, .glint-fullscreen-exit)):hover {
+  color: var(--accent-text);
+}
+
+/* The shared stylesheet rules every <details>; Glint's disclosures sit inside their own sections. */
+.glint-site details {
+  padding: 0;
+  border-bottom: 0;
+}
+
+.glint-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.glint-mono {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+
+.glint-muted {
+  color: var(--ink-2);
+}
+
+/* A short label over a heading or a group: 12px small capitals in ink-2. */
+.glint-eyebrow {
+  margin: 0;
+  color: var(--ink-2);
+  font: 600 12px/1.4 var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.glint-lede {
+  max-width: 66ch;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+/* =========================================================================
+ * 1. SHARED STRUCTURE
+ * ========================================================================= */
+
+/* ---------- Buttons ---------- */
+/* Secondary by default: crisp surface-1 inside a 1px hairline border. 40px (36 small, 44 large),
+ * 6px corners, 14px/600 Plex Sans, 16px either side, and an 8px gap beside a 16px icon. */
+.glint-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--control-40);
+  padding: 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  box-shadow: none;
+  color: var(--ink);
+  font: 600 14px/1.2 var(--font-sans);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+.glint-button > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.glint-button:hover:not(:disabled, [aria-disabled="true"]) {
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+  box-shadow: none;
+}
+/* A toggle that is on (Following, On your wishlist): the accent's tint inside its text colour. */
+.glint-button:is(.is-active, [aria-pressed="true"]) {
+  border-color: var(--accent-text);
+  background: var(--accent-tint);
+  box-shadow: none;
+  color: var(--ink);
+}
+/* Primary: flat industrial signal accent with black ink. */
+.glint-button-accent {
+  border-color: var(--accent);
+  background: var(--accent);
+  box-shadow: none;
+  color: var(--on-accent);
+}
+.glint-button-accent:hover:not(:disabled, [aria-disabled="true"]) {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+  box-shadow: none;
+  color: var(--on-accent);
+}
+.glint-button-accent:active:not(:disabled, [aria-disabled="true"]) {
+  border-color: var(--accent-pressed);
+  background: var(--accent-pressed);
+  box-shadow: none;
+  color: var(--on-accent);
+}
+.glint-button-danger {
+  border-color: var(--error);
+  background: var(--surface-1);
+  color: var(--error);
+}
+.glint-button-danger:hover:not(:disabled, [aria-disabled="true"]) {
+  border-color: var(--error);
+  background: var(--error-bg);
+}
+.glint-button-large {
+  min-height: var(--control-44);
+  padding: 0 20px;
+}
+.glint-button-small {
+  min-height: var(--control-36);
+  padding: 0 12px;
+}
+.glint-button:is(:disabled, [aria-disabled="true"]) {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Primary Play action: flat Signal Yellow industrial plate with sharp 0px corners. */
+.glint-button-play {
+  position: relative;
+  z-index: 0;
+  min-height: 48px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--on-accent);
+  font-size: 16px;
+}
+.glint-button-play > svg {
+  width: 18px;
+  height: 18px;
+}
+.glint-button-play::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--accent);
+  transition: background-color 140ms ease;
+}
+.glint-button-play:is(:hover, :active):not(:disabled, [aria-disabled="true"]) {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--on-accent);
+}
+.glint-button-play:hover:not(:disabled, [aria-disabled="true"])::after {
+  background: var(--accent-hover);
+}
+.glint-button-play:active:not(:disabled, [aria-disabled="true"])::after {
+  background: var(--accent-pressed);
+}
+
+/* Icon buttons: 40px (44px under a coarse pointer), quiet until hovered. */
+.glint-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--control-40);
+  height: var(--control-40);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--ink-2);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.glint-icon-button:hover:not(:disabled) {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.glint-icon-button[aria-pressed="true"] {
+  border-color: var(--accent-text);
+  background: var(--accent-tint);
+  color: var(--ink);
+}
+.glint-icon-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+@media (pointer: coarse) {
+  .glint-icon-button {
+    width: var(--control-44);
+    height: var(--control-44);
+  }
+}
+
+/* A text action: ink over the accent's underline, like a link. */
+.glint-link-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--control-36);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 600 14px/1.4 var(--font-sans);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-text);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.glint-link-button:hover:not(:disabled) {
+  color: var(--accent-text);
+}
+.glint-link-button:disabled {
+  color: var(--ink-3);
+  text-decoration-color: var(--line);
+  cursor: not-allowed;
+}
+.glint-danger-link,
+.glint-link-button.glint-danger-link {
+  color: var(--error);
+  text-decoration-color: var(--error);
+}
+
+.glint-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+/* ---------- Sections, notes and fields ---------- */
+/* A group of related text and controls is a ruled section, not a box. */
+.glint-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.glint-card > :is(p, ul) {
+  margin: 0;
+}
+.glint-site .glint-card h2 {
+  font-size: 20px;
+}
+.glint-site .glint-card h3 {
+  font-size: 16px;
+}
+/* A lone action in a section keeps its own width. */
+.glint-card > :is(.glint-button, .button),
+.glint-card > form > .glint-button {
+  align-self: flex-start;
+}
+
+.glint-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* A neutral notice: surface-2 with 6px corners. */
+.glint-note {
+  margin: 0;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.glint-note > p {
+  margin: 0;
+}
+
+.glint-form-error {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--error);
+  border-radius: var(--radius-md);
+  background: var(--error-bg);
+  color: var(--error);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+/* Fields themselves come from tokens.css: 40px, 4px corners, surface-1 and a strong line. */
+.glint-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.glint-field > span,
+.glint-select > span {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.glint-field > small {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.glint-site :where(input, select, textarea):disabled {
+  border-color: var(--line);
+  background: var(--surface-2);
+  color: var(--ink-3);
+  cursor: not-allowed;
+}
+
+.glint-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.glint-check {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.glint-check input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  accent-color: var(--accent-text);
+}
+
+/* Facts read as ruled rows: the name in ink-2 on the left, the value on the right. */
+.glint-facts {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.glint-facts li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 40px;
+  padding: 8px 0;
+  color: var(--ink);
+  font: 600 14px/1.4 var(--font-sans);
+}
+.glint-facts li + li {
+  border-top: 1px solid var(--line);
+}
+.glint-facts li > span:first-child {
+  color: var(--ink-2);
+  font-weight: 400;
+}
+
+/* ---------- Tabs, segmented controls and chips ---------- */
+/* Text tabs: the current one carries a 2px underline in the accent's text colour. */
+.glint-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  border-bottom: 1px solid var(--line);
+}
+.glint-tabs button {
+  min-height: var(--control-44);
+  margin-bottom: -1px;
+  padding: 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font: 500 14px/1.2 var(--font-sans);
+  cursor: pointer;
+}
+.glint-tabs button:hover {
+  color: var(--ink);
+}
+.glint-tabs button:is(.is-active, [aria-selected="true"]) {
+  border-bottom-color: var(--accent-text);
+  color: var(--ink);
+}
+.glint-tabs button:focus-visible {
+  outline-offset: -3px;
+}
+
+.glint-library .glint-tabs {
+  position: sticky;
+  top: var(--glint-bar-height);
+  z-index: 10;
+  background: var(--ground);
+}
+
+/* A segmented control (Monthly or Annual): the chosen option sits on surface-2 inside a strong line. */
+.glint-switch {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+}
+.glint-switch button {
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-2);
+  font: 600 14px/1.2 var(--font-sans);
+  cursor: pointer;
+}
+.glint-switch button:hover {
+  color: var(--ink);
+}
+.glint-switch button:is(.is-active, [aria-checked="true"]) {
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.glint-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.glint-chips legend {
+  margin-bottom: 8px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+/* A chip that filters or picks: 36px, 4px corners, a line edge on surface-1. Chosen, it is the
+ * accent's plate under dark text. */
+.glint-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--control-36);
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-1);
+  color: var(--ink);
+  font: 600 14px/1.2 var(--font-sans);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.glint-chip:hover {
+  background: var(--surface-2);
+}
+.glint-chip:is(.is-active, [aria-pressed="true"], [aria-current="page"]) {
+  border-color: var(--accent-text);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+/* A chip whose checkbox is visually hidden shows that checkbox's keyboard focus. */
+.glint-chip:has(:focus-visible) {
+  outline: 2px solid var(--focus-outer);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--focus-inner);
+}
+
+/* ---------- Badges ---------- */
+/* 24px, 4px corners, 12px/600. Neutral on surface-2; a status takes its colour on that status's
+ * tint, and a sale is the accent's plate. */
+:is(.glint-neutral-pill, .glint-sale-badge, .glint-mobile-badge, .glint-fast-badge, .glint-flag-pill, .glint-live-badge) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--ink);
+  font: 600 12px/1.4 var(--font-sans);
+  white-space: nowrap;
+}
+.glint-sale-badge {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.glint-mobile-badge {
+  background: var(--info-bg);
+  color: var(--info);
+}
+.glint-flag-pill {
+  margin-left: 8px;
+  background: var(--error-bg);
+  color: var(--error);
+}
+.glint-live-badge {
+  border: 1px solid color-mix(in srgb, var(--live-signal) 34%, var(--line));
+  background: var(--live-signal-bg);
+  color: var(--live-signal-text);
+}
+.glint-live-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--live-signal);
+}
+.glint-live-badge.is-waiting {
+  border-color: var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.glint-live-badge.is-waiting .glint-live-dot {
+  background: var(--accent-text);
+}
+.glint-price-was {
+  color: var(--ink-2);
+  text-decoration: line-through;
+}
+.glint-price-sale {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.glint-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink);
+  font-weight: 600;
+}
+.glint-rating svg,
+.glint-stars {
+  color: var(--accent-text);
+}
+
+/* Empty, error and missing states (brand.css): a 24px signal in ink-2, the title, one sentence and
+ * one action, flush left in the column. */
+.glint-site .glint-empty {
+  gap: 8px;
+  padding: 24px 0;
+}
+.glint-site .glint-empty .glint-signal {
+  width: 38px;
+  height: 24px;
+}
+.glint-site .glint-empty .glint-signal-arc {
+  stroke: var(--ink-2);
+}
+.glint-site .glint-empty .glint-signal-dot {
+  fill: var(--ink-2);
+}
+.glint-site .glint-empty h1 {
+  font-size: 32px;
+}
+.glint-site .glint-empty h2 {
+  font-size: 20px;
+}
+.glint-site .glint-empty p {
+  font-size: 16px;
+  line-height: 1.6;
+}
+.glint-site .glint-empty > :is(.glint-button, .glint-actions) {
+  margin-top: 8px;
+}
+
