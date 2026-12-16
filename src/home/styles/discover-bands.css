@@ -1,0 +1,702 @@
+/* ---------- Live Band (only when populated) ---------- */
+.front-dev-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border: 1px solid var(--accent-border);
+  border-radius: 0;
+  background: var(--accent-tint);
+  color: var(--accent-text);
+  font: 600 10.5px/1.2 var(--font-mono, monospace);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.front-card-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+@media (min-width: 600px) {
+  .front-card-row-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 960px) {
+  .front-card-row-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.foundry-home-page a.front-live-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--home-hairline);
+  border-radius: 0;
+  background: var(--home-panel);
+  color: var(--home-ink);
+  text-decoration: none;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.foundry-home-page a.front-live-card:hover {
+  border-color: var(--home-hairline-hover);
+  background: var(--home-surface);
+}
+
+.front-live-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 auto;
+  padding: 14px;
+}
+
+.front-live-card-body h3 {
+  margin: 0;
+  font-family: var(--body);
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.front-live-card-sub {
+  margin: 0;
+  color: var(--home-ink-2);
+  font-size: 12.5px;
+  line-height: 1.4;
+  flex: 1 1 auto;
+}
+
+.front-live-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--home-hairline);
+  color: var(--home-ink-3);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Marketplace 4-Column Architectural Cards (Concept 9 Page 1) ---------- */
+.front-market-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 560px) {
+  .front-market-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1020px) {
+  .front-market-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.foundry-home-page a.front-market-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border: 1px solid var(--home-hairline);
+  border-radius: 0;
+  background: var(--home-panel);
+  color: var(--home-ink);
+  text-decoration: none;
+  overflow: hidden;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.foundry-home-page a.front-market-card:hover {
+  border-color: var(--home-hairline-hover);
+  background: var(--home-surface);
+}
+
+.front-market-cover {
+  aspect-ratio: 16 / 10;
+  width: 100%;
+  background: #141818;
+  border-bottom: 1px solid var(--home-hairline);
+  overflow: hidden;
+}
+
+.front-market-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.front-market-cover-art {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  padding: 12px;
+  background: #141818;
+  background-image:
+    linear-gradient(to right, rgba(236, 232, 224, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(236, 232, 224, 0.05) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.front-cover-code {
+  align-self: flex-start;
+  color: rgba(236, 232, 224, 0.64);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.front-card-monogram {
+  align-self: flex-end;
+  color: rgba(236, 232, 224, 0.24);
+  font-family: var(--font-mono);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1;
+}
+
+.front-market-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: 1 1 auto;
+  padding: 12px 14px 14px;
+}
+
+.front-card-eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.front-market-cat {
+  min-width: 0;
+  color: var(--home-ink-3);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.front-market-card-title {
+  color: var(--home-ink);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.front-market-card-summary {
+  margin: 0;
+  color: var(--home-ink-2);
+  font-size: 12.5px;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.front-market-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--home-hairline);
+}
+
+.front-market-card-price {
+  color: var(--home-ink);
+  font-family: var(--body);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.front-market-view-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: transparent;
+  color: var(--home-ink);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.foundry-home-page a.front-market-card:hover .front-market-view-btn,
+.foundry-home-page a.front-stage-card:hover .front-market-view-btn {
+  border-color: var(--home-ink);
+  background: var(--home-ink);
+  color: var(--home-canvas);
+}
+
+.front-market-honest-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  padding: 14px 16px;
+  border: 1px solid var(--home-hairline);
+  border-radius: 0;
+  background: var(--home-panel);
+}
+
+.front-live-honest {
+  margin: 0;
+  color: var(--home-ink-2);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* ---------- Glint Arcade Band (data-surface="glint") ---------- */
+.front-glint-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 560px) {
+  .front-glint-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 960px) {
+  .front-glint-grid[data-count="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .front-glint-grid[data-count="4"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.foundry-home-page a.front-glint-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border: 1px solid var(--home-hairline);
+  border-radius: 0;
+  background: var(--home-panel);
+  color: var(--home-ink);
+  text-decoration: none;
+  overflow: hidden;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+@media (min-width: 720px) {
+  .foundry-home-page a.front-glint-feature {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr);
+  }
+}
+
+.foundry-home-page a.front-glint-feature:hover {
+  border-color: var(--accent);
+  background: var(--home-surface);
+}
+
+.front-glint-feature .front-glint-thumb {
+  border-bottom: 1px solid var(--home-hairline);
+}
+
+@media (min-width: 720px) {
+  .front-glint-feature .front-glint-thumb {
+    border-bottom: 0;
+    border-right: 1px solid var(--home-hairline);
+  }
+}
+
+.front-glint-feature-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 18px 22px;
+  min-width: 0;
+}
+
+.front-glint-feature-title {
+  color: var(--home-ink);
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.foundry-home-page a.front-glint-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border: 1px solid var(--home-hairline);
+  border-radius: 0;
+  background: var(--home-panel);
+  color: var(--home-ink);
+  text-decoration: none;
+  overflow: hidden;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.foundry-home-page a.front-glint-card:hover {
+  border-color: var(--accent);
+  background: var(--home-surface);
+}
+
+.front-glint-thumb {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  background: #141818;
+  border-bottom: 1px solid var(--home-hairline);
+  overflow: hidden;
+}
+
+.front-glint-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.front-glint-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1 1 auto;
+  padding: 12px 14px;
+}
+
+.front-glint-title {
+  color: var(--home-ink);
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.front-glint-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.front-glint-meta {
+  min-width: 0;
+  color: var(--home-ink-2);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.front-glint-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  padding: 5px 12px;
+  border-radius: 0;
+  background: var(--accent);
+  color: var(--on-accent, #141418);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background-color 120ms ease;
+}
+
+.foundry-home-page a.front-glint-card:hover .front-glint-play,
+.foundry-home-page a.front-glint-feature:hover .front-glint-play,
+.foundry-home-page a.front-stage-card:hover .front-glint-play {
+  background: var(--accent-hover);
+}
+
+/* ---------- Projects & Testing Asymmetric Split (Concept 9 Page 1) ---------- */
+.front-dual-band {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+@media (min-width: 1020px) {
+  .front-dual-band {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .front-dual-band.is-single {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.front-dual-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.front-roles {
+  min-width: 0;
+}
+
+.front-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--home-hairline);
+  border-radius: 0;
+  background: var(--home-panel);
+}
+
+.front-compact-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.front-compact-table th {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--home-hairline);
+  background: var(--home-surface);
+  color: var(--home-ink-3);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.front-compact-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--home-hairline);
+  vertical-align: middle;
+}
+
+.front-compact-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.front-compact-table tbody tr:hover td {
+  background: color-mix(in srgb, var(--home-surface) 55%, transparent);
+}
+
+.front-table-project {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.front-table-project-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.foundry-home-page .front-table-project-title a {
+  color: var(--home-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.foundry-home-page .front-table-project-title a:hover {
+  color: var(--accent-text);
+}
+
+.front-table-project-sub {
+  color: var(--home-ink-2);
+  font-size: 12px;
+  max-width: 34ch;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.front-table-roles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.foundry-home-page .front-role-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border: 1px solid var(--home-hairline);
+  border-radius: 0;
+  background: var(--home-surface);
+  color: var(--home-ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.foundry-home-page a.front-role-chip:hover {
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.front-role-more {
+  color: var(--home-ink-3);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.front-table-mono {
+  color: var(--home-ink-2);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.front-table-terms {
+  color: var(--home-ink-2);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.front-bounty-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid var(--home-hairline);
+  border-radius: 0;
+  background: var(--home-surface);
+  color: var(--home-ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.front-bounty-tag.is-paid {
+  background: var(--success-bg);
+  color: var(--success);
+  border-color: color-mix(in srgb, var(--success) 32%, transparent);
+}
+
+.front-seats-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 56px;
+}
+
+.front-seats-track {
+  display: block;
+  width: 100%;
+  height: 3px;
+  border-radius: 0;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+
+.front-seats-fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+/* ---------- Flat 1-Line Bottom Utility Strip (replaces legacy brochure grids) ---------- */
+.front-utility-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  padding: 14px 0 4px;
+  border-top: 1px solid var(--home-hairline);
+}
+
+.front-utility-label {
+  color: var(--home-ink-3);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.front-utility-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+}
+
+.foundry-home-page a.front-utility-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--home-ink-2);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 120ms ease;
+}
+
+.foundry-home-page a.front-utility-link:hover {
+  color: var(--home-ink);
+}
+
