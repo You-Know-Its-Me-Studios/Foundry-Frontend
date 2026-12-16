@@ -1,0 +1,689 @@
+/* Recruitment: tabs, filters above the list, then one ruled row per record. */
+.recruitment-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 1320px;
+}
+.recruitment-page > .page-head {
+  gap: 20px 32px;
+  margin: 0;
+}
+.recruitment-page > .page-head > div:first-child {
+  flex: 1 1 28rem;
+  min-width: 0;
+}
+.recruitment-page > .page-head > .actions {
+  align-items: center;
+  gap: 12px;
+}
+.recruitment-page > .page-head .text-link {
+  font-size: 14px;
+}
+.recruitment-page > :is(.tab-bar, .sub-filter-pills, nav[aria-label="Work views"]) {
+  margin: 0;
+}
+.recruitment-tab-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.recruitment-page .badge.info {
+  background: var(--info-bg);
+  color: var(--info);
+}
+.recruitment-page .badge.success {
+  background: var(--success-bg);
+  color: var(--success);
+}
+.recruitment-page .recruitment-filters {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  margin: 0;
+}
+.recruitment-page .recruitment-filters > .field {
+  display: flex;
+  flex: 0 1 260px;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  width: auto;
+  margin: 0;
+}
+.recruitment-page .recruitment-filters .field > label {
+  margin: 0;
+}
+.recruitment-page .recruitment-filters select {
+  width: 100%;
+}
+.recruitment-table-wrap {
+  position: relative;
+  overflow-x: auto;
+}
+.recruitment-table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.recruitment-table th {
+  height: 40px;
+  padding: 0 16px 0 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 600 14px/1.3 var(--body);
+  text-align: left;
+}
+.recruitment-table th:first-child {
+  width: 33%;
+}
+.recruitment-table th:nth-child(2) {
+  width: 20%;
+}
+.recruitment-table th:nth-child(3),
+.recruitment-table th:nth-child(4) {
+  width: 17%;
+}
+.recruitment-table th:last-child {
+  width: 90px;
+}
+.recruitment-table td {
+  height: 56px;
+  padding: 8px 16px 8px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  font-size: 16px;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+.recruitment-table :is(th, td):last-child {
+  padding-right: 0;
+}
+.recruitment-table td .text-link {
+  font-size: 14px;
+}
+/* Phones: each record becomes a card with labeled lines instead of a wide table. */
+@media (max-width: 760px) {
+  .recruitment-table-wrap {
+    overflow: visible;
+  }
+  .recruitment-table-wrap > .recruitment-table,
+  .recruitment-table :is(tbody, tr, td) {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+  .recruitment-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .recruitment-table tr {
+    margin-bottom: 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    background: var(--panel);
+  }
+  .recruitment-table td {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    height: auto;
+    padding: 10px 14px;
+    border-top: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .recruitment-table td[data-label]::before {
+    content: attr(data-label);
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .recruitment-table tbody tr td:last-child {
+    padding-right: 14px;
+    border-bottom: 0;
+  }
+}
+.recruitment-person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.recruitment-person > .avatar {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+}
+.recruitment-person > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.recruitment-person strong {
+  font-weight: 600;
+}
+.recruitment-person span {
+  color: var(--muted);
+  font-size: 14px;
+}
+/* A recruitment record (an application, invitation or offer): the record on the left, the
+ * decision panel on the right, each on the panel ground. */
+.recruitment-record {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 1320px;
+}
+.recruitment-record .badge.info {
+  background: var(--info-bg);
+  color: var(--info);
+}
+.recruitment-record .badge.success {
+  background: var(--success-bg);
+  color: var(--success);
+}
+.recruitment-record > .back-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--muted);
+  font: 600 14px/1.4 var(--body);
+  text-decoration: none;
+}
+.recruitment-record > .page-head {
+  gap: 20px 32px;
+  margin: 0;
+}
+.recruitment-record > .page-head > div:first-child {
+  flex: 1 1 28rem;
+  min-width: 0;
+}
+.recruitment-record > .page-head .eyebrow {
+  margin: 0;
+  font: 600 14px/1.4 var(--body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.recruitment-record > :is(p, .info-box, .success-box) {
+  margin: 0;
+}
+.recruitment-record > .recruitment-detail {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 24px 40px;
+}
+.recruitment-record > .recruitment-detail > div {
+  display: flex;
+  flex: 999 1 480px;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+.recruitment-record > .recruitment-detail > aside {
+  display: flex;
+  flex: 1 1 320px;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  max-width: 400px;
+}
+@container page (width < 840px) {
+  .recruitment-record > .recruitment-detail > aside {
+    max-width: none;
+  }
+}
+/* The page frame zeroes a panel's side padding; a record's panels are boxed, so they keep it. */
+.page-frame .recruitment-record .recruitment-detail :is(.panel, .offer-current-summary) {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+}
+.recruitment-record
+  .recruitment-detail
+  .panel
+  > :is(h2, h3, p, hr, .portfolio-item, .info-box, .section-heading) {
+  margin: 0;
+}
+.recruitment-record .recruitment-detail .panel > h3 {
+  margin-top: 8px;
+  font: 600 20px/1.2 var(--display);
+  letter-spacing: 0;
+}
+.recruitment-record .recruitment-detail .panel > h3:first-child {
+  margin-top: 0;
+}
+.recruitment-record .recruitment-detail .panel > p:not(.small) {
+  max-width: 66ch;
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.recruitment-record .recruitment-detail .panel > p.small {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.recruitment-record .recruitment-detail .panel > .button.full,
+.recruitment-record .recruitment-detail .panel > .stack-actions > .button {
+  width: 100%;
+  margin: 0;
+}
+.recruitment-record .recruitment-detail .panel > .stack-actions {
+  gap: 16px;
+  margin: 0;
+}
+.recruitment-record .recruitment-detail .panel > :is(.text-link, .actions) {
+  margin: 0;
+}
+.recruitment-record .recruitment-detail .panel > .text-link {
+  align-self: flex-start;
+  font-size: 14px;
+}
+.recruitment-record .team-person {
+  gap: 12px;
+  margin: 0;
+}
+.recruitment-record .team-person > .avatar {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+}
+.recruitment-record .team-person > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.recruitment-record .team-person p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.recruitment-record .team-person .text-link {
+  font-size: 14px;
+}
+.recruitment-facts,
+.recruitment-record .offer-fixed-facts {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+.recruitment-facts > div,
+.recruitment-record .offer-fixed-facts > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.recruitment-facts dt,
+.recruitment-record .offer-fixed-facts dt {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+.recruitment-facts dd,
+.recruitment-record .offer-fixed-facts dd {
+  margin: 0;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.recruitment-record .portfolio-item {
+  gap: 12px;
+  padding: 0;
+  border: 0;
+}
+.recruitment-record .portfolio-item p {
+  margin: 0;
+}
+.recruitment-record-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.recruitment-record-section > h2 {
+  margin: 0;
+}
+.recruitment-record-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.recruitment-record :is(.recruitment-record-rows, .recruitment-detail .panel) > .activity-row,
+.recruitment-record .revision-row {
+  gap: 12px 20px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 0;
+}
+.recruitment-record .activity-row:hover {
+  background: transparent;
+}
+.recruitment-record .activity-row h3 {
+  font: 600 16px/1.4 var(--body);
+}
+.offer-project-media {
+  width: 100%;
+  height: 160px;
+  border-radius: var(--radius-control);
+  overflow: hidden;
+}
+.offer-project-media > :is(.project-art, .project-evidence-preview) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  margin: 0;
+}
+.offer-current-summary > div:not(.offer-project-media) {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.offer-current-summary h2,
+.offer-current-summary p {
+  margin: 0;
+}
+.administration-orders-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 13px;
+}
+.administration-orders-table th {
+  text-align: left;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 400;
+  background: var(--panel);
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.administration-orders-table th:first-child {
+  width: 35%;
+}
+.administration-orders-table th:nth-child(2) {
+  width: 24%;
+}
+.administration-orders-table th:nth-child(3) {
+  width: 15%;
+}
+.administration-orders-table th:nth-child(4) {
+  width: 11%;
+}
+.administration-orders-table td {
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+}
+.administration-orders-table tr:last-child td {
+  border-bottom: 0;
+}
+.administration-orders-table tr.is-selected {
+  background: color-mix(in srgb, var(--accent) 8%, var(--panel));
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+@media (max-width: 1200px) {
+  .administration-orders-table {
+    min-width: 700px;
+  }
+}
+.foundry-public-portfolio .portfolio-header > .eyebrow {
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+.foundry-public-portfolio .portfolio-header > p:not(.eyebrow) {
+  margin-bottom: 16px;
+}
+.foundry-public-portfolio > h2,
+.foundry-public-portfolio h2 {
+  font-family: var(--body);
+  font-size: 20px;
+  font-weight: 500;
+}
+.foundry-public-portfolio .portfolio-work :is(.work-sample-media, img) {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  overflow: hidden;
+}
+.foundry-public-portfolio .portfolio-work p {
+  font-size: 14px;
+  line-height: 1.55;
+}
+@media (max-width: 1199px) {
+  .portfolio-arrangement {
+    grid-template-columns: 1fr;
+  }
+  .portfolio-arrangement > aside {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding: 16px 0;
+  }
+}
+@media (max-width: 1200px) {
+  .notification-preferences .notification-preferences-table th:not(:first-child),
+  .notification-preferences .notification-preferences-table td {
+    width: 140px;
+  }
+}
+
+.recruitment-person > .avatar {
+  border-radius: 50%;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* Phones (760px, Foundry's mobile breakpoint): every workspace page rule in one block. */
+@media (max-width: 760px) {
+  .administration-orders-table {
+    min-width: 650px;
+  }
+
+  .management-project-header {
+    flex-wrap: wrap;
+  }
+  .management-project-header > .management-project-media {
+    width: 100%;
+    flex-basis: 100%;
+    height: 155px;
+  }
+  .recruitment-page {
+    gap: 16px;
+  }
+  .recruitment-page .recruitment-filters {
+    gap: 12px;
+  }
+  .recruitment-page .recruitment-filters > .field {
+    flex-basis: 100%;
+  }
+  .page-frame .recruitment-record .recruitment-detail :is(.panel, .offer-current-summary) {
+    padding: 16px;
+  }
+  .security-action-list > section {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .security-action-list > section > .button {
+    flex: 0 0 auto;
+  }
+  .portfolio-stepper {
+    overflow-x: auto;
+  }
+  .portfolio-order-row :is(.portfolio-order-media, .portfolio-order-fallback) {
+    width: 90px;
+    height: 65px;
+    flex-basis: 90px;
+  }
+  .portfolio-order-row {
+    gap: 8px;
+  }
+  .portfolio-order-row strong {
+    font-size: 14px;
+  }
+
+  .account-save-footer {
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 10px;
+  }
+  .account-save-footer > [role="status"] {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .account-save-footer > .actions {
+    flex-wrap: nowrap;
+    flex: 0 0 auto;
+    gap: 8px;
+    margin-left: auto;
+    width: auto;
+  }
+  .account-save-footer > .actions > .button {
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .profile-basics-fields > .form-row {
+    grid-template-columns: 1fr;
+  }
+  /* The photo beside its label, with Upload and Remove stacked under the label. */
+  .foundry-profile .profile-photo-field {
+    grid-template-columns: 80px minmax(0, 1fr);
+    grid-template-areas:
+      "avatar label"
+      "avatar upload"
+      "avatar remove";
+    gap: 12px;
+  }
+  .foundry-profile .profile-photo-field > .avatar {
+    width: 80px;
+    height: 80px;
+  }
+  .foundry-profile .profile-photo-copy > .button {
+    justify-self: start;
+    max-width: 100%;
+  }
+  .profile-record-identity {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .profile-record-identity > strong {
+    min-width: 0;
+  }
+  .profile-record-row {
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+  .profile-record-row > .button {
+    font-size: 13px;
+    padding: 6px 8px;
+  }
+  .notification-email-control > svg {
+    display: none;
+  }
+  .notification-preferences .notification-preferences-table,
+  .notification-preferences .notification-preferences-table :is(thead, tbody) {
+    display: block;
+  }
+  .notification-preferences .notification-preferences-table thead tr {
+    display: block;
+  }
+  .notification-preferences .notification-preferences-table thead th:first-child {
+    display: block;
+    padding: 12px 0 10px;
+    width: 100%;
+  }
+  .notification-preferences .notification-preferences-table thead th:not(:first-child) {
+    display: none;
+  }
+  .notification-mobile-group-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .notification-preferences .notification-preferences-table tbody tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 0;
+    padding: 6px 0 10px;
+  }
+  .notification-preferences .notification-preferences-table tbody th {
+    grid-column: 1/-1;
+    padding: 0 0 6px;
+  }
+  .notification-preferences .notification-preferences-table tbody td {
+    width: auto;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    text-align: left;
+    justify-content: flex-start;
+    padding: 0 6px;
+  }
+  .notification-preferences .notification-preferences-table tbody td:last-child {
+    border-left: 1px solid var(--line);
+    padding-left: 24px;
+  }
+  .notification-channel-label {
+    display: inline;
+    font-weight: 500;
+  }
+  .notification-preferences .notification-switch {
+    width: 42px;
+    min-width: 42px;
+    height: 44px;
+    min-height: 44px;
+    flex: 0 0 42px;
+  }
+  .notification-preferences .notification-switch::before {
+    width: 40px;
+    height: 23px;
+    top: 10px;
+  }
+  .notification-preferences .notification-switch > span {
+    width: 17px;
+    height: 17px;
+    top: 13px;
+    left: 3px;
+  }
+  .notification-preferences .notification-switch[aria-checked="true"] > span {
+    transform: translateX(17px);
+  }
+  .notification-preferences > .page-head h1 {
+    line-height: 1.2;
+  }
+  .notification-preferences > .page-head p {
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .notification-preferences > .page-head {
+    margin-bottom: 16px;
+  }
+}
+

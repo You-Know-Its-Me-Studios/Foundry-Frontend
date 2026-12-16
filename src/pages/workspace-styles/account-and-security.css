@@ -1,0 +1,610 @@
+.foundry-profile h2 {
+  font-family: var(--font-sans, "IBM Plex Sans", sans-serif);
+}
+.account-save-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+}
+.account-save-footer > .actions {
+  gap: 12px;
+  margin-left: auto;
+}
+.foundry-profile .settings-form {
+  max-width: none;
+}
+.profile-basics-fields {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.profile-basics-fields > .form-row {
+  grid-template-columns: 1.35fr 1fr;
+  gap: 16px;
+}
+.foundry-profile .profile-photo-field {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 0 8px;
+  border: 0;
+  background: none;
+}
+.foundry-profile .profile-photo-field > .avatar {
+  width: 80px;
+  height: 80px;
+  flex: 0 0 80px;
+  border-radius: 50%;
+}
+.foundry-profile .profile-photo-copy {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.foundry-profile .profile-photo-label {
+  flex-basis: 100%;
+}
+.foundry-profile .profile-photo-copy small {
+  flex-basis: 100%;
+  font-size: 13px;
+  color: var(--muted);
+}
+/* Upload Photo and Remove sit side by side beside the avatar. */
+.foundry-profile .profile-photo-field {
+  display: grid;
+  grid-template-columns: 80px auto auto minmax(0, 1fr);
+  grid-template-areas:
+    "avatar label label ."
+    "avatar upload remove .";
+  column-gap: 10px;
+  row-gap: 6px;
+  align-items: center;
+}
+.foundry-profile .profile-photo-field > .avatar {
+  grid-area: avatar;
+}
+.foundry-profile .profile-photo-copy {
+  display: contents;
+}
+.foundry-profile .profile-photo-label {
+  grid-area: label;
+}
+.foundry-profile .profile-photo-copy > .button {
+  grid-area: upload;
+}
+.foundry-profile .profile-photo-field > .text-link {
+  grid-area: remove;
+  margin: 0;
+  justify-self: start;
+}
+.foundry-profile .profile-photo-field > :is(p, small) {
+  grid-column: 2 / -1;
+  margin: 0;
+}
+.foundry-profile .profile-record-section {
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 16px 0 16px;
+  margin: 0;
+}
+.foundry-profile .profile-record-section:first-of-type {
+  padding-top: 5px;
+}
+.record-count {
+  font-size: 0.8em;
+  font-weight: 400;
+  color: var(--muted);
+}
+/* Records are a ruled list: a line between rows, no boxes. */
+.profile-record-list {
+  display: grid;
+  gap: 0;
+  margin: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.profile-record {
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  overflow: hidden;
+}
+.profile-record-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 0;
+}
+.profile-record-identity {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  flex: 1;
+}
+.profile-record-identity > strong {
+  min-width: 150px;
+  font-size: 14px;
+}
+.profile-record-fields {
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.profile-record-fields .record-actions {
+  margin: 0 0 16px;
+}
+.profile-record-fields .field {
+  margin: 0 0 16px;
+}
+.record-empty {
+  font-size: 16px;
+  margin: 12px 0 16px;
+}
+.foundry-profile .profile-record-section h2 {
+  font-size: 20px;
+  margin: 0 0 16px;
+}
+.foundry-profile .profile-record-section .record-count {
+  font-size: 1em;
+  color: var(--text);
+  font-weight: 600;
+}
+.foundry-profile .profile-record-section {
+  padding: 16px 0;
+}
+
+.profile-record-row > .button {
+  border: 0;
+  --ink-fill: transparent;
+  --ink-shadow: none;
+  --ink-width: 0px;
+  font-size: 14px;
+  font-weight: 400;
+  text-decoration: underline;
+}
+.profile-record-identity > .small {
+  font-size: 14px;
+}
+/* Profile sections: a compact underline row that rests on the divider. */
+.foundry-profile .section-navigation {
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 0;
+}
+.foundry-profile .section-navigation-strip {
+  flex-wrap: wrap;
+  align-items: flex-end;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.foundry-profile .section-navigation-strip > button {
+  display: inline-flex;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.foundry-profile .section-navigation-strip > button:hover {
+  background: none;
+}
+.foundry-profile .section-navigation-strip > button[aria-pressed="true"] {
+  background: none;
+  box-shadow: none;
+}
+.foundry-profile .settings-form > p:first-child {
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 16px;
+}
+/* Security forms read as one focused column. */
+.security-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 780px;
+}
+.account-settings-primary {
+  min-width: 0;
+}
+.danger-zone h2 {
+  color: var(--error);
+}
+.danger-zone-blockers {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding-left: 20px;
+}
+.danger-zone-confirm ul {
+  margin: 0;
+  padding-left: 20px;
+}
+.account-provider-row {
+  border-radius: 0;
+  margin: 0;
+  background: none;
+}
+.account-current-password > .field > label {
+  font-size: 16px;
+  font-weight: 600;
+}
+.account-password-form > .field {
+  min-width: 0;
+}
+.account-password-form > .button {
+  flex: 0 0 auto;
+}
+
+.notification-preferences .notification-preferences-panel {
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  max-width: none;
+}
+.notification-preferences {
+  display: block;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  background: none;
+  border: 0;
+  overflow: visible;
+}
+.notification-preferences-summary {
+  font-size: 15px;
+}
+.notification-email-control {
+  display: flex;
+  align-items: center;
+}
+.notification-preferences-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.notification-preferences .notification-preferences-table :is(th, td) {
+  padding: 16px 0;
+  border: 0;
+  background: none;
+}
+.notification-preferences-table th {
+  text-align: left;
+  font-weight: 500;
+}
+.notification-preferences-table tbody tr {
+  border-bottom: 1px solid var(--line);
+}
+.notification-preferences-table th:not(:first-child),
+.notification-preferences-table td {
+  text-align: center;
+}
+.notification-preferences .notification-preferences-table tbody th > p {
+  font-weight: 400;
+  max-width: 540px;
+}
+.notification-preferences .notification-preferences-table tbody :is(th, td) {
+  padding-block: 12px;
+}
+.notification-group-actions {
+  display: flex;
+  justify-content: center;
+}
+.notification-group-channel {
+  display: block;
+  margin-bottom: 8px;
+}
+.notification-mobile-group-actions,
+.notification-channel-label {
+  display: none;
+}
+.notification-preferences .notification-switch {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  vertical-align: middle;
+  width: 42px;
+  min-width: 42px;
+  height: 34px;
+  min-height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.notification-preferences .notification-switch::before {
+  content: "";
+  position: absolute;
+  inset: 6px 0 auto;
+  width: 40px;
+  height: 22px;
+  border: 1px solid var(--muted);
+  border-radius: var(--radius-pill);
+}
+.notification-preferences .notification-switch > span {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  top: 9px;
+  left: 3px;
+  border-radius: 50%;
+  transition: transform 120ms ease;
+}
+html[data-theme="dark"] .notification-preferences .notification-switch > span {
+  background: var(--text);
+}
+.notification-preferences .notification-switch[aria-checked="true"] > span {
+  transform: translateX(18px);
+}
+.notification-preferences .notification-switch:disabled,
+.notification-preferences .notification-group-action:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.notification-save-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.notification-save-error {
+  margin: 16px 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .notification-preferences .notification-switch > span {
+    transition: none;
+  }
+}
+.security-primary {
+  min-width: 0;
+}
+.security-action-list {
+  display: grid;
+  margin-top: 16px;
+}
+.security-action-list > section {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.security-action-list h3 {
+  font-family: "IBM Plex Sans", sans-serif;
+  font-size: 16px;
+  letter-spacing: normal;
+  margin: 0 0 10px;
+}
+.security-action-list p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+  margin: 0;
+  max-width: 470px;
+}
+.security-action-list > section > div {
+  flex: 1;
+  min-width: 0;
+}
+.security-action-list > section > .button {
+  flex: 0 0 240px;
+}
+.portfolio-stepper {
+  display: flex;
+  align-items: center;
+}
+.portfolio-stepper > button {
+  display: flex;
+  align-items: center;
+  position: relative;
+  text-align: left;
+}
+.portfolio-arrangement {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 20px;
+}
+.portfolio-arrangement > aside {
+  border-left: 1px solid var(--line);
+  padding-left: 28px;
+  min-width: 0;
+}
+.portfolio-order-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+  padding: 16px 0;
+  min-height: 88px;
+}
+.portfolio-order-number {
+  font-size: 16px;
+  color: var(--muted);
+  min-width: 18px;
+}
+.portfolio-order-row :is(.portfolio-order-media, .portfolio-order-fallback) {
+  display: block;
+  width: 120px;
+  height: 68px;
+  flex: 0 0 120px;
+  object-fit: cover;
+  border-radius: var(--foundry-radius, 5px);
+  background: var(--panel);
+  overflow: hidden;
+}
+.portfolio-order-media :is(.work-sample-image, img) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.portfolio-order-media > .text-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 8px;
+  overflow-wrap: anywhere;
+}
+.portfolio-arrangement > section {
+  min-width: 0;
+}
+.portfolio-order-row strong {
+  overflow-wrap: anywhere;
+}
+.portfolio-order-row > .grow {
+  min-width: 0;
+}
+.portfolio-order-row strong {
+  font-size: 14px;
+}
+.portfolio-order-row p {
+  line-height: 1.5;
+  margin: 7px 0 0;
+}
+.portfolio-order-row > .actions {
+  flex-direction: column;
+  gap: 7px;
+}
+.portfolio-editor > .page-head {
+  justify-content: flex-start;
+  gap: 16px;
+}
+.portfolio-editor > .page-head > .actions {
+  margin-left: 0;
+  align-self: flex-start;
+  padding-top: 5px;
+}
+.portfolio-order-row {
+  border: 1px solid var(--line);
+  padding: 12px 16px;
+  background: var(--panel);
+}
+.portfolio-order-row > .actions {
+  flex-direction: row;
+  gap: 8px;
+}
+
+.portfolio-order-row .button {
+  padding: 6px 9px;
+  min-width: 34px;
+  min-height: 40px;
+}
+.portfolio-draft-preview-work {
+  display: grid;
+  gap: 16px;
+}
+.portfolio-draft-preview-work article {
+  padding: 12px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+.portfolio-draft-preview-work img {
+  width: 100%;
+  max-height: 170px;
+  object-fit: cover;
+  border-radius: var(--foundry-radius, 4px);
+}
+.portfolio-draft-preview-work h3 {
+  margin: 12px 0 8px;
+}
+.portfolio-draft-preview-work p {
+  line-height: 1.5;
+  margin: 0;
+}
+.portfolio-save-footer {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  flex-wrap: wrap;
+}
+.portfolio-save-footer > span {
+  flex: 1;
+}
+
+.foundry-management .management-stats {
+  align-self: start;
+}
+.foundry-management .management-activity-grid aside > .actions > .text-link {
+  color: var(--text);
+}
+
+.project-draft-preview > :is(.project-preview, .project-art) {
+  width: 100%;
+  height: 220px;
+  border-radius: var(--foundry-radius, 8px);
+}
+
+.management-project-header {
+  display: flex;
+  margin: 8px 0 14px;
+}
+.management-project-media {
+  width: 210px;
+  height: 84px;
+  flex: 0 0 274px;
+  overflow: hidden;
+}
+.management-project-media > :is(.project-art, .project-evidence-preview) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  margin: 0;
+}
+.management-project-header > .page-head {
+  flex: 1;
+  min-width: 0;
+}
+.foundry-management .management-overview {
+  display: grid;
+}
+.foundry-management .management-overview > .panel {
+  min-width: 0;
+}
+.foundry-management .management-stat {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  text-decoration: none;
+}
+.foundry-management .panel {
+  border-radius: var(--foundry-radius, 9px);
+  margin-bottom: 16px;
+}
+.management-update + .management-update {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+  margin-top: 16px;
+}
+.management-update h3 {
+  font:
+    600 16px/1.4 "IBM Plex Sans",
+    sans-serif;
+  margin: 12px 0 6px;
+}
+.management-update p {
+  font-size: 15px;
+  line-height: 1.6;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+/* A quieter text link beside an ember one: its underline takes the control edge. */
+.text-link.quiet-link {
+  text-decoration-color: var(--control-boundary);
+}
+.text-link.quiet-link:hover {
+  text-decoration-color: var(--accent-text);
+}

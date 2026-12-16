@@ -1,0 +1,356 @@
+/* Add a Person opens the Save a Person form on the tan ground. */
+.collection-add {
+  border: 0;
+}
+.collection-add > summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: var(--control-44);
+  padding: 0 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--ink);
+  font: 600 14px/1.2 var(--font-sans);
+  list-style: none;
+  cursor: pointer;
+}
+.collection-add > summary::-webkit-details-marker {
+  display: none;
+}
+.collection-add > summary:hover {
+  background: var(--foundry-nav);
+}
+.collection-add[open] > summary {
+  margin-bottom: 16px;
+}
+
+/* Deleting a draft is permanent, so the control reads as a quiet warning. */
+.button.subtle.project-delete-draft {
+  color: var(--error);
+}
+/* Project editor: one page in three sections and a live card preview. */
+.project-editor-form,
+.project-editor-fields {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.project-import-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--foundry-radius, 8px);
+  background: var(--surface-panel, var(--panel2));
+}
+.project-import-strip p {
+  margin: 0;
+  font-size: 14px;
+}
+/* An editor section hangs from a rule rather than sitting in a box. */
+.project-editor-section {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding: 20px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
+.project-editor-section h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.project-editor-section h3,
+.project-editor-section h4 {
+  margin: 0;
+  font-size: 16px;
+}
+.project-section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.project-chip-picker {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.project-chips {
+  display: flex;
+  flex-wrap: wrap;
+}
+.project-chip {
+  cursor: pointer;
+}
+.project-chip-other {
+  display: flex;
+  gap: 8px;
+  max-width: 360px;
+}
+.project-chip-other input {
+  flex: 1;
+  min-width: 0;
+}
+.project-media-row {
+  display: grid;
+  align-items: start;
+}
+.project-media-panel,
+.project-links-panel {
+  display: grid;
+  min-width: 0;
+}
+.project-media-panel p {
+  margin: 0;
+}
+.project-links-panel > .button {
+  justify-self: start;
+}
+.project-link-row {
+  display: grid;
+  grid-template-columns: minmax(110px, 0.8fr) minmax(0, 1.4fr) auto;
+  align-items: center;
+}
+.project-link-row :is(input, select) {
+  min-width: 0;
+}
+.project-clip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  font-size: 14px;
+}
+.project-mode-toggle {
+  display: inline-flex;
+}
+.project-mode-toggle button {
+  cursor: pointer;
+}
+.project-readiness {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.project-access-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.project-access-choice legend {
+  width: 100%;
+  margin-bottom: 4px;
+}
+.project-roles {
+  display: grid;
+  gap: 10px;
+}
+.project-role-card {
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--foundry-radius, 8px);
+  background: var(--bg);
+}
+.project-role-card > .project-role-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+}
+.project-role-fields {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+}
+.project-role-fields > .text-link {
+  justify-self: start;
+}
+.project-shared-terms {
+  padding: 0;
+  border-bottom: 0;
+}
+.project-card-preview h3 {
+  margin: 0;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+.project-footer-missing {
+  min-width: 0;
+}
+@media (max-width: 600px) {
+  .project-link-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .project-link-row select {
+    grid-column: 1 / -1;
+  }
+}
+/* The preview pitch keeps two whole lines; nothing caps its height below that. */
+.project-card-preview .browse-card-description {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  padding-bottom: 1px;
+  line-height: 1.45;
+  overflow: hidden;
+}
+/* Profile editor: collapsed pickers, compact optional sections, quiet panels. */
+.multi-select-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.multi-select-summary .multi-select-toggle {
+  margin-left: auto;
+}
+.foundry-profile .profile-record-compact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding-block: 12px;
+}
+.foundry-profile .profile-record-compact > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.foundry-profile .profile-quiet-panel {
+  box-shadow: none;
+  filter: none;
+}
+.foundry-profile .profile-quiet-panel::before,
+.foundry-profile .profile-quiet-panel::after {
+  content: none;
+}
+.foundry-profile .profile-privacy-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.foundry-profile .profile-availability-row {
+  align-items: start;
+}
+.foundry-profile .weekly-editor.is-bare {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.foundry-profile .working-window-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 700px) {
+  .foundry-profile .working-window-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Phones: portfolio rows wrap instead of squeezing. */
+@media (max-width: 600px) {
+  .portfolio-order-row {
+    flex-wrap: wrap;
+  }
+  .portfolio-order-row > .actions {
+    flex: 1 1 100%;
+    width: 100%;
+    flex-wrap: wrap;
+  }
+}
+/* Phones and tablets: 44px touch targets. */
+@media (max-width: 768px) {
+  .notification-preferences .notification-group-action {
+    min-height: 44px;
+  }
+  .notification-preferences .notification-switch {
+    width: 44px;
+    min-width: 44px;
+  }
+}
+
+.offer-accepted-receipt {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 20px;
+}
+.offer-accepted-body {
+  display: grid;
+  gap: 8px;
+}
+
+/* Long passages a member wrote (a project's scope on its management page, the message of an
+ * application or invitation) keep a reading measure from tablet width up, instead of running the
+ * whole width of the page in small text. */
+@media (min-width: 720px) {
+  .foundry-management .panel > p,
+  .recruitment-detail .panel p {
+    max-width: 66ch;
+  }
+}
+
+/* Portfolio Publishing: its one menu and button keep the 780px column the other account forms
+ * use, instead of a menu stretched across the whole page. */
+@media (min-width: 720px) {
+  .portfolio-publishing .panel > form.form-stack {
+    max-width: 780px;
+  }
+}
+
+/* Analytics: the page head carries Refresh and Export; Creator Insights fills the rest. */
+.analytics-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 1320px;
+}
+.analytics-page > .page-head {
+  gap: 20px 32px;
+  margin: 0;
+}
+.analytics-page > .page-head > div:first-child {
+  flex: 1 1 28rem;
+  min-width: 0;
+}
+.analytics-page > .page-head > .actions > .actions {
+  gap: 12px;
+}
+.analytics-page > .page-head .button.small {
+  min-height: var(--control-36);
+}
+
