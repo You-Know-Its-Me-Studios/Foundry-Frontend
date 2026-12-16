@@ -1,0 +1,293 @@
+/* Pulse: the page head and the view tabs across the frame, then the composer, the tag filter and
+ * the posts as ruled rows, with the side column of ruled sections beside them when there is room.
+ * Colours come from the platform tokens, so light and dark follow the member's theme. Alloy's base
+ * rules style every link and button, so rules here that style those carry `.alloy-app`. */
+
+/* Layout: the shared content frame (spec 1). Pulse sits on the ground in a 1200px column with 32px
+ * gutters (20px on phones), centred in the window for visitors and in the content area inside the
+ * shell. The stream and the side column answer to the room the frame actually has, so they use a
+ * container query rather than the window width. */
+.alloy-app .alloy-page.alloy-home-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  max-width: calc(1200px + 64px);
+  margin: 0 auto;
+  padding: 20px 32px 48px;
+  background: transparent;
+  container: alloy-home / inline-size;
+}
+.alloy-app .alloy-page.alloy-home-shell.alloy-home-shell-thread {
+  gap: 12px;
+  padding-top: 14px;
+}
+.alloy-app .alloy-home-shell > .alloy-home-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0;
+}
+.alloy-home-head-tools {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+.alloy-app .alloy-home-search-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--alloy-border);
+  border-radius: var(--radius-md);
+  background: var(--alloy-input);
+  color: var(--alloy-secondary);
+  font: 500 13px / 1 var(--font-sans);
+  cursor: pointer;
+}
+.alloy-app .alloy-home-search-toggle:hover {
+  border-color: var(--alloy-border-hover);
+  background: var(--alloy-raised);
+  color: var(--alloy-text);
+}
+.alloy-home-search.alloy-home-head-search {
+  min-height: 36px;
+  width: min(260px, 100%);
+}
+.alloy-app .alloy-home-search.alloy-home-head-search input,
+.alloy-app .alloy-home-search.alloy-home-head-search input:is(:hover, :focus, :focus-visible) {
+  min-height: 34px;
+}
+.alloy-home-layout {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px 48px;
+  width: 100%;
+  min-width: 0;
+}
+.alloy-home-stream {
+  display: flex;
+  flex: 1 1 480px;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding-bottom: 24px;
+}
+.alloy-home-rail {
+  display: none;
+}
+@container alloy-home (min-width: 1000px) {
+  .alloy-home-stream {
+    max-width: 760px;
+  }
+  .alloy-home-rail {
+    display: flex;
+  }
+}
+@container alloy-home (max-width: 640px) {
+  .alloy-home-stream {
+    flex: 1 1 0;
+    width: 100%;
+    max-width: 100%;
+    gap: 12px;
+  }
+}
+
+/* The sticky top: the view tabs on the feed, Back on posts and profiles. It takes the ground so the
+ * stream scrolls under it cleanly. */
+.alloy-home-top {
+  position: sticky;
+  top: var(--alloy-home-sticky-top, 0px);
+  z-index: 6;
+  background: var(--alloy-bg);
+}
+/* View tabs (spec 5): 40px text tabs on a hairline, the current one in ink over a 2px accent line. */
+.alloy-home-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  border-bottom: 1px solid var(--alloy-border);
+}
+.alloy-app .alloy-home-tabs > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: inset 0 -2px 0 transparent;
+  color: var(--alloy-secondary);
+  font: 600 14px / 1 var(--font-sans);
+}
+.alloy-app .alloy-home-tabs > button:hover {
+  background: transparent;
+  color: var(--alloy-text);
+}
+.alloy-app .alloy-home-tabs > button[aria-selected="true"] {
+  box-shadow: inset 0 -2px 0 var(--alloy-accent);
+  color: var(--alloy-text);
+}
+/* New activity: a small accent count marker beside the Activity label. */
+.alloy-home-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--alloy-accent);
+}
+/* Tag filter bar on Pulse. */
+.alloy-home-filterbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  min-width: 0;
+}
+.alloy-home-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.alloy-app .alloy-home-pills > button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 0 11px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--alloy-raised);
+  color: var(--alloy-text);
+  font: 500 13px / 1 var(--font-sans);
+  white-space: nowrap;
+}
+.alloy-app .alloy-home-pills > button:hover {
+  background: var(--surface-3);
+  color: var(--alloy-text);
+}
+.alloy-app .alloy-home-pills > button[aria-pressed="true"] {
+  border-color: var(--alloy-accent);
+  background: var(--alloy-accent-soft);
+  color: var(--alloy-text);
+  font-weight: 600;
+}
+.alloy-home-backbar {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+}
+.alloy-app .alloy-home-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--alloy-button-height);
+  margin-left: -8px;
+  padding: 0 12px 0 8px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--alloy-secondary);
+  font: 600 14px / 1 var(--font-sans);
+}
+.alloy-app .alloy-home-back:hover {
+  background: var(--alloy-hover);
+  color: var(--alloy-text);
+}
+
+/* Search: a 40px field at the top of the side column, or above the feed below 1,000px where that
+ * column is hidden. The box shows focus; the field inside keeps one size and type in every state. */
+.alloy-home-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--alloy-input-height);
+  padding: 0 1px 0 12px;
+  border: 1px solid var(--alloy-border-hover);
+  border-radius: var(--radius-sm);
+  background: var(--alloy-input);
+  color: var(--alloy-muted);
+}
+.alloy-home-search:focus-within {
+  color: var(--alloy-text);
+}
+.alloy-app .alloy-home-search input,
+.alloy-app .alloy-home-search input:is(:hover, :focus, :focus-visible) {
+  flex: 1;
+  min-width: 0;
+  min-height: calc(var(--alloy-input-height) - 2px);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+  color: var(--alloy-text);
+  font: var(--alloy-input-size) / 1.4 var(--font-sans);
+}
+.alloy-home-search input::-webkit-search-cancel-button {
+  display: none;
+}
+.alloy-app .alloy-home-search > button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--alloy-secondary);
+}
+.alloy-app .alloy-home-search > button:hover {
+  background: var(--alloy-hover);
+  color: var(--alloy-text);
+}
+.alloy-app .alloy-home-search > button > svg {
+  width: 16px;
+  height: 16px;
+}
+/* The search in force: a quiet strip naming it, with Clear Search beside it. */
+.alloy-home-searching {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40px;
+  margin: 0;
+  padding: 0 2px 0 12px;
+  border-radius: var(--radius-md);
+  background: var(--alloy-raised);
+  color: var(--alloy-secondary);
+  overflow-wrap: anywhere;
+}
+.alloy-home-searching strong {
+  color: var(--alloy-text);
+}
+.alloy-app .alloy-home-searching > button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: var(--radius-md);
+}
+.alloy-app .alloy-home-searching > button:hover {
+  background: var(--surface-3);
+}
+
+/* Portraits: 36px circles beside posts and the composer. */
+:is(.alloy-home-composer-avatar, .alloy-home-avatar) .alloy-avatar {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--alloy-raised);
+  color: var(--alloy-text);
+  font: 600 12px / 1 var(--font-sans);
+}
+
