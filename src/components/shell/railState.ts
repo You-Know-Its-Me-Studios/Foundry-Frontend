@@ -57,6 +57,7 @@ function removeRetiredKeys() {
 let collapsed: boolean | undefined;
 let theater = false;
 let mobileOpen = false;
+let tourForceExpanded = false;
 let eventBridgeInstalled = false;
 
 const collapsedListeners = new Set<() => void>();
@@ -111,15 +112,15 @@ function collapsedSnapshot() {
   ensureEventBridge();
   if (collapsed === undefined) {
     collapsed = read();
-    markCollapsed(collapsed);
+    markCollapsed(!tourForceExpanded && collapsed);
     removeRetiredKeys();
   }
-  return collapsed;
+  return tourForceExpanded ? false : collapsed;
 }
 
 function theaterSnapshot() {
   ensureEventBridge();
-  return theater;
+  return tourForceExpanded ? false : theater;
 }
 
 function mobileSnapshot() {
@@ -212,6 +213,19 @@ export function toggleMobileRailOpen(): boolean {
   const next = !mobileOpen;
   setMobileRailOpen(next);
   return next;
+}
+
+/** Temporarily expands the desktop left siderail during the guided tour without altering the
+ * member's saved collapsed/theater preference. */
+export function setTourRailExpanded(active: boolean) {
+  if (tourForceExpanded === active) return;
+  tourForceExpanded = active;
+  const savedCollapsed = collapsed ?? read();
+  markCollapsed(!active && savedCollapsed);
+  markTheater(!active && theater);
+  collapsedListeners.forEach(listener => listener());
+  theaterListeners.forEach(listener => listener());
+  dispatchRailChange();
 }
 
 /** The saved choice. Server rendering and hydration read "expanded"; the inline script has already

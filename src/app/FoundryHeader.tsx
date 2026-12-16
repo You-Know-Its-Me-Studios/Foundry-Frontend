@@ -80,7 +80,7 @@ function currentDestination(pathname: string, signedIn: boolean): string | undef
     }
   }
 
-  if (path === "/") return "/";
+  if (path === "/" || path === "/welcome") return "/";
   if (path === "/discover") return signedIn ? "/" : "/discover";
   if (/^\/(?:creator|watch|channel|live|showdowns|build-together|series|sprints|kits)(?:\/|$)/.test(path)) {
     return "/creator";
@@ -197,7 +197,7 @@ export function breadcrumbsForPath(
   }
 
   // Foundry public & community routes
-  if (path === "/" || path === "/discover") {
+  if (path === "/" || path === "/discover" || path === "/welcome") {
     return [{ label: "Foundry", href: "/" }, { label: "Discover" }];
   }
   if (/^\/projects(?:\/|$)/.test(path) || path.startsWith("/manage/")) {

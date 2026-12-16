@@ -59,8 +59,8 @@ async function newMember(page: Page) {
   // Entering the last digit submits the code.
   await page.getByLabel("Digit 1 of 6", { exact: true }).fill(code);
   expect((await verification).status()).toBe(201);
-  // A new member lands straight in Foundry.
-  await expect(page).toHaveURL(/\/workspace$/);
+  // A new member lands on the /welcome first-visit intent picker.
+  await expect(page).toHaveURL(/\/welcome$/);
   return { email, handle };
 }
 

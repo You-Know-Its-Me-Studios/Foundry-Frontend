@@ -1,6 +1,7 @@
 import { useLocation } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { FamilyBarSignedOut } from "../components/FamilyBar";
+import { HelpMenu } from "../components/HelpMenu";
 import { NotificationMenu } from "../components/NotificationMenu";
 import { AccountMenu, DrawerAccount } from "../components/shell/AccountMenu";
 import { AmityHeaderButton } from "../amity/AmityWidget";
@@ -62,6 +63,7 @@ function MemberControls({ person }: { person: Profile }) {
 
   return (
     <>
+      <HelpMenu />
       {amitySurface && (
         <AmityHeaderButton surface={amitySurface} desktopVisible={amitySurface === "alloy"} />
       )}

@@ -40,6 +40,7 @@ import { brandedTitle, foundryPageLabel } from "../domain/page-title";
 import { isListingPath } from "../domain/seo";
 import { MessagesHost } from "../messaging/Messages";
 import { AmityWidgetHost } from "../amity/AmityWidget";
+import { GuidedTourHost } from "../onboarding/GuidedTour";
 import { MaintenanceNotice } from "../platform/MaintenanceNotice";
 import { isAccountDestination } from "./AccountLayout";
 import { WorkspaceSectionNav } from "./WorkspaceSectionNav";
@@ -61,6 +62,7 @@ export function Layout() {
 
 function protectedEntry(path: string) {
   return (
+    path === "/welcome" ||
     /^\/(?:workspace|manage)(?:\/|$)/.test(path) ||
     path === "/projects/new" ||
     /^\/projects\/[^/]+\/edit\/?$/.test(path) ||
@@ -70,6 +72,7 @@ function protectedEntry(path: string) {
 }
 
 function pendingTitle(path: string) {
+  if (path === "/welcome") return "Get Started";
   if (path === "/marketplace/cart") return "Shopping Cart";
   if (/\/courses\/[^/]+\/edit/.test(path)) return "Course Editor";
   if (/\/courses\//.test(path)) return "Course";
@@ -185,7 +188,8 @@ function FoundryLayout() {
   const isAuthPath = isAuthenticationPath(location.pathname);
   const isHome = location.pathname === "/";
   const isDiscover = location.pathname === "/discover";
-  const isHomeCanvas = isHome || isDiscover;
+  const isWelcome = location.pathname === "/welcome";
+  const isHomeCanvas = isHome || isDiscover || isWelcome;
   const signedIn = !!person && !mfaChallenge;
   const hasRailSession = (!!account || !!person) && !mfaChallenge;
   const pendingMemberHome = isHome && appLoading && !publicPresentation && readMemberHint();
@@ -383,6 +387,11 @@ function FoundryLayout() {
         signedIn &&
         !standalonePage &&
         !isAuthPath && <AmityWidgetHost surface="foundry" />}
+      {application === "foundry" &&
+        signedIn &&
+        !standalonePage &&
+        !isAuthPath &&
+        !coldLanding && <GuidedTourHost />}
       {!standalonePage && (
         <FoundryHeader
           pathname={location.pathname}

@@ -406,6 +406,9 @@ function ExistingEditorRoute() {
 const WorkspaceOverview = lazyPage(() =>
   import("./pages/WorkspaceOverview").then(module => ({ default: module.WorkspaceOverview }))
 );
+const WelcomeRoute = lazyPage(() =>
+  import("./onboarding/WelcomeRoute").then(module => ({ default: module.WelcomeRoute }))
+);
 const ProfileSettings = lazyPage(() =>
   import("./pages/Workspace").then(module => ({ default: module.ProfileSettings }))
 );
@@ -760,7 +763,7 @@ const routes: RouteObject[] = [
           { path: "verify-email", element: <EmailVerification /> },
           { path: "forgot-password", element: <PasswordRecovery /> },
           { path: "reset-password", element: <PasswordRecovery reset /> },
-          { path: "welcome", element: <Navigate replace to="/workspace" /> },
+          { path: "welcome", element: <WelcomeRoute /> },
           {
             path: "workspace",
             element: <WorkspaceLayout />,

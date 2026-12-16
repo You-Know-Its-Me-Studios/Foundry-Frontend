@@ -1,0 +1,547 @@
+/* 6-step Shepherd.js-style guided tour + non-blocking "The tour lives in Help" nudge.
+ * Uses Foundry tokens.css: Warm Bone light / Matte Charcoal dark, Signal Yellow (#fcc800)
+ * spotlight ring and primary actions, 0px industrial corners, IBM Plex fonts. */
+
+.guided-tour-root {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  pointer-events: none;
+}
+
+.guided-tour-scrim {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: auto;
+}
+
+.guided-tour-scrim-fill {
+  fill: rgba(14, 16, 20, 0.7);
+}
+
+:root[data-theme="dark"] .guided-tour-scrim-fill {
+  fill: rgba(6, 8, 10, 0.78);
+}
+
+.guided-tour-ring {
+  position: fixed;
+  z-index: 951;
+  border: 2px solid var(--accent);
+  border-radius: 0;
+  pointer-events: none;
+}
+
+.guided-tour-popover {
+  position: fixed;
+  z-index: 952;
+  width: min(392px, calc(100vw - 24px));
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  color: var(--ink);
+  box-shadow: var(--shadow-float);
+  font-family: var(--font-sans);
+  overflow: visible;
+  pointer-events: auto;
+}
+
+.guided-tour-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: calc(100dvh - 32px);
+  padding: 18px 20px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Sharp directional beak pointing directly at the spotlighted element. */
+.guided-tour-arrow {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: var(--surface-1);
+  border: 1px solid var(--line-strong);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.guided-tour-popover[data-placement="right"] .guided-tour-arrow {
+  left: -7px;
+  top: var(--tour-arrow-y, 28px);
+  border-top: 0;
+  border-right: 0;
+}
+
+.guided-tour-popover[data-placement="bottom"] .guided-tour-arrow {
+  top: -7px;
+  left: var(--tour-arrow-x, 28px);
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.guided-tour-popover[data-placement="top"] .guided-tour-arrow {
+  bottom: -7px;
+  left: var(--tour-arrow-x, 28px);
+  border-top: 0;
+  border-left: 0;
+}
+
+.guided-tour-popover[data-placement="center"] .guided-tour-arrow {
+  display: none;
+}
+
+.guided-tour-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.guided-tour-counter {
+  margin: 0;
+  color: var(--accent-text);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.guided-tour-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  min-width: 0;
+  height: 28px;
+  min-height: 0;
+  margin: -4px -6px 0 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.guided-tour-close:hover,
+.guided-tour-close:focus-visible {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.guided-tour-title {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.guided-tour-body {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+/* Step 1: Four spaces table */
+.guided-tour-table {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--ground);
+}
+
+.guided-tour-space-row {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  padding: 9px 11px;
+  font-size: 13px;
+  line-height: 1.42;
+}
+
+.guided-tour-space-row + .guided-tour-space-row {
+  border-top: 1px solid var(--line);
+}
+
+.guided-tour-space-name {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.guided-tour-space-desc {
+  color: var(--ink-2);
+}
+
+.guided-tour-footnote {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+/* Step 2: Project alternatives mapping */
+.guided-tour-sublabel {
+  margin: 2px 0 -4px;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.guided-tour-map-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 11px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.guided-tour-map-row + .guided-tour-map-row {
+  border-top: 1px solid var(--line);
+}
+
+.guided-tour-map-need {
+  color: var(--ink);
+}
+
+.guided-tour-path-pill {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+/* Step 3: Workspace chips + Studio & SDK distinction callout */
+.guided-tour-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.guided-tour-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-1);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.guided-tour-note-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--ground);
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.guided-tour-note-icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--ink-3);
+}
+
+.guided-tour-note-box strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Step 4: Two build doors */
+.guided-tour-doors {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.guided-tour-door {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--ground);
+}
+
+.guided-tour-door-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--ink-2);
+}
+
+.guided-tour-door-icon-accent {
+  border-color: var(--accent-border-strong);
+  background: var(--accent-tint);
+  color: var(--accent-text);
+}
+
+.guided-tour-door-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.guided-tour-door-title {
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.guided-tour-door-text {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+/* Step 5: Package X-Ray 2x2 grid */
+.guided-tour-xray-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.guided-tour-xray-item {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--ground);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+/* Step 6: Search shortcut callout */
+.guided-tour-shortcut {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--ground);
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.42;
+}
+
+.guided-tour-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-1);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Footer: progress bars + Back / Next (or wide goal CTA on Step 6) */
+.guided-tour-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 6px;
+}
+
+.guided-tour-foot-final {
+  justify-content: flex-start;
+  gap: 10px;
+}
+
+.guided-tour-progress {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.guided-tour-dot {
+  display: block;
+  width: 16px;
+  min-width: 0;
+  height: 4px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--surface-3);
+  cursor: pointer;
+}
+
+.guided-tour-dot[data-active="true"] {
+  background: var(--accent-text);
+}
+
+:root[data-theme="dark"] .guided-tour-dot[data-active="true"] {
+  background: var(--accent);
+}
+
+.guided-tour-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.guided-tour-btn-back,
+.guided-tour-btn-next {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  min-width: 0;
+  padding: 0 14px;
+  border-radius: var(--radius-md);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.guided-tour-btn-back {
+  border: 1px solid var(--line-strong);
+  background: var(--surface-1);
+  color: var(--ink);
+}
+
+.guided-tour-btn-back:hover {
+  background: var(--surface-2);
+}
+
+.guided-tour-btn-next {
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.guided-tour-btn-next:hover {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+}
+
+.guided-tour-btn-goal {
+  flex: 1 1 auto;
+}
+
+/* Post-skip non-blocking "The tour lives in Help" popover (Page 11). */
+.help-nudge-popover {
+  position: fixed;
+  z-index: 930;
+  width: min(304px, calc(100vw - 24px));
+  padding: 16px 18px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  color: var(--ink);
+  box-shadow: var(--shadow-float);
+  font-family: var(--font-sans);
+  overflow: visible;
+}
+
+.help-nudge-arrow {
+  position: absolute;
+  top: -7px;
+  left: var(--nudge-arrow-x, 240px);
+  width: 12px;
+  height: 12px;
+  background: var(--surface-1);
+  border: 1px solid var(--line-strong);
+  border-right: 0;
+  border-bottom: 0;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.help-nudge-title {
+  margin: 0 0 6px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.help-nudge-body {
+  margin: 0 0 14px;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  line-height: 1.48;
+}
+
+.help-nudge-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@media (max-width: 719px) {
+  .guided-tour-popover {
+    width: calc(100vw - 24px);
+  }
+
+  .guided-tour-inner {
+    padding: 16px 16px 14px;
+  }
+
+  .guided-tour-space-row {
+    grid-template-columns: 82px minmax(0, 1fr);
+    gap: 8px;
+    padding: 8px 10px;
+  }
+
+  .guided-tour-btn-back,
+  .guided-tour-btn-next {
+    min-height: 40px;
+  }
+}

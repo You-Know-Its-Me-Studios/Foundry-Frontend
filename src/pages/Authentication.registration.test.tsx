@@ -400,7 +400,7 @@ it("persists pending email signup in localStorage across reload and supports cli
   expect(window.localStorage.getItem("foundry:pending-email-signup:v1")).toBeNull();
 });
 
-it("bypasses /welcome and lands directly on /workspace without firing a second verifyRegistration", async () => {
+it("routes verified sign-ups to the /welcome intent picker without firing a second verifyRegistration", async () => {
   const regId = "22222222-2222-4222-8222-222222222222";
   mock.verifyRegistration.mockResolvedValueOnce({
     profileId: "person-verified-1",
@@ -424,8 +424,8 @@ it("bypasses /welcome and lands directly on /workspace without firing a second v
           element: createElement(Authentication, { key: sessionKey, register: true })
         }),
         createElement(Route, {
-          path: "/workspace",
-          element: createElement("div", { "data-testid": "workspace-landed" }, "Workspace")
+          path: "/welcome",
+          element: createElement("div", { "data-testid": "welcome-landed" }, "Welcome")
         })
       )
     );
@@ -438,11 +438,11 @@ it("bypasses /welcome and lands directly on /workspace without firing a second v
     await Promise.resolve();
   });
   expect(mock.verifyRegistration).toHaveBeenCalledTimes(1);
-  expect(host.querySelector('[data-testid="workspace-landed"]')?.textContent).toBe("Workspace");
+  expect(host.querySelector('[data-testid="welcome-landed"]')?.textContent).toBe("Welcome");
   expect(host.querySelector(".error-box")).toBeNull();
 });
 
-it("lands directly on /workspace when appLoading toggles false -> true -> false while verifyRegistration resolves", async () => {
+it("lands directly on /welcome when appLoading toggles false -> true -> false while verifyRegistration resolves", async () => {
   const regId = "55555555-5555-4555-8555-555555555555";
   let resolveVerify!: (value: { profileId: string; emailVerified: true; next: string }) => void;
   mock.verifyRegistration.mockImplementationOnce(
@@ -469,8 +469,8 @@ it("lands directly on /workspace when appLoading toggles false -> true -> false 
           element: createElement(Authentication, { register: true })
         }),
         createElement(Route, {
-          path: "/workspace",
-          element: createElement("div", { "data-testid": "workspace-landed" }, "Workspace after reinitialize")
+          path: "/welcome",
+          element: createElement("div", { "data-testid": "welcome-landed" }, "Welcome after reinitialize")
         })
       )
     );
@@ -501,8 +501,8 @@ it("lands directly on /workspace when appLoading toggles false -> true -> false 
   });
 
   expect(mock.verifyRegistration).toHaveBeenCalledTimes(1);
-  expect(host.querySelector('[data-testid="workspace-landed"]')?.textContent).toBe(
-    "Workspace after reinitialize"
+  expect(host.querySelector('[data-testid="welcome-landed"]')?.textContent).toBe(
+    "Welcome after reinitialize"
   );
   expect(host.querySelector(".error-box")).toBeNull();
 });

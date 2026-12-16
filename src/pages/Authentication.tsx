@@ -367,7 +367,7 @@ export function Authentication({ register = false }: { register?: boolean }) {
     const isDefaultOrHome =
       !resolved || resolved === "/" || resolved === "/workspace" || resolved === "/welcome";
     if (!isDefaultOrHome) return resolved;
-    return hasGuestCardDraft() ? "/business-card" : "/workspace";
+    return hasGuestCardDraft() ? "/business-card" : "/welcome";
   };
   async function finish(result: LoginResult, isRegistration = false, replace = false) {
     const verifiedProfileId = "profileId" in result ? result.profileId : undefined;
@@ -613,7 +613,7 @@ export function Authentication({ register = false }: { register?: boolean }) {
                         ? requestedNext
                         : hasGuestCardDraft()
                           ? "/business-card"
-                          : "/workspace"
+                          : "/welcome"
                       : sentNext;
                   const created = await authClient.register({
                     email,
