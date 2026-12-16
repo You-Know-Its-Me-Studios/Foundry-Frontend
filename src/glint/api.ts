@@ -87,6 +87,9 @@ export type GlintCard = GlintGame & {
 };
 export type GlintHome = {
   featured: GlintCard | null;
+  personalized?: boolean;
+  catalogTotal?: number;
+  recommended?: GlintCard[];
   activeNow?: GlintCard[];
   continuing: GlintCard[];
   multiplayer?: GlintCard[];

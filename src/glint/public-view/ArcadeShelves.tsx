@@ -100,9 +100,10 @@ function GameWall({ title, items, more, genres }: ShelfProps) {
   );
 }
 
-/** A high-score table: games in ranked order, ten at most, each row opening its game. */
-function GameChart({ title, items, more }: ShelfProps) {
+/** A high-score table: games in ranked order, ten at most, each row opening its game. Short lists fall back to a shelf. */
+function GameChart({ title, items, more, genres }: ShelfProps) {
   if (!items.length) return null;
+  if (items.length < 3) return <GameRow title={title} items={items} more={more} genres={genres} />;
   const ranked = items.slice(0, 10);
   return (
     <section className="glint-chart" aria-label={title}>
@@ -180,7 +181,7 @@ export function GenreChips({ genres, active }: { genres: GlintGenre[]; active?: 
 }
 
 /** The marquee: compact 2-column arcade cabinet stage with art left and play specs/launch right. */
-function Marquee({ game, genres }: { game: GlintCard; genres?: GlintGenre[] }) {
+function Marquee({ game, genres, personalized = false }: { game: GlintCard; genres?: GlintGenre[]; personalized?: boolean }) {
   const summary = oneLine(game.description);
   const ctaLabel =
     game.price === 0
@@ -197,7 +198,7 @@ function Marquee({ game, genres }: { game: GlintCard; genres?: GlintGenre[] }) {
       <div className="glint-cabinet-panel">
         <div className="glint-marquee-plate">
           <div className="glint-cabinet-eyebrow-row">
-            <p className="glint-eyebrow">Featured</p>
+            <p className="glint-eyebrow">{personalized ? "Recommended" : "Featured"}</p>
             <PresenceBadge
               playingNow={game.playingNow}
               waitingPlayers={game.waitingPlayers}
@@ -323,6 +324,89 @@ function EmptyArcade({ passBand, desktopOnlyCount = 0 }: { passBand: ReactNode; 
   );
 }
 
+const SPARSE_CATALOG_THRESHOLD = 6;
+
+/** Client-side safeguard guaranteeing every discovery shelf shows distinct games with zero duplicate shelves. */
+function dedupeHomeShelves(home: GlintHomeData) {
+  const featured = home.featured;
+  const continuingRaw: GlintCard[] = [];
+  const continuingSeen = new Set<string>();
+  for (const game of home.continuing || []) {
+    if (continuingSeen.has(game.id)) continue;
+    continuingSeen.add(game.id);
+    continuingRaw.push(game);
+  }
+  const continuing =
+    featured && continuingRaw.length === 1 && continuingRaw[0].id === featured.id ? [] : continuingRaw;
+
+  const seen = new Set<string>(featured ? [featured.id] : []);
+  const take = (list: GlintCard[] | undefined): GlintCard[] => {
+    const out: GlintCard[] = [];
+    for (const game of list || []) {
+      if (seen.has(game.id)) continue;
+      seen.add(game.id);
+      out.push(game);
+    }
+    return out;
+  };
+
+  const recommended = take(home.recommended);
+  const activeNow = take(home.activeNow);
+  const trending = take(home.trending);
+  const rising = take(home.rising);
+  const topRated = take(home.topRated);
+  const onSale = take(home.onSale);
+  const newest = take(home.newest);
+  const multiplayer = take(home.multiplayer);
+
+  const seenGenres = new Set<string>();
+  const rows: { genre: string; items: GlintCard[] }[] = [];
+  for (const row of home.rows || []) {
+    if (seenGenres.has(row.genre)) continue;
+    const items = take(row.items);
+    if (!items.length) continue;
+    seenGenres.add(row.genre);
+    rows.push({ genre: row.genre, items });
+  }
+
+  const allShownIds = new Set<string>(seen);
+  for (const game of continuing) allShownIds.add(game.id);
+  const catalogTotal = Math.max(home.catalogTotal ?? 0, allShownIds.size);
+
+  return {
+    featured,
+    continuing,
+    recommended,
+    activeNow,
+    trending,
+    rising,
+    topRated,
+    onSale,
+    newest,
+    multiplayer,
+    rows,
+    catalogTotal,
+  };
+}
+
+/** Prompt shown while the catalog is still growing so devs know they can ship browser builds on Glint. */
+function PublishGameBand() {
+  return (
+    <section className="glint-band glint-publish-band" aria-label="Publish your game on Glint">
+      <div className="glint-band-copy">
+        <h2>Publish your game on Glint</h2>
+        <p>
+          Upload an HTML5 or WebGL build in Glint Studio to host playable browser games with cloud saves,
+          leaderboards, and multiplayer rooms.
+        </p>
+      </div>
+      <Link className="glint-button glint-button-accent" to={glintPath("/studio")}>
+        Open Glint Studio
+      </Link>
+    </section>
+  );
+}
+
 /** The arcade home from /glint/home. `passBand` is the Glint Pass band; `arcadeBoard` carries
  * live leaderboards/medals for the featured game when configured. */
 export function GlintHomeView({
@@ -335,21 +419,29 @@ export function GlintHomeView({
   arcadeBoard?: ReactNode;
 }) {
   const {
-    featured,
-    activeNow = [],
-    continuing,
-    multiplayer = [],
-    onSale = [],
-    trending,
+    personalized = false,
     trendingStale = false,
-    rising = [],
-    topRated = [],
-    newest,
     genres,
-    rows,
     desktopOnlyCount = 0,
   } = home;
-  if (!featured && !newest.length) return <EmptyArcade passBand={passBand} desktopOnlyCount={desktopOnlyCount} />;
+  const {
+    featured,
+    continuing,
+    recommended,
+    activeNow,
+    trending,
+    rising,
+    topRated,
+    onSale,
+    newest,
+    multiplayer,
+    rows,
+    catalogTotal,
+  } = dedupeHomeShelves(home);
+  if (!featured && !newest.length && !recommended.length && !activeNow.length && !trending.length) {
+    return <EmptyArcade passBand={passBand} desktopOnlyCount={desktopOnlyCount} />;
+  }
+  const showPublishPrompt = catalogTotal > 0 && catalogTotal < SPARSE_CATALOG_THRESHOLD;
   return (
     <div className="glint-page glint-home">
       <nav className="glint-arcade-bar" aria-label="Arcade filters and genres">
@@ -377,20 +469,23 @@ export function GlintHomeView({
           </Link>
         ))}
       </nav>
-      {featured && <Marquee game={featured} genres={genres} />}
+      {featured && <Marquee game={featured} genres={genres} personalized={personalized} />}
       {arcadeBoard}
       <ContinueStrip items={continuing} genres={genres} />
+      <GameRow title="Recommended for you" items={recommended} more={glintPath("/search")} genres={genres} />
       <GameRow title="Live Right Now" items={activeNow} more={`${glintPath("/search")}?sort=playing`} genres={genres} />
       <GameChart
         title={trendingStale ? "Popular" : "Trending Now"}
         items={trending}
         more={`${glintPath("/search")}?sort=trending`}
+        genres={genres}
       />
       <GameRow title="Rising Indie Releases" items={rising} more={`${glintPath("/search")}?sort=new`} genres={genres} />
       <GameRow title="Top Rated" items={topRated} more={`${glintPath("/search")}?sort=rating`} genres={genres} />
+      <GameRow title="On Sale" items={onSale} more={`${glintPath("/search")}?price=sale`} genres={genres} />
       <GameWall title="New on Glint" items={newest} more={glintPath("/search")} genres={genres} />
       <GameRow title="Multiplayer" items={multiplayer} more={glintPath("/rooms")} genres={genres} />
-      <GameRow title="On Sale" items={onSale} more={`${glintPath("/search")}?price=sale`} genres={genres} />
+      {showPublishPrompt && <PublishGameBand />}
       {passBand}
       {rows.map(row => (
         <GameRow

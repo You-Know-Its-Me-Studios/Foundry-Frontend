@@ -689,6 +689,10 @@
   color: var(--ink-2);
   font-size: 16px;
 }
+.glint-publish-band {
+  border-left: 3px solid var(--accent);
+  background: var(--surface-1);
+}
 
 /* ---------- The arcade before its first game ---------- */
 /* Crisp studio header card above three structured play-time tier cards. */

@@ -310,4 +310,86 @@ describe("Glint 4 Pillars Upgrade", () => {
     expect(host.textContent).toContain("Explore Discover");
     expect(host.textContent).toContain("How Glint works");
   });
+
+  it("hides repeated shelves on a 1-game catalog and shows the Publish your game on Glint prompt", async () => {
+    const singleGameHome: GlintHome = {
+      featured: sampleCard,
+      catalogTotal: 1,
+      activeNow: [sampleCard],
+      continuing: [sampleCard],
+      trending: [sampleCard],
+      rising: [sampleCard],
+      topRated: [sampleCard],
+      multiplayer: [sampleCard],
+      onSale: [sampleCard],
+      newest: [sampleCard],
+      genres: [
+        { value: "arcade", label: "Arcade" },
+        { value: "action", label: "Action" },
+      ],
+      rows: [
+        { genre: "arcade", items: [sampleCard] },
+        { genre: "action", items: [sampleCard] },
+      ],
+    };
+
+    await render(<GlintHomeView home={singleGameHome} passBand={null} />);
+
+    expect(host.querySelector(".glint-cabinet-stage")?.textContent).toContain("VoltBreach");
+    expect(host.querySelectorAll(".glint-row")).toHaveLength(0);
+    expect(host.querySelectorAll(".glint-wall")).toHaveLength(0);
+    expect(host.querySelectorAll(".glint-chart")).toHaveLength(0);
+    expect(host.querySelectorAll(".glint-continue")).toHaveLength(0);
+
+    const publishBand = host.querySelector(".glint-publish-band");
+    expect(publishBand).not.toBeNull();
+    expect(publishBand?.textContent).toContain("Publish your game on Glint");
+    expect(publishBand?.querySelector('a[href="/glint/studio"]')?.textContent).toContain("Open Glint Studio");
+  });
+
+  it("renders personalized Recommended shelves without duplicating games across shelves and hides publish prompt on larger catalogs", async () => {
+    const makeCard = (idx: number): GlintCard => ({
+      ...sampleCard,
+      id: `g-${idx}`,
+      slug: `game-${idx}`,
+      title: `Game ${idx}`,
+    });
+    const cards = Array.from({ length: 8 }, (_, idx) => makeCard(idx + 1));
+
+    const richHome: GlintHome = {
+      featured: cards[0],
+      personalized: true,
+      catalogTotal: 8,
+      continuing: [],
+      // Deliberately overlap cards[0] and cards[1] across shelves to verify client-side deduplication.
+      recommended: [cards[0], cards[1], cards[2]],
+      trending: [cards[1], cards[3], cards[4], cards[5]],
+      newest: [cards[2], cards[6], cards[7]],
+      genres: [{ value: "arcade", label: "Arcade" }],
+      rows: [
+        { genre: "arcade", items: [cards[0], cards[1]] },
+        { genre: "arcade", items: [cards[6], cards[7]] },
+      ],
+    };
+
+    await render(<GlintHomeView home={richHome} passBand={null} />);
+
+    expect(host.querySelector(".glint-cabinet-stage .glint-eyebrow")?.textContent).toBe("Recommended");
+    expect(host.textContent).toContain("Recommended for you");
+    expect(host.querySelector(".glint-publish-band")).toBeNull();
+
+    const shelfHeadings = [...host.querySelectorAll(".glint-section-head h2")].map(el => el.textContent?.trim());
+    expect(shelfHeadings).toContain("Recommended for you");
+    expect(shelfHeadings).toContain("Trending Now");
+    expect(shelfHeadings).toContain("New on Glint");
+    // No genre row rendered because all its games were already shown above.
+    expect(shelfHeadings).not.toContain("Arcade");
+
+    // Every discovery card/row link appears at most once across all shelves below Featured.
+    const shelfGameLinks = [...host.querySelectorAll<HTMLAnchorElement>(".glint-row a.glint-tile-link, .glint-chart a.glint-chart-row")].map(
+      a => a.getAttribute("href"),
+    );
+    expect(shelfGameLinks).not.toContain("/glint/games/game-1");
+    expect(new Set(shelfGameLinks).size).toBe(shelfGameLinks.length);
+  });
 });

@@ -131,8 +131,12 @@ const isGenres = (value: unknown) =>
 const isHome = (value: unknown) =>
   isObject(value) &&
   (value.featured === null || isCard(value.featured)) &&
+  (value.personalized === undefined || typeof value.personalized === "boolean") &&
+  (value.catalogTotal === undefined || typeof value.catalogTotal === "number") &&
   ["continuing", "trending", "newest"].every(key => isCards(value[key])) &&
-  ["activeNow", "multiplayer", "onSale", "rising", "topRated"].every(key => value[key] === undefined || isCards(value[key])) &&
+  ["recommended", "activeNow", "multiplayer", "onSale", "rising", "topRated"].every(
+    key => value[key] === undefined || isCards(value[key]),
+  ) &&
   Array.isArray(value.genres) &&
   Array.isArray(value.rows) &&
   value.rows.every(row => isObject(row) && typeof row.genre === "string" && isCards(row.items));

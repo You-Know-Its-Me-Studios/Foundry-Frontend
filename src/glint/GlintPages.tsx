@@ -221,8 +221,10 @@ function ArcadePulseBoard({ game }: { game: GlintCard }) {
 }
 
 export function GlintHome() {
+  const { data } = useApp();
+  const viewerProfileId = data.session?.profileId ?? "";
   const mobileScreen = useGlintMobileScreen();
-  const home = useGlintResource(() => glintApi.home(mobileScreen), [mobileScreen]);
+  const home = useGlintResource(() => glintApi.home(mobileScreen), [mobileScreen, viewerProfileId]);
   if (home.loading && !home.value) return <GlintLoader label="Loading games…" />;
   if (home.error || !home.value) return <GlintError message={home.error || "Games couldn't load."} retry={home.retry} />;
   return (
