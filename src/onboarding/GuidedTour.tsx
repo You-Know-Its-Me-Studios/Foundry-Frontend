@@ -184,11 +184,7 @@ function StepBody({
               </div>
             ))}
           </div>
-          <p className="guided-tour-footnote">
-            {mobile
-              ? "The search button looks across all four at once."
-              : "Search, at the top, looks across all four at once."}
-          </p>
+          <p className="guided-tour-footnote">Global search covers all four areas.</p>
         </>
       );
     case "project": {
@@ -196,7 +192,7 @@ function StepBody({
       return (
         <>
           {variant.body && <p className="guided-tour-body">{variant.body}</p>}
-          <p className="guided-tour-sublabel">Looking for something else?</p>
+          <p className="guided-tour-sublabel">Other areas</p>
           <div className="guided-tour-table" role="list">
             {rows.map(row => (
               <div className="guided-tour-map-row" role="listitem" key={row.need}>
@@ -222,10 +218,8 @@ function StepBody({
           <div className="guided-tour-note-box">
             <WarningCircle className="guided-tour-note-icon" size={16} aria-hidden="true" />
             <span>
-              <strong>Not the same as Studio &amp; SDK.</strong>{" "}
-              {mobile
-                ? "That one is Glint's portal for browser game builds."
-                : "That one is Glint's portal for uploading browser game builds."}
+              <strong>Separate from Glint Studio &amp; SDK,</strong> which is used to upload HTML5
+              and WebGL builds.
             </span>
           </div>
         </>
@@ -245,9 +239,8 @@ function StepBody({
                   {mobile ? "More › Glint › Studio & SDK" : "Glint › Studio & SDK"}
                 </span>
                 <p className="guided-tour-door-text">
-                  {mobile
-                    ? "Upload an HTML5 or WebGL build. The SDK adds cloud saves, leaderboards and Rooms."
-                    : "Upload an HTML5 or WebGL build. The SDK adds cloud saves, leaderboards and multiplayer Rooms, and the game goes live in the Arcade."}
+                  Upload HTML5 or WebGL builds with cloud saves, leaderboards, and multiplayer
+                  Rooms.
                 </p>
               </div>
             </div>
@@ -256,14 +249,13 @@ function StepBody({
                 <ClipboardText size={16} />
               </span>
               <div className="guided-tour-door-copy">
-                <span className="guided-tour-door-title">Get feedback before launch</span>
+                <span className="guided-tour-door-title">Run a playtest</span>
                 <span className="guided-tour-path-pill">
                   {mobile ? "More › Foundry › UX Testing" : "Foundry › UX Testing"}
                 </span>
                 <p className="guided-tour-door-text">
-                  {mobile
-                    ? "Any build: Glint, web, TestFlight, APK or desktop ZIP. Foundry takes $0 of tester pay."
-                    : "Send any build to real testers: Glint, web app, TestFlight, Android APK or desktop ZIP. Foundry takes $0 of their payouts."}
+                  Test Glint, web, TestFlight, APK, or desktop ZIP builds with human testers. $0
+                  Foundry cut on tester payouts.
                 </p>
               </div>
             </div>
@@ -274,9 +266,7 @@ function StepBody({
       return (
         <>
           {variant.body && <p className="guided-tour-body">{variant.body}</p>}
-          <p className="guided-tour-sublabel">
-            {mobile ? "Tap the badge to see" : "Open the badge to see"}
-          </p>
+          <p className="guided-tour-sublabel">Report contents</p>
           <div className="guided-tour-xray-grid">
             {XRAY_CHECKS.map(item => (
               <span className="guided-tour-xray-item" key={item}>
@@ -284,7 +274,9 @@ function StepBody({
               </span>
             ))}
           </div>
-          <p className="guided-tour-footnote">A summary to help you decide, not a guarantee.</p>
+          <p className="guided-tour-footnote">
+            Static inspection summary, not a security guarantee.
+          </p>
         </>
       );
     case "replay":
@@ -297,8 +289,8 @@ function StepBody({
             </span>
             <span>
               {mobile
-                ? "Tap search to look across every space at once."
-                : "Press slash from anywhere to search projects, people, games and tools across every space."}
+                ? "Use search to find projects, people, games, and tools across all four areas."
+                : "Press / anywhere to search projects, people, games, and tools."}
             </span>
           </div>
         </>
@@ -395,10 +387,10 @@ function HelpNudge() {
     >
       <span className="help-nudge-arrow" aria-hidden="true" />
       <h2 id={titleId} className="help-nudge-title">
-        The tour lives in Help
+        Tour available in Help
       </h2>
       <p className="help-nudge-body">
-        Start it again whenever you like. It takes about a minute.
+        Reopen the tour or start picker anytime from Help.
       </p>
       <div className="help-nudge-actions">
         <button

@@ -181,11 +181,10 @@ export function FirstVisitPicker() {
               What do you want to do first?
             </h2>
             <p id={descId} className="first-visit-subtitle first-visit-subtitle-desktop">
-              Pick one and we&apos;ll take you straight there. Everything else stays a click away:
-              it&apos;s all one account.
+              Pick a starting point. Everything else stays available in the sidebar.
             </p>
             <p className="first-visit-subtitle first-visit-subtitle-mobile">
-              Pick one and we&apos;ll take you straight there.
+              Pick a starting point.
             </p>
           </header>
 

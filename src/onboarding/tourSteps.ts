@@ -26,32 +26,32 @@ export interface TourStepDef {
 export const SPACE_ROWS: ReadonlyArray<{ name: string; summary: string }> = [
   {
     name: "Foundry",
-    summary: "Find projects, playtests, tools, courses, streams and people."
+    summary: "Projects, playtests, tools, courses, streams, and creators."
   },
   {
     name: "Alloy",
-    summary: "Build with your team in Hubs; share devlogs on Pulse."
+    summary: "Team Hubs and devlogs on Pulse."
   },
   {
     name: "Glint",
-    summary: "Browser games: play in the Arcade, or ship your own."
+    summary: "Browser games in the Arcade and HTML5/WebGL publishing."
   },
   {
     name: "Your Studio",
-    summary: "Your Workspace and Settings: make and manage your stuff."
+    summary: "Workspace and Settings for your projects, store, files, and account."
   }
 ];
 
 export const PROJECT_ALTERNATIVES_DESKTOP: ReadonlyArray<{ need: string; where: string }> = [
-  { need: "Something to play", where: "Glint › Arcade" },
-  { need: "Something to buy", where: "Marketplace" },
-  { need: "Testers for your build", where: "UX Testing" }
+  { need: "Browser games", where: "Glint › Arcade" },
+  { need: "Tools, assets & courses", where: "Marketplace" },
+  { need: "Playtests", where: "UX Testing" }
 ];
 
 export const PROJECT_ALTERNATIVES_MOBILE: ReadonlyArray<{ need: string; where: string }> = [
-  { need: "Something to play", where: "More › Arcade" },
-  { need: "Something to buy", where: "Market" },
-  { need: "Testers for a build", where: "More › UX Testing" }
+  { need: "Browser games", where: "More › Arcade" },
+  { need: "Tools, assets & courses", where: "Market" },
+  { need: "Playtests", where: "More › UX Testing" }
 ];
 
 export const WORKSPACE_CHIPS: readonly string[] = [
@@ -74,15 +74,15 @@ export const GUIDED_TOUR_STEPS: readonly TourStepDef[] = [
     id: "spaces",
     kind: "spaces",
     desktop: {
-      title: "One account, four spaces",
-      body: "Every link in this sidebar belongs to one of these. The names are brands, so here's what each one is for.",
+      title: "Four spaces, one account",
+      body: "The sidebar is grouped into four areas:",
       selectors: [".app-rail .app-rail-scroll", ".app-rail"],
       placement: "right",
       spotlightPadding: 6
     },
     mobile: {
-      title: "One account, four spaces",
-      body: "Everything under More belongs to one of these. The names are brands, so here's what each one is for.",
+      title: "Four spaces, one account",
+      body: "Navigation is grouped into four areas:",
       selectors: [".phone-tabs > button:last-child", ".family-bar-rail-toggle"],
       placement: "top",
       spotlightPadding: 4
@@ -92,15 +92,15 @@ export const GUIDED_TOUR_STEPS: readonly TourStepDef[] = [
     id: "projects",
     kind: "project",
     desktop: {
-      title: "A Project is a team page, not a game",
-      body: "Projects are recruiting listings: what a team is building, proof of progress, and open roles with written terms. You join a Project. You can't play or buy one.",
+      title: "Projects",
+      body: "Team listings with progress updates and open roles under written terms.",
       selectors: ['.app-rail a[href="/projects"]', ".app-rail .app-rail-scroll"],
       placement: "right",
       spotlightPadding: 4
     },
     mobile: {
-      title: "A Project is a team page, not a game",
-      body: "Projects are recruiting listings: what a team is building, proof of progress, and open roles with written terms. You join one; you can't play or buy it.",
+      title: "Projects",
+      body: "Team listings with progress updates and open roles under written terms.",
       selectors: ['.phone-tabs a[href="/projects"]', ".phone-tabs"],
       placement: "top",
       spotlightPadding: 4
@@ -110,15 +110,15 @@ export const GUIDED_TOUR_STEPS: readonly TourStepDef[] = [
     id: "workspace",
     kind: "workspace",
     desktop: {
-      title: "Make things in Workspace",
-      body: "Your home base. Everything you create and manage starts here:",
+      title: "Workspace",
+      body: "Create and manage your work from one place:",
       selectors: ['.app-rail a[href="/workspace"]', ".app-rail .app-rail-scroll"],
       placement: "right",
       spotlightPadding: 4
     },
     mobile: {
-      title: "Make things in Workspace",
-      body: "Your home base. Everything you create and manage starts here:",
+      title: "Workspace",
+      body: "Create and manage your work from one place:",
       selectors: ['.phone-tabs a[href="/workspace"]', ".phone-tabs"],
       placement: "top",
       spotlightPadding: 4
@@ -128,14 +128,14 @@ export const GUIDED_TOUR_STEPS: readonly TourStepDef[] = [
     id: "build-doors",
     kind: "build-doors",
     desktop: {
-      title: "Got a build? Pick the right door",
+      title: "Publishing & testing builds",
       selectors: ['.app-rail a[href="/glint/studio"]', '.app-rail a[href="/glint"]'],
       placement: "right",
       spotlightPadding: 4
     },
     mobile: {
-      title: "Glint is for browser games",
-      body: "Play them in the Arcade under More. Shipping a build of your own? Pick the right door:",
+      title: "Glint & UX Testing",
+      body: "Play browser games in Arcade under More, or upload builds here:",
       selectors: [".phone-tabs > button:last-child", ".family-bar-rail-toggle"],
       placement: "top",
       spotlightPadding: 4
@@ -145,15 +145,15 @@ export const GUIDED_TOUR_STEPS: readonly TourStepDef[] = [
     id: "xray",
     kind: "xray",
     desktop: {
-      title: "Package X-Ray looks inside first",
-      body: "Uploaded APKs, ZIPs, Glint builds and Marketplace releases get an automated static check before anyone downloads or runs them. Nothing is executed.",
+      title: "Package X-Ray",
+      body: "Uploaded APKs, ZIPs, Glint builds, and Marketplace releases run through automated static inspection before download. Nothing is executed.",
       selectors: [".xray-badge", '.front-utility-bar a[href="/try/package-xray"]'],
       placement: "bottom",
       spotlightPadding: 6
     },
     mobile: {
-      title: "Package X-Ray looks inside first",
-      body: "APKs, ZIPs, Glint builds and Marketplace releases get an automated static check before anyone runs them. Nothing is executed.",
+      title: "Package X-Ray",
+      body: "Uploaded APKs, ZIPs, Glint builds, and Marketplace releases run through automated static inspection before download. Nothing is executed.",
       selectors: [".xray-badge", '.front-utility-bar a[href="/try/package-xray"]'],
       placement: "bottom",
       spotlightPadding: 6
@@ -163,15 +163,15 @@ export const GUIDED_TOUR_STEPS: readonly TourStepDef[] = [
     id: "replay",
     kind: "replay",
     desktop: {
-      title: "Replay this tour anytime",
-      body: "It lives in Help, next to the docs and support.",
+      title: "Help & search",
+      body: "Reopen this tour, the start picker, or docs from the Help menu.",
       selectors: [".family-bar-help", ".family-bar-account"],
       placement: "bottom",
       spotlightPadding: 5
     },
     mobile: {
-      title: "Replay this tour anytime",
-      body: "It's under Help, next to the docs and support.",
+      title: "Help & search",
+      body: "Reopen this tour, the start picker, or docs from the Help menu.",
       selectors: [".family-bar-help", ".family-bar-account"],
       placement: "bottom",
       spotlightPadding: 5

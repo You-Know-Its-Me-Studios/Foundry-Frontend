@@ -152,28 +152,28 @@ it("walks through all 6 tour steps and routes to a preserved picker goal on Step
 
   const popover = () => host.querySelector<HTMLElement>(".guided-tour-popover")!;
   expect(popover().textContent).toContain("Quick tour · 1 of 6");
-  expect(popover().textContent).toContain("One account, four spaces");
+  expect(popover().textContent).toContain("Four spaces, one account");
 
   await act(async () => popover().querySelector<HTMLButtonElement>(".guided-tour-btn-next")!.click());
   expect(popover().textContent).toContain("Quick tour · 2 of 6");
-  expect(popover().textContent).toContain("A Project is a team page, not a game");
+  expect(popover().textContent).toContain("Projects");
 
   await act(async () => popover().querySelector<HTMLButtonElement>(".guided-tour-btn-next")!.click());
   expect(popover().textContent).toContain("Quick tour · 3 of 6");
-  expect(popover().textContent).toContain("Make things in Workspace");
-  expect(popover().textContent).toContain("Not the same as Studio & SDK.");
+  expect(popover().textContent).toContain("Workspace");
+  expect(popover().textContent).toContain("Separate from Glint Studio & SDK");
 
   await act(async () => popover().querySelector<HTMLButtonElement>(".guided-tour-btn-next")!.click());
   expect(popover().textContent).toContain("Quick tour · 4 of 6");
-  expect(popover().textContent).toContain("Got a build? Pick the right door");
+  expect(popover().textContent).toContain("Publishing & testing builds");
 
   await act(async () => popover().querySelector<HTMLButtonElement>(".guided-tour-btn-next")!.click());
   expect(popover().textContent).toContain("Quick tour · 5 of 6");
-  expect(popover().textContent).toContain("Package X-Ray looks inside first");
+  expect(popover().textContent).toContain("Package X-Ray");
 
   await act(async () => popover().querySelector<HTMLButtonElement>(".guided-tour-btn-next")!.click());
   expect(popover().textContent).toContain("Quick tour · 6 of 6");
-  expect(popover().textContent).toContain("Replay this tour anytime");
+  expect(popover().textContent).toContain("Help & search");
   const finishBtn = popover().querySelector<HTMLButtonElement>(".guided-tour-btn-next")!;
   expect(finishBtn.textContent).toContain("Go to New project draft");
 
@@ -246,7 +246,7 @@ it("renders the post-skip Help nudge and lets the user dismiss or start the tour
 
   const nudge = host.querySelector<HTMLElement>('[data-testid="help-tour-nudge"]')!;
   expect(nudge).not.toBeNull();
-  expect(nudge.textContent).toContain("The tour lives in Help");
+  expect(nudge.textContent).toContain("Tour available in Help");
 
   const startBtn = [...nudge.querySelectorAll<HTMLButtonElement>("button")].find(
     btn => btn.textContent === "Start tour"

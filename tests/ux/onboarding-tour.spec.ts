@@ -75,37 +75,37 @@ test.describe("First-visit intent picker, 6-step guided tour, and Help nudge", (
     const popover = page.locator(".guided-tour-popover");
     await expect(popover).toBeVisible();
     await expect(popover).toContainText("Quick tour · 1 of 6");
-    await expect(popover).toContainText("One account, four spaces");
+    await expect(popover).toContainText("Four spaces, one account");
     await expect(page.locator(".guided-tour-ring")).toBeVisible();
     await maybeShot(page, "04-tour-step1-desktop-light");
 
     // Step 2: Projects
     await popover.getByRole("button", { name: "Next" }).click();
     await expect(popover).toContainText("Quick tour · 2 of 6");
-    await expect(popover).toContainText("A Project is a team page, not a game");
+    await expect(popover).toContainText("Team listings with progress updates");
     await maybeShot(page, "05-tour-step2-projects");
 
     // Step 3: Workspace
     await popover.getByRole("button", { name: "Next" }).click();
     await expect(popover).toContainText("Quick tour · 3 of 6");
-    await expect(popover).toContainText("Make things in Workspace");
-    await expect(popover).toContainText("Not the same as Studio & SDK.");
+    await expect(popover).toContainText("Workspace");
+    await expect(popover).toContainText("Separate from Glint Studio & SDK");
 
     // Step 4: Build doors
     await popover.getByRole("button", { name: "Next" }).click();
     await expect(popover).toContainText("Quick tour · 4 of 6");
-    await expect(popover).toContainText("Got a build? Pick the right door");
+    await expect(popover).toContainText("Publishing & testing builds");
 
     // Step 5: Package X-Ray
     await popover.getByRole("button", { name: "Next" }).click();
     await expect(popover).toContainText("Quick tour · 5 of 6");
-    await expect(popover).toContainText("Package X-Ray looks inside first");
+    await expect(popover).toContainText("Package X-Ray");
     await maybeShot(page, "06-tour-step5-xray");
 
     // Step 6: Replay in Help + preserved goal button ("Go to New project draft")
     await popover.getByRole("button", { name: "Next" }).click();
     await expect(popover).toContainText("Quick tour · 6 of 6");
-    await expect(popover).toContainText("Replay this tour anytime");
+    await expect(popover).toContainText("Help & search");
     const finalBtn = popover.getByRole("button", { name: /Go to New project draft/ });
     await expect(finalBtn).toBeVisible();
     await maybeShot(page, "07-tour-step6-help-light");
@@ -135,7 +135,7 @@ test.describe("First-visit intent picker, 6-step guided tour, and Help nudge", (
 
     const nudge = page.getByTestId("help-tour-nudge");
     await expect(nudge).toBeVisible();
-    await expect(nudge).toContainText("The tour lives in Help");
+    await expect(nudge).toContainText("Tour available in Help");
     await maybeShot(page, "09-help-nudge-desktop");
 
     // Launch tour straight from the Help nudge and verify Escape closes cleanly.
