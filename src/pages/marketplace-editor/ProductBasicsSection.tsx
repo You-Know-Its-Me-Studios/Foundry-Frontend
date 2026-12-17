@@ -46,8 +46,13 @@ export function ProductBasicsSection({
         />
       </Field>
       <div className="form-grid">
-        <Field label="Category" required>
+        <Field
+          label="Category"
+          required
+          hint="Shown as the category label on Discover and Marketplace cards."
+        >
           <select
+            id="market-product-category"
             value={form.category}
             onChange={e => {
               const category = e.target.value as MarketProductInput["category"];

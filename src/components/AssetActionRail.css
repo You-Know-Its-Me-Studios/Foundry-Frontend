@@ -121,6 +121,14 @@
   text-overflow: ellipsis;
 }
 
+.asset-rail-value-action {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 6px 8px;
+}
+
 .asset-rail-row dd a {
   color: inherit;
 }

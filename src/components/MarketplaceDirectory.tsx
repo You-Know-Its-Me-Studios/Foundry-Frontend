@@ -13,7 +13,7 @@ import {
 } from "./MarketplaceUI";
 import { useProductXRay } from "./PackageXRay";
 import { useProductImpression } from "../app/impressions";
-import type { MarketProduct } from "../domain/marketplace";
+import { marketCategoryCode, type MarketProduct } from "../domain/marketplace";
 import { profilePath } from "../domain/profile-path";
 import type { PackageXRay as XRay, XRayTrustTier } from "../services/trust";
 import "../foundry-commerce.css";
@@ -37,22 +37,6 @@ const TIER_LABELS: Record<
   non_code: { label: "Media & Assets", tone: "neutral" },
   flagged: { label: "Flagged Signals", tone: "danger" }
 };
-
-function categoryCode(category: MarketProduct["category"]): string {
-  const codes: Record<string, string> = {
-    "small-games": "GAME",
-    "tools-utilities": "TOOL",
-    "game-assets": "ASST",
-    "plugins-extensions": "PLUG",
-    "templates-starters": "TMPL",
-    "code-components": "CODE",
-    "ai-workflows": "FLOW",
-    audio: "AUDI",
-    "style-kits": "KIT",
-    "coding-assistant-tools": "MCP"
-  };
-  return codes[category] || "ITEM";
-}
 
 function titleMonogram(title: string): string {
   const words = title.trim().split(/\s+/).filter(Boolean);
@@ -103,7 +87,7 @@ function MarketplaceStudioCard({
   const href = `/marketplace/products/${encodeURIComponent(product.id)}`;
   const preview = product.previews?.find(entry => entry.kind === "image");
   const hasImage = Boolean(preview?.mediaId || preview?.url);
-  const code = categoryCode(product.category);
+  const code = marketCategoryCode(product.category);
   const metaParts = [creator?.name, product.platforms?.slice(0, 2).join(" · ")].filter(Boolean);
   const coverFallback = (
     <span className="market-studio-cover-art" aria-hidden="true">

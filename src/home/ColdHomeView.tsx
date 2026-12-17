@@ -174,7 +174,9 @@ export function ColdHomeView({
                           className="front-live-row"
                           to={`/marketplace/products/${encodeURIComponent(item.id)}`}
                         >
-                          <span className="front-live-tag">{item.categoryLabel}</span>
+                          <span className="front-live-tag" title={item.categoryLabel}>
+                            {item.categoryLabel}
+                          </span>
                           <span className="front-live-row-title">{item.title}</span>
                           <span className="front-live-row-meta">{item.priceLabel}</span>
                           <ArrowRight className="front-tool-arrow" size={16} aria-hidden="true" />

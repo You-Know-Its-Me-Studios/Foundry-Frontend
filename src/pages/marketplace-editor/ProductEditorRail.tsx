@@ -34,6 +34,7 @@ interface ProductEditorRailProps {
   onDelistClick: () => void;
   onAbandonClick: () => void;
   onDeleteClick: () => void;
+  onEditCategory?: () => void;
 }
 
 export function ProductEditorRail({
@@ -55,7 +56,8 @@ export function ProductEditorRail({
   onDiscardClick,
   onDelistClick,
   onAbandonClick,
-  onDeleteClick
+  onDeleteClick,
+  onEditCategory
 }: ProductEditorRailProps) {
   const categoryLabel = getCategoryLabel(form.category);
   const pricingSummary = formatPricingSummary(form);
@@ -72,7 +74,23 @@ export function ProductEditorRail({
         </span>
       }
       summary={[
-        { label: "Category", value: categoryLabel },
+        {
+          label: "Category",
+          value: onEditCategory ? (
+            <span className="asset-rail-value-action">
+              <span>{categoryLabel}</span>
+              <button
+                type="button"
+                className="text-link small"
+                onClick={onEditCategory}
+              >
+                Change
+              </button>
+            </span>
+          ) : (
+            categoryLabel
+          )
+        },
         { label: "Pricing", value: pricingSummary },
         {
           label: "Release",

@@ -41,6 +41,16 @@ export function MarketplaceEditor() {
         editor.setDeleteAssociatedFiles(true);
         editor.setConfirm("delete");
       }}
+      onEditCategory={() => {
+        if (editorStage !== "product") editor.selectStage("product");
+        requestAnimationFrame(() => {
+          const select = document.getElementById("market-product-category");
+          if (select instanceof HTMLElement) {
+            select.scrollIntoView({ block: "center", behavior: "smooth" });
+            select.focus();
+          }
+        });
+      }}
     />
   );
 

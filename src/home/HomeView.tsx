@@ -37,10 +37,11 @@ const DEFAULT_SECTION_ORDER: DiscoverSectionKey[] = [
 
 const marketQuickLinks = [
   { label: "All", to: "/marketplace" },
-  { label: "Tools", to: "/marketplace?categories=tools-utilities" },
-  { label: "Assets", to: "/marketplace?categories=game-assets" },
-  { label: "Templates", to: "/marketplace?categories=templates-starters" },
-  { label: "Plugins", to: "/marketplace?categories=plugins-extensions" },
+  { label: "Tools & Utilities", to: "/marketplace?categories=tools-utilities" },
+  { label: "Game Assets", to: "/marketplace?categories=game-assets" },
+  { label: "Templates & Starter Projects", to: "/marketplace?categories=templates-starters" },
+  { label: "Coding Assistant Tools", to: "/marketplace?categories=coding-assistant-tools" },
+  { label: "Plugins & Extensions", to: "/marketplace?categories=plugins-extensions" },
   { label: "Courses", to: "/learning/courses" }
 ] as const;
 
@@ -891,7 +892,9 @@ export function HomeView({
                   </div>
                   <div className="front-market-card-body">
                     <div className="front-card-eyebrow">
-                      <span className="front-market-cat">{item.categoryLabel}</span>
+                      <span className="front-market-cat" title={item.categoryLabel}>
+                        {item.categoryLabel}
+                      </span>
                       {item.hasXRay !== false && (
                         <PackageXRayBadge size="small" iconSize={16} />
                       )}

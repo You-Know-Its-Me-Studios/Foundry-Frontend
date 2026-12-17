@@ -10,7 +10,12 @@ import {
 } from "@/components/icons";
 import { Deliverables } from "./Deliverables";
 import { useProductImpression } from "../app/impressions";
-import { isGameMarketCategory, type MarketProduct, type MarketQuote } from "../domain/marketplace";
+import {
+  isGameMarketCategory,
+  MARKET_CATEGORIES,
+  type MarketProduct,
+  type MarketQuote
+} from "../domain/marketplace";
 import { marketplaceServices as market } from "../services/marketplace";
 import { useApp, usePerson, useTask } from "../app/state";
 import { PurchaseConfirmationBox, usePurchaseConfirmationState } from "./PurchaseConfirmation";
@@ -25,16 +30,7 @@ import { profilePath } from "../domain/profile-path";
 import { RatingStars } from "./StarRating";
 import { PackageXRayBadge } from "./BrandMarks";
 export const marketLabels: Record<string, string> = {
-  "small-games": "Small Games",
-  "tools-utilities": "Tools & Utilities",
-  "game-assets": "Game Assets",
-  "plugins-extensions": "Plugins & Extensions",
-  "templates-starters": "Templates & Starter Projects",
-  "code-components": "Code Components",
-  "ai-workflows": "AI Workflows & Automations",
-  audio: "Audio",
-  "style-kits": "Style Kits & Pipelines",
-  "coding-assistant-tools": "Coding Assistant Tools",
+  ...Object.fromEntries(MARKET_CATEGORIES.map(category => [category.value, category.label])),
   "claude-code": "Claude Code",
   codex: "Codex",
   "windows-10": "Windows 10",

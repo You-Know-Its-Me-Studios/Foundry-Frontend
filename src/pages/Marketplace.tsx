@@ -45,13 +45,11 @@ type CategoryTab = {
 
 const CATEGORY_TABS: readonly CategoryTab[] = [
   { id: "all", label: "All" },
-  { id: "tools-utilities", label: "Tools", category: "tools-utilities" },
-  { id: "game-assets", label: "Assets", category: "game-assets" },
-  { id: "small-games", label: "Games", category: "small-games" },
-  { id: CODING_ASSISTANT_CATEGORY, label: "Agents & MCPs", category: CODING_ASSISTANT_CATEGORY },
-  { id: "templates-starters", label: "Templates", category: "templates-starters" },
-  { id: "style-kits", label: "Style Kits", category: "style-kits" },
-  { id: "audio", label: "Audio", category: "audio" },
+  ...MARKET_CATEGORIES.map(category => ({
+    id: category.value,
+    label: category.label,
+    category: category.value
+  })),
   { id: "free", label: "Free", pricing: "free" }
 ];
 

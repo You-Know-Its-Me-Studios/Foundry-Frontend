@@ -12,7 +12,11 @@ import { authenticationPath } from "../domain/application";
 import { isRecruitingRole, weeklySummary } from "../domain/collaboration";
 import { homeProjects } from "../domain/home";
 import { enumLabel } from "../domain/labels";
-import { MARKET_CATEGORIES, type MarketProduct } from "../domain/marketplace";
+import {
+  marketCategoryCode,
+  marketCategoryLabel,
+  type MarketProduct
+} from "../domain/marketplace";
 import type { Project, Role } from "../domain/models";
 import { ColdHomeHero } from "../home/ColdHomeHero";
 import { ColdHomeView } from "../home/ColdHomeView";
@@ -49,38 +53,6 @@ function formatMarketplacePrice(product: MarketProduct): string {
   const lowest = Math.min(...cents);
   if (lowest === 0) return product.pricing === "pay-what-you-want" ? "Free+" : "Free";
   return currencyFormat.format(lowest / 100);
-}
-
-function marketplaceCategoryLabel(value: string): string {
-  const shortLabels: Record<string, string> = {
-    "small-games": "Games",
-    "tools-utilities": "Tools",
-    "game-assets": "Assets",
-    "plugins-extensions": "Plugins",
-    "templates-starters": "Templates",
-    "code-components": "Code",
-    "ai-workflows": "Workflows",
-    audio: "Audio",
-    "style-kits": "Style Kits",
-    "coding-assistant-tools": "MCP"
-  };
-  return shortLabels[value] || MARKET_CATEGORIES.find(entry => entry.value === value)?.label || "Tool";
-}
-
-function marketplaceCategoryCode(value: string): string {
-  const map: Record<string, string> = {
-    "small-games": "GAME",
-    "tools-utilities": "TOOL",
-    "game-assets": "ASST",
-    "plugins-extensions": "PLUG",
-    "templates-starters": "TMPL",
-    "code-components": "CODE",
-    "ai-workflows": "FLOW",
-    audio: "AUDI",
-    "style-kits": "KIT",
-    "coding-assistant-tools": "MCP"
-  };
-  return map[value] || "ITEM";
 }
 
 function minTierLabel(tier: string): string {
@@ -221,7 +193,7 @@ function ColdHomeLanding() {
             id: item.id,
             title: item.title,
             priceLabel: formatMarketplacePrice(item),
-            categoryLabel: marketplaceCategoryLabel(item.category)
+            categoryLabel: marketCategoryLabel(item.category)
           }))
         }
       : { status: "empty" };
@@ -409,8 +381,8 @@ function DiscoverLanding() {
             title: item.title,
             summary: item.summary,
             priceLabel: item.priceLabel,
-            categoryLabel: marketplaceCategoryLabel(item.category),
-            categoryCode: marketplaceCategoryCode(item.category),
+            categoryLabel: marketCategoryLabel(item.category),
+            categoryCode: marketCategoryCode(item.category),
             isFree: item.isFree,
             hasXRay: item.hasXRay,
             coverUrl: item.coverUrl,
@@ -437,8 +409,8 @@ function DiscoverLanding() {
                       title: item.title,
                       summary: item.summary,
                       priceLabel: formatMarketplacePrice(item),
-                      categoryLabel: marketplaceCategoryLabel(item.category),
-                      categoryCode: marketplaceCategoryCode(item.category),
+                      categoryLabel: marketCategoryLabel(item.category),
+                      categoryCode: marketCategoryCode(item.category),
                       isFree: item.pricing === "free",
                       hasXRay: item.releaseState !== "preorder",
                       coverUrl: image?.url,

@@ -19,6 +19,26 @@ export const MARKET_CATEGORIES = [
   { value: "coding-assistant-tools", label: "Coding Assistant Tools" }
 ] as const;
 export type MarketCategory = (typeof MARKET_CATEGORIES)[number]["value"];
+/** Canonical human-readable label for a Marketplace category across Discover, Marketplace, and the Product Editor. */
+export function marketCategoryLabel(category: string): string {
+  return MARKET_CATEGORIES.find(entry => entry.value === category)?.label || category;
+}
+/** Short monogram code used only on text-only fallback covers when a product has no cover image. */
+export function marketCategoryCode(category: string): string {
+  const codes: Record<string, string> = {
+    "small-games": "GAME",
+    "tools-utilities": "TOOL",
+    "game-assets": "ASST",
+    "plugins-extensions": "PLUG",
+    "templates-starters": "TMPL",
+    "code-components": "CODE",
+    "ai-workflows": "FLOW",
+    audio: "AUDI",
+    "style-kits": "KIT",
+    "coding-assistant-tools": "AGENT"
+  };
+  return codes[category] || "ITEM";
+}
 /** Playable games sold on Marketplace; the only Marketplace category that carries a content rating. */
 export const GAME_MARKET_CATEGORY: MarketCategory = "small-games";
 export const isGameMarketCategory = (category?: string | null): boolean =>
