@@ -362,9 +362,19 @@ export function StudioHome() {
   );
 }
 
+const SIMPLE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function profileVisibilityLabel(visibility?: "public" | "members" | "private"): string {
+  if (visibility === "public") return "Public";
+  if (visibility === "members") return "Members only";
+  return "Private";
+}
+
 /** The sign-off sheet: what is about to go public, confirmed once before it does. */
-function PublishReviewModal({
+export function PublishReviewModal({
   game,
+  store,
+  accountEmail,
   ratingDue = false,
   busy,
   onConfirm,
@@ -372,12 +382,22 @@ function PublishReviewModal({
   onClose,
 }: {
   game: GlintGame;
+  store: StudioGame["store"];
+  accountEmail?: string;
   ratingDue?: boolean;
   busy: boolean;
-  onConfirm: () => void;
+  onConfirm: (options?: { supportEmail?: string }) => void;
   onOpenRating?: () => void;
   onClose: () => void;
 }) {
+  const isStorePrivate = store.visibility ? store.visibility !== "public" : !store.seller.ready;
+  const paidNeedsSeller = game.price > 0 && isStorePrivate;
+  const needsContactEmail = isStorePrivate && !paidNeedsSeller && !store.seller.supportEmail;
+  const currentEmail = (store.owner ? store.ownerEmail || accountEmail || "" : "").trim();
+  const [storefrontAccepted, setStorefrontAccepted] = useState(false);
+  const [emailMode, setEmailMode] = useState<"account" | "alternate">(currentEmail ? "account" : "alternate");
+  const [alternateEmail, setAlternateEmail] = useState("");
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape" && !busy) onClose();
@@ -388,7 +408,18 @@ function PublishReviewModal({
 
   const hasBuild = Boolean(game.build);
   const hasContentRating = Boolean(game.contentRating?.rating && game.contentRating?.answeredAt && !ratingDue);
-  const canPublish = hasBuild && hasContentRating;
+  const trimmedAlternate = alternateEmail.trim();
+  const resolvedSupportEmail = needsContactEmail
+    ? emailMode === "account" && currentEmail
+      ? currentEmail
+      : trimmedAlternate
+    : undefined;
+  const emailValid = !needsContactEmail || (Boolean(resolvedSupportEmail) && SIMPLE_EMAIL.test(resolvedSupportEmail!));
+  const storefrontReady = !isStorePrivate || (!paidNeedsSeller && storefrontAccepted && emailValid);
+  const canPublish = hasBuild && hasContentRating && storefrontReady;
+  const storeName = store.name || "your storefront";
+  const storePath = store.handle ? `/stores/${store.handle}` : "";
+  const personalLabel = profileVisibilityLabel(store.ownerProfileVisibility);
 
   return (
     <div className="glint-invite-backdrop" role="dialog" aria-modal="true" aria-labelledby="publish-review-title">
@@ -426,10 +457,114 @@ function PublishReviewModal({
             <dd>Public on Glint (/games/{game.slug})</dd>
           </div>
           <div>
+            <dt>Storefront</dt>
+            <dd>
+              {storeName}
+              {storePath ? ` (${storePath})` : ""}
+              {isStorePrivate ? " will become public" : " (Public)"}
+            </dd>
+          </div>
+          <div>
+            <dt>Personal Profile</dt>
+            <dd>Remains {personalLabel}</dd>
+          </div>
+          <div>
             <dt>Content Rating</dt>
             <dd>{ratingDue ? "Update required" : game.contentRating?.rating || "Not rated yet"}</dd>
           </div>
         </dl>
+
+        <section className="glint-publish-disclosure" aria-label="Storefront visibility disclosure">
+          {paidNeedsSeller ? (
+            <p>
+              Paid games require storefront seller details first. Add your support email and seller disclosure in
+              Listing &amp; Price before publishing <strong>{game.title}</strong>. Your personal profile will remain{" "}
+              <strong>{personalLabel}</strong>.
+              {onOpenRating && (
+                <>
+                  {" "}
+                  <button type="button" className="glint-link-button" onClick={onOpenRating}>
+                    Go to Listing &amp; Price
+                  </button>
+                </>
+              )}
+            </p>
+          ) : isStorePrivate ? (
+            <>
+              <p>
+                Publishing <strong>{game.title}</strong> will make your storefront (<strong>{storeName}</strong>
+                {storePath ? `, ${storePath}` : ""}) public. Your personal profile will remain{" "}
+                <strong>{personalLabel}</strong>.
+              </p>
+              {needsContactEmail && (
+                <fieldset className="glint-publish-email-options">
+                  <legend>Storefront contact email</legend>
+                  <p className="glint-muted">
+                    Choose the public contact email shown on your storefront so players can reach you.
+                  </p>
+                  {currentEmail && (
+                    <label className="glint-publish-radio">
+                      <input
+                        type="radio"
+                        name="glint-publish-support-email-mode"
+                        checked={emailMode === "account"}
+                        onChange={() => setEmailMode("account")}
+                      />
+                      <span>Use {currentEmail} as your storefront contact</span>
+                    </label>
+                  )}
+                  <label className="glint-publish-radio">
+                    <input
+                      type="radio"
+                      name="glint-publish-support-email-mode"
+                      checked={emailMode === "alternate"}
+                      onChange={() => setEmailMode("alternate")}
+                    />
+                    <span>Use an alternate email</span>
+                  </label>
+                  {emailMode === "alternate" && (
+                    <div className="glint-publish-email-field">
+                      <label className="sr-only" htmlFor="glint-publish-alternate-email">
+                        Alternate storefront contact email
+                      </label>
+                      <input
+                        id="glint-publish-alternate-email"
+                        type="email"
+                        className="glint-input"
+                        placeholder="support@yourstudio.com"
+                        value={alternateEmail}
+                        onChange={event => setAlternateEmail(event.target.value)}
+                      />
+                      {trimmedAlternate.length > 0 && !SIMPLE_EMAIL.test(trimmedAlternate) && (
+                        <p className="glint-form-error" role="alert">
+                          Enter a valid email address.
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </fieldset>
+              )}
+              <label className="glint-publish-accept">
+                <input
+                  type="checkbox"
+                  checked={storefrontAccepted}
+                  onChange={event => setStorefrontAccepted(event.target.checked)}
+                />
+                <span>
+                  I understand that publishing {game.title} makes my storefront public while my personal profile
+                  remains {personalLabel}.
+                </span>
+              </label>
+            </>
+          ) : (
+            <p>
+              Publishing <strong>{game.title}</strong> lists it under your public storefront (<strong>{storeName}</strong>
+              {storePath ? `, ${storePath}` : ""}). Your personal profile will remain{" "}
+              <strong>{personalLabel}</strong>.
+            </p>
+          )}
+        </section>
+
         {!hasBuild && (
           <p className="glint-note" role="status">
             Upload a ZIP build in Build &amp; Playtest before publishing to Glint.
@@ -453,7 +588,7 @@ function PublishReviewModal({
             type="button"
             className="glint-button glint-button-accent"
             disabled={busy || !canPublish}
-            onClick={onConfirm}
+            onClick={() => onConfirm(resolvedSupportEmail ? { supportEmail: resolvedSupportEmail } : undefined)}
           >
             {busy ? "Publishing…" : "Publish to Glint"}
           </button>
@@ -477,7 +612,7 @@ function StudioGameWorkspace({
   onSaved: (next: StudioGame) => void;
   onRetry: () => void;
 }) {
-  const { toast } = useApp();
+  const { toast, account } = useApp();
   const [params, setParams] = useSearchParams();
   const [busy, setBusy] = useState(false);
   const [publishError, setPublishError] = useState("");
@@ -914,10 +1049,12 @@ function StudioGameWorkspace({
       {reviewOpen && (
         <PublishReviewModal
           game={game}
+          store={value.store}
+          accountEmail={account?.email}
           ratingDue={value.ratingDue.length > 0}
           busy={busy}
-          onConfirm={() =>
-            void act(() => studioApi.publish(game.id), "Published on Glint.", () => {
+          onConfirm={options =>
+            void act(() => studioApi.publish(game.id, options), "Published on Glint.", () => {
               setJustPublished(true);
               window.scrollTo?.({ top: 0, behavior: "smooth" });
             })

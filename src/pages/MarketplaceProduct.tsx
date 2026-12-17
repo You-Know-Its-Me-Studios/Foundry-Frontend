@@ -326,7 +326,15 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                 </div>
                 <p className="commerce-product-byline inline-badges">
                   <span>
-                    by <Link to={profilePath(d.owner || { id: p.ownerId })}>{d.owner?.name || d.store.name}</Link>
+                    by{" "}
+                    {!d.owner?.visibility ||
+                    d.owner.visibility === "public" ||
+                    (d.owner.visibility === "members" && Boolean(person)) ||
+                    person?.id === p.ownerId ? (
+                      <Link to={profilePath(d.owner || { id: p.ownerId })}>{d.owner?.name || d.store.name}</Link>
+                    ) : (
+                      <span>{d.owner?.name || d.store.name}</span>
+                    )}
                   </span>
                   {ownerProof.data?.proofline?.earned && (
                     <ProoflineBadge size="small" iconSize={18} />

@@ -122,7 +122,7 @@ export interface MarketplaceServices {
     PublicMarketStore & {
       products: MarketPage<MarketProduct>;
       following: boolean;
-      owner: { id: string; name: string; handle: string; avatar: string };
+      owner: { id: string; name: string; handle: string; avatar: string; visibility?: "public" | "members" | "private" };
       alsoOnGlint: { id: string; title: string; slug: string; price: number; cover?: MediaAttachment }[];
       /** The store's logo and banner images, with their public presentation. */
       images?: MediaAttachment[];
@@ -291,7 +291,7 @@ export class HttpMarketplace implements MarketplaceServices {
       PublicMarketStore & {
         products: MarketPage<MarketProduct>;
         following: boolean;
-        owner: { id: string; name: string; handle: string; avatar: string };
+        owner: { id: string; name: string; handle: string; avatar: string; visibility?: "public" | "members" | "private" };
         /** The store's games on Glint, shown below its listings. */
         alsoOnGlint: { id: string; title: string; slug: string; price: number; cover?: MediaAttachment }[];
       }

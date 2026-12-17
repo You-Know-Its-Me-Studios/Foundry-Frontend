@@ -349,7 +349,17 @@ export const glintApi = {
   report: (slug: string, details: string, reason: "broken" | "rating" = "broken") => request<{ reported: true }>(`/glint/games/${id(slug)}/report`, "POST", { reason, details }),
   wishlist: (slug: string, active: boolean) => request<{ active: boolean }>(`/glint/games/${id(slug)}/wishlist`, "PUT", { active }),
   creator: (handle: string, mobile: boolean) =>
-    request<{ creator: GlintGamePage["creator"] & { headline: string }; games: GlintCard[]; mobileOnlyGames: number; desktopOnlyGames?: number }>(
+    request<{
+      creator: GlintGamePage["creator"] & {
+        headline: string;
+        profilePublic?: boolean;
+        profileSlug?: string;
+        storefront?: { handle: string; name: string } | null;
+      };
+      games: GlintCard[];
+      mobileOnlyGames: number;
+      desktopOnlyGames?: number;
+    }>(
       `/glint/creators/${id(handle)}${screenQuery(mobile)}`,
     ),
   follow: (creatorId: string, on: boolean) => request<{ on: boolean }>(`/glint/creators/${id(creatorId)}/follow`, "PUT", { on }),
@@ -405,7 +415,16 @@ export type StudioGame = {
   /** Slots whose new upload waits for the rating questions to be answered again. */
   ratingDue: ("build" | "demo")[];
   refundPolicies: { id: string; title: string; text: string }[];
-  store: { owner: boolean; paymentStatus?: string; seller: { ready: boolean; supportEmail: string; sellerDisclosure: string } };
+  store: {
+    owner: boolean;
+    name?: string;
+    handle?: string;
+    visibility?: "private" | "public";
+    ownerProfileVisibility?: "public" | "members" | "private";
+    ownerEmail?: string;
+    paymentStatus?: string;
+    seller: { ready: boolean; supportEmail: string; sellerDisclosure: string };
+  };
   uploads: {
     build?: StudioUpload;
     demo?: StudioUpload;
@@ -497,7 +516,12 @@ export const studioApi = {
   update: (gameId: string, input: StudioGameInput) => request<StudioGame>(studio(`/games/${id(gameId)}`), "PATCH", input),
   rate: (gameId: string, input: RatingAnswersInput) => request<StudioGame>(studio(`/games/${id(gameId)}/rating`), "POST", input),
   seller: (gameId: string, input: { supportEmail: string; sellerDisclosure: string }) => request<StudioGame>(studio(`/games/${id(gameId)}/seller`), "PUT", input),
-  publish: (gameId: string) => request<StudioGame>(studio(`/games/${id(gameId)}/publish`), "POST", {}),
+  publish: (gameId: string, options?: { supportEmail?: string }) =>
+    request<StudioGame>(
+      studio(`/games/${id(gameId)}/publish`),
+      "POST",
+      options?.supportEmail ? { supportEmail: options.supportEmail } : {},
+    ),
   unpublish: (gameId: string) => request<StudioGame>(studio(`/games/${id(gameId)}/unpublish`), "POST", {}),
   rollback: (gameId: string, slot: "build" | "demo" = "build") =>
     request<StudioGame>(studio(`/games/${id(gameId)}/rollback`), "POST", { slot }),

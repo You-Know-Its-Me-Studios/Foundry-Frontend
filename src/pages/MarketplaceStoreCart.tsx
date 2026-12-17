@@ -143,7 +143,15 @@ export function MarketplaceStore() {
                   </div>
                   <p>{s.description}</p>
                   <p className="commerce-store-byline">
-                    by <Link to={profilePath(s.owner || { id: s.ownerId })}>{s.owner?.name || s.name}</Link>
+                    by{" "}
+                    {!s.owner?.visibility ||
+                    s.owner.visibility === "public" ||
+                    (s.owner.visibility === "members" && Boolean(person)) ||
+                    person?.id === s.ownerId ? (
+                      <Link to={profilePath(s.owner || { id: s.ownerId })}>{s.owner?.name || s.name}</Link>
+                    ) : (
+                      <span>{s.owner?.name || s.name}</span>
+                    )}
                   </p>
                 </div>
               </div>

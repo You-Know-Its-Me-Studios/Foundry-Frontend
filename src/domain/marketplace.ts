@@ -648,7 +648,7 @@ export interface MarketProductDetail extends MarketConfiguration {
   } | null;
   product: MarketProduct;
   store: PublicMarketStore;
-  owner: { id: string; name: string; handle: string; avatar: string } | null;
+  owner: { id: string; name: string; handle: string; avatar: string; visibility?: "public" | "members" | "private" } | null;
   releases: MarketRelease[];
   reviews: MarketReview[];
   files?: Omit<MarketFile, "objectKey" | "uploadId">[];

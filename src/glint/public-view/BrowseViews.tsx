@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useApp } from "../../app/state";
 import { ProoflineBadge } from "../../components/BrandMarks";
 import { Avatar } from "../../components/ui/avatar";
-import { glintPath } from "../../domain/origins";
+import { foundryUrl, glintPath } from "../../domain/origins";
 import {
   glintApi,
   type GlintBrowseQuery,
@@ -179,6 +179,25 @@ export function GlintCreatorView({
               </>
             )}
           </h1>
+          <div className="glint-channel-meta">
+            <span className="glint-channel-handle">@{creator.handle}</span>
+            {creator.storefront && (
+              <a
+                className="glint-channel-link"
+                href={foundryUrl(`/stores/${encodeURIComponent(creator.storefront.handle)}`)}
+              >
+                View Storefront
+              </a>
+            )}
+            {creator.profilePublic && creator.profileSlug && (
+              <a
+                className="glint-channel-link"
+                href={foundryUrl(`/people/${encodeURIComponent(creator.profileSlug)}`)}
+              >
+                View Foundry Profile
+              </a>
+            )}
+          </div>
           {creator.headline && <p className="glint-lede">{creator.headline}</p>}
           <dl className="glint-channel-counts">
             <div>

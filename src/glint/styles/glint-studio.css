@@ -907,6 +907,65 @@
   font-weight: 600;
   overflow-wrap: anywhere;
 }
+.glint-publish-disclosure {
+  display: grid;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--ground);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.glint-publish-disclosure > p {
+  margin: 0;
+}
+.glint-publish-disclosure strong {
+  color: var(--ink);
+}
+.glint-publish-email-options {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+.glint-publish-email-options legend {
+  padding: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.glint-publish-email-options .glint-muted {
+  margin: 0;
+  font-size: 12.5px;
+}
+.glint-publish-radio,
+.glint-publish-accept {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink);
+  cursor: pointer;
+}
+.glint-publish-radio input,
+.glint-publish-accept input {
+  flex: none;
+  margin-top: 3px;
+}
+.glint-publish-email-field {
+  display: grid;
+  gap: 6px;
+  padding-left: 22px;
+}
+.glint-publish-accept {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
 
 /* ---------- Embedded Inside Foundry Unified Layout ---------- */
 .glint-site.glint-embedded {

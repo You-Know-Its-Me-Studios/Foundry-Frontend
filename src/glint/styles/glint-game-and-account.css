@@ -484,6 +484,27 @@
   gap: 12px;
   min-width: 0;
 }
+.glint-channel-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  font-size: 13.5px;
+}
+.glint-channel-handle {
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+.glint-channel-link {
+  color: var(--accent-text);
+  font-weight: 500;
+  text-decoration: none;
+}
+.glint-channel-link:hover,
+.glint-channel-link:focus-visible {
+  text-decoration: underline;
+}
 .glint-channel-counts {
   display: flex;
   flex-wrap: wrap;
