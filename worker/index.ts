@@ -169,7 +169,8 @@ const worker = {
       url.protocol = "https:";
       url.port = "";
       if (url.hostname === "www.joinfoundry.xyz") url.hostname = "joinfoundry.xyz";
-      return withSecurityHeaders(new Response(null, { status: 308, headers: { Location: url.href } }));
+      const status = ["GET", "HEAD"].includes(request.method) ? 301 : 308;
+      return withSecurityHeaders(new Response(null, { status, headers: { Location: url.href } }));
     }
     if (url.hostname === "www.joinfoundry.xyz") {
       url.hostname = "joinfoundry.xyz";
@@ -267,6 +268,23 @@ const worker = {
       }
     }
     if (platform) {
+      if (url.pathname === "/ads.txt" && ["GET", "HEAD"].includes(request.method)) {
+        const asset = await env.ASSETS.fetch(new Request(new URL("/ads.txt", url.origin), { method: "GET" }));
+        if (asset.ok && !asset.headers.get("Content-Type")?.includes("text/html")) {
+          const body = await asset.text();
+          const bytes = new TextEncoder().encode(body);
+          return withXmlTransportHeaders(
+            new Response(request.method === "HEAD" ? null : bytes, {
+              status: 200,
+              headers: {
+                "Content-Type": "text/plain; charset=utf-8",
+                "Content-Length": String(bytes.byteLength),
+                "Cache-Control": "public, max-age=300",
+              },
+            }),
+          );
+        }
+      }
       const sitemap = await sitemapResource(request, env);
       if (sitemap) return sitemap.status === 304 || sitemap.headers.get("Content-Type")?.includes("application/xml") ? sitemap : withSecurityHeaders(sitemap);
       const discovery = await discoveryResource(request, env);

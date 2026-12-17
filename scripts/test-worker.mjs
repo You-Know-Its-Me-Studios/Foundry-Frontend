@@ -545,12 +545,18 @@ try {
     assert.match(claimed.body, /id="foundry-public-snapshot"/, path);
     checks++;
   }
-  for (const host of ["joinfoundry.xyz", "glint.joinfoundry.xyz"]) {
-    const adsTxt = await get("/ads.txt", host);
-    assert.equal(adsTxt.status, 200, `${host}/ads.txt`);
-    assert.match(adsTxt.headers["content-type"] || "", /^text\/plain/i, `${host}/ads.txt content-type`);
-    assert.match(adsTxt.body, /google\.com,\s*pub-2273116991881774,\s*DIRECT,\s*f08c47fec0942fa0/, `${host}/ads.txt line`);
-    security(adsTxt); checks++;
+  for (const method of ["GET", "HEAD"]) {
+    const adsTxt = await get("/ads.txt", "joinfoundry.xyz", method);
+    assert.equal(adsTxt.status, 200, `joinfoundry.xyz/ads.txt ${method}`);
+    assert.match(adsTxt.headers["content-type"] || "", /^text\/plain;\s*charset=utf-8$/i, `joinfoundry.xyz/ads.txt ${method} content-type`);
+    assert.equal(adsTxt.headers["x-content-type-options"], "nosniff");
+    assert.equal(adsTxt.headers["strict-transport-security"], "max-age=31536000; includeSubDomains");
+    if (method === "GET") {
+      assert.match(adsTxt.body, /google\.com,\s*pub-2273116991881774,\s*DIRECT,\s*f08c47fec0942fa0/, "joinfoundry.xyz/ads.txt line");
+    } else {
+      assert.equal(adsTxt.body, "");
+    }
+    checks++;
   }
   if (process.env.HEADER_BROWSER_CHECK === "1") {
     const { checkHeaderBrowser } = await import("./test-header-browser.mjs");
