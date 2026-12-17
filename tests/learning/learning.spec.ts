@@ -155,7 +155,7 @@ test("resource creation starts with types, preserves drafts and publishes throug
   await page
     .getByRole("dialog", { name: "Upload File(s)", exact: true })
     .locator('input[type="file"]')
-    .setInputFiles("public/media/products/patchwork-component-inspector.webp");
+    .setInputFiles("tests/fixtures/media/patchwork-component-inspector.webp");
   await expect(page.locator(".listing-image-list > li")).toHaveCount(1);
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Save Draft", exact: true }).click();

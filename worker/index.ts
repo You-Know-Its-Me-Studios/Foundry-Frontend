@@ -277,14 +277,6 @@ const worker = {
     }
     const assetRequest = request.method === "HEAD" ? new Request(request, { method: "GET" }) : request;
     let response = await env.ASSETS.fetch(assetRequest);
-    // Authored, self-contained project evidence is an asset, not an SPA route.
-    // An exact inventory avoids treating the SPA fallback as an existing document.
-    if (platform && ["/evidence/curated/waymark.html", "/evidence/curated/mothlight.html"].includes(url.pathname) &&
-        ["GET", "HEAD"].includes(request.method) && response.ok) {
-      const secured = await withSecurityHeaders(response, allowDevDelivery);
-      secured.headers.set("X-Robots-Tag", "noindex, follow");
-      return request.method === "HEAD" ? new Response(null, secured) : secured;
-    }
     if (["GET", "HEAD"].includes(request.method) && response.headers.get("Content-Type")?.includes("text/html")) {
       const alloy = /^\/alloy(?:\/|$)/.test(url.pathname) || (/^\/(?:sign-in(?:\/mfa)?|register|sign-up|verify-email|forgot-password|reset-password)\/?$/.test(url.pathname) && url.searchParams.get("app") === "alloy");
       if (platform) {

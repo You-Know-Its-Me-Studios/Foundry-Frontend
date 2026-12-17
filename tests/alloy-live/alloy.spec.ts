@@ -300,7 +300,7 @@ test("real membership, message, draft, worktable, and room revocation journey", 
   });
   await uploads
     .locator('input[type="file"]')
-    .setInputFiles(resolve("public/media/products/patchwork-component-inspector.webp"));
+    .setInputFiles(resolve("tests/fixtures/media/patchwork-component-inspector.webp"));
   await expect(
     uploads
       .locator(".upload-queue-row")
