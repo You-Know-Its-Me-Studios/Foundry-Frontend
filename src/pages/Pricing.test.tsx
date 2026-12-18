@@ -336,11 +336,27 @@ it("defaults to Annual billing, supports Monthly toggle, applies sales accuratel
   expect(host.querySelector(".commerce-fee-calculator")?.textContent).toContain("$1,200/mo");
 
   expect(host.querySelector(".commerce-compare-toggle")).toBeNull();
-  const tableText = host.querySelector(".commerce-wide-compare table")?.textContent || "";
+  const compareTable = host.querySelector(".commerce-wide-compare table");
+  const tableText = compareTable?.textContent || "";
   expect(tableText).toContain("License Key API");
   expect(tableText).toContain("Client Review Portals");
   expect(tableText).toContain("Scheduled Pulse posts");
   expect(tableText).toContain("Player Pass");
+
+  // Verify included/excluded cell markers and mobile plan labels for responsive card rendering.
+  const firstRow = compareTable?.querySelector("tbody tr");
+  const includedLabels = Array.from(
+    firstRow?.querySelectorAll('td[data-included="true"] .commerce-compare-plan-label') || []
+  ).map(el => el.textContent);
+  expect(includedLabels).toEqual(["Free", "Alloy", "Live", "Player Pass", "Creator", "Complete"]);
+
+  const rows = Array.from(compareTable?.querySelectorAll("tbody tr") || []);
+  const licenseRow = rows.find(row => row.textContent?.includes("License Key API"));
+  const licenseIncluded = Array.from(
+    licenseRow?.querySelectorAll('td[data-included="true"] .commerce-compare-plan-label') || []
+  ).map(el => el.textContent);
+  expect(licenseIncluded).toEqual(["Creator", "Complete"]);
+  expect(licenseRow?.querySelectorAll('td[data-included="false"]').length).toBe(4);
 });
 
 it("shows 50% first-year annual intro across Foundry Complete and all 3 paid suites (not Storage or Player Pass), never stacks, and exposes prorated annual upgrade", async () => {

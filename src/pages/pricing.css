@@ -524,11 +524,12 @@
 }
 .pricing-page .commerce-wide-compare {
   width: 100%;
-  overflow-x: visible;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 .pricing-page .commerce-compare-table {
   width: 100%;
-  min-width: 0;
+  min-width: 780px;
   table-layout: fixed;
   border: 0;
   border-radius: 0;
@@ -587,7 +588,15 @@
   line-height: 1.5;
   white-space: normal;
 }
-.pricing-page .commerce-compare-table td > svg {
+.pricing-page .commerce-compare-cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.pricing-page .commerce-compare-plan-label {
+  display: none;
+}
+.pricing-page .commerce-compare-table td svg {
   color: var(--success);
   vertical-align: middle;
 }
@@ -694,22 +703,84 @@
   .pricing-page .commerce-comparison-head {
     margin-bottom: 12px;
   }
-  .pricing-page .commerce-compare-table :is(th, td) {
-    padding: 10px 8px 10px 0;
-    font-size: 13.5px;
-    line-height: 1.4;
+  .pricing-page .commerce-wide-compare {
+    overflow-x: visible;
+  }
+  .pricing-page .commerce-compare-table {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    table-layout: auto;
+  }
+  .pricing-page .commerce-compare-table thead {
+    display: none;
+  }
+  .pricing-page .commerce-compare-table tbody {
+    display: flex;
+    flex-direction: column;
+  }
+  .pricing-page .commerce-compare-table tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+  }
+  .pricing-page .commerce-compare-table tbody tr:first-child {
+    padding-top: 4px;
+    border-top: 0;
+  }
+  .pricing-page .commerce-compare-table tbody tr:last-child {
+    padding-bottom: 2px;
   }
   .pricing-page .commerce-compare-table tbody th[scope="row"] {
-    padding-right: 10px;
+    display: block;
+    flex: 1 0 100%;
+    width: 100%;
+    padding: 0 0 6px;
+    border: 0;
+    text-align: left;
   }
-  .pricing-page .commerce-wide-compare thead th:not(:first-child),
-  .pricing-page .commerce-wide-compare tbody td {
-    width: 54px;
-    padding-inline: 4px;
+  .pricing-page .commerce-compare-feature-title {
+    font-size: 14.5px;
+    line-height: 1.35;
   }
   .pricing-page .commerce-compare-feature-desc {
+    margin-top: 4px;
+    max-width: none;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .pricing-page .commerce-compare-table tbody td:not(:first-child) {
+    display: inline-flex;
+    width: auto;
+    padding: 0;
+    border: 0;
+    text-align: left;
+  }
+  .pricing-page .commerce-compare-table tbody td:not(:first-child)[data-included="false"] {
+    display: none;
+  }
+  .pricing-page .commerce-compare-cell.is-included {
+    gap: 5px;
+    padding: 4px 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--bg);
+    color: var(--text);
     font-size: 12px;
-    line-height: 1.4;
+    font-weight: 500;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  .pricing-page .commerce-compare-cell.is-included svg {
+    width: 13px;
+    height: 13px;
+    flex: none;
+  }
+  .pricing-page .commerce-compare-plan-label {
+    display: inline;
   }
   .pricing-page .commerce-pricing-faq details {
     padding: 12px 0;

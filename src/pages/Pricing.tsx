@@ -192,6 +192,15 @@ const COMPLETE_UPGRADES = (plan: MembershipBenefits) => [
 
 type CompareColumn = "free" | SuiteAddonId | "player-pass" | "complete";
 
+const COMPARE_COLUMNS: readonly { id: CompareColumn; label: string }[] = [
+  { id: "free", label: "Free" },
+  { id: "suite-alloy", label: "Alloy" },
+  { id: "suite-live", label: "Live" },
+  { id: "player-pass", label: "Player Pass" },
+  { id: "suite-creator", label: "Creator" },
+  { id: "complete", label: "Complete" }
+];
+
 function featureIncludedInColumn(
   feature: NonNullable<PricingConfig["featureMatrix"]>[number],
   column: CompareColumn
@@ -1013,12 +1022,11 @@ export function Pricing() {
                     <thead>
                       <tr>
                         <th scope="col">Feature</th>
-                        <th scope="col">Free</th>
-                        <th scope="col">Alloy</th>
-                        <th scope="col">Live</th>
-                        <th scope="col">Player Pass</th>
-                        <th scope="col">Creator</th>
-                        <th scope="col">Complete</th>
+                        {COMPARE_COLUMNS.map(col => (
+                          <th key={col.id} scope="col">
+                            {col.label}
+                          </th>
+                        ))}
                       </tr>
                     </thead>
                     <tbody>
@@ -1028,17 +1036,27 @@ export function Pricing() {
                             <span className="commerce-compare-feature-title">{feature.title}</span>
                             <span className="commerce-compare-feature-desc">{feature.description}</span>
                           </th>
-                          {(
-                            ["free", "suite-alloy", "suite-live", "player-pass", "suite-creator", "complete"] as const
-                          ).map(col => (
-                            <td key={col}>
-                              {featureIncludedInColumn(feature, col) ? (
-                                <Check size={16} aria-label="Included" />
-                              ) : (
-                                <span className="muted" aria-label="Not included">-</span>
-                              )}
-                            </td>
-                          ))}
+                          {COMPARE_COLUMNS.map(col => {
+                            const included = featureIncludedInColumn(feature, col.id);
+                            return (
+                              <td key={col.id} data-included={included ? "true" : "false"}>
+                                {included ? (
+                                  <span className="commerce-compare-cell is-included">
+                                    <Check size={16} aria-hidden="true" />
+                                    <span className="commerce-compare-plan-label">{col.label}</span>
+                                    <span className="sr-only">Included</span>
+                                  </span>
+                                ) : (
+                                  <span className="commerce-compare-cell is-excluded">
+                                    <span className="muted" aria-hidden="true">
+                                      -
+                                    </span>
+                                    <span className="sr-only">Not included</span>
+                                  </span>
+                                )}
+                              </td>
+                            );
+                          })}
                         </tr>
                       ))}
                     </tbody>
