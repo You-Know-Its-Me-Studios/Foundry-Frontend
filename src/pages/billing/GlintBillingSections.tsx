@@ -80,10 +80,10 @@ export function GlintPassSummary() {
       description={
         status?.active
           ? status.includedVia
-            ? `Included with your ${status.includedVia} membership. Unlimited play on free Glint games, ad-free viewing, and live chat perks.`
+            ? `Included with your ${status.includedVia} membership. Unlimited play on free Glint games, ad-free games and live streams, and live chat perks.`
             : status.cancelAtPeriodEnd
               ? "Auto-renewal is off. Unlimited free-game time stays active until your period ends."
-              : "Unlimited free-game play time on Glint, ad-free viewing, and live PASS chat perks."
+              : "Unlimited free-game play time on Glint, ad-free games and live streams, and live PASS chat perks."
           : `Includes monthly free-game time on Glint. Add Player Pass (${offerMonthlyLabel}) or Foundry Complete for unlimited play.`
       }
       action={

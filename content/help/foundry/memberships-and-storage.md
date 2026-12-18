@@ -28,7 +28,7 @@ Tools across Free, Suites, and Foundry Complete:
 | Custom-domain white-label Portfolio, NDA Vault, Hire Me Leads, Link-in-Bio click analytics, Matching Alerts, Storefront bundles/discounts, interactive previews, License Key API, signed webhooks, 366-day CSV analytics, Glint Telemetry | No | Creator Suite ($15/mo) | Yes |
 | 400 monthly Amity credits (Fast & Deep) + Studio Memory, 75 monthly applications, MCP power tools, Team Radar, Provenance / Built With license clearance & Credit Rolls, Client & Publisher Review Portals | No | Alloy Suite ($15/mo) | Yes |
 | 5% Live fee, 1,200 min stored video (120m upload, 8h live, 90d replays), Scheduled Pulse & channel posts, 366-day analytics | No | Live Suite ($15/mo) | Yes |
-| Player Pass (unlimited free Glint browser play, ad-free video/streams, live PASS chat perks) | No | Player Pass ($3.99/mo) | Yes |
+| Player Pass (unlimited free Glint browser play, ad-free games and live streams, live PASS chat perks) | No | Player Pass ($3.99/mo) | Yes |
 
 Foundry Complete includes all four suites at once and drops fees to 3% across both Commerce and Live. For what Alloy includes, see [What Alloy Is](/help/alloy/what-is-alloy).
 

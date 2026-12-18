@@ -248,7 +248,7 @@ function Marquee({ game, genres, personalized = false }: { game: GlintCard; genr
 const GLINT_TERMS = [
   ["As a guest", "15 minutes of play each month on any free game, without an account."],
   ["With a free account", "5 hours every month, with cloud saves, achievements and leaderboards."],
-  ["With Player Pass", "No limit on free games, plus ad-free viewing and live chat perks. Paid games are separate purchases."],
+  ["With Player Pass", "No limit on free games, ad-free games and live streams, and live chat perks. Paid games are separate purchases."],
 ] as const;
 
 /** The arcade before its first game (or on mobile when only desktop games are published). */

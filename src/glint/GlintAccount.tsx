@@ -265,7 +265,7 @@ function PassManagement() {
             <strong>Player Pass</strong> · Included with Foundry
           </p>
           <p className="glint-muted">
-            Unmetered play on every free Glint game, ad-free viewing, and live chat perks are included with your Foundry membership ({status.includedVia}). No separate Player Pass subscription is needed.
+            Unmetered play on every free Glint game, ad-free games and live streams, and live chat perks are included with your Foundry membership ({status.includedVia}). No separate Player Pass subscription is needed.
           </p>
           <div className="glint-actions">
             <a className="glint-button" href={foundryUrl("/workspace/billing")}>
@@ -275,7 +275,7 @@ function PassManagement() {
         </>
       ) : (
         <>
-          <p className="glint-muted">Hosting browser builds costs money. Player Pass covers server costs for unmetered free-game play, ad-free viewing, and live chat perks.</p>
+          <p className="glint-muted">Hosting browser builds costs money. Player Pass covers server costs for unmetered free-game play, ad-free games and live streams, and live chat perks.</p>
           <Link className="glint-button glint-button-accent" to={glintPath("/glint-pass")}>See Player Pass</Link>
         </>
       )}

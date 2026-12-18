@@ -6,7 +6,7 @@ export const FLYWHEEL_CALLOUTS: Record<FlywheelNodeId, string> = {
   core: "Free Core: one account to build, host, playtest, and sell.",
   alloy: "Alloy Suite: team rooms, Amity AI, and review portals.",
   live: "Live Suite: streams and replays that grow your audience.",
-  pass: "Player Pass: unlimited Glint play and ad-free streams.",
+  pass: "Player Pass: unlimited Glint play and ad-free games & live streams.",
   creator: "Creator Suite: sell games, tools, and courses in one store.",
   complete: "Foundry Complete: all 4 suites for $39/mo, fees at 3%."
 };

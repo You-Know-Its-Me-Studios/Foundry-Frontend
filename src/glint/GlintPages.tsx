@@ -1244,7 +1244,7 @@ const HELP: { slug: string; title: string; body: string[]; guide?: string }[] = 
     title: "Player Pass",
     guide: "/help/glint/glint-pass-and-buying",
     body: [
-      "Player Pass gives you unlimited time on every free game, ad-free video and stream viewing, and live chat perks. Foundry Complete includes Player Pass, or you can hold it on its own alongside a Free account.",
+      "Player Pass gives you unlimited time on every free game, ad-free games and live streams, and live chat perks. Foundry Complete includes Player Pass, or you can hold it on its own alongside a Free account.",
     ],
   },
   {

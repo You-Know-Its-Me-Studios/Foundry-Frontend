@@ -12,7 +12,7 @@ Playtime on free games is shared across all free games and resets on the 1st of 
 
 - **Signed out (guest):** 15 minutes of free play each month with no account required, tracked in your browser. Your saves and achievements carry over when you sign in.
 - **Free verified account:** 5 hours of free play every month across any device you sign in on, plus persistent cloud saves, achievements, leaderboards, a custom Glint display name, and 15-minute paid-game demos.
-- **Player Pass:** Unlimited time on every free game, plus ad-free viewing and live chat perks.
+- **Player Pass:** Unlimited time on every free game, ad-free games and live streams, and live chat perks.
 
 ## Where to See Your Time
 

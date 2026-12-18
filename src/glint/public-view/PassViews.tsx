@@ -17,7 +17,7 @@ export function PassBandView({ pass }: { pass?: GlintPassState }) {
         <h2>Unmetered play on free games</h2>
         <p>
           Hosting browser builds and multiplayer relays costs money. Player Pass is{" "}
-          <span className="glint-num">{dollars(offer.monthly)}/month</span> (included with Foundry Complete) for unmetered free-game play, ad-free viewing, and live chat perks.
+          <span className="glint-num">{dollars(offer.monthly)}/month</span> (included with Foundry Complete) for unmetered free-game play, ad-free games and live streams, and live chat perks.
           Paid games are bought once directly from their creators.
         </p>
       </div>
@@ -33,7 +33,7 @@ export function PassHeader() {
     <header className="glint-pass-head">
       <h1>Player Pass</h1>
       <p className="glint-lede">
-        Unlimited browser play on free games, ad-free viewing, and live chat perks. Included with Foundry Complete.
+        Unlimited browser play on free games, ad-free games and live streams, and live chat perks. Included with Foundry Complete.
       </p>
     </header>
   );
@@ -138,7 +138,7 @@ export function PassIncluded() {
         </li>
         <li>
           <Check size={18} aria-hidden="true" />
-          Ad-free video and live stream viewing
+          Ad-free games and live streams
         </li>
         <li>
           <Check size={18} aria-hidden="true" />

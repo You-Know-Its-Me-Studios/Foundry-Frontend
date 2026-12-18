@@ -141,11 +141,11 @@ const FLYWHEEL_SUITES: SuiteCardMeta[] = [
     step: "03",
     stage: "Play",
     name: "Player Pass",
-    tagline: "Unmetered play and ad-free viewing across Foundry.",
+    tagline: "Unlimited play on free Glint games with no ads on games or live streams.",
     connects: "Builds active players & community proof",
     items: [
       "Unlimited browser play on every free Glint game",
-      "Ad-free video and live stream viewing",
+      "Ad-free games and live streams",
       "Live PASS badge & chat perks in Code with Me",
       "Included automatically in Foundry Complete"
     ]

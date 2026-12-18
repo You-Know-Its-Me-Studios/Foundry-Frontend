@@ -184,7 +184,7 @@ const modularPricingData = (sale: unknown = null, extra: object = {}) => ({
         minimum: "complete",
         playerPass: true,
         title: "Player Pass included",
-        description: "Unmetered play on free Glint games, ad-free viewing, and live chat perks."
+        description: "Unmetered play on free Glint games, ad-free games and live streams, and live chat perks."
       }
     ]
   },
@@ -284,6 +284,7 @@ it("renders Free, Foundry Complete, all four modular suites, and +250 GB Storage
   expect(planCard("suite-live").querySelector('button[data-target="suite-live"]')).not.toBeNull();
 
   expect(planCard("player-pass").textContent).toContain("Player Pass");
+  expect(planCard("player-pass").textContent).toContain("Ad-free games and live streams");
   expect(planCard("player-pass").textContent).toContain("$29.99");
 
   expect(planCard("addon-storage-250").textContent).toContain("+250 GB R2 Storage");

@@ -26,7 +26,7 @@ export const roadmap: RoadmapItem[] = [
     stage: "building",
     title: "Wave 3: Ad-Supported Glint Free Play & In-Foundry Amity",
     summary:
-      "Lift the monthly free-play cap on Glint with ad-supported play while Player Pass unlocks ad-free play and viewing (included in Foundry Complete), and launch a dedicated in-Foundry Amity AI model built to help rewrite, reformat, and work inside Foundry.",
+      "Lift the monthly free-play cap on Glint with ad-supported play while Player Pass unlocks ad-free games and live streams (included in Foundry Complete), and launch a dedicated in-Foundry Amity AI model built to help rewrite, reformat, and work inside Foundry.",
     area: "Glint & Alloy",
     date: "2027-01-31"
   },

@@ -4,7 +4,7 @@ description: "Try a paid game with its 15-minute demo, buy it to keep, ask the c
 keywords: [player pass, glint pass, subscription, buy, purchase, checkout, refund, receipt, demo, cancel, owned]
 ---
 
-Paid games on Glint are bought once and kept. Many have a 15-minute demo you can try first. Player Pass gives you unlimited playtime on every free game on Glint, ad-free video and live stream viewing, and live chat perks: it is included with Foundry Complete, or available as a standalone subscription.
+Paid games on Glint are bought once and kept. Many have a 15-minute demo you can try first. Player Pass gives you unlimited playtime on every free game on Glint, ad-free games and live streams, and live chat perks: it is included with Foundry Complete, or available as a standalone subscription.
 
 ## Paid Game Demos
 
@@ -51,7 +51,7 @@ If the creator hasn't answered seven days after your last message, **Ask Foundry
 
 ## Player Pass
 
-Player Pass gives you unlimited time on every free game on Glint, ad-free video and live stream viewing, and live PASS chat perks. It is **included** with **Foundry Complete ($39/mo)**, and can also be bought standalone ($3.99/month or $29.99/year) if you are on Foundry Free or individual suites.
+Player Pass gives you unlimited time on every free game on Glint, ad-free games and live streams, and live PASS chat perks. It is **included** with **Foundry Complete ($39/mo)**, and can also be bought standalone ($3.99/month or $29.99/year) if you are on Foundry Free or individual suites.
 
 | | Guest (signed out) | Free verified account | With Player Pass |
 | --- | --- | --- | --- |
