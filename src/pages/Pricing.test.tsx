@@ -261,12 +261,14 @@ it("renders Free, Foundry Complete, all four modular suites, and +250 GB Storage
 
   expect(planCard("foundry-free").textContent).toContain("10% flat");
   expect(planCard("foundry-free").textContent).toContain("5 GB");
-  expect(planCard("foundry-free").textContent).toContain("120 min");
+  expect(planCard("foundry-free").textContent).toContain("120 min video");
   expect(planCard("foundry-free").textContent).toContain("15 applications");
+  expect(planCard("foundry-free").textContent).toContain("25 Amity credits");
 
   expect(planCard("foundry-complete").textContent).toContain("3% flat");
   expect(planCard("foundry-complete").textContent).toContain("250 GB");
-  expect(planCard("foundry-complete").textContent).toContain("3,600 min");
+  expect(planCard("foundry-complete").textContent).toContain("3,600 min video");
+  expect(planCard("foundry-complete").textContent).toContain("1,000 Amity credits");
   expect(planCard("foundry-complete").textContent).toContain("200 applications");
 
   expect(planCard("suite-creator").textContent).toContain("Creator Suite");

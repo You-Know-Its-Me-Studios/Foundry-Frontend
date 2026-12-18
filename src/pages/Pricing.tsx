@@ -69,13 +69,13 @@ const FREE_CORE_SPECS = (plan: MembershipBenefits) => [
   },
   {
     label: "Cloud & video",
-    value: `${storageLabel(plan.storageBytes)} · 120 min`,
-    note: "20m uploads, 3h live streams, 14-day replays"
+    value: `${storageLabel(plan.storageBytes)} · 120 min video`,
+    note: "20-min max upload · 3h live streams · 14-day replays"
   },
   {
-    label: "Project applications & AI",
-    value: `${plan.introductions} applications · ${plan.amityCredits} Amity`,
-    note: "Monthly project applications (2x rollover) · Fast AI mode"
+    label: "Project applications & Amity AI",
+    value: `${plan.introductions} applications · ${plan.amityCredits} Amity credits`,
+    note: "Monthly allowances · 2x application rollover · Amity AI Fast mode"
   },
   {
     label: "Team seats",
@@ -180,13 +180,13 @@ const COMPLETE_UPGRADES = (plan: MembershipBenefits) => [
   },
   {
     label: "Video & streaming",
-    value: "3,600 min",
-    note: "240m uploads, 12h live, permanent replays"
+    value: "3,600 min video",
+    note: "240-min max upload · 12h live streams · permanent replays"
   },
   {
-    label: "AI & project applications",
-    value: `${plan.amityCredits.toLocaleString("en-US")} Amity · ${plan.introductions} applications`,
-    note: "Fast & Deep modes · 2x monthly rollover"
+    label: "Amity AI & project applications",
+    value: `${plan.amityCredits.toLocaleString("en-US")} Amity credits · ${plan.introductions} applications`,
+    note: "Monthly allowances · Fast & Deep modes · 2x application rollover"
   }
 ];
 
