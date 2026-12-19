@@ -60,13 +60,19 @@
   /* Single-line swipeable section tabs + quiet underline feed switch (zero button soup) */
   .front-controls-bar {
     flex-direction: column;
+    flex-wrap: nowrap;
     align-items: stretch;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     gap: 8px;
     border-bottom: 0;
   }
 
   .front-show-me {
     flex-wrap: nowrap;
+    min-width: 0;
+    max-width: 100%;
     gap: 0;
     padding-top: 0;
     border-bottom: 1px solid var(--home-hairline);
@@ -80,9 +86,12 @@
   .front-show-me-pills {
     flex-wrap: nowrap;
     overflow-x: auto;
+    overscroll-behavior-x: contain;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
     gap: 16px;
     padding-bottom: 0;
   }
@@ -244,7 +253,11 @@
   /* Flatten Pick up where you left off on mobile (no nested box-inside-a-box) */
   .front-continue-strip {
     flex-direction: column;
+    flex-wrap: nowrap;
     align-items: stretch;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     gap: 6px;
     padding: 0;
     border: 0;
@@ -254,9 +267,18 @@
 
   .front-continue-row {
     display: flex;
+    flex: 0 0 auto;
     flex-wrap: nowrap;
+    width: calc(100% + 24px);
+    max-width: calc(100% + 24px);
+    min-width: 0;
+    margin-inline: -12px;
+    padding-inline: 12px;
     overflow-x: auto;
+    overscroll-behavior-x: contain;
     -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 12px;
     scrollbar-width: none;
     gap: 8px;
   }
@@ -264,6 +286,7 @@
   .front-continue-row > li {
     flex: 0 0 auto;
     min-width: 0;
+    scroll-snap-align: start;
   }
 
   .foundry-home-page a.front-continue-item {
@@ -579,14 +602,22 @@
 
   .front-utility-bar {
     flex-direction: column;
+    flex-wrap: nowrap;
     align-items: stretch;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     gap: 8px;
     padding: 12px 0 2px;
   }
 
   .front-utility-links {
     flex-wrap: nowrap;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     overflow-x: auto;
+    overscroll-behavior-x: contain;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     gap: 6px;
