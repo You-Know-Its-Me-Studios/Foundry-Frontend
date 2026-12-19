@@ -682,7 +682,7 @@ function ActiveWork({ workspace }: { workspace: WorkspaceSummary }) {
 
           {myProjects.length > 0 ? (
             <div className="ws-table-wrap">
-              <table className="ws-studio-table" aria-label="Workspace projects">
+              <table className="ws-studio-table ws-projects-table" aria-label="Workspace projects">
                 <thead>
                   <tr>
                     <th scope="col">Project</th>
@@ -715,7 +715,7 @@ function ActiveWork({ workspace }: { workspace: WorkspaceSummary }) {
                         : `/manage/${project.id}`;
                     return (
                       <tr key={project.id}>
-                        <td data-label="Project">
+                        <td className="ws-col-primary">
                           <div className="ws-table-primary">
                             <Link className="ws-row-link" to={href}>
                               {project.name || "Untitled Project"}
@@ -734,7 +734,7 @@ function ActiveWork({ workspace }: { workspace: WorkspaceSummary }) {
                             </span>
                           </div>
                         </td>
-                        <td data-label="Stage">
+                        <td className="ws-col-stage">
                           <Badge
                             tone={
                               project.status === "draft"
@@ -751,7 +751,7 @@ function ActiveWork({ workspace }: { workspace: WorkspaceSummary }) {
                                 : enumLabel(project.stage)}
                           </Badge>
                         </td>
-                        <td data-label="Alloy Hub">
+                        <td className="ws-col-hub">
                           {matchedHub ? (
                             <Link
                               className="ws-inline-status-link"
@@ -769,7 +769,7 @@ function ActiveWork({ workspace }: { workspace: WorkspaceSummary }) {
                             </Link>
                           )}
                         </td>
-                        <td data-label="Glint Build">
+                        <td className="ws-col-glint" data-empty={!matchedGame ? "true" : undefined}>
                           {matchedGame ? (
                             <Link
                               className="ws-inline-status-link"
@@ -788,12 +788,16 @@ function ActiveWork({ workspace }: { workspace: WorkspaceSummary }) {
                             <span className="ws-muted-cell">-</span>
                           )}
                         </td>
-                        <td data-label="Tests" className="is-num">
+                        <td className="ws-col-tests is-num">
                           <Link className="ws-num-link" to="/workspace/testing">
                             {linkedTests}
+                            <span className="ws-mobile-unit">
+                              {" "}
+                              {linkedTests === 1 ? "test" : "tests"}
+                            </span>
                           </Link>
                         </td>
-                        <td data-label="Updated" className="is-num">
+                        <td className="ws-col-updated is-num">
                           <DateLabel value={project.updatedAt} />
                         </td>
                       </tr>
@@ -1096,7 +1100,7 @@ function ActiveWork({ workspace }: { workspace: WorkspaceSummary }) {
 
           {files && files.items.length > 0 ? (
             <div className="ws-table-wrap">
-              <table className="ws-studio-table" aria-label="Recent studio files">
+              <table className="ws-studio-table ws-files-table" aria-label="Recent studio files">
                 <thead>
                   <tr>
                     <th scope="col">File</th>
@@ -1112,19 +1116,19 @@ function ActiveWork({ workspace }: { workspace: WorkspaceSummary }) {
                     const scan = fileScanStatus(file);
                     return (
                       <tr key={file.key || `${file.source}:${file.id}`}>
-                        <td data-label="File">
+                        <td className="ws-col-primary">
                           <Link className="ws-row-link ws-file-cell" to="/workspace/files">
                             <FileIcon size={14} aria-hidden="true" />
                             <span>{file.name}</span>
                           </Link>
                         </td>
-                        <td data-label="Area">
+                        <td className="ws-col-area">
                           <span className="ws-muted-cell">{fileSourceLabel(file.source)}</span>
                         </td>
-                        <td data-label="Scan">
+                        <td className="ws-col-scan">
                           <Badge tone={scan.tone}>{scan.label}</Badge>
                         </td>
-                        <td data-label="Size" className="is-num">
+                        <td className="ws-col-size is-num">
                           <span className="ws-muted-cell">
                             {typeof file.size === "number" && file.size > 0
                               ? sizeLabel(file.size)

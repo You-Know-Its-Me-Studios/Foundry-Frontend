@@ -299,6 +299,11 @@ describe("WorkspaceOverview", () => {
     expect(host.querySelector(".ws-payout-bar")).toBeNull();
     expect(host.querySelector(".ws-studio-split")).not.toBeNull();
     expect(host.querySelector(".ws-studio-table")).not.toBeNull();
+    expect(host.querySelector(".ws-files-table")).not.toBeNull();
+    expect(host.querySelector(".ws-projects-table")).not.toBeNull();
+    expect(host.querySelectorAll(".ws-studio-table td[data-label]")).toHaveLength(0);
+    expect(host.querySelector(".ws-files-table td.ws-col-primary")).not.toBeNull();
+    expect(host.querySelector(".ws-files-table td.ws-col-scan")).not.toBeNull();
     expect(host.querySelector(".ws-ledger")).not.toBeNull();
     const hrefs = [...host.querySelectorAll<HTMLAnchorElement>("a")].map(a => a.getAttribute("href") || "");
     expect(hrefs).toContain("/alloy");

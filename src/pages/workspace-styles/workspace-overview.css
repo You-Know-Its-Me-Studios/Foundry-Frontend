@@ -151,8 +151,10 @@
   min-width: 0;
   color: var(--ink);
 }
+.app-content[data-application="foundry"] .data-state .ws-panel-title h2,
 .ws-panel-title h2 {
   margin: 0;
+  font-family: var(--display);
   font-size: 15.5px;
   font-weight: 700;
   line-height: 1.2;
@@ -426,6 +428,9 @@
 .ws-num-link:hover {
   color: var(--accent-text);
 }
+.ws-mobile-unit {
+  display: none;
+}
 
 /* Single Flat Bottom Utility Strip */
 .ws-utility-strip {
@@ -671,6 +676,13 @@
   }
 }
 @media (max-width: 719px) {
+  .ws-panel-head {
+    padding: 11px 14px;
+    gap: 8px 12px;
+  }
+  .ws-head-links {
+    gap: 6px 14px;
+  }
   .ws-studio-table thead {
     position: absolute;
     width: 1px;
@@ -679,43 +691,113 @@
     clip: rect(0 0 0 0);
   }
   .ws-studio-table,
-  .ws-studio-table tbody,
-  .ws-studio-table tr,
-  .ws-studio-table td {
+  .ws-studio-table tbody {
     display: block;
     width: 100%;
   }
-  .ws-studio-table tr {
-    padding: 10px 16px;
-    border-top: 1px solid var(--line);
-  }
-  .ws-studio-table tr:first-child {
-    border-top: 0;
-  }
   .ws-studio-table tbody td {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 4px 0;
+    padding: 0;
     border-bottom: 0;
-    text-align: right;
-  }
-  .ws-studio-table tbody td[data-label]::before {
-    content: attr(data-label);
-    color: var(--ink-2);
-    font-size: 11.5px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
     text-align: left;
   }
   .ws-studio-table tbody td.is-num {
-    text-align: right;
+    text-align: left;
   }
-  .ws-table-primary {
-    align-items: flex-end;
-    text-align: right;
+  .ws-mobile-unit {
+    display: inline;
+    font-weight: 400;
+    color: var(--ink-2);
+  }
+
+  /* Compact 2-line native file list items on phones (zero key-value label slop) */
+  .ws-studio-table.ws-files-table tbody tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 8px;
+    row-gap: 4px;
+    padding: 12px 14px;
+    border-top: 1px solid var(--line);
+  }
+  .ws-studio-table.ws-files-table tbody tr:first-child {
+    border-top: 0;
+  }
+  .ws-studio-table.ws-files-table tbody td.ws-col-primary {
+    grid-column: 1 / 3;
+    grid-row: 1;
+    min-width: 0;
+  }
+  .ws-studio-table.ws-files-table .ws-file-cell {
+    display: flex;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .ws-studio-table.ws-files-table .ws-file-cell > span {
+    min-width: 0;
+  }
+  .ws-studio-table.ws-files-table tbody td.ws-col-scan {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    justify-self: end;
+    align-self: center;
+  }
+  .ws-studio-table.ws-files-table tbody td.ws-col-area {
+    grid-column: 1;
+    grid-row: 2;
+    padding-left: 22px;
+  }
+  .ws-studio-table.ws-files-table tbody td.ws-col-size {
+    grid-column: 2;
+    grid-row: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .ws-studio-table.ws-files-table tbody td.ws-col-size::before {
+    content: "·";
+    color: var(--ink-3);
+  }
+
+  /* Compact 2-row project list items on phones */
+  .ws-studio-table.ws-projects-table tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 12px 14px;
+    border-top: 1px solid var(--line);
+  }
+  .ws-studio-table.ws-projects-table tbody tr:first-child {
+    border-top: 0;
+  }
+  .ws-studio-table.ws-projects-table tbody td.ws-col-primary {
+    flex: 1 1 calc(100% - 110px);
+    min-width: 0;
+    order: 1;
+  }
+  .ws-studio-table.ws-projects-table tbody td.ws-col-stage {
+    flex: none;
+    order: 2;
+    margin-left: auto;
+  }
+  .ws-studio-table.ws-projects-table tbody td:not(.ws-col-primary):not(.ws-col-stage) {
+    flex: none;
+    order: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12.5px;
+    color: var(--ink-2);
+  }
+  .ws-studio-table.ws-projects-table tbody td.ws-col-glint[data-empty="true"] {
+    display: none;
+  }
+  .ws-studio-table.ws-projects-table tbody td.ws-col-updated {
+    margin-left: auto;
+    color: var(--ink-3);
+    font-size: 12px;
   }
 }
 @media (max-width: 599px) {
