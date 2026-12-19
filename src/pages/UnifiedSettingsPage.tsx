@@ -640,59 +640,94 @@ export function UnifiedSettingsPage({ initialSection }: UnifiedSettingsPageProps
   }, [initialSection, location.hash]);
 
   useEffect(() => {
-    if (typeof IntersectionObserver === "undefined") return;
-    const visibleRatios = new Map<UnifiedSettingsSection, number>();
-    const observer = new IntersectionObserver(
-      entries => {
-        if (Date.now() < suppressObserverUntil.current) return;
-        for (const entry of entries) {
-          const id = entry.target.id as UnifiedSettingsSection;
-          if (!SECTION_IDS.has(id)) continue;
-          if (entry.isIntersecting) {
-            visibleRatios.set(id, entry.intersectionRatio);
-          } else {
-            visibleRatios.delete(id);
-          }
-        }
-        if (visibleRatios.size === 0) return;
-        for (const section of SECTIONS) {
-          if (visibleRatios.has(section.id)) {
-            setActiveSection(section.id);
-            break;
-          }
-        }
-      },
-      {
-        rootMargin: "-84px 0px -62% 0px",
-        threshold: [0, 0.1, 0.25]
-      }
-    );
+    let rafId: number | undefined;
 
-    const nodes: HTMLElement[] = [];
-    for (const section of SECTIONS) {
-      const node = document.getElementById(section.id);
-      if (node) {
-        observer.observe(node);
-        nodes.push(node);
+    const updateActiveFromScroll = () => {
+      rafId = undefined;
+      if (Date.now() < suppressObserverUntil.current) return;
+      if (typeof window === "undefined" || typeof document === "undefined") return;
+
+      const navRect = mobileNavRef.current?.getBoundingClientRect();
+      const stickyBottom =
+        navRect && navRect.height > 0 && navRect.bottom > 0 ? navRect.bottom + 18 : 112;
+
+      const docEl = document.documentElement;
+      const atBottom =
+        docEl.scrollHeight > window.innerHeight + 32 &&
+        window.scrollY + window.innerHeight >= docEl.scrollHeight - 24;
+      if (atBottom) {
+        const last = SECTIONS[SECTIONS.length - 1];
+        if (last && document.getElementById(last.id)) {
+          setActiveSection(prev => (prev === last.id ? prev : last.id));
+          return;
+        }
       }
-    }
+
+      let current: UnifiedSettingsSection = SECTIONS[0].id;
+      for (const section of SECTIONS) {
+        const node = document.getElementById(section.id);
+        if (!node) continue;
+        if (node.getBoundingClientRect().top <= stickyBottom) {
+          current = section.id;
+        } else {
+          break;
+        }
+      }
+      setActiveSection(prev => (prev === current ? prev : current));
+    };
+
+    const scheduleUpdate = () => {
+      if (rafId !== undefined) return;
+      rafId = window.requestAnimationFrame(updateActiveFromScroll);
+    };
+
+    const releaseSuppression = () => {
+      if (suppressObserverUntil.current > 0) {
+        suppressObserverUntil.current = 0;
+        scheduleUpdate();
+      }
+    };
+
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate, { passive: true });
+    window.addEventListener("wheel", releaseSuppression, { passive: true });
+    window.addEventListener("touchstart", releaseSuppression, { passive: true });
+
     return () => {
-      for (const node of nodes) observer.unobserve(node);
-      observer.disconnect();
+      if (rafId !== undefined) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+      window.removeEventListener("wheel", releaseSuppression);
+      window.removeEventListener("touchstart", releaseSuppression);
     };
   }, []);
 
   useEffect(() => {
-    const activePill = mobileNavRef.current?.querySelector<HTMLElement>(
-      ".unified-settings-jump-pill.is-active"
+    const nav = mobileNavRef.current;
+    if (!nav) return;
+    const activePill = nav.querySelector<HTMLElement>(".unified-settings-jump-pill.is-active");
+    if (!activePill) return;
+    // Scroll ONLY the horizontal pill container; never call Element.scrollIntoView() on a sticky
+    // nav child because Chromium scrolls the outer viewport and aborts smooth vertical jumps.
+    const targetLeft = Math.max(
+      0,
+      activePill.offsetLeft - (nav.clientWidth - activePill.offsetWidth) / 2
     );
-    activePill?.scrollIntoView?.({ inline: "nearest", block: "nearest" });
+    if (typeof nav.scrollTo === "function") {
+      const reduced =
+        typeof window !== "undefined" &&
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      nav.scrollTo({ left: targetLeft, behavior: reduced ? "auto" : "smooth" });
+    } else {
+      nav.scrollLeft = targetLeft;
+    }
   }, [activeSection]);
 
   const jumpToSection = useCallback((id: UnifiedSettingsSection) => {
     cancelDeepLinkRef.current?.();
     cancelDeepLinkRef.current = null;
-    suppressObserverUntil.current = Date.now() + 650;
+    suppressObserverUntil.current = Date.now() + 900;
     setActiveSection(id);
     scrollToTarget(id, true);
     try {

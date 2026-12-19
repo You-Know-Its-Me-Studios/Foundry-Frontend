@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ArrowUpRight } from "@/components/icons";
 import { PricingCard } from "@/components/ui/bento-pricing";
 import { useExpansion } from "../../app/expansion";
 import { usePerson } from "../../app/state";
@@ -247,8 +248,9 @@ export function AmityCredits() {
       )}
       {u && (u.fullAccess || u.eligible) && (
         <div className="actions">
-          <Link className="text-link" to="/alloy/amity/usage">
+          <Link className="button subtle small" to="/alloy/amity/usage">
             Open Amity AI Usage in Alloy
+            <ArrowUpRight size={15} aria-hidden="true" />
           </Link>
           {!u.fullAccess && (
             <Link className="button subtle small" to="/pricing#amity-packs">

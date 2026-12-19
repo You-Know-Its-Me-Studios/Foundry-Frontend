@@ -266,48 +266,51 @@ export function MembershipBand({
             priceSuffix={a.entitlements.introductionsUnlimited ? undefined : "available"}
           >
             {a.entitlements.introductionsUnlimited && (
-              <p>Your existing full access includes project applications.</p>
+              <p>Your existing full access includes project applications with no monthly limit.</p>
             )}
-            <dl className="compact-definition">
-              <div>
-                <dt>
-                  {a.entitlements.introductionsUnlimited ? "Monthly allowance" : "Included"}
-                </dt>
-                <dd>{a.entitlements.included}</dd>
-              </div>
-              {Boolean((a.entitlements as { packBids?: number }).packBids) && (
-                <div>
-                  <dt>Purchased Bid Packs</dt>
-                  <dd>{(a.entitlements as { packBids?: number }).packBids} (never expire)</dd>
-                </div>
-              )}
-              {!a.entitlements.introductionsUnlimited && (
-                <div>
-                  <dt>
-                    {a.entitlements.plus
-                      ? anotherFundedAllowance
-                        ? "Next monthly refresh"
-                        : fundedThrough
-                          ? "Billing period ends"
-                          : "Next paid refresh"
-                      : "Next free refresh"}
-                  </dt>
-                  <dd>
-                    {a.entitlements.plus && !anotherFundedAllowance && !fundedThrough ? (
-                      "Not Established"
-                    ) : (
-                      <DateLabel
-                        value={
-                          a.entitlements.plus && !anotherFundedAllowance && fundedThrough
-                            ? fundedThrough
-                            : a.entitlements.resetAt
-                        }
-                      />
-                    )}
-                  </dd>
-                </div>
-              )}
-            </dl>
+            {(!a.entitlements.introductionsUnlimited ||
+              Boolean((a.entitlements as { packBids?: number }).packBids)) && (
+              <dl className="compact-definition">
+                {!a.entitlements.introductionsUnlimited && (
+                  <div>
+                    <dt>Included</dt>
+                    <dd>{a.entitlements.included}</dd>
+                  </div>
+                )}
+                {Boolean((a.entitlements as { packBids?: number }).packBids) && (
+                  <div>
+                    <dt>Purchased Bid Packs</dt>
+                    <dd>{(a.entitlements as { packBids?: number }).packBids} (never expire)</dd>
+                  </div>
+                )}
+                {!a.entitlements.introductionsUnlimited && (
+                  <div>
+                    <dt>
+                      {a.entitlements.plus
+                        ? anotherFundedAllowance
+                          ? "Next monthly refresh"
+                          : fundedThrough
+                            ? "Billing period ends"
+                            : "Next paid refresh"
+                        : "Next free refresh"}
+                    </dt>
+                    <dd>
+                      {a.entitlements.plus && !anotherFundedAllowance && !fundedThrough ? (
+                        "Not Established"
+                      ) : (
+                        <DateLabel
+                          value={
+                            a.entitlements.plus && !anotherFundedAllowance && fundedThrough
+                              ? fundedThrough
+                              : a.entitlements.resetAt
+                          }
+                        />
+                      )}
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            )}
           </PricingCard>
           <GlintPassSummary />
           <AmityCredits />

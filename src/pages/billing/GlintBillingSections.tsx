@@ -86,15 +86,6 @@ export function GlintPassSummary() {
               : "Unlimited free-game play time on Glint, ad-free games and live streams, and live PASS chat perks."
           : `Includes monthly free-game time on Glint. Add Player Pass (${offerMonthlyLabel}) or Foundry Complete for unlimited play.`
       }
-      action={
-        <GlintActionLink
-          className="button subtle small"
-          path={status?.active ? "/account" : "/glint-pass"}
-        >
-          {status?.active ? "Manage Player Pass" : "View Player Pass"}{" "}
-          <ArrowUpRight size={15} aria-hidden="true" />
-        </GlintActionLink>
-      }
     >
       {status?.active && status.periodEnd && (
         <dl className="billing-meta">
@@ -106,6 +97,15 @@ export function GlintPassSummary() {
           </div>
         </dl>
       )}
+      <div className="actions">
+        <GlintActionLink
+          className="button subtle small"
+          path={status?.active ? "/account" : "/glint-pass"}
+        >
+          {status?.active ? "Manage Player Pass" : "View Player Pass"}{" "}
+          <ArrowUpRight size={15} aria-hidden="true" />
+        </GlintActionLink>
+      </div>
     </PricingCard>
   );
 }

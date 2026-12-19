@@ -560,8 +560,12 @@ describe("Pending Sign-In", () => {
 describe("UnifiedSettingsPage", () => {
   it("renders all 7 sections in one single-scroll page with a sticky inner left rail, zero 7-tab subnav, and deep-link scroll support", async () => {
     const scrolled: string[] = [];
+    let pillScrollIntoViewCalls = 0;
     const origScrollIntoView = Element.prototype.scrollIntoView;
     Element.prototype.scrollIntoView = function (this: Element) {
+      if (this.classList.contains("unified-settings-jump-pill")) {
+        pillScrollIntoViewCalls += 1;
+      }
       if (this.id) scrolled.push(this.id);
     };
     const origRaf = window.requestAnimationFrame;
@@ -758,6 +762,14 @@ describe("UnifiedSettingsPage", () => {
       });
       expect(billingLink.getAttribute("aria-current")).toBe("location");
       expect(scrolled).toContain("billing");
+      expect(pillScrollIntoViewCalls).toBe(0);
+      expect(container.querySelector(".billing-fee-highlight")).toBeNull();
+      expect(container.textContent).toContain("VAT / GST / Tax ID");
+      expect(container.textContent).toContain("Default Purchase Order (PO #)");
+      expect(container.textContent).toContain("Street Address");
+      expect(container.textContent).toContain("City");
+      expect(container.textContent).toContain("State / Province");
+      expect(container.textContent).toContain("Postal / ZIP Code");
       expect(container.textContent).toContain("dev@joinfoundry.xyz");
       expect(container.textContent).toContain("Multi-Factor Authentication");
     } finally {
@@ -768,8 +780,12 @@ describe("UnifiedSettingsPage", () => {
 
   it("re-aligns deep-link scroll on ResizeObserver hydration shifts and stops immediately on user scroll input", async () => {
     const scrolled: string[] = [];
+    let pillScrollIntoViewCalls = 0;
     const origScrollIntoView = Element.prototype.scrollIntoView;
     Element.prototype.scrollIntoView = function (this: Element) {
+      if (this.classList.contains("unified-settings-jump-pill")) {
+        pillScrollIntoViewCalls += 1;
+      }
       if (this.id) scrolled.push(this.id);
     };
     const origRaf = window.requestAnimationFrame;
@@ -945,6 +961,7 @@ describe("UnifiedSettingsPage", () => {
         resizeCallback?.([] as ResizeObserverEntry[], {} as ResizeObserver);
       });
       expect(scrolled.filter(id => id === "billing").length).toBe(afterResizeCount);
+      expect(pillScrollIntoViewCalls).toBe(0);
     } finally {
       Element.prototype.scrollIntoView = origScrollIntoView;
       window.requestAnimationFrame = origRaf;

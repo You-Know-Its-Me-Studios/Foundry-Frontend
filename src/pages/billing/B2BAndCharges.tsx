@@ -8,7 +8,11 @@ export function B2BInvoiceSettings() {
   const task = useTask();
   const [companyName, setCompanyName] = useState("");
   const [taxId, setTaxId] = useState("");
-  const [billingAddress, setBillingAddress] = useState("");
+  const [billingAddressLine1, setBillingAddressLine1] = useState("");
+  const [billingAddressLine2, setBillingAddressLine2] = useState("");
+  const [billingCity, setBillingCity] = useState("");
+  const [billingState, setBillingState] = useState("");
+  const [billingPostalCode, setBillingPostalCode] = useState("");
   const [billingCountry, setBillingCountry] = useState("");
   const [defaultPoNumber, setDefaultPoNumber] = useState("");
   const [billingEmail, setBillingEmail] = useState("");
@@ -20,6 +24,11 @@ export function B2BInvoiceSettings() {
         companyName?: string;
         taxId?: string;
         billingAddress?: string;
+        billingAddressLine1?: string;
+        billingAddressLine2?: string;
+        billingCity?: string;
+        billingState?: string;
+        billingPostalCode?: string;
         billingCountry?: string;
         defaultPoNumber?: string;
         billingEmail?: string;
@@ -29,7 +38,13 @@ export function B2BInvoiceSettings() {
         if (res.profile) {
           setCompanyName(res.profile.companyName || "");
           setTaxId(res.profile.taxId || "");
-          setBillingAddress(res.profile.billingAddress || "");
+          setBillingAddressLine1(
+            res.profile.billingAddressLine1 || res.profile.billingAddress || ""
+          );
+          setBillingAddressLine2(res.profile.billingAddressLine2 || "");
+          setBillingCity(res.profile.billingCity || "");
+          setBillingState(res.profile.billingState || "");
+          setBillingPostalCode(res.profile.billingPostalCode || "");
           setBillingCountry(res.profile.billingCountry || "");
           setDefaultPoNumber(res.profile.defaultPoNumber || "");
           setBillingEmail(res.profile.billingEmail || "");
@@ -86,19 +101,56 @@ export function B2BInvoiceSettings() {
           </Field>
         </div>
         <div className="form-grid">
-          <Field label="Billing Street Address">
-            <textarea
-              rows={2}
-              value={billingAddress}
-              maxLength={500}
-              placeholder="100 Indie Way, Suite 200, Austin, TX 78701"
-              onChange={e => setBillingAddress(e.target.value)}
+          <Field label="Street Address">
+            <input
+              value={billingAddressLine1}
+              maxLength={200}
+              autoComplete="address-line1"
+              placeholder="100 Indie Way"
+              onChange={e => setBillingAddressLine1(e.target.value)}
+            />
+          </Field>
+          <Field label="Apt / Suite (optional)">
+            <input
+              value={billingAddressLine2}
+              maxLength={200}
+              autoComplete="address-line2"
+              placeholder="Suite 200"
+              onChange={e => setBillingAddressLine2(e.target.value)}
+            />
+          </Field>
+          <Field label="City">
+            <input
+              value={billingCity}
+              maxLength={120}
+              autoComplete="address-level2"
+              placeholder="Austin"
+              onChange={e => setBillingCity(e.target.value)}
+            />
+          </Field>
+          <Field label="State / Province">
+            <input
+              value={billingState}
+              maxLength={120}
+              autoComplete="address-level1"
+              placeholder="TX"
+              onChange={e => setBillingState(e.target.value)}
+            />
+          </Field>
+          <Field label="Postal / ZIP Code">
+            <input
+              value={billingPostalCode}
+              maxLength={40}
+              autoComplete="postal-code"
+              placeholder="78701"
+              onChange={e => setBillingPostalCode(e.target.value)}
             />
           </Field>
           <Field label="Country / Region">
             <input
               value={billingCountry}
               maxLength={80}
+              autoComplete="country-name"
               placeholder="United States"
               onChange={e => setBillingCountry(e.target.value)}
             />
@@ -114,7 +166,11 @@ export function B2BInvoiceSettings() {
                 await request("/member-tools/billing-profile", "PUT", {
                   companyName,
                   taxId,
-                  billingAddress,
+                  billingAddressLine1,
+                  billingAddressLine2,
+                  billingCity,
+                  billingState,
+                  billingPostalCode,
                   billingCountry,
                   defaultPoNumber,
                   billingEmail
@@ -179,108 +235,126 @@ export function FoundryChargesTable({
               </tr>
             </thead>
             <tbody>
-              <tr className="billing-fee-highlight">
-                <td data-label="Surface">
+              <tr>
+                <td className="fee-col-surface">
                   <div className="billing-fee-surface">
                     <strong>UX Testing</strong>
                     <Badge tone="active">No Foundry cut</Badge>
                   </div>
                 </td>
-                <td data-label="Free" className="is-num settings-tabular">
+                <td className="fee-col-rate fee-col-free is-num settings-tabular">
+                  <span className="fee-tier-label">Free</span>
                   <strong>0%</strong>
                 </td>
-                <td data-label="Suite ($15/mo)" className="is-num settings-tabular">
+                <td className="fee-col-rate fee-col-suite is-num settings-tabular">
+                  <span className="fee-tier-label">Suite</span>
                   <strong>0%</strong>
                 </td>
-                <td data-label="Complete ($39/mo)" className="is-num settings-tabular">
+                <td className="fee-col-rate fee-col-complete is-num settings-tabular">
+                  <span className="fee-tier-label">Complete</span>
                   <strong>0%</strong>
                 </td>
-                <td data-label="Terms" className="muted">
+                <td className="fee-col-terms muted">
                   Direct Stripe payouts to human playtesters; no Foundry cut
                 </td>
               </tr>
               <tr>
-                <td data-label="Surface">
+                <td className="fee-col-surface">
                   <strong>Marketplace, Courses &amp; Glint Sales</strong>
                 </td>
-                <td data-label="Free" className="is-num settings-tabular">
-                  {formatPct(freeTier?.productCommissionBps, "10%")}
+                <td className="fee-col-rate fee-col-free is-num settings-tabular">
+                  <span className="fee-tier-label">Free</span>
+                  <span>{formatPct(freeTier?.productCommissionBps, "10%")}</span>
                 </td>
-                <td data-label="Suite ($15/mo)" className="is-num settings-tabular">
-                  5% (Creator Suite)
+                <td className="fee-col-rate fee-col-suite is-num settings-tabular">
+                  <span className="fee-tier-label">Suite</span>
+                  <span>5% (Creator Suite)</span>
                 </td>
-                <td data-label="Complete ($39/mo)" className="is-num settings-tabular">
-                  {formatPct(completeTier?.productCommissionBps, "3%")}
+                <td className="fee-col-rate fee-col-complete is-num settings-tabular">
+                  <span className="fee-tier-label">Complete</span>
+                  <span>{formatPct(completeTier?.productCommissionBps, "3%")}</span>
                 </td>
-                <td data-label="Terms" className="muted">
+                <td className="fee-col-terms muted">
                   No per-sale surcharge; Stripe card processing is separate
                 </td>
               </tr>
               <tr>
-                <td data-label="Surface">
+                <td className="fee-col-surface">
                   <strong>Live Monetization</strong>
                 </td>
-                <td data-label="Free" className="is-num settings-tabular">
-                  10%
+                <td className="fee-col-rate fee-col-free is-num settings-tabular">
+                  <span className="fee-tier-label">Free</span>
+                  <span>10%</span>
                 </td>
-                <td data-label="Suite ($15/mo)" className="is-num settings-tabular">
-                  5% (Live Suite)
+                <td className="fee-col-rate fee-col-suite is-num settings-tabular">
+                  <span className="fee-tier-label">Suite</span>
+                  <span>5% (Live Suite)</span>
                 </td>
-                <td data-label="Complete ($39/mo)" className="is-num settings-tabular">
-                  3%
+                <td className="fee-col-rate fee-col-complete is-num settings-tabular">
+                  <span className="fee-tier-label">Complete</span>
+                  <span>3%</span>
                 </td>
-                <td data-label="Terms" className="muted">
+                <td className="fee-col-terms muted">
                   Tips, memberships, gifted subs, pitch boosts, Showdowns, tickets, and Micro-Sprints
                 </td>
               </tr>
               <tr>
-                <td data-label="Surface">
+                <td className="fee-col-surface">
                   <strong>Collaborator Seats</strong>
                 </td>
-                <td data-label="Free" className="is-num settings-tabular">
-                  $0
+                <td className="fee-col-rate fee-col-free is-num settings-tabular">
+                  <span className="fee-tier-label">Free</span>
+                  <span>$0</span>
                 </td>
-                <td data-label="Suite ($15/mo)" className="is-num settings-tabular">
-                  $0
+                <td className="fee-col-rate fee-col-suite is-num settings-tabular">
+                  <span className="fee-tier-label">Suite</span>
+                  <span>$0</span>
                 </td>
-                <td data-label="Complete ($39/mo)" className="is-num settings-tabular">
-                  $0
+                <td className="fee-col-rate fee-col-complete is-num settings-tabular">
+                  <span className="fee-tier-label">Complete</span>
+                  <span>$0</span>
                 </td>
-                <td data-label="Terms" className="muted">
+                <td className="fee-col-terms muted">
                   Unlimited collaborators in Projects and Alloy Hubs
                 </td>
               </tr>
               <tr>
-                <td data-label="Surface">
+                <td className="fee-col-surface">
                   <strong>Shared Cloud Storage</strong>
                 </td>
-                <td data-label="Free" className="is-num settings-tabular">
-                  {formatStorage(freeTier?.storageBytes, "5 GB")}
+                <td className="fee-col-rate fee-col-free is-num settings-tabular">
+                  <span className="fee-tier-label">Free</span>
+                  <span>{formatStorage(freeTier?.storageBytes, "5 GB")}</span>
                 </td>
-                <td data-label="Suite ($15/mo)" className="is-num settings-tabular">
-                  +100 GB (Creator / Alloy)
+                <td className="fee-col-rate fee-col-suite is-num settings-tabular">
+                  <span className="fee-tier-label">Suite</span>
+                  <span>+100 GB (Creator / Alloy)</span>
                 </td>
-                <td data-label="Complete ($39/mo)" className="is-num settings-tabular">
-                  {formatStorage(completeTier?.storageBytes, "250 GB")}
+                <td className="fee-col-rate fee-col-complete is-num settings-tabular">
+                  <span className="fee-tier-label">Complete</span>
+                  <span>{formatStorage(completeTier?.storageBytes, "250 GB")}</span>
                 </td>
-                <td data-label="Terms" className="muted">
+                <td className="fee-col-terms muted">
                   Stackable +250 GB R2 packs available anytime
                 </td>
               </tr>
               <tr>
-                <td data-label="Surface">
+                <td className="fee-col-surface">
                   <strong>Stored Video &amp; Replays</strong>
                 </td>
-                <td data-label="Free" className="is-num settings-tabular">
-                  120 min (14d)
+                <td className="fee-col-rate fee-col-free is-num settings-tabular">
+                  <span className="fee-tier-label">Free</span>
+                  <span>120 min (14d)</span>
                 </td>
-                <td data-label="Suite ($15/mo)" className="is-num settings-tabular">
-                  1,200 min (90d, Live)
+                <td className="fee-col-rate fee-col-suite is-num settings-tabular">
+                  <span className="fee-tier-label">Suite</span>
+                  <span>1,200 min (90d, Live)</span>
                 </td>
-                <td data-label="Complete ($39/mo)" className="is-num settings-tabular">
-                  3,600 min (permanent)
+                <td className="fee-col-rate fee-col-complete is-num settings-tabular">
+                  <span className="fee-tier-label">Complete</span>
+                  <span>3,600 min (permanent)</span>
                 </td>
-                <td data-label="Terms" className="muted">
+                <td className="fee-col-terms muted">
                   Max upload 20m / 120m / 240m; live session cap 3h / 8h / 12h
                 </td>
               </tr>
