@@ -35,7 +35,7 @@ export const roadmap: RoadmapItem[] = [
     stage: "shipped",
     title: "Wave 2: Merit-Ranked UX Testing",
     summary:
-      "Post Glint builds, web apps (with enforced Mobile, Desktop, or Either device checks), TestFlight links, or Package X-Ray scanned APKs and ZIPs with strict dev-curated tasks, required/optional toggles, custom character floors, response formats, per-task proof, minimum time-on-test gates, prompt-echo blocking, and duplicate screenshot detection. Paid tests ($3 to $500 per report) pay Trusted testers directly via Stripe Hosted Checkout with no Foundry cut, randomized ~50% partial report previews until paid, a One-Strike permanent paid-testing ban for non-paying creators, and public Probation merit gating.",
+      "Post Glint builds, web apps (with enforced Mobile, Desktop, or Either device checks), TestFlight links, or Package X-Ray scanned APKs and ZIPs with strict dev-curated tasks, required/optional toggles, custom character floors, response formats, per-task proof, minimum time-on-test gates, prompt-echo blocking, and duplicate screenshot detection. Paid tests ($3 to $500 per report) pay Trusted testers directly via Stripe Hosted Checkout, with randomized ~50% partial report previews until paid, a One-Strike permanent paid-testing ban for non-paying creators, and public Probation merit gating.",
     area: "UX Testing",
     date: "2026-12-10"
   },

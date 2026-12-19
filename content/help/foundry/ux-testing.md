@@ -1,6 +1,6 @@
 ---
 title: "UX Testing and Playtests"
-description: "Run structured human playtests on Glint builds, web apps, TestFlight links, or Package X-Ray inspected APKs and ZIPs with no Foundry cut on tester payouts."
+description: "Run structured human playtests on Glint builds, web apps, TestFlight links, or Package X-Ray inspected APKs and ZIPs with direct Stripe payouts."
 keywords: [ux testing, playtest, playtesters, beta testing, tester rank, probation, trusted, verified, bounty, feedback, bug report, testing/new]
 ---
 
@@ -20,7 +20,7 @@ You can link a campaign directly to an existing Foundry project (`/testing/new?p
 ## Free Tests and Paid Tester Bounties
 
 - **Free community tests:** Open unpaid playtests on any Foundry membership, including Free.
-- **Paid tester bounties:** Fund tester rewards upfront via Stripe Connect. Foundry takes **zero platform cut** on playtester payouts (standard Stripe processing applies).
+- **Paid tester bounties:** Pay Trusted testers directly ($3 to $500 per report) via Stripe Hosted Checkout when you unlock each report (standard Stripe processing applies).
 
 ## Merit-Based Tester Ranks
 

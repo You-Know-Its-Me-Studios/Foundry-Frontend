@@ -57,7 +57,7 @@ export function ColdHomeHero({
         </li>
         <li>
           <span>UX Testing</span>
-          <b>Free or paid, no Foundry cut</b>
+          <b>Free or direct Stripe payouts</b>
         </li>
         <li>
           <span>Creator payout</span>

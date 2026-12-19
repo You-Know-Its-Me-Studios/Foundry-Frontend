@@ -16,7 +16,7 @@ Each tier or suite sets allowances shown on [Pricing](/pricing):
 - **Creator Channel & Video storage:** 120 min stored video on Free (20 min max upload, 3h live streams, 14-day stream replays), 1,200 min with Live Suite (120 min max upload, 8h live streams, 90-day replays), and 3,600 min on Foundry Complete (240 min max upload, 12h live streams, permanent replays).
 - **The Foundry platform fee** on paid Commerce sales (Marketplace products, courses, and paid Glint games): **10%** flat on Free (zero per-sale surcharge beyond Stripe processing), **5%** with Creator Suite, and **3%** on Foundry Complete.
 - **Live monetization fees** (tips, channel memberships, gifted subs, pitch boosts, Showdowns, video tickets, and Micro-Sprints): **10%** flat on Free, **5%** with Live Suite, and **3%** on Foundry Complete.
-- **Free playtesting options (no Foundry cut).** Run unpaid community tests for free or pay testers directly via Stripe with no Foundry cut on tester bounties.
+- **Free and paid playtesting.** Run unpaid community tests for free or pay testers directly via Stripe.
 
 Tools across Free, Suites, and Foundry Complete:
 

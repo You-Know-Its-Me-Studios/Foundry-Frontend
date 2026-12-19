@@ -150,7 +150,8 @@ it("shows the redesigned Cold Marketing Homepage with approved wordmark, animate
   expect(container.textContent).not.toContain("\u2014");
   expect(container.querySelector('.front-hero-actions a[href="/register?app=foundry"]')).not.toBeNull();
   expect(container.querySelector(".front-hero-facts")?.textContent).toContain("Free to invite");
-  expect(container.querySelector(".front-hero-facts")?.textContent).toContain("Free or paid, no Foundry cut");
+  expect(container.querySelector(".front-hero-facts")?.textContent).toContain("Free or direct Stripe payouts");
+  expect(container.textContent).not.toMatch(/foundry cut/i);
   expect(container.querySelector(".front-hero-facts")?.textContent).toContain("Up to 97%");
   expect(container.querySelector(".front-suites-band h2")?.textContent).toBe("Start free. Add suites.");
   expect(container.querySelectorAll(".front-suite-term")).toHaveLength(6);

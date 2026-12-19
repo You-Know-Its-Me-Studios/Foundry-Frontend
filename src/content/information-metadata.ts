@@ -13,7 +13,7 @@ export const informationMetadata: Record<string, { title: string; description: s
   "/testing": {
     title: "UX Testing · Foundry",
     description:
-      "Free and paid human UX testing and playtests with no Foundry cut. Post Glint builds, web apps, TestFlight links, or Package X-Ray scanned APKs and ZIPs to a merit-ranked tester pool."
+      "Free and paid human UX testing and playtests with direct Stripe payouts. Post Glint builds, web apps, TestFlight links, or Package X-Ray scanned APKs and ZIPs to a merit-ranked tester pool."
   },
   "/marketplace/seller-agreement": {
     title: "Creator Payout Agreement",
