@@ -26,6 +26,31 @@
   border-radius: var(--radius-md, 6px);
   background: var(--surface-2);
 }
+.agent-killswitch-bar .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.agent-quiet-link {
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+.agent-quiet-link:hover {
+  color: var(--accent-text);
+  text-decoration-color: var(--accent-text);
+}
+@media (max-width: 720px) {
+  .agent-killswitch-bar .actions {
+    width: 100%;
+  }
+  .agent-killswitch-bar .actions > .button {
+    flex: 1 1 135px;
+    justify-content: center;
+  }
+}
 .agent-killswitch-copy {
   display: flex;
   flex-direction: column;

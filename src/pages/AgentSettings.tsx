@@ -271,7 +271,7 @@ function SetupInstructions({ endpoint }: { endpoint: string }) {
 
         <p className="small muted agent-setup-foot">
           Prefer not to sign in from the app? Create a personal token below instead.{" "}
-          <Link className="text-link" to="/help/developers/mcp">
+          <Link className="agent-quiet-link" to="/help/developers/mcp">
             How AI agents work with Foundry
           </Link>
         </p>
@@ -369,18 +369,18 @@ function ConnectedApps({ areas }: { areas: AgentArea[] }) {
               <tbody>
                 {apps.data.items.map(app => (
                   <tr key={app.grantId}>
-                    <td data-label="App">
+                    <td className="agent-col-primary">
                       <strong>{app.name}</strong>
                       <div className="small muted">{app.redirectHost}</div>
                     </td>
-                    <td data-label="Scopes" className="small muted">
+                    <td className="agent-col-scopes small muted">
                       {scopeSummary(areas, app.scopes)}
                     </td>
-                    <td data-label="Activity" className="small muted settings-tabular">
+                    <td className="agent-col-activity small muted settings-tabular">
                       <div>Connected {when(app.connectedAt)}</div>
                       <div>{app.lastUsedAt ? `Last used ${when(app.lastUsedAt)}` : "Not used yet"}</div>
                     </td>
-                    <td data-label="Access" className="is-actions">
+                    <td className="agent-col-actions is-actions">
                       <button type="button" className="button subtle small" onClick={() => setEnding(app)}>
                         Disconnect
                       </button>
@@ -590,13 +590,13 @@ function PersonalTokens({ endpoint }: { endpoint: string }) {
               <tbody>
                 {tokens.data.items.map(item => (
                   <tr key={item.id}>
-                    <td data-label="Token">
+                    <td className="agent-col-primary">
                       <strong>{item.name}</strong>
                       <div className="small muted">
                         <code>{item.prefix}…</code>
                       </div>
                     </td>
-                    <td data-label="Scopes & Guardrails" className="small muted">
+                    <td className="agent-col-scopes small muted">
                       <div>{scopeSummary(areas, item.scopes)}</div>
                       {(item.dailyWriteLimit || item.allowedProjectIds?.length || item.coordination) && (
                         <div>
@@ -612,11 +612,11 @@ function PersonalTokens({ endpoint }: { endpoint: string }) {
                         </div>
                       )}
                     </td>
-                    <td data-label="Activity" className="small muted settings-tabular">
+                    <td className="agent-col-activity small muted settings-tabular">
                       <div>Created {when(item.createdAt)}</div>
                       <div>{item.lastUsedAt ? `Last used ${when(item.lastUsedAt)}` : "Not used yet"}</div>
                     </td>
-                    <td data-label="Access" className="is-actions">
+                    <td className="agent-col-actions is-actions">
                       <button type="button" className="button subtle small" onClick={() => setRevoking(item)}>
                         Revoke
                       </button>
@@ -826,17 +826,17 @@ function ActivityLog() {
               <tbody>
                 {audit.data.items.map(entry => (
                   <tr key={entry.id}>
-                    <td data-label="Event">
+                    <td className="audit-col-event">
                       <strong>{entry.summary}</strong>
                       {entry.target && <div className="small muted">{entry.target}</div>}
                     </td>
-                    <td data-label="Category">
+                    <td className="audit-col-category">
                       <Badge>{entry.category}</Badge>
                     </td>
-                    <td data-label="Action" className="small muted">
+                    <td className="audit-col-action small muted">
                       <code>{entry.action}</code>
                     </td>
-                    <td data-label="Time" className="is-num small muted settings-tabular">
+                    <td className="audit-col-time is-num small muted settings-tabular">
                       {when(entry.at)}
                     </td>
                   </tr>

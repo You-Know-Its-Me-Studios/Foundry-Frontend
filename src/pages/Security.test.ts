@@ -481,6 +481,7 @@ describe("Security Controls", () => {
     });
     await render();
     expect(container.querySelector(".passkey-table")).not.toBeNull();
+    expect(container.querySelectorAll(".passkey-table td[data-label]")).toHaveLength(0);
     expect(container.textContent).toContain("Studio Laptop");
     expect(container.textContent).toContain("1 / 10");
     expect(button("Rename")).toBeTruthy();
@@ -764,6 +765,7 @@ describe("UnifiedSettingsPage", () => {
       expect(scrolled).toContain("billing");
       expect(pillScrollIntoViewCalls).toBe(0);
       expect(container.querySelector(".billing-fee-highlight")).toBeNull();
+      expect(container.querySelectorAll(".settings-table td[data-label]")).toHaveLength(0);
       expect(container.textContent).toContain("VAT / GST / Tax ID");
       expect(container.textContent).toContain("Default Purchase Order (PO #)");
       expect(container.textContent).toContain("Street Address");

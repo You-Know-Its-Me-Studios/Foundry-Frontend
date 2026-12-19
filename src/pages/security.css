@@ -45,6 +45,9 @@
   overflow-wrap: anywhere;
   font-weight: 600;
 }
+.passkey-mobile-prefix {
+  display: none;
+}
 .passkey-rename-form {
   padding: 6px 0;
 }

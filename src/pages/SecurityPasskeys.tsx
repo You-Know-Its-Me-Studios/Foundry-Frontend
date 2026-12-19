@@ -268,16 +268,24 @@ export function PasskeySettings({
                       </td>
                     ) : (
                       <>
-                        <td data-label="Passkey">
+                        <td className="passkey-col-primary">
                           <strong className="passkey-name">{passkey.name}</strong>
                         </td>
-                        <td data-label="Added" className="settings-tabular muted">
+                        <td className="passkey-col-added settings-tabular muted">
+                          <span className="passkey-mobile-prefix">Added </span>
                           {day(passkey.createdAt)}
                         </td>
-                        <td data-label="Last Used" className="settings-tabular muted">
-                          {passkey.lastUsedAt ? day(passkey.lastUsedAt) : "Not used yet"}
+                        <td className="passkey-col-used settings-tabular muted">
+                          {passkey.lastUsedAt ? (
+                            <>
+                              <span className="passkey-mobile-prefix">Last used </span>
+                              {day(passkey.lastUsedAt)}
+                            </>
+                          ) : (
+                            "Not used yet"
+                          )}
                         </td>
-                        <td data-label="Actions" className="is-actions">
+                        <td className="passkey-col-actions is-actions">
                           <div className="actions">
                             <button
                               type="button"

@@ -217,7 +217,7 @@ function ProfileQuickSection() {
                 <Link className="button subtle small" to="/workspace/profile">
                   Edit Full Profile &amp; Resume
                 </Link>
-                <Link className="text-link small" to={profilePath(person)}>
+                <Link className="button subtle small" to={profilePath(person)}>
                   View Public Profile
                   <ArrowUpRight size={14} aria-hidden="true" />
                 </Link>
@@ -451,7 +451,10 @@ function EmbeddedAgreementsBand() {
                     <p className="muted small">No recorded agreements yet.</p>
                   ) : (
                     <div className="settings-table-wrap">
-                      <table className="settings-table" aria-label="Accepted and signed agreements">
+                      <table
+                        className="settings-table settings-agreements-table"
+                        aria-label="Accepted and signed agreements"
+                      >
                         <thead>
                           <tr>
                             <th scope="col">Agreement</th>
@@ -465,7 +468,7 @@ function EmbeddedAgreementsBand() {
                             const sep = url.includes("?") ? "&" : "?";
                             return (
                               <tr key={row.key}>
-                                <td data-label="Agreement">
+                                <td className="agreement-col-primary">
                                   <strong>
                                     {row.title || "Seller Agreement"}
                                     {row.role ? ` · ${row.role}` : ""}
@@ -476,13 +479,13 @@ function EmbeddedAgreementsBand() {
                                     {row.at ? ` · ${new Date(row.at).toLocaleDateString()}` : ""}
                                   </div>
                                 </td>
-                                <td data-label="Status">
+                                <td className="agreement-col-status">
                                   <Badge tone="active">{row.badge}</Badge>
                                 </td>
-                                <td data-label="Copy" className="is-actions">
+                                <td className="agreement-col-actions is-actions">
                                   <div className="actions">
                                     <a
-                                      className="text-link small"
+                                      className="button subtle small"
                                       href={`${url}${sep}view=1`}
                                       target="_blank"
                                       rel="noopener noreferrer"
@@ -490,7 +493,7 @@ function EmbeddedAgreementsBand() {
                                       View
                                     </a>
                                     <a
-                                      className="text-link small agreement-download"
+                                      className="button subtle small agreement-download"
                                       href={`${url}${sep}download=1`}
                                       download
                                     >
@@ -757,7 +760,7 @@ export function UnifiedSettingsPage({ initialSection }: UnifiedSettingsPageProps
             <ArrowRight size={14} aria-hidden="true" />
           </Link>
           {person && (
-            <Link className="text-link small" to={profilePath(person)}>
+            <Link className="button subtle small" to={profilePath(person)}>
               Public Profile
               <ArrowUpRight size={14} aria-hidden="true" />
             </Link>
