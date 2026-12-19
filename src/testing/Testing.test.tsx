@@ -366,7 +366,9 @@ describe("TestingCreate", () => {
     await act(async () => paidToggle.click());
     await flush();
 
-    expect(container.textContent).toContain("Pay on Approval · Direct to Tester (No Foundry Cut)");
+    expect(container.textContent).toContain("Pay on Approval · Direct to Tester");
+    expect(container.textContent).not.toContain("No Foundry Cut");
+    expect(container.textContent).not.toContain("Foundry Cut");
     expect(container.textContent).toContain("Charged Upfront Today");
     expect(container.textContent).toContain("One-Strike Rule");
     expect(container.textContent).not.toContain("Connect Stripe to Post a Paid Test");

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useApp, useTask } from "../../app/state";
-import { Badge, Field } from "../../components/ui";
+import { Field } from "../../components/ui";
 import { request } from "../../services/api";
 
 export function B2BInvoiceSettings() {
@@ -237,10 +237,7 @@ export function FoundryChargesTable({
             <tbody>
               <tr>
                 <td className="fee-col-surface">
-                  <div className="billing-fee-surface">
-                    <strong>UX Testing</strong>
-                    <Badge tone="active">No Foundry cut</Badge>
-                  </div>
+                  <strong>UX Testing</strong>
                 </td>
                 <td className="fee-col-rate fee-col-free is-num settings-tabular">
                   <span className="fee-tier-label">Free</span>
@@ -255,7 +252,7 @@ export function FoundryChargesTable({
                   <strong>0%</strong>
                 </td>
                 <td className="fee-col-terms muted">
-                  Direct Stripe payouts to human playtesters; no Foundry cut
+                  Direct Stripe payouts to human playtesters
                 </td>
               </tr>
               <tr>

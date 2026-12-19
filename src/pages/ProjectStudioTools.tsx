@@ -1038,7 +1038,6 @@ export function ProjectContractorGrantsPanel({ projectId }: { projectId: string 
             for free, with zero billing, payout, or ownership permissions.
           </p>
         </div>
-        <Badge tone="active">Free · No Seat Cost</Badge>
       </div>
 
       <ErrorBox error={task.error} />

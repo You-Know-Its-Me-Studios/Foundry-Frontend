@@ -89,7 +89,7 @@ const FREE_CORE_PILLS = [
   "5h/mo verified free play",
   "Alloy Hubs, Kanban & Workbench",
   "50+ free MCP tools",
-  "Free playtesting options (no Foundry cut)",
+  "Free & paid playtesting",
   "Package X-Ray & Proofline",
   "Creator Channel & Showdowns",
   "3D Business Card, Resume & Presskit"

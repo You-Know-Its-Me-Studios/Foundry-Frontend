@@ -599,7 +599,7 @@ export function TestingDetail() {
 
               {isPaid && (
                 <div className="testing-subpanel">
-                  <strong>Direct Payout (No Foundry Cut)</strong>
+                  <strong>Direct Payout</strong>
                   <p className="testing-muted">
                     After you submit, the creator previews a randomized 50% sample and pays{" "}
                     {formatCents(request.bountyPerTesterCents)} directly to your Stripe account to
@@ -614,7 +614,7 @@ export function TestingDetail() {
                   <strong>Connect Stripe to Claim Paid Tests</strong>
                   <p>
                     {payoutReadiness?.reason ||
-                      "Connect your Stripe account once so creators can pay you directly with no Foundry cut."}
+                      "Connect your Stripe account once so creators can pay you directly."}
                   </p>
                   <div className="testing-row">
                     <button

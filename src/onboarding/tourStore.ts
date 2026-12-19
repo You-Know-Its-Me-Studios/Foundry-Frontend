@@ -58,7 +58,7 @@ export const PICKER_OPTIONS: readonly PickerOptionDef[] = [
     id: "testing",
     backendGoal: "testing",
     title: "Get playtesters",
-    description: "Test Glint, web, TestFlight, APK, or desktop ZIP builds with human testers. $0 Foundry cut.",
+    description: "Test Glint, web, TestFlight, APK, or desktop ZIP builds with human testers.",
     pathLabel: "Foundry › UX Testing",
     destinationLabel: "New test request",
     destinationPath: "/testing/new"

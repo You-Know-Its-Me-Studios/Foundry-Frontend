@@ -82,7 +82,7 @@ export function SubmissionReviewPanel({
           <div>
             <strong>Approve, Rate &amp; Pay Directly ({formatCents(item.claim.bountyCents)})</strong>
             <p className="testing-muted">
-              Stripe Hosted Checkout pays @{item.tester.handle} directly with no Foundry cut and unlocks 100% of this report immediately. Low ratings (1-2*) drop sloppy testers to Probation.
+              Stripe Hosted Checkout pays @{item.tester.handle} directly and unlocks 100% of this report immediately. Low ratings (1-2*) drop sloppy testers to Probation.
             </p>
           </div>
           <StarRatingInput

@@ -261,8 +261,7 @@ function StepBody({
                   {mobile ? "More › Foundry › UX Testing" : "Foundry › UX Testing"}
                 </span>
                 <p className="guided-tour-door-text">
-                  Test Glint, web, TestFlight, APK, or desktop ZIP builds with human testers. $0
-                  Foundry cut on tester payouts.
+                  Test Glint, web, TestFlight, APK, or desktop ZIP builds with human testers.
                 </p>
               </div>
             </div>

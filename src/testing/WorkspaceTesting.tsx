@@ -388,7 +388,7 @@ export function WorkspaceTesting() {
             </div>
 
             <p className="testing-muted">
-              Creators pay approved reports directly into your connected Stripe account with no Foundry cut. Free ($0) tests need no Stripe setup, and testers never need separate identity verification.
+              Creators pay approved reports directly into your connected Stripe account. Free ($0) tests need no Stripe setup, and testers never need separate identity verification.
             </p>
 
             <div className="testing-subpanel">
@@ -721,7 +721,7 @@ export function WorkspaceTesting() {
                 <Empty
                   icon="products"
                   title="No paid test reports yet"
-                  body="Approved paid test reports pay directly into your connected Stripe account with no Foundry cut."
+                  body="Approved paid test reports pay directly into your connected Stripe account."
                 />
               ) : (
                 <div className="testing-table-wrap">

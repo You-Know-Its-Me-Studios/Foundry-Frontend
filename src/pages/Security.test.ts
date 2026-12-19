@@ -765,6 +765,7 @@ describe("UnifiedSettingsPage", () => {
       expect(scrolled).toContain("billing");
       expect(pillScrollIntoViewCalls).toBe(0);
       expect(container.querySelector(".billing-fee-highlight")).toBeNull();
+      expect(container.textContent).not.toContain("No Foundry cut");
       expect(container.querySelectorAll(".settings-table td[data-label]")).toHaveLength(0);
       expect(container.textContent).toContain("VAT / GST / Tax ID");
       expect(container.textContent).toContain("Default Purchase Order (PO #)");

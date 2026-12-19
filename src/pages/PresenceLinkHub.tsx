@@ -224,12 +224,11 @@ export function PresenceLinkHub() {
           <section className="toolkit-card">
             <div className="toolkit-card-head">
               <div>
-                <h2>Link-in-Bio (Free)</h2>
+                <h2>Link-in-Bio</h2>
                 <p className="toolkit-card-sub">
                   Your links appear on your canonical profile hub ({canonicalProfileUrl || "/people/you"}) and at /links/{cleanSlug || "you"}. Basic Link-in-Bio is free for all accounts; 30-day click analytics are included in Pro.
                 </p>
               </div>
-              <Badge tone="active">Free</Badge>
             </div>
 
             {publicLinkUrl && (

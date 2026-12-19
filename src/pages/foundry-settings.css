@@ -485,12 +485,6 @@
   color: var(--ink);
   font-size: 12.5px;
 }
-.billing-fee-surface {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
 .billing-fee-table .fee-tier-label {
   display: none;
 }

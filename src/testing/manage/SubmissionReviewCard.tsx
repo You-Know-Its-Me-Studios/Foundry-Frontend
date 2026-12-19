@@ -201,7 +201,7 @@ export function SubmissionReviewCard({
             {stats?.answeredTasks ?? item.scenarioResults.length} tasks shown)
           </strong>
           <p>
-            Preview tasks are chosen randomly per report so testers cannot predict which answers show up. Pay {formatCents(item.claim.bountyCents)} directly to @{item.tester.handle} via Stripe Checkout (no Foundry cut) to unlock all remaining tasks, bug reproduction steps, full session recording, and locked proof.
+            Preview tasks are chosen randomly per report so testers cannot predict which answers show up. Pay {formatCents(item.claim.bountyCents)} directly to @{item.tester.handle} via Stripe Checkout to unlock all remaining tasks, bug reproduction steps, full session recording, and locked proof.
           </p>
         </div>
       )}
