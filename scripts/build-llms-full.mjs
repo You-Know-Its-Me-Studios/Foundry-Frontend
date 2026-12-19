@@ -5,6 +5,7 @@
 import { readFile, rename, rm, writeFile } from "node:fs/promises";
 import { CANONICAL_ORIGIN } from "../src/domain/public-routes.ts";
 import { paths as startingGuides, startingGuideMarkdown } from "../src/content/learning-start.ts";
+import { helpFaqMarkdown } from "../src/content/help-faq.ts";
 import { llmsSections } from "../src/content/llms-sections.ts";
 
 const PUBLIC = new URL("../public/", import.meta.url);
@@ -34,8 +35,10 @@ const blogList = Array.isArray(blog.posts) && blog.posts.length
 
 const text = `# Foundry Help Center and Guides
 
-> The full text of every public Help Center article and public guide on Foundry, Alloy and Glint, plus summaries of published Foundry Blog posts. The index of Foundry's public pages is ${CANONICAL_ORIGIN}/llms.txt.
+> The full text of every public Help Center article, Help Center Common Questions (FAQ), and public guide on Foundry, Alloy and Glint, plus summaries of published Foundry Blog posts. The index of Foundry's public pages is ${CANONICAL_ORIGIN}/llms.txt.
 ${llmsSections()}${blogList}
+${helpFaqMarkdown()}
+
 ${documents.map(({ path, markdown }) => `---\n\nSource: ${CANONICAL_ORIGIN}${path}\n\n${markdown.trim()}\n`).join("\n")}`;
 
 const final = new URL("llms-full.txt", PUBLIC), temporary = new URL(`llms-full.${process.pid}.tmp`, PUBLIC);

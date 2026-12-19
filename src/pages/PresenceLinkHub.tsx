@@ -226,7 +226,7 @@ export function PresenceLinkHub() {
               <div>
                 <h2>Link-in-Bio</h2>
                 <p className="toolkit-card-sub">
-                  Your links appear on your canonical profile hub ({canonicalProfileUrl || "/people/you"}) and at /links/{cleanSlug || "you"}. Basic Link-in-Bio is free for all accounts; 30-day click analytics are included in Pro.
+                  Your links appear on your canonical profile hub ({canonicalProfileUrl || "/people/you"}) and at /links/{cleanSlug || "you"}. Basic Link-in-Bio is free for all accounts; 30-day click analytics are included in Creator Suite and Foundry Complete.
                 </p>
               </div>
             </div>

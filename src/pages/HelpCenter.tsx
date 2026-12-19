@@ -100,7 +100,7 @@ export function HelpHome() {
           <h2 id="help-faq">Common Questions</h2>
           <div className="help-faq-groups">
             {faq.map(group => (
-              <div key={group.id} id={group.id} className="help-faq">
+              <section key={group.id} id={group.id} className="help-faq">
                 <h3>{group.title}</h3>
                 {group.items.map(([question, answer]) => (
                   <article className="help-faq-item" key={question}>
@@ -108,7 +108,7 @@ export function HelpHome() {
                     <div>{answer}</div>
                   </article>
                 ))}
-              </div>
+              </section>
             ))}
           </div>
         </section>
@@ -147,13 +147,13 @@ export function HelpHome() {
           </div>
         </section>
 
-        <nav className="help-policy-links" aria-label="Policies">
+        <section className="help-policy-links" aria-label="Policies">
           <Link to="/terms">Terms</Link>
           <Link to="/privacy">Privacy Policy</Link>
           <Link to="/guidelines">Community Guidelines</Link>
           <a href={`mailto:${supportContactEmail}?subject=Accessibility%20Support`}>Accessibility Support</a>
           <a href={`mailto:${legalContactEmail}`}>Legal &amp; Privacy Requests</a>
-        </nav>
+        </section>
       </div>
     </PageFrame>
   );

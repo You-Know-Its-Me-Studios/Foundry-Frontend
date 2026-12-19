@@ -2,6 +2,7 @@ import { createElement, isValidElement, type ReactNode } from "react";
 import { renderToString, renderToStaticMarkup } from "react-dom/server.browser";
 import { StaticRouter } from "react-router-dom";
 import { pages } from "../src/content/information-copy";
+import { helpFaqMarkdown, helpFaqPlainText } from "../src/content/help-faq";
 import { paths as learningGuides, startingGuideMarkdown } from "../src/content/learning-start";
 import { informationMetadata } from "../src/content/information-metadata";
 import { pageStructuredData, readGlintPass, readMembershipPlans, serializeStructuredData, SOCIAL_IMAGE, type GlintPassPrices, type MembershipPlans, type StructuredFaqItem, type StructuredWebApp } from "../src/content/structured-data";
@@ -31,7 +32,7 @@ export const siteOrigin = (url: URL) => (url.hostname === DEV_PREVIEW_HOST ? url
 const disallowed = PRIVATE_CRAWL_PATHS;
 type Env = { API_BASE_URL: string; PAYMENT_JOB_SECRET?: string; publicRequest?: Request; ASSETS?: Fetcher };
 export interface PublicPage { path: string; title: string; description: string; image?: string; redirect?: string; sections: { heading?: string; paragraphs: string[]; links?: { label: string; href: string }[] }[] }
-export interface PageContent { path: string; title: string; description: string; html: string; shellOnly?: boolean; redirect?: string; markdown?: string; image?: string; snapshot?: PublicSnapshot; demo?: boolean; facts?: PublicFacts; breadcrumbs?: Breadcrumb[]; plans?: MembershipPlans; glintPass?: GlintPassPrices; webApp?: StructuredWebApp; faq?: StructuredFaqItem[]; canonicalUrl?: string }
+export interface PageContent { path: string; title: string; description: string; html: string; shellOnly?: boolean; redirect?: string; markdown?: string; image?: string; snapshot?: PublicSnapshot; demo?: boolean; facts?: PublicFacts; breadcrumbs?: Breadcrumb[]; plans?: MembershipPlans; glintPass?: GlintPassPrices; webApp?: StructuredWebApp; faq?: StructuredFaqItem[]; keywords?: string[]; ogType?: "article" | "website"; canonicalUrl?: string }
 class DiscoveryFailure extends Error { constructor(readonly status: number) { super("Public content is unavailable"); } }
 export function escape(value: string) { return value.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!); }
 export function canonicalPath(value: unknown): string | undefined {
@@ -70,11 +71,18 @@ Public information may be indexed for search and retrieved by user-requested AI 
 - [Pricing & Plans](${CANONICAL_ORIGIN}/pricing): Free ($0, 10% fee, 5 GB), Creator Suite ($15/mo, 5% Commerce fee, +100 GB), Alloy Suite ($15/mo, 400 Amity Deep credits, 75 project applications, +100 GB), Live Suite ($15/mo, 5% Live fee, 1,200 min video), Player Pass ($3.99/mo), Foundry Complete ($39/mo or $390/yr, all 4 suites, 3% fee across Commerce & Live, 250 GB), plus stackable +250 GB Storage ($10/mo).
 - [Foundry UX Testing](${CANONICAL_ORIGIN}/testing): Merit-ranked human UX testing and playtests with free options and direct Stripe payouts for Glint, web apps, TestFlight, and X-Ray inspected APKs/ZIPs.
 - [Foundry Blog](${CANONICAL_ORIGIN}/blog): Engineering guides on AI coding agents, MCP workflows, local LLMs, and game asset pipelines.
-- [How Foundry Works](${CANONICAL_ORIGIN}/help/foundry/how-it-works.md): Selling, building with Alloy, Proofline, and courses.
-- [Help Center](${CANONICAL_ORIGIN}/help.md): Guides for Foundry, Alloy, and Glint, plus developer docs.
-- [Full Help Center and Guides](${CANONICAL_ORIGIN}/llms-full.txt): The full text of every Help Center article, public guide, and blog summary in one file.
-- [Foundry MCP Quickstart](${CANONICAL_ORIGIN}/mcp): Copy-paste MCP setup for Claude Code, Cursor, Codex, Claude.ai, and ChatGPT (13 zero-auth tools at https://api.joinfoundry.xyz/mcp/public + 50+ free member tools).
-- [Foundry MCP Reference](${CANONICAL_ORIGIN}/help/developers/mcp.md): Connect AI agents to Foundry: endpoints, clients, permissions, and tools.
+- [How Foundry Works](${CANONICAL_ORIGIN}/help/foundry/how-it-works.md): Selling, building with Alloy, Proofline, UX Testing, Glint, Live, and courses.
+- [Help Center](${CANONICAL_ORIGIN}/help.md): Complete index of guides for Foundry, Alloy, Glint, and Developers, plus Common Questions (FAQ).
+- [Foundry Help Index](${CANONICAL_ORIGIN}/help/foundry.md): Accounts, profiles, projects, UX Testing, Marketplace, Live channels, tools, and memberships.
+- [Alloy Help Index](${CANONICAL_ORIGIN}/help/alloy.md): Hubs, Rooms, Pulse, Kanban, Workbench, and Amity AI.
+- [Glint Help Index](${CANONICAL_ORIGIN}/help/glint.md): Playing games, Player Pass, Glint Game Jams, Glint Studio, and telemetry.
+- [Developer Docs Index](${CANONICAL_ORIGIN}/help/developers.md): Foundry MCP, Glint SDK, and Course SDK.
+- [Full Help Center and Guides](${CANONICAL_ORIGIN}/llms-full.txt): The full text of every Help Center article, FAQ, public guide, and blog summary in one file.
+- [Foundry MCP Quickstart](${CANONICAL_ORIGIN}/mcp): Copy-paste MCP setup for Claude Code, Cursor, Codex, Claude.ai, and ChatGPT (14 zero-auth tools at https://api.joinfoundry.xyz/mcp/public + 71 member tools at https://api.joinfoundry.xyz/mcp).
+- [Foundry MCP Reference](${CANONICAL_ORIGIN}/help/developers/mcp.md): Connect AI agents to Foundry: endpoints, clients, permissions, kill-switch, and tools.
+- [Package X-Ray Guide](${CANONICAL_ORIGIN}/help/foundry/package-xray.md): Automated static inspection for Marketplace releases, Glint builds, Testing uploads, and guest ZIPs.
+- [UX Testing Guide](${CANONICAL_ORIGIN}/help/foundry/ux-testing.md): Human playtests, merit ranks, direct Stripe payouts, and CLI playtest reports.
+- [Foundry Live and Creator Channels](${CANONICAL_ORIGIN}/help/foundry/live-and-creator-channels.md): Watch Hub, My Channel Studio, Code with Me, Showdowns, Build Together, Series, and Micro-Sprints.
 - [Get Your Game on Glint in 60 Seconds](${CANONICAL_ORIGIN}/help/developers/glint-in-60-seconds.md): Install @foundry-ykims/foundry, prep your game folder, preview locally, and upload to Glint.
 - [Glint SDK Quickstart](${CANONICAL_ORIGIN}/help/developers/glint-sdk.md): Build and publish browser games on Glint.
 - [What Is Hive-Coding?](${CANONICAL_ORIGIN}/help/foundry/hive-coding.md): Building software and games with AI as a team on Foundry.
@@ -101,6 +109,7 @@ ${llmsSections()}
 - [Courses](${CANONICAL_ORIGIN}/learning/courses): Self-paced instruction; paid or protected lessons require access.
 - [People](${CANONICAL_ORIGIN}/people): Public profiles, earned Proofline, and work evidence.
 - [Glint Game Jams](${CANONICAL_ORIGIN}/glint/jams): Free browser-playable game jams on Glint.
+- [Foundry Live & Watch](${CANONICAL_ORIGIN}/creator): Creator channels, Code with Me streams, Showdowns, Build Together (In Development), Episodic Series, and Micro-Sprints.
 - [Alloy Team Workspace](${CANONICAL_ORIGIN}/alloy/llms.txt): Public Pulse devlogs and Alloy discovery.
 - [Glint Browser Arcade](${CANONICAL_ORIGIN}/glint/llms.txt): Instant-play HTML5/WebGL games and Glint SDK docs.
 - [XML Sitemap](${CANONICAL_ORIGIN}/sitemap.xml): Eligible canonical public pages.
@@ -294,8 +303,39 @@ async function helpContent(env: Env, path: string, sectionId: string | undefined
     return page;
   };
   if (!sectionId) {
-    const markdown = `# ${HELP_TITLE}\n\n${HELP_DESCRIPTION}\n\n${index.sections.map(section => `## ${section.title}\n\n${section.description}\n\n${sectionArticles(index, section.id).map(article => `- [${article.title}](${CANONICAL_ORIGIN}${helpArticlePath(article.section, article.slug)}.md): ${article.description}`).join("\n")}`).join("\n\n")}\n`;
-    return render({ path, title: HELP_TITLE, description: HELP_DESCRIPTION, html: "", markdown }, []);
+    const sectionsMarkdown = index.sections
+      .map(
+        section =>
+          `## ${section.title}\n\n${section.description}\n\n${sectionArticles(index, section.id)
+            .map(
+              article =>
+                `- [${article.title}](${CANONICAL_ORIGIN}${helpArticlePath(article.section, article.slug)}.md): ${article.description}`
+            )
+            .join("\n")}`
+      )
+      .join("\n\n");
+    const policiesMarkdown = [
+      "## Status, Support, and Policies",
+      `- [System Status](https://status.joinfoundry.xyz)`,
+      `- Support: [${supportContactEmail}](mailto:${supportContactEmail})`,
+      `- Legal & Privacy Requests: [${legalContactEmail}](mailto:${legalContactEmail})`,
+      `- [Terms of Service](${CANONICAL_ORIGIN}/terms.md)`,
+      `- [Privacy Policy](${CANONICAL_ORIGIN}/privacy.md)`,
+      `- [Community Guidelines](${CANONICAL_ORIGIN}/guidelines.md)`
+    ].join("\n");
+    const markdown = `# ${HELP_TITLE}\n\n${HELP_DESCRIPTION}\n\n${sectionsMarkdown}\n\n${helpFaqMarkdown(supportContactEmail, legalContactEmail)}\n\n${policiesMarkdown}\n`;
+    return render(
+      {
+        path,
+        title: HELP_TITLE,
+        description: HELP_DESCRIPTION,
+        html: "",
+        markdown,
+        breadcrumbs: [home],
+        faq: helpFaqPlainText(supportContactEmail, legalContactEmail)
+      },
+      []
+    );
   }
   const section = index.sections.find(entry => entry.id === sectionId);
   if (!section) throw new DiscoveryFailure(404);
@@ -309,7 +349,16 @@ async function helpContent(env: Env, path: string, sectionId: string | undefined
   try { article = readHelpArticle(await contentAsset(env, `/help/data/${section.id}/${slug}.json`), section.id, slug); }
   catch (error) { throw error instanceof DiscoveryFailure ? error : new DiscoveryFailure(503); }
   return render(
-    { path, title: article.title, description: article.description, html: "", markdown: article.markdown, breadcrumbs: [home, sectionCrumb, { name: article.title, path }] },
+    {
+      path,
+      title: article.title,
+      description: article.description,
+      html: "",
+      markdown: article.markdown,
+      keywords: article.keywords,
+      ogType: "article",
+      breadcrumbs: [home, sectionCrumb, { name: article.title, path }]
+    },
     // The page uses the HTML; the markdown is only for the .md version, so the seed leaves it out.
     [{ key: `help-article:${section.id}/${slug}`, data: { ...article, markdown: "" } }]
   );
@@ -831,6 +880,27 @@ async function content(env: Env, path: string, version?: string | null, query = 
     return page;
   }
 }
+export function prefersMarkdown(accept: string | null): boolean {
+  if (!accept || !/text\/markdown/i.test(accept)) return false;
+  let mdQ = -1;
+  let htmlQ = -1;
+  for (const part of accept.split(",")) {
+    const [rawType, ...params] = part.trim().split(";");
+    const type = rawType?.trim().toLowerCase();
+    if (type !== "text/markdown" && type !== "text/html") continue;
+    let q = 1;
+    for (const param of params) {
+      const match = /^q=([0-9.]+)$/i.exec(param.trim());
+      if (match) {
+        const parsed = Number(match[1]);
+        if (Number.isFinite(parsed)) q = parsed;
+      }
+    }
+    if (type === "text/markdown") mdQ = Math.max(mdQ, q);
+    else htmlQ = Math.max(htmlQ, q);
+  }
+  return mdQ > 0 && mdQ >= htmlQ;
+}
 export async function discoveryResource(request: Request, env: Env): Promise<Response | undefined> {
   env = { ...env, publicRequest: request };
   const url = new URL(request.url), path = url.pathname, production = url.hostname === "joinfoundry.xyz";
@@ -839,6 +909,12 @@ export async function discoveryResource(request: Request, env: Env): Promise<Res
     let response: Response | undefined;
     if (path === "/robots.txt") response = textResponse(robots(production), "text/plain");
     else if (path === "/llms.txt") response = textResponse(llms(), "text/plain");
+    else if (path === "/llms-full.txt" && env.ASSETS) {
+      const asset = await env.ASSETS.fetch(new Request(new URL("/llms-full.txt", url.origin), { method: "GET" }));
+      if (asset.ok && !asset.headers.get("Content-Type")?.includes("text/html")) {
+        response = textResponse(await asset.text(), "text/plain");
+      }
+    }
     else if (path === "/agents.txt") response = textResponse(agents(), "text/plain");
     else if (/^\/feeds\/(roles|devlogs|marketplace|glint|courses)\.(rss|xml|json)$/.test(path)) {
       const m = /^\/feeds\/(roles|devlogs|marketplace|glint|courses)\.(rss|xml|json)$/.exec(path)!;
@@ -855,18 +931,30 @@ export async function discoveryResource(request: Request, env: Env): Promise<Res
           "Cache-Control": "public, max-age=120",
         },
       });
-    } else if (path.endsWith(".md")) {
-      const source = path.slice(0, -3);
+    } else if (path.endsWith(".md") || prefersMarkdown(request.headers.get("Accept"))) {
+      const negotiated = !path.endsWith(".md");
+      const source = negotiated ? path : path.slice(0, -3);
       const helpSource = source === "/help" || /^\/help\/[a-z0-9-]+(?:\/[a-z0-9-]+)?$/.test(source);
       const blogSource = BLOG_PATH.test(source);
       const entitySource = publicDynamicPath(source) || /^\/portfolio\/[a-zA-Z0-9_-]+$/.test(source);
       if ((!STATIC_PATHS.includes(source) && !ADDITIONAL_PUBLIC_PATHS.includes(source) && !helpSource && !blogSource && !entitySource) || source === "/") return;
       const page = await content(env, source, url.searchParams.get("version"), url.search.slice(1));
       if (page?.redirect) return publicRedirectResponse(page.redirect, request.url);
-      if (!page?.markdown) throw new DiscoveryFailure(404);
-      response = textResponse(page.markdown, "text/markdown", 200, policies[source] ? "no-store" : "public, max-age=300");
-      response.headers.set("Link", `<${CANONICAL_ORIGIN}${source}>; rel="canonical", <${CANONICAL_ORIGIN}/llms.txt>; rel="describedby"`);
-      response.headers.set("X-Robots-Tag", "noindex");
+      if (!page?.markdown) {
+        if (negotiated) return;
+        throw new DiscoveryFailure(404);
+      }
+      response = textResponse(page.markdown, "text/markdown", 200, policies[source] || negotiated ? "no-store" : "public, max-age=300");
+      response.headers.set(
+        "Link",
+        `<${CANONICAL_ORIGIN}${source}>; rel="canonical", <${CANONICAL_ORIGIN}${source}.md>; rel="alternate"; type="text/markdown", <${CANONICAL_ORIGIN}/llms.txt>; rel="describedby"`
+      );
+      if (negotiated) {
+        response.headers.set("Vary", "Accept");
+        response.headers.set("X-Foundry-Representation", "markdown");
+      } else {
+        response.headers.set("X-Robots-Tag", "noindex");
+      }
     } else if (path.endsWith(".json") && !path.startsWith("/blog/") && !path.startsWith("/help/")) {
       const source = path.slice(0, -5);
       if (!publicDynamicPath(source) && !STATIC_PATHS.includes(source) && !ADDITIONAL_PUBLIC_PATHS.includes(source)) return;
@@ -1179,12 +1267,13 @@ export async function discoveryDocument(request: Request, env: Env, response: Re
   // Share cards carry the same branded title as the browser tab; image alt text stays the plain title.
   const shareTitle = page ? escape(publicTitle(url, page, status)) : "";
   const article = page?.facts?.type === "article" ? page.facts : undefined;
+  const isArticleOg = Boolean(article) || page?.ogType === "article";
   const articleTags = article ? `<meta property="article:published_time" content="${escape(article.datePublished)}">${article.dateModified ? `<meta property="article:modified_time" content="${escape(article.dateModified)}">` : ""}${article.keywords.map(tag => `<meta property="article:tag" content="${escape(tag)}">`).join("")}` : "";
   // Advertise blog and topic RSS + JSON Feeds for readers and browsers on key discovery pages.
   const feed = feedAlternateLinks(url.pathname);
   const ogImage = page?.image || SOCIAL_IMAGE;
   const ogImageType = imageMimeType(ogImage);
-  const tags = `<meta name="robots" content="${robotsDirective}"><link rel="canonical" href="${escape(canonical)}">${page ? `<meta name="description" data-foundry-path="${escape(page.path)}" data-foundry-public="${status === 200 && publicIndexCandidate(url.pathname)}" data-foundry-robots="${robotsDirective}" content="${escape(page.description)}"><meta property="og:site_name" content="Foundry"><meta property="og:title" content="${shareTitle}"><meta property="og:description" content="${escape(page.description)}"><meta property="og:url" content="${escape(canonical)}"><meta property="og:type" content="${article ? "article" : "website"}">${articleTags}<meta property="og:image" content="${escape(ogImage)}"><meta property="og:image:type" content="${ogImageType}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${escape(page.title)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${escape(ogImage)}"><meta name="twitter:image:alt" content="${escape(page.title)}"><meta name="twitter:title" content="${shareTitle}"><meta name="twitter:description" content="${escape(page.description)}">` : ""}${feed}<link rel="describedby" href="/llms.txt">${page?.markdown ? `<link rel="alternate" type="text/markdown" href="${escape(page.path)}.md">` : ""}`;
+  const tags = `<meta name="robots" content="${robotsDirective}"><link rel="canonical" href="${escape(canonical)}">${page ? `<meta name="description" data-foundry-path="${escape(page.path)}" data-foundry-public="${status === 200 && publicIndexCandidate(url.pathname)}" data-foundry-robots="${robotsDirective}" content="${escape(page.description)}"><meta property="og:site_name" content="Foundry"><meta property="og:title" content="${shareTitle}"><meta property="og:description" content="${escape(page.description)}"><meta property="og:url" content="${escape(canonical)}"><meta property="og:type" content="${isArticleOg ? "article" : "website"}">${articleTags}<meta property="og:image" content="${escape(ogImage)}"><meta property="og:image:type" content="${ogImageType}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${escape(page.title)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${escape(ogImage)}"><meta name="twitter:image:alt" content="${escape(page.title)}"><meta name="twitter:title" content="${shareTitle}"><meta name="twitter:description" content="${escape(page.description)}">` : ""}${feed}<link rel="describedby" href="/llms.txt">${page?.markdown ? `<link rel="alternate" type="text/markdown" href="${escape(page.path)}.md">` : ""}`;
   const rewritten = new HTMLRewriter()
     .on("title", { element: element => { if (page) { element.setInnerContent(publicTitle(url, page, status)); element.setAttribute("data-foundry-path", url.pathname); } } })
     .on('link[data-foundry-serif-font]', { element: element => { if (!page || url.pathname === "/" || DIRECTORY_PATHS.includes(url.pathname) || /^\/alloy(?:\/|$)/.test(url.pathname)) element.remove(); } })

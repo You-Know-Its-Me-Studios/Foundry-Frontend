@@ -59,6 +59,30 @@ describe("agent content projection", () => {
       '<section>\n<h1>Page Not Found</h1>\n<p>Check the address.</p>\n<a href="/">Return Home</a>\n</section>'
     );
   });
+
+  it("preserves Help Center code tabs, pre indentation, error-code ids, and callouts while stripping sidebar and heading # noise", () => {
+    const html =
+      '<main id="main"><div class="help-docs">' +
+      '<aside class="help-sidebar"><div class="help-sidebar-head"><a href="/help" class="help-sidebar-home">Help Center</a></div><nav id="help-nav"><a href="/help/foundry">Foundry</a></nav></aside>' +
+      '<article class="help-article"><h1>Connect an AI Client</h1>' +
+      '<h2 id="setup">Setup<a class="md-anchor" href="#setup" aria-label="Link to Setup">#</a></h2>' +
+      '<aside class="md-callout md-callout-note" role="note"><p class="md-callout-title">Note</p><p>Keep tokens private.</p></aside>' +
+      '<div class="md-tabs" data-tabs=""><div class="md-tabs-list" role="tablist"><button role="tab">Claude Code</button><button role="tab">Cursor</button></div>' +
+      '<div class="md-tab-panel" role="tabpanel"><div class="md-code" data-tab="Claude Code"><div class="md-code-bar"><span>Claude Code</span><button type="button" class="md-copy">Copy</button></div><pre><code class="hljs language-bash">claude mcp add foundry</code></pre></div></div>' +
+      '<div class="md-tab-panel" role="tabpanel" hidden=""><div class="md-code" data-tab="Cursor"><div class="md-code-bar"><span>Cursor</span><button type="button" class="md-copy">Copy</button></div><pre><code class="hljs language-gdscript">func _ready():\n\tif Glint.ready:\n\t\tpass</code></pre></div></div></div>' +
+      '<table><tbody><tr id="gl001"><td>GL001</td><td>Missing manifest.</td></tr></tbody></table>' +
+      '<ul><li>Open <a href="/workspace/agents">AI Settings</a> to manage keys.</li></ul>' +
+      '</article></div></main>';
+    const content = projectContent(html);
+    expect(content).not.toContain('<a href="/help">Help Center</a>');
+    expect(content).toContain('<h2 id="setup">Setup</h2>');
+    expect(content).not.toContain('href="#setup"');
+    expect(content).toContain("<blockquote>\n<p>Note</p>\n<p>Keep tokens private.</p>\n</blockquote>");
+    expect(content).toContain("<p><strong>Claude Code</strong></p>\n<pre><code>claude mcp add foundry</code></pre>");
+    expect(content).toContain("<p><strong>Cursor</strong></p>\n<pre><code>func _ready():\n\tif Glint.ready:\n\t\tpass</code></pre>");
+    expect(content).toContain('<tr id="gl001">\n<td>GL001</td><td>Missing manifest.</td></tr>');
+    expect(content).toContain('<li>Open <a href="/workspace/agents">AI Settings</a> to manage keys.</li>');
+  });
 });
 
 describe("agent document", () => {

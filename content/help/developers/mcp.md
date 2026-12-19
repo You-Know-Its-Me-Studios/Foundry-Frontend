@@ -4,13 +4,13 @@ description: "What Foundry's MCP server lets AI apps and coding agents do, the p
 keywords: [mcp, model context protocol, ai agents, connector, oauth, personal token, claude, chatgpt, cursor, codex, api]
 ---
 
-Foundry runs one Model Context Protocol (MCP) server for the whole site. Connect Claude, ChatGPT, Claude Code, Codex, Cursor, or any other MCP client to read public Foundry data without signing in, or sign in to act within the areas and permissions you grant.
+Foundry runs one Model Context Protocol (MCP) server for the whole site. Connect Claude, ChatGPT, Claude Code, Codex, Cursor, or any other MCP client to read public Foundry data without signing in, or sign in to act within the areas and permissions you grant. For interactive client snippets and one-click setup, visit the [Foundry MCP quickstart](/mcp), and manage tokens, webhooks, Studio Memory, and logs in **AI agents & MCP** ([/workspace/agents](/workspace/agents), with tabs for **Tokens & MCP**, **Webhooks**, **Amity Memory & Prompts**, and **Activity Log**).
 
 ## What the Server Does
 
 Without signing in, an agent can search the Marketplace, courses, projects and open roles, read public profiles and the public Alloy Pulse feed, and read a product's Package X-Ray summary and its publisher's Proofline. It can also look up the Glint SDK's rules, API and engine guides while it builds a game.
 
-Signed in, it works with your stores and listings, your courses and lessons, your projects, Hubs and Kanban cards, Alloy Pulse and your inbox, only in the areas you allowed. Every call is checked again against your real permissions on Foundry at that moment. An agent can never do more than you could do yourself.
+Signed in, it works with your stores and listings, your courses and lessons, your projects, Hubs and Kanban cards, Alloy Pulse and your inbox, only in the areas you allowed. Every call is checked again against your real permissions on Foundry at that moment. An agent can never do more than you could do yourself. Core MCP tools are included on Free; Alloy Suite and Foundry Complete add Studio Memory (`get_studio_memory`), and release-note drafting (`draft_release_notes`) requires Alloy Suite with Creator Suite or Foundry Complete.
 
 Foundry doesn't run an AI model for this. The app you connect runs the model, and Foundry's server answers its calls.
 
@@ -39,8 +39,20 @@ The signed-in address offers every public tool too. Configs made before November
 | 120 calls a minute | Each account and address, and each personal token or connected app, on `/mcp`. |
 | 30 write calls a minute | Each personal token or connected app. |
 | 120 calls a minute | Each address on `/mcp/public`. |
+| 10 tokens an hour | Personal token creation per account. |
+| 1 MB JSON body | Request body size on `/mcp`. |
+| 256 KB JSON body | Request body size on `/mcp/public`. |
 
-Each call in a JSON-RPC batch counts on its own. Some write tools also count toward the site's own limit for that action, such as posting or sending messages. Going over a call limit returns `429` with `Retry-After: 60`. Going over a write limit makes that tool call fail with a message to try again shortly.
+Each call in a JSON-RPC batch counts on its own. Some write tools also count toward the site's own limit for that action, such as posting or sending messages. Going over a call limit returns `429` with `Retry-After: 60`. Going over a write limit (or a token's optional daily write hard cap) makes that tool call fail with a message explaining the limit.
+
+### JSON-RPC Error Codes
+
+| Code | HTTP status | Meaning |
+| --- | --- | --- |
+| `-32001` | `401` | Missing, expired, revoked, or frozen credential. Includes a `WWW-Authenticate` header pointing to Foundry's OAuth metadata. |
+| `-32600` | `403` | Disallowed browser `Origin` header. Call the server from an MCP client instead of a third-party web page. |
+| `-32000` | `429` | Rate limit exceeded. Wait for the `Retry-After: 60` window before retrying. |
+| `-32603` | `503` | OAuth sign-in verification is temporarily unavailable. Personal tokens keep working. |
 
 ## Signing In
 
@@ -57,11 +69,14 @@ The app only ever gets areas it asked for and you approved. Every connection is 
 
 ### Use a Personal Token
 
-A personal token is for config-file clients and any MCP client that doesn't sign in on its own. Create one in [Developers & AI settings](/workspace/agents), choose its areas, and send it as `Authorization: Bearer` followed by the token.
+A personal token is for config-file clients and any MCP client that doesn't sign in on its own. Open **AI agents & MCP** ([/workspace/agents](/workspace/agents)), go to the **Tokens & MCP** tab, find **Personal Tokens & Kill-Switch**, choose your areas, and send the token as `Authorization: Bearer` followed by the token.
 
 - Tokens start with `fdy_`. Foundry shows a token once and keeps only a hash of it.
-- You can have 10 active tokens. Give each a name of up to 60 characters, such as the device or agent that uses it.
+- You can have 10 active tokens and create up to 10 tokens an hour. Give each a name of up to 60 characters, such as the device or agent that uses it.
 - Creating a token needs a verified email and a sign-in confirmed in the last five minutes, with your password, a code sent to your email, or Google or GitHub.
+- **Personal Token Guardrails:** Each token supports two optional caps when you create it:
+  - **Daily Write Hard Cap:** Limit a token to between `1` and `10,000` write calls per rolling 24 hours. Once reached, further writes from that token are blocked until the window resets or you rotate the token.
+  - **Restrict to Specific Projects:** Provide an allowlist of up to 25 project IDs so the token can only access or modify those projects and their linked Hubs.
 
 > [!WARNING]
 > Anyone who has one of your tokens can use it within its areas until you revoke it. Keep tokens secret, like a password.
@@ -88,7 +103,11 @@ A personal token is for config-file clients and any MCP client that doesn't sign
 
 ## When Access Ends
 
-- You disconnect the app or revoke the token in [Developers & AI settings](/workspace/agents). It loses access at once.
+- You disconnect the app or revoke the token in **AI agents & MCP** ([/workspace/agents](/workspace/agents), **Tokens & MCP** tab). It loses access at once.
+- You trigger the **Emergency Kill-Switch** under **Personal Tokens & Kill-Switch**:
+  - **Freeze All AI Agents:** Blocks all personal tokens, CLI calls, and connected OAuth apps immediately without deleting your tokens.
+  - **Freeze & Revoke Tokens:** Freezes all agent access immediately and permanently revokes every active personal token.
+  - **Unfreeze AI Agents:** Restores agent access when you are ready (requires recent sign-in confirmation).
 - You change or reset your password, change your sign-in email, change two-step sign-in or use Sign Out of All Devices. Every token and connection made before that ends. An administrator signing your account out does the same. See [Account and Sign-In](/help/foundry/account-and-sign-in).
 - The app revokes its own token, or its approval reaches 400 days. Connect it again to keep using it.
 - An approval the app doesn't complete within 15 minutes is dropped.
@@ -97,6 +116,6 @@ Ending a connection removes every token and code it was issued.
 
 ## Activity Log
 
-Every write call is recorded before it runs: the app or token by name, the tool and the time, then the item it changed, or that it didn't complete. You see it under **Agent Activity** in [Developers & AI settings](/workspace/agents), and entries are kept for 180 days. Read tools aren't logged, and neither is `foundry_get_upload_part_url`, which only hands out an upload address; starting and completing the upload are logged.
+Every write call is recorded before it runs: the app or token by name, the tool and the time, then the item it changed, or that it didn't complete. Open **AI agents & MCP** ([/workspace/agents](/workspace/agents)), switch to the **Activity Log** tab, and inspect **Security, Studio & Agent Audit Log**. You can filter by **AI Agents & Tokens** and download entries with **Export CSV**. Entries are kept for 180 days. Read tools aren't logged, and neither is `foundry_get_upload_part_url`, which only hands out an upload address; starting and completing the upload are logged.
 
 What Foundry keeps, and how to end access, is in [Privacy and Agent Limits](/help/developers/mcp-privacy). Every tool is listed in the [Tool Reference](/help/developers/mcp-tools).

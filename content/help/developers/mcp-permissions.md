@@ -8,7 +8,7 @@ For every connected app and every personal token, you choose Read and Write sepa
 
 ## Areas and Scopes
 
-There are ten scopes, a Read and a Write for each of five areas. The consent page and [Developers & AI settings](/workspace/agents) show them by area name.
+There are ten scopes, a Read and a Write for each of five areas. The consent page and **AI agents & MCP** ([/workspace/agents](/workspace/agents)) show them by area name.
 
 | Area | Scope | What it allows |
 | --- | --- | --- |
@@ -25,17 +25,28 @@ There are ten scopes, a Read and a Write for each of five areas. The consent pag
 
 Hub Rooms are part of Projects and Hubs. The Inbox area covers only direct, recruitment and support conversations. Public tools need no scope. The [Tool Reference](/help/developers/mcp-tools) lists the scope each tool needs.
 
+### Studio and Workflow Tools
+
+Three studio and workflow tools have their own scope and plan checks:
+
+| Tool | Scope needed | Plan requirement |
+| --- | --- | --- |
+| `get_studio_memory` | Signed in (no area scope needed) | Alloy Suite or Foundry Complete |
+| `draft_release_notes` | `marketplace:write` | Alloy Suite + Creator Suite, or Foundry Complete |
+| `create_kanban_card` | `projects:write` | Included on Free |
+
 ## Read and Write Are Separate
 
 Write doesn't include Read. An area with only Write gets that area's write tools and none of its read tools, with two exceptions. In Learning, Write also offers `foundry_list_my_courses` and `foundry_get_course_draft`, which read the courses you write. In Marketplace and stores, Write also offers `glint_list_my_games` and `glint_studio_game_config`, which read the Glint games you manage. Agents are told to read an item before changing it, so give an area Read as well when you give it Write.
 
-A connection's areas are set when you approve it or create the token. To change them, disconnect the app or revoke the token in [Developers & AI settings](/workspace/agents), then connect again or create a new token.
+A connection's areas are set when you approve it or create the token. To change them, disconnect the app or revoke the token in **AI agents & MCP** ([/workspace/agents](/workspace/agents)), then connect again or create a new token.
 
 ## Checks on Every Call
 
 A scope only decides which tools are offered. Each call then runs through the same services and checks as the matching page on Foundry:
 
 - **Your permissions now.** Store roles, course ownership and enrollment, project ownership, Hub roles and Room permissions are checked at the moment of the call, so a tool can still refuse.
+- **Per-token guardrails.** If you set a **Daily Write Hard Cap** (`1` to `10,000` writes per 24 hours) or **Restrict to Specific Projects** (up to 25 project IDs) on a personal token, Foundry enforces those limits on every call made with that token.
 - **Terms.** Publishing a listing, release or course needs your agreement to the current Terms of Service, which only you can give on Foundry.
 - **Site limits.** Writes such as posts, messages and new courses also count toward the site's own limit for that action.
 
@@ -45,7 +56,7 @@ Some areas have their own rules:
 | --- | --- |
 | Marketplace and stores | A listing with open preorders can't be unpublished through MCP, because that cancels them. A release for a preorder listing, or for a listing with open preorders, can't be published through MCP, because that charges them. You do both on Foundry. |
 | Learning | Lessons are readable only in courses you are enrolled in or wrote, including a lesson the course page previews to everyone. |
-| Projects and Hubs | Only a project's owner can edit it. Agents never join a Hub for you: Board and Room tools need you to be a member already. Creating a Hub or Room needs Alloy on your plan, and Board changes and Room messages need Alloy through your plan or an active project collaboration. |
+| Projects and Hubs | Only a project's owner can edit it. Agents never join a Hub for you: Board and Room tools need you to be a member already. Alloy Hubs, Rooms, and Kanban Boards are included on Free. |
 | Inbox | Starting a direct message follows the other member's privacy and block settings. Paid offers and payments are never sent through the inbox tools. |
 
 ## Changes That Need the Exact Item
@@ -56,6 +67,6 @@ Edits take the complete record and its current revision from the matching get to
 
 ## Older Personal Tokens
 
-Tokens created before per-area permissions have Projects and Hubs: Read. Some of them can also claim card file scope and post Session Capsules, which settings shows as "May claim card file scope and post Session Capsules". That allows `foundry_claim_task_scope` and `foundry_post_session_capsule` and no other write tool. New tokens use `projects:write` for both.
+Tokens created before per-area permissions have Projects and Hubs: Read. Some of them can also claim card file scope and post Session Capsules, which settings shows as "Task claims & AI Handoffs". That allows `foundry_claim_task_scope` and `foundry_post_session_capsule` and no other write tool. New tokens use `projects:write` for both.
 
 What agents can never do under any scope is in [Privacy and Agent Limits](/help/developers/mcp-privacy#what-agents-can-never-do).

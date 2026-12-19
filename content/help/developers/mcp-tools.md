@@ -4,7 +4,7 @@ description: "Every tool on Foundry's MCP server: what it does, its inputs, the 
 keywords: [tools, foundry_, glint_sdk, tool list, inputs, requestId, userContent, readOnlyHint, destructiveHint, idempotent]
 ---
 
-Foundry's tools are named `foundry_...`, and the Glint tools are named `glint_...`. An agent sees only the tools its connection's scopes allow, and the public tools are on both addresses.
+Foundry's MCP server exposes **85 tools** in total (**14 public** on `/mcp/public` and **71 member-only** on `/mcp`). Most tools are named `foundry_...` or `glint_...`, plus three studio and workflow tools (`get_studio_memory`, `draft_release_notes`, and `create_kanban_card`). An agent sees only the tools its connection's scopes allow, and the 14 public tools are available on both addresses.
 
 ## How the Tools Work
 
@@ -112,8 +112,8 @@ Read tools need `projects:read`. Write tools need `projects:write`; older person
 | `foundry_close_role` | Close one of your project roles to new applications. | `roleId` | Write, destructive |
 | `foundry_shortlist_application` | Shortlist an application to one of your projects. Offers are sent on Foundry. | `applicationId` | Write, repeat-safe |
 | `foundry_decline_application` | Decline an application to one of your projects. The applicant is told. | `applicationId` | Write, destructive |
-| `foundry_create_hub` | Create a Hub you own, with the hub type's starting Rooms. Needs Alloy on your plan. Invite-only Hubs are unlisted. | `name`, `template` (the hub type), `purpose`, `joiningPolicy` (`invite-only`, `request`, `open`), `listingVisibility` (`listed`, `unlisted`), with `description`, `projectId` and `requestId` optional | Write |
-| `foundry_create_room` | Create a Room in a Hub where your role allows it. Needs Alloy on your plan. | `hubId`, `subject` (the Room's name), `purpose` optional | Write |
+| `foundry_create_hub` | Create a Hub you own, with the hub type's starting Rooms. Invite-only Hubs are unlisted. | `name`, `template` (the hub type), `purpose`, `joiningPolicy` (`invite-only`, `request`, `open`), `listingVisibility` (`listed`, `unlisted`), with `description`, `projectId` and `requestId` optional | Write |
+| `foundry_create_room` | Create a Room in a Hub where your role allows it. | `hubId`, `subject` (the Room's name), `purpose` optional | Write |
 | `foundry_post_room_message` | Post a message in a Hub Room where your Room permissions allow it. | `roomId`, `body` (up to 10,000 characters), `threadId` and `requestId` optional | Write |
 | `foundry_create_card` | Create a card on a Hub's Kanban Board. `card` holds `title` (required), `description`, `priority` (`low`, `medium`, `high`, `urgent`), `assigneeIds`, `dueDate` (YYYY-MM-DD), `labels`, `checklist`, and `blocked` with `blockedReason`. | `hubId`, `card`, `column` (`backlog` by default, or `in-progress`, `in-review`, `done`) and `requestId` optional | Write |
 | `foundry_update_card` | Change some of a card's fields, with the same names as `foundry_create_card`. | `hubId`, `taskId`, `revision`, `changes` | Write |
@@ -133,7 +133,7 @@ Read tools need `home:read`. Write tools need `home:write`.
 | `foundry_list_home_activity` | List recent replies and forks on your posts, newest first, with whether each is unread. | `next` optional | Read |
 | `foundry_list_bookmarks` | List the posts you bookmarked, newest bookmark first. | `next` optional | Read |
 | `foundry_list_notifications` | List your Foundry and Alloy notifications, newest first. | `unreadOnly`, `page`, both optional | Read |
-| `foundry_create_post` | Post on Alloy Pulse as you. Everyone can read Pulse posts. | `blocks` (text `{ kind: "text", text }` and code `{ kind: "code", language, code }`), with `tag`, `embed` (a Foundry product, course or project as a card) and `requestId` optional | Write |
+| `foundry_create_post` | Post on Alloy Pulse as you. Everyone can read Pulse posts. | `blocks` (text `{ kind: "text", text }` and code `{ kind: "code", language, code }`), with `tag`, `embed` (a Foundry `product`, `course`, `project`, `blog`, or `glint` card) and `requestId` optional | Write |
 | `foundry_reply_to_post` | Reply to a post, with text and code blocks. | `postId`, `blocks`, `requestId` optional | Write |
 | `foundry_fork_post` | Fork a top-level post with your own take, code, or follow-up. | `postId`, `blocks`, with `tag`, `embed` and `requestId` optional | Write |
 | `foundry_bookmark_post` | Bookmark a post, or remove the bookmark with `on: false`. | `postId`, `on` | Write, repeat-safe |
@@ -150,5 +150,15 @@ Read tools need `inbox:read`. Write tools need `inbox:write`. `kind` is `direct`
 | `foundry_read_inbox_thread` | Read the latest 50 messages of one conversation, oldest first. Pass `before` with the `nextBefore` value for earlier ones. | `kind`, `threadId`, `before` optional | Read |
 | `foundry_send_inbox_message` | Send a message as you in one of your conversations. Paid offers and payments are never sent this way. | `kind`, `threadId`, `body` (up to 10,000 characters), `requestId` optional | Write |
 | `foundry_start_direct_message` | Start a one-to-one conversation with another member, or continue the existing one, with a first message. Their privacy and block settings apply. | `recipientId`, `body`, `requestId` optional | Write |
+
+## Studio and Workflow Tools
+
+These three member-only tools connect Amity Studio Memory, Marketplace release channels, and linked Alloy Kanban Boards:
+
+| Tool | What it does | Inputs | Scope and plan | Access |
+| --- | --- | --- | --- | --- |
+| `get_studio_memory` | Return your persistent Amity Studio Memory (brand voice, tech stack, instructions) and saved prompt presets. | None | Signed in (no area scope); requires Alloy Suite or Foundry Complete | Read |
+| `draft_release_notes` | Update a Marketplace product's `stable` or `beta` release channel version and changelog notes. | `productId`, `channel` (`stable` or `beta`, default `stable`), `version` (1 to 40 chars), `notes` (5 to 4,000 chars) | `marketplace:write`; requires Alloy Suite + Creator Suite, or Foundry Complete | Write, repeat-safe |
+| `create_kanban_card` | Create a task card on a project's linked Alloy Hub Kanban Board. | `projectId`, `title` (3 to 160 chars), with `hubId` (defaults to the Hub linked to `projectId`), `description` (up to 3,000 chars), `priority` (`low`, `medium`, `high`, `urgent`), and `column` (`backlog`, `in-progress`, `in-review`, `done`) optional | `projects:write`; included on Free | Write |
 
 Scopes are explained in [Permissions and Scopes](/help/developers/mcp-permissions), and what no tool can do is in [Privacy and Agent Limits](/help/developers/mcp-privacy#what-agents-can-never-do).

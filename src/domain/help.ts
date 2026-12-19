@@ -29,7 +29,9 @@ export const HELP_MOVES: Record<string, string> = {
 export const HELP_SECTION_MOVES: Record<string, string> = {};
 /** Help articles that were renamed, as "<section>/<slug>". The old address and its markdown
  * version redirect to the new article. */
-export const HELP_ARTICLE_MOVES: Record<string, string> = {};
+export const HELP_ARTICLE_MOVES: Record<string, string> = {
+  "foundry/sessions-and-challenges": "foundry/courses"
+};
 
 export interface HelpGroup {
   title: string;
@@ -63,6 +65,8 @@ export interface HelpArticle extends HelpArticleSummary {
   /** Rendered, highlighted and sanitized when the site was built. */
   html: string;
   headings: HelpHeading[];
+  /** Search and structured-data keywords from frontmatter. */
+  keywords?: string[];
   /** The article as markdown, for agents (served at <path>.md). */
   markdown: string;
 }
@@ -144,7 +148,11 @@ export function readHelpArticle(value: unknown, section: string, articleSlug: st
     )
   )
     throw new Error("Invalid help article");
-  return { ...summary, html: record.html, headings: record.headings as HelpHeading[], markdown: record.markdown };
+  const keywords =
+    Array.isArray(record.keywords) && record.keywords.every(item => typeof item === "string")
+      ? (record.keywords as string[])
+      : undefined;
+  return { ...summary, html: record.html, headings: record.headings as HelpHeading[], ...(keywords?.length ? { keywords } : {}), markdown: record.markdown };
 }
 export function readHelpSearch(value: unknown): HelpSearchData {
   if (!isObject(value) || value.version !== 1 || !Array.isArray(value.entries)) throw new Error("Invalid help search");

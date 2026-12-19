@@ -1,49 +1,53 @@
 ---
 title: "How to Vet Collaborators for AI-Assisted Application Development"
-description: "Evaluate an AI-assisted developer's reasoning, code ownership, security habits, review evidence, and handoff quality before starting an application project together."
-keywords: [vetting, ai development, collaborators, code review, security, provenance, handoff]
+description: "Evaluate AI-assisted developers using Proofline, Contribution Receipts, Scoped Trials, security checks, and Workbench review trails on Foundry."
+keywords: [vetting, ai development, collaborators, proofline, contribution receipts, scoped trial, code review, provenance]
 ---
 
-## Evaluate the person behind the generated output
+This guide covers evaluating developers who build with AI coding tools so your team gets maintainable, secure code rather than unverified output.
 
-AI tools can spin up a convincing UI fast, so ask how a collaborator turns vague requirements into code they understand and can support. Knowing the tools helps, but listing agents and models does not prove someone can maintain the app.
+## Inspect Platform History and Provenance
 
-Start with a small existing feature. Ask the person to trace a user's action through the interface, API, authorization, stored data, and failure response. A good discussion can include a bug they found, an output they rejected, or a limitation they have not resolved. Honest uncertainty is more useful than an unsupported claim that the tool checked everything.
+Start with verifiable records on [Creators](/people) and inside your project's **Hiring & Team** tab:
 
-## Ask for a reviewable trail of decisions
+- **Proofline and Shipped Work**: Check whether the candidate has verified their identity, shipped inspected packages or courses, and maintained recent Alloy activity. See [Profiles and Proofline](/help/foundry/profiles-and-proofline).
+- **Contribution Receipts**: Review project-confirmed Contribution Receipts on their profile to see real deliverables accepted by previous teams.
+- **AI Working Preferences**: Read the AI tools and disclosure preferences listed on their profile to confirm compatibility with your project's AI & Review Rule.
 
-Request a relevant work sample and a concise explanation of what the collaborator did, what AI generated, and what other contributors supplied. Review a focused change and its surrounding code instead of judging only a polished demonstration. Ask how the implementation fits the existing architecture and which assumptions remain unverified.
+## Walk Through One Real System Flow
 
-Double-check automated reviews instead of treating them as final sign-off. As GitHub's responsible-use docs note, agent output still needs human review. A collaborator should be able to explain why a change is safe and how they debug it when the model gets something wrong.
+Ask the candidate to trace a single existing feature end to end: UI state, API validation, authorization checks, database persistence, and failure recovery.
 
-> **Example:** Review a profile update: which account is allowed to change it, which fields the server accepts, how an error reaches the user, and whether a stale response can replace a newer save. Ask for the exact checks performed and the known gaps, rather than a generic "all tests passed".
+- Look for concrete explanations of what AI drafted, what the developer changed or rejected, and which edge cases were tested manually.
+- Treat automated checks as inputs rather than final sign-off; a strong collaborator can explain why a change is safe and debug it when an agent generates broken logic.
 
-## Examine access and data-handling habits
+## Verify Access and Data-Handling Habits
 
-Ask how they keep secrets out of code, prompts, logs, screenshots, and shared snippets. Check which tools can read the repo, whether they send data to third parties, and who approves that access. For a trial task, use a sandbox with fake or scrubbed data.
+Before granting repository or environment access, align on security boundaries:
 
-Check how they distinguish a public identifier from permission to access a resource. Ask about direct API requests, account boundaries, uploaded files, and error messages. Do not provide production credentials or customer data merely to make a trial more realistic. Agree on access removal and a handoff when the collaboration ends.
+- Confirm how secrets, tokens, and customer data are kept out of prompts, code, logs, and screenshots.
+- Clarify which AI tools or MCP servers may read the repository and what data policies apply.
+- Provide sandboxed credentials and scrubbed sample data during evaluation rather than production access.
 
-## Start with a small, well-defined first task
+## Run a Bounded Scoped Trial
 
-Choose a task small enough to review without requiring a speculative rewrite. Define the expected behavior, existing constraints, permitted tools, deliverable, review criteria, and compensation before it begins. Make clear whether the result may be used in production and what rights are being granted.
+Use a **Scoped Trial** on your Foundry role to evaluate real code and review habits on a small, self-contained task:
 
-Look for a clean diff and an honest list of gaps, including why any new dependencies were added, how errors are handled, and steps to verify the work. Watch out for demos that only pass because validation was weakened, a feature was disabled, or a real integration was swapped for a mock.
+1. Define exact acceptance criteria, existing architecture constraints, permitted AI tools, and fixed trial compensation or credit.
+2. Have the contributor submit their work to the trial's Alloy **Workbench** alongside a concise note summarizing changes, new dependencies, verification steps, and known gaps.
+3. Inspect the diff closely to confirm tests and validation were not weakened or swapped for silent mocks to make a demo appear working.
 
-## Review provenance and maintenance expectations
+See [Openings, Applications and Offers](/help/foundry/openings-applications-and-offers) for Scoped Trial setup.
 
-Ask where libraries, assets, and copied code came from and how licenses are tracked. Do not assume AI-generated output is automatically cleared for use; saying "the model wrote it" does not tell you where included material came from or whether you have rights to ship it.
+## Track License Clearance and Handoffs
 
-Talk through what happens after the first demo: scope changes, deploy access, bug fixes, API costs, and ongoing updates. Assign a person to sign off on major releases, and document the setup so another teammate can run the project without digging through someone's AI chat history.
+Record third-party dependencies, assets, and license obligations in your project's **Terms & Clearance** tab (including Provenance / Built With checks available with Alloy Suite). Keep review comments attached to exact **Workbench** versions and pin major architecture decisions so any teammate can maintain the code without digging through private AI chat logs.
 
-## Use collaboration tools to preserve context
+## Related Links and Sources
 
-Keep requirements, builds, feedback, and decisions linked together. In Alloy, Workbench Contributions and Iterations tie review notes to a specific version, and Pinned Decisions save key choices or handoffs. They keep context organized, though your team still has to verify code quality.
-
-Use Foundry profiles and public samples to find candidates, then talk directly about skills, availability, and terms. A paid plan or verified ID does not replace checking their actual code.
-
-## Related Links & Sources
-
-- [Find technical collaborators](/people)
-- [Organize remote development feedback](/help/foundry/remote-development-feedback)
+- [Browse Creators](/people)
+- [Openings, Applications and Offers](/help/foundry/openings-applications-and-offers)
+- [Studio and Workspace Tools](/help/foundry/studio-and-workspace-tools)
+- [Workbench and Shared Builds](/help/alloy/workbench-and-shared-builds)
+- [Organizing Remote Development Feedback and Reviews](/help/foundry/remote-development-feedback)
 - [GitHub: Responsible Use of Copilot Agents](https://docs.github.com/en/copilot/responsible-use/agents)

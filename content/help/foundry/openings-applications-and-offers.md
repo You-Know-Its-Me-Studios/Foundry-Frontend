@@ -1,92 +1,98 @@
 ---
 title: "Openings, Applications and Offers"
-description: "How a project's roles work, how to apply or send an interest message, what uses a project application from your allowance, and how invitations, Scoped Trials and offers lead to joining a team."
-keywords: [roles, openings, apply, project application, project bids, application allowance, interest message, invitation, offer, offer revision, scoped trial, recruitment, paid role]
+description: "How project roles work, how to apply or send an interest message, how your monthly project application allowance works, and how Scoped Trials and written offers add you to a team."
+keywords: [roles, openings, apply, project application, application allowance, interest message, invitation, offer, offer revision, scoped trial, recruitment, paid role]
 ---
 
-Projects recruit through listed roles. You can apply directly, send an interest message, or respond to an invitation, and you join a team by accepting a written offer.
+Projects recruit through structured roles. You can apply directly to an open role, send an interest message, or respond to an owner invitation, and you join a team by accepting a written offer.
 
 ## Roles and Openings
 
-Each role lists its disciplines, relationship (Cofounder, Ongoing Collaborator, Contractor or Scoped Contributor), skills, responsibilities, compensation, weekly hours and terms. A project uses one of two recruitment types:
+Each role lists its disciplines, relationship (Cofounder, Ongoing Collaborator, Contractor, or Scoped Contributor), skills, responsibilities, compensation, weekly hours, and work terms. A project uses one of two recruitment types:
 
-- **Fixed Openings**: each role has between 1 and 20 seats, and shows as filled when they are taken.
-- **Ongoing Recruitment**: roles stay open without a seat count.
+- **Fixed Openings**: each role lists 1 to 20 seats and switches to filled once those seats are taken.
+- **Ongoing Recruitment**: roles remain open without a fixed seat count.
 
-Compensation can combine cash, revenue share, profit share, equity, deferred cash, unpaid work and skill exchange. Revenue share, profit share, equity and deferred cash aren't guaranteed cash. Check their conditions, basis and duration.
+Compensation can combine cash, revenue share, profit share, equity, deferred cash, unpaid work, and skill exchange. Revenue share, profit share, equity, and deferred cash are not guaranteed cash; check their conditions, basis, and duration before applying.
 
 ## Recruitment Status
 
 | Status | What it means for you |
 | --- | --- |
-| Open to Interest | You can send a free interest message. Role applications are not open, and roles show as Planned Roles. |
-| Actively Recruiting | You can apply for an open role, unless the project is Invite Only. |
-| Reviewing Applications | No new applications. The owner can still send offers. |
-| Paused | New applications, invitations, offers and offer acceptance are off. |
-| Filled | The advertised positions are filled. |
+| Open to Interest | You can send a free interest message. Role applications are closed, and roles display as Planned Roles. |
+| Actively Recruiting | You can apply for an open role, unless Application Access is set to Invite Only. |
+| Reviewing Applications | No new applications are accepted. The owner can still review applicants and send offers. |
+| Paused | New applications, invitations, offers, and offer acceptance are turned off. |
+| Filled | All advertised positions are filled. |
 | Closed | The project is not recruiting. |
 
-An Invite Only project doesn't accept applications you send on your own; the owner recruits by invitation.
+An **Invite Only** project does not accept direct applications; the owner recruits exclusively by invitation.
 
 ## Apply for a Role
 
-You need to be signed in with a verified email. Work samples are optional.
+You need a signed-in Foundry account with a verified email. Work samples are optional.
 
-1. On the role page, choose **Apply for role**.
-2. Under **Your Written Approach**, write at least 40 characters about the existing work and how you would take on the role.
-3. Tick any **Relevant Work Samples** from your profile and fill in your **Working Availability**.
+1. Open the role page and choose **Apply for role**.
+2. Under **Your Written Approach**, write at least 40 characters describing how you would approach the existing work and role.
+3. Select any **Relevant Work Samples** from your profile and fill in your **Working Availability**.
 4. Choose **Submit Application**.
 
-Your application appears in [Recruitment](/workspace/recruitment). You can't apply if the role is closed or filled, the project isn't accepting applications, you're already a member or have an open application, or either person has blocked the other.
+Track sent applications in [Recruitment](/workspace/recruitment). You cannot apply if the role is closed or filled, the project is not accepting applications, you are already a team member or have an active application on that project, or either member has blocked the other.
 
 ## Your Application Allowance
 
-Each successful new application uses one project application from your monthly allowance. Foundry's Terms of Service call these project bids.
+Each submitted new role application uses one project application from your monthly allowance.
 
-These never use one:
+These actions never consume a project application:
 
-- A failed or invalid submission, or a retry of the same submission
-- Editing, replying, negotiating or messaging about an application
-- Interest messages, invitations and offers
+- A failed or invalid submission, or retrying the same submission
+- Editing, replying, negotiating, or messaging about an existing application
+- Interest messages, invitations, and offers
 
-Free allowances (15/month) reset each UTC calendar month, and Pro (75/month) and Studio (200/month) allowances reset each subscription month (including on annual memberships). Unused project bids roll over up to **2x your monthly allowance** (for example, up to 30 on Free, 150 on Pro, and 400 on Studio), and if an owner never responds within 21 days your bid is refunded automatically. New applications still use one of your monthly bids even if you already know the project owner.
+| Plan or Suite | Monthly project applications | Max rollover (2x monthly) | Reset cadence |
+| --- | --- | --- | --- |
+| Free | 15 | 30 | UTC calendar month |
+| Alloy Suite | 75 | 150 | Subscription month (including annual plans) |
+| Foundry Complete | 200 | 400 | Subscription month (including annual plans) |
 
-The application form shows how many you have left, and Billing & Usage shows your allowance and its ledger. How many each membership includes is on [Pricing](/pricing).
+Unused monthly project applications roll over up to **2x your monthly allowance**, and if an owner does not respond within 21 days your project application is refunded automatically. New applications still use one allowance unit even if you already know the project owner.
+
+The application form displays your remaining count, and [Billing & plans](/workspace/billing) shows your current allowance and activity ledger. Compare plans on [Pricing](/pricing).
 
 ## Interest Messages and Invitations
 
-When a project is Open to Interest, choose **Express Interest** and describe a contribution you could make in at least 30 characters. It's free and isn't a role application. The owner can open a conversation or mark it reviewed, and you can **Withdraw Interest** from Recruitment.
+When a project is set to **Open to Interest**, choose **Express Interest** and describe a contribution you could make in at least 30 characters. Interest messages are free and do not consume a project application. The owner can start a conversation or mark the message reviewed, and you can choose **Withdraw Interest** from [Recruitment](/workspace/recruitment).
 
-An owner with an open role on a published project can choose **Invite to Project** on your profile. Choose **Accept and Chat** to talk in Alloy, or **Decline Invitation**. An invitation doesn't add you to the team; after you talk, the owner can **Propose an Offer**.
+An owner with an open role on a published project can choose **Invite to Project** on your profile. Choose **Accept and Chat** to talk in Alloy, or **Decline Invitation**. Accepting an invitation does not add you to the team; after discussing scope, the owner can choose **Propose an Offer**.
 
 ## Reviewing Applications
 
-Owners find applicants in Recruitment under **Applicants to My Projects**, and in the project workspace. From an application, the owner can **Shortlist**, **Decline**, **Send Offer** or **Begin a Conversation**. A declined applicant is notified. The applicant can **Withdraw Application** while it is submitted, shortlisted or offered, which also withdraws any open offer for it.
+Owners review incoming applicants in [Recruitment](/workspace/recruitment) under **Applicants to My Projects**, or inside the project workspace's **Hiring & Team** tab. From an application, the owner can **Shortlist**, **Decline**, **Send Offer**, or **Begin a Conversation**. Declined applicants are notified. Applicants can choose **Withdraw Application** while submitted, shortlisted, or offered, which also withdraws any open offer attached to it.
 
 ## Scoped Trials
 
-A role can include one Scoped Trial: a deliverable, expected hours (1 to 200), a window of 1 to 30 days, a fixed cash amount or portfolio credit, and a statement of rights to the trial work.
+A role can define one **Scoped Trial** with a concrete deliverable, expected hours (1 to 200), a window of 1 to 30 days, a fixed cash amount or portfolio credit, and explicit rights covering the trial work.
 
-- The owner can offer it to an applicant, or to an invited person once your conversation has started, with the role's terms at that moment.
-- You have 14 days to **Accept Trial** or **Decline**. Accepting starts the window and opens a trial workspace in Alloy with your conversation and its Workbench, which becomes read-only when the window closes.
-- Share your result on the Workbench. The owner can **Accept Result** and **Send Full Offer**, which you accept with **Accept Full Offer and Join**.
+- The owner can offer the trial to an applicant, or to an invited member once a conversation has started, locking in the role's trial terms at that moment.
+- You have 14 days to choose **Accept Trial** or **Decline**. Accepting starts the countdown and opens a dedicated trial workspace in Alloy with chat and a Workbench, which turns read-only when the window closes.
+- Upload your deliverable to the Workbench. The owner can choose **Accept Result** and **Send Full Offer**, which you accept via **Accept Full Offer and Join**.
 
-Either side can stop early: the owner with **Withdraw Trial Offer** or **End Trial**, the contributor with **Withdraw From Trial**.
+Either party can stop early: the owner with **Withdraw Trial Offer** or **End Trial**, and the contributor with **Withdraw From Trial**.
 
 ## Offers
 
-An offer sets out compensation, opportunities, work and collaboration terms and a note. Every change is a new revision, and the offer shows when it expires.
+An offer states compensation, opportunities, work and collaboration terms, and a note. Every edit creates a new revision, and each offer displays its expiration date.
 
 As the recipient:
 
-- Read any revision from **Offer Revision**. Only the current revision can be accepted.
-- Check the box confirming you reviewed the compensation conditions and contribution terms, then choose **Accept revision** (it shows the revision number) to join the team.
-- Or choose **Request Changes** and say what needs changing, or **Decline Offer**.
+- Inspect revisions from **Offer Revision**. Only the latest revision can be accepted.
+- Check the box confirming you reviewed the compensation conditions and contribution terms, then choose **Accept revision** (showing the revision number) to join the team.
+- Alternatively, choose **Request Changes** with details on what needs adjustment, or **Decline Offer**.
 
-As the owner, you can **Edit and Send New Revision** or **Withdraw Offer**. Each new revision must be accepted again, and an accepted offer can't be overwritten. Recipients can't accept an offer while the role is closed or recruitment is paused.
+As the owner, choose **Edit and Send New Revision** or **Withdraw Offer**. Every new revision must be accepted again, and an accepted offer cannot be overwritten. Offers cannot be accepted while a role is closed or recruitment is paused.
 
-Before accepting, agree on deliverables, hours, review, required tools and their costs, access, compensation conditions, ownership, credit, portfolio use and what happens if someone leaves.
+Before accepting, verify deliverables, weekly hours, review cadence, required tools and costs, access scope, compensation conditions, ownership, credit, portfolio permissions, and exit terms.
 
 ## Paid Roles and the Commercial Access Agreement
 
-Work is paid when its compensation includes anything other than unpaid work or skill exchange. You need a signed Commercial Access Agreement to publish a project with paid roles, apply for a paid role, or send or accept a paid offer, including a paid Scoped Trial. Signing requires a verified identity first; see [Identity Verification](/help/foundry/identity-verification).
+Work counts as paid whenever compensation includes anything other than unpaid work or skill exchange. You must sign the Commercial Access Agreement before publishing a project with paid roles, applying to a paid role, or sending or accepting a paid offer (including a paid Scoped Trial). Signing requires a verified identity first; see [Identity Verification](/help/foundry/identity-verification).

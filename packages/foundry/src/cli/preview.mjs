@@ -43,7 +43,7 @@ const MIME = {
 };
 
 const GLINT_CSP =
-  "default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; worker-src blob:; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'none'";
+  "default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'none'";
 
 const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const randomCode = () =>
@@ -376,7 +376,7 @@ function renderEmulatorHtml({ gamesOrigin, gamePath, initialPlayers, advanced })
         <option value="free">Free (5h/mo)</option>
         <option value="demo">Demo (15m)</option>
         <option value="owned">Owned</option>
-        <option value="pass">Glint Pass</option>
+        <option value="pass">Player Pass</option>
       </select>
     </label>
     <label>Latency

@@ -41,15 +41,13 @@ export const TRY_PATHS = [
   "/try/github-import",
   "/try/resume"
 ];
-/** Hidden from public sitemaps until the Build Together game-generation model is ready. */
-export const BUILD_TOGETHER_PUBLIC = false;
 export const ADDITIONAL_PUBLIC_PATHS = [
   "/testing",
   "/creator",
   "/watch",
   "/live",
   "/showdowns",
-  ...(BUILD_TOGETHER_PUBLIC ? ["/build-together"] : []),
+  "/build-together",
   "/series",
   "/sprints",
   "/pricing",
@@ -64,8 +62,7 @@ export function publicEdgePath(path: string) {
     /^\/projects\/[a-zA-Z0-9_-]{1,100}\/presskit$/.test(path) ||
     /^\/watch\/[a-zA-Z0-9_-]+$/.test(path) ||
     /^\/channel\/[a-zA-Z0-9_.-]+$/.test(path) ||
-    /^\/(?:live|showdowns|series|sprints)\/[a-zA-Z0-9_-]+$/.test(path) ||
-    (BUILD_TOGETHER_PUBLIC && /^\/build-together\/[a-zA-Z0-9_-]+$/.test(path))
+    /^\/(?:live|showdowns|build-together|series|sprints)\/[a-zA-Z0-9_-]+$/.test(path)
   );
 }
 export function publicDynamicPath(path: string) {

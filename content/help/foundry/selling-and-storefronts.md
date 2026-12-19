@@ -1,68 +1,65 @@
 ---
 title: "Selling and Storefronts"
-description: "Create a storefront, publish free or paid products, upload releases, and manage your storefront team, promotions and listings."
-keywords: [storefront, sell, publish, seller, release, preorder, license, discount, bundle, seller agreement, stripe]
+description: "Publish free or paid Marketplace products, customize your storefront, upload inspected releases, manage your storefront team, and use promotions and split ledgers."
+keywords: [storefront, sell, publish, seller, release, preorder, license, discount, bundle, payout agreement, stripe]
 ---
 
-You publish and manage Marketplace products from your storefront. Any eligible Foundry account can publish free products. Paid products also need identity verification and a Stripe account.
+You publish and manage downloadable Marketplace products from [Store & Courses](/workspace/store). Any eligible account with a verified email can publish free products immediately; paid products require completing [Commercial Onboarding](/workspace/commercial-onboarding).
 
 ## Before You Start
 
-- You need a Foundry account with a verified email that isn't suspended or restricted.
+- Your Foundry account must have a verified email and be in good standing (not suspended or restricted).
 - Each account owns one storefront.
 
-## Create Your Storefront
+## Your Storefront
 
-Choose [Start Selling](/marketplace/sell), then **Create Your Storefront**. Add a **Storefront Name**, a **Storefront Handle** (its public address), a logo, a banner and these details:
+Publishing your first product automatically creates and publishes a default storefront under your Foundry handle, so you can ship without completing a separate storefront setup first.
 
-- **Description**: at least 30 characters about what you make.
-- **Public Support Email** and **Support Details**: how and when buyers can reach you.
-- **Public Seller Disclosures**: the business or trader information required for your selling status. Your identity verification data stays private.
-
-A new storefront is a private draft. Finish the **Publish Your Storefront** checklist and select **Save & Publish Storefront** to make it live. You can't publish a product until your storefront is live. In **Store Settings** you can also set a default license, refund policy and update coverage for new products.
+To customize your storefront anytime, open [Store & Courses](/workspace/store) and edit your **Storefront Name**, **Storefront Handle**, logo, banner, **Description**, **Public Support Email**, **Support Details**, and **Public Seller Disclosures** (business or trader information required for your selling status; your identity verification documents remain private). In **Store Settings**, you can also configure default license terms, refund policy, and update coverage for new listings.
 
 ## Create a Product
 
-From your storefront's Products tab, start a new product. The editor has three parts:
+From the **Products** tab in [Store & Courses](/workspace/store) (or [Start Selling](/marketplace/sell)), create a new product draft across three sections:
 
-1. **Product & Files**: Title, Category, Release State (Finished, Early Access with a usable build, or Preorder), a one-line Summary, a cover and screenshots with alt text, and your first package.
-2. **Pricing & Licensing**: Free, Fixed Price or Pay What You Want. Each license option uses a Foundry license suited to the category, or the exact upstream license your product ships under. Paid products also need an update entitlement, one of Foundry's refund policies and a Product Tax Classification.
-3. **Details & Rights**: a Description of at least 120 characters, what buyers receive (at least one included item with a name and a description), Compatibility & Requirements, Platforms, optional details such as documentation and dependencies, the [rating questions](/help/foundry/content-ratings#rate-your-game) (for Small Games), and Rights Confirmed.
+1. **Product & Files**: Title, Category, Release State (Finished, Early Access with a usable build, or Preorder), one-line Summary, cover image and screenshots with alt text, and your initial package.
+2. **Pricing & Licensing**: Free, Fixed Price, or Pay What You Want. Choose a Foundry license matching the category or specify the exact upstream license your product uses. Paid products also require an update entitlement, a Foundry refund policy, and a **Product Tax Classification**.
+3. **Details & Rights**: Description (at least 120 characters), included items with names and descriptions, Compatibility & Requirements, Platforms, optional documentation and dependencies, [content rating questions](/help/foundry/content-ratings#rate-your-game) (for Small Games), and Rights Confirmed.
 
-Complete any remaining required fields shown in the footer, check the listing with **Preview**, and select **Publish Free Product** or **Publish Paid Product**.
+Complete any missing required fields listed in the footer, verify the listing with **Preview**, and choose **Publish Free Product** or **Publish Paid Product**.
 
-A fixed-price product can also offer a Project Team License: a team price above the single price, for 2 to 100 seats on one Foundry project.
+Fixed-price products can also enable a **Project Team License** priced above the single-seat price for 2 to 100 seats on one Foundry project.
 
 ## Upload Releases
 
-Each release has a Version and a Changelog. Add files for each platform as a Full Product Download or an Optional Demo, up to 5 GB in total per release. Files stay private until inspection passes; see [Package X-Ray](/help/foundry/package-xray#inspection-results-for-sellers) for what's checked and how to fix a flagged file. Then choose **Publish Full Release**, or **Schedule Release** for a later date.
+Each release specifies a **Version** and **Changelog**. Upload platform files as a **Full Product Download** or **Optional Demo**, up to 5 GB total per release. Uploaded files stay private until static inspection passes; see [Package X-Ray](/help/foundry/package-xray#inspection-results-for-sellers) for statuses and remediation steps. Choose **Publish Full Release** or **Schedule Release** for a future release time.
 
-When you publish a new release, choose **Replace Previous Release** or **Keep Both Available**. Replacing frees the old files from your storage, and buyers keep the downloads they're entitled to. For a rated product you also answer whether the content changed in a way that affects the rating.
+When publishing a new release, choose **Replace Previous Release** (older files stop counting toward your storage while entitled buyers keep access) or **Keep Both Available**. Rated games also ask whether content changes affect the existing rating.
 
-Browser builds can't be attached to Marketplace products. Publish browser games on Glint instead.
+Browser-playable web builds cannot be uploaded as Marketplace products; publish browser games on [Glint](/glint) instead.
 
 ### Coding Assistant Tools
 
-Each full-product file in this category needs a coding agent (Claude Code or Codex), and you can mark the Windows versions it supports. These appear as badges on your listing. For a free product in this category, the current release's labeled files can be downloaded without an account, and this can't be turned off.
+Full-product files in Coding Assistant Tools require tagging the supported coding agent (such as Claude Code or Codex) and optional Windows version compatibility. Free products in this category allow anonymous downloads of labeled current-release files without an account, and this setting cannot be disabled.
 
 ## Sell Paid Products
 
-Before your first paid product, you need to:
+Before publishing your first paid listing, finish [Commercial Onboarding](/workspace/commercial-onboarding):
 
-1. Accept the [Marketplace Seller Agreement](/marketplace/seller-agreement).
+1. Accept the [Foundry Creator Payout Agreement](/marketplace/seller-agreement).
 2. [Verify your identity](/help/foundry/identity-verification).
-3. Choose your Seller Country and set up payments with Stripe.
+3. Select your Seller Country and connect Stripe for direct payouts.
 
-Open **Store Settings**, then **Payouts & Legal**, and choose **Review Selling Requirements**. You can also start publishing a paid product and follow the steps shown. Your draft is kept while you finish. Buyers pay you directly through your own Stripe account; see [Payouts and Refunds](/help/foundry/payouts-and-refunds).
+You can also open **Store Settings** under **Payouts & Legal** and choose **Review Selling Requirements**, or follow the inline checklist while publishing a paid draft. Buyers pay directly on your connected Stripe account; see [Payouts and Refunds](/help/foundry/payouts-and-refunds).
 
-Every Foundry plan, including Free, allows **unlimited free and paid products** within your shared storage allowance. Your plan or suite sets the Foundry platform fee on each paid sale: **10%** flat on Free, **5%** with Creator Suite ($15/mo), and **3%** with Foundry Complete ($39/mo). See [Pricing](/pricing) for current prices, fees and storage limits, and [Memberships and Storage](/help/foundry/memberships-and-storage).
+Every Foundry membership, including Free, supports unlimited free and paid Marketplace products within your shared storage allowance. Your active membership determines Foundry's percentage platform fee on paid sales; see [Pricing](/pricing) and [Memberships and Storage](/help/foundry/memberships-and-storage) for current rates and quotas.
 
 ## Preorders
 
-A preorder needs an announced release date within 180 days and a clear description of what buyers will get. Buyers aren't charged until you publish the full release, and a demo or placeholder can't fulfil it. From the Listing tab you can **Announce a Release Delay**, which notifies buyers and keeps their price and rights, or **Abandon Preorder**.
+A preorder requires an announced release date within 180 days and a clear description of deliverables. Buyers are charged only when the full release publishes; demos and placeholders cannot fulfill a preorder. From the **Listing** tab you can choose **Announce a Release Delay** (notifying buyers while preserving their price and terms) or **Abandon Preorder**.
 
-## Team, Promotions and Listings
+## Team, Promotions, Splits, and Listings
 
-- **Team**: under Store Settings, invite verified members to manage products and answer support. Payment accounts, billing and refunds stay with the owner, and Foundry doesn't split payouts between collaborators.
-- **Promotions**: Creator Suite and Foundry Complete members can create discount codes, scheduled sales, same-storefront bundles, checkout order bumps, and pre-launch waitlists. On Free, existing promotions keep applying and you can still pause them.
-- **Listing**: **View Live Product**, **Promote Product** or **Delist Product**. Delisting stops new sales and claims; existing buyers keep their files.
+- **Storefront Team**: Under **Store Settings**, invite verified members to help manage listings and answer buyer support. Payout accounts, billing, and refunds remain restricted to the storefront owner.
+- **Co-Creator Revenue Splits & Net Ledger**: While Stripe pays proceeds to the storefront owner's account, you can define co-creator split percentages per product and export itemized net revenue ledgers. See [Storefront Tools and Analytics](/help/foundry/storefront-tools-and-analytics).
+- **Promotions and Advanced Store Tools**: Creator Suite and Foundry Complete unlock discount codes, scheduled sales, same-storefront bundles, interactive previews, License Key APIs, signed webhooks, and 366-day analytics exports. On Free, previously configured promotions continue running and can still be paused. See [Storefront Tools and Analytics](/help/foundry/storefront-tools-and-analytics).
+- **Listing Actions**: Use **View Live Product**, **Promote Product**, or **Delist Product**. Delisting stops new claims and purchases while preserving file access for existing buyers.

@@ -1,46 +1,49 @@
 ---
 title: "What Is Hive-Coding?"
-description: "Hive-Coding is a team building software or games with AI, reviewing each other's changes and finishing what it starts. See how it differs from vibe coding and how a team does it on Foundry."
-keywords: [hive-coding, ai team, ai coding, code review, alloy, mcp, workflow]
+description: "Hive-Coding is team-based software and game development with AI agents, shared Workbench reviews, File-Scope Locks, Session Capsules, and Foundry MCP."
+keywords: [hive-coding, ai team, ai coding, code review, alloy, mcp, file-scope locks, session capsules, workbench]
 ---
 
-## Hive-Coding, defined
+Hive-Coding is collaborative software and game development where multiple people and their AI coding agents build together inside one shared workspace, coordinate file ownership, review every change, and ship maintainable releases.
 
-Hive-Coding is building with AI as a team. Like vibe coding, it uses AI tools to move quickly from an idea to working software or a playable game. The difference is that a group of people does it together, reviews each other's work and sees the project through.
+## Hive-Coding vs. Solo Vibe Coding
 
-In a Hive-Coding team, AI drafts code, explores options, and handles repetitive tasks while people decide what to build, review the output, test it, and ship something people can rely on.
+| Dimension | Solo Vibe Coding | Hive-Coding on Foundry |
+| --- | --- | --- |
+| Scope | One person prompting to test a quick idea | A team dividing clear milestones across code, art, design, and testing |
+| Coordination | Ad-hoc local edits | **File-Scope Locks**, **Kanban Boards**, and **Session Capsules** keep humans and agents aligned |
+| Quality bar | Often unreviewed prototype code | Human peer review on **Workbench** versions before changes ship |
+| Continuity | Context stays trapped in one chat window | Context persists in Alloy Rooms, Anchors, and MCP-accessible Capsules |
 
-## How it differs from vibe coding
+## Core Team Agreements
 
-Vibe coding is usually one person prompting an AI tool and keeping whatever works for the moment. It is a fast way to test an idea, though the result is often throwaway code that no one else has read, tested for edge cases, or plans to maintain.
+Successful Hive-Coding teams establish three simple rules before opening a sprint:
 
-Hive-Coding keeps the speed while holding a higher bar. Designers, programmers, and artists each use AI in their own area, someone else reviews every change, and the team writes down its decisions. That record is what lets the project ship and stay maintained.
+1. **Define one reviewable milestone**: Agree on what "done" looks like for the next slice (such as a playable encounter or complete sign-in flow).
+2. **Set an AI & Review Rule**: Specify which tasks AI agents can draft and which areas always require human inspection (security, permissions, payments, and user data).
+3. **Require a second pair of eyes**: Every meaningful change is reviewed for behavior, security, and maintainability, with clear notes on what was AI-generated and what was tested.
 
-## What a Hive-Coding team agrees on
+## How Teams Hive-Code on Foundry
 
-Agree on what you are building and what "done" means for the next milestone. A short, specific goal, such as a playable first level or a working sign-in flow, gives everyone something to review.
+Foundry and Alloy provide dedicated primitives for multi-human, multi-agent workflows:
 
-Agree on how AI is used. Say which tools the team uses, what kinds of work they handle and what must always be checked by a person, such as security, payments, accessibility and anything that touches user data. When someone shares AI-assisted work, they say what was generated, what they changed and what they tested.
+- **Connect Coding Agents via Foundry MCP**: Connect Claude, ChatGPT, Claude Code, Codex, or Cursor through [Foundry MCP](/mcp) so agents can read Hub context, inspect Kanban tasks, and post status updates strictly within permissions you grant in [AI Agents & MCP](/workspace/agents). See [Foundry MCP](/help/developers/mcp).
+- **Prevent Merge Collisions With File-Scope Locks**: Before an agent or teammate edits a directory or module, claim a **File-Scope Lock** so everyone (and every connected agent) sees active ownership in real time.
+- **Carry Context With Session Capsules**: At the end of a coding session, publish a **Session Capsule** summarizing files touched, decisions made, checks run, and next steps so the next teammate or agent resumes cleanly without rereading raw transcripts.
+- **Review Outputs on the Workbench**: Upload builds, diffs, and assets to the Alloy **Workbench** to collect pinned line, image, or timestamp feedback and track verified **Contribution Receipts**. See [Workbench and Shared Builds](/help/alloy/workbench-and-shared-builds).
+- **Coordinate in Alloy Hubs and Rooms**: Use Rooms, Threads, Anchors, and the Kanban Board (plus Amity AI when helpful) to keep tasks and decisions in one place. See [What Is Alloy?](/help/alloy/what-is-alloy).
 
-Agree on review. Every meaningful change gets a second pair of eyes before it is accepted. Reviewers comment on behavior and decisions, not only on whether the code runs.
+## Getting Started
 
-## How a team Hive-Codes on Foundry
-
-Start with a project. A Foundry project describes what you are building, its current stage and its next milestone, with links to the work that exists now.
-
-Add roles for the help you need. Each role lists responsibilities, skills, expected weekly hours and compensation, so people can see where they fit before they apply.
-
-Use a Hub to bring a studio or a group of projects together, so members and visitors can see who you are and what you are building.
-
-Work together in Alloy. Use Rooms for team chat, Threads for focused replies, and Workbench Comments to leave feedback on a specific version of a file or build. Pin key decisions, references, and handoffs, and track tasks on the Kanban board.
-
-## Getting started
-
-Pick one small, finished result your team can reach in a few weeks. Write down how you will use AI, who reviews what and how you will know the milestone is done. Then post the project, open the roles you need and start building.
+1. Draft a project at [New Project](/projects/new) with a concrete next milestone and AI & Review Rule.
+2. Open roles for the disciplines you need and recruit through [Projects](/projects) and [Creators](/people).
+3. Connect your coding agent through [Foundry MCP](/mcp) and start claiming File-Scope Locks and publishing Session Capsules in your project's Alloy Hub.
 
 ## Related Links
 
-- [Explore published projects](/projects)
-- [Find collaborators](/people)
-- [Evaluate AI-assisted collaborators](/help/foundry/vetting-ai-development-collaborators)
-- [Organize remote development feedback](/help/foundry/remote-development-feedback)
+- [Foundry MCP Overview](/mcp)
+- [Foundry MCP Documentation](/help/developers/mcp)
+- [What Is Alloy?](/help/alloy/what-is-alloy)
+- [Workbench and Shared Builds](/help/alloy/workbench-and-shared-builds)
+- [How to Vet Collaborators for AI-Assisted Application Development](/help/foundry/vetting-ai-development-collaborators)
+- [Organizing Remote Development Feedback and Reviews](/help/foundry/remote-development-feedback)

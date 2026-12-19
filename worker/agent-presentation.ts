@@ -24,7 +24,7 @@ export async function agentPresentation(request: Request, env: Env): Promise<Res
     return undefined;
   }
   const { page, status } = await resolvePublicPage(request, env);
-  const headers = { "Cache-Control": "no-store", Vary: "User-Agent", "X-Foundry-Representation": "agent" };
+  const headers = { "Cache-Control": "no-store", Vary: "User-Agent, Accept", "X-Foundry-Representation": "agent" };
   // Redirects and canonical aliases behave exactly as they do for people.
   if (page?.redirect) {
     const redirect = publicRedirectResponse(page.redirect, request.url);
@@ -56,7 +56,9 @@ export async function agentPresentation(request: Request, env: Env): Promise<Res
     headers: {
       ...headers,
       "Content-Type": "text/html; charset=utf-8",
-      Link: `<${canonical}>; rel="canonical"`,
+      Link: page.markdown
+        ? `<${canonical}>; rel="canonical", <${canonical}.md>; rel="alternate"; type="text/markdown", <${siteOrigin(url)}/llms.txt>; rel="describedby"`
+        : `<${canonical}>; rel="canonical"`,
       ...(indexes(robots) ? {} : { "X-Robots-Tag": robots })
     }
   });

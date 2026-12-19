@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { agentPresentation } from "../../worker/agent-presentation";
+import { prefersMarkdown } from "../../worker/discovery";
 import { resetRangeLists } from "../../worker/agent-identity";
 import { emptyPublicView } from "../../src/app/publicSnapshot";
 
@@ -44,8 +45,10 @@ it("gives a verified agent the agent presentation of the same page, status and c
   expect(response.status).toBe(200);
   expect(response.headers.get("X-Foundry-Representation")).toBe("agent");
   expect(response.headers.get("Cache-Control")).toBe("no-store");
-  expect(response.headers.get("Vary")).toBe("User-Agent");
-  expect(response.headers.get("Link")).toBe('<https://joinfoundry.xyz/about>; rel="canonical"');
+  expect(response.headers.get("Vary")).toBe("User-Agent, Accept");
+  expect(response.headers.get("Link")).toBe(
+    '<https://joinfoundry.xyz/about>; rel="canonical", <https://joinfoundry.xyz/about.md>; rel="alternate"; type="text/markdown", <https://joinfoundry.xyz/llms.txt>; rel="describedby"'
+  );
   const html = await response.text();
   expect(html).toContain("<title>About Foundry | Foundry</title>");
   expect(html).toContain("<h1>About Foundry</h1>");
@@ -80,4 +83,13 @@ it("serves the standard site to people, unverified agents and non-canonical URLs
   expect(await agentPresentation(request("/projects?page=2"), env)).toBeUndefined();
   expect(await agentPresentation(request("/workspace/settings"), env)).toBeUndefined();
   expect(await agentPresentation(new Request("https://joinfoundry.xyz/about", { method: "POST", headers: { "User-Agent": SEARCHBOT, "CF-Connecting-IP": OPENAI_ADDRESS } }), env)).toBeUndefined();
+});
+
+it("negotiates markdown via Accept header only when text/markdown is preferred", () => {
+  expect(prefersMarkdown("text/markdown")).toBe(true);
+  expect(prefersMarkdown("text/markdown, text/html;q=0.9")).toBe(true);
+  expect(prefersMarkdown("text/html, text/markdown;q=0.5")).toBe(false);
+  expect(prefersMarkdown("text/html,application/xhtml+xml,*/*;q=0.8")).toBe(false);
+  expect(prefersMarkdown("text/markdown;q=0")).toBe(false);
+  expect(prefersMarkdown(null)).toBe(false);
 });

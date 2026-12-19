@@ -19,7 +19,8 @@ Tool results mark what people write on Foundry, such as posts, messages, listing
 | Item | What is stored |
 | --- | --- |
 | Connected app | Its name, the site that publishes it, the address it returns to after you sign in, the areas you allowed, and when you connected it and last used it. |
-| Personal token | Its name, the areas you allowed, its first characters, when you created it and last used it, and a one-way hash instead of the token itself. |
+| Personal token | Its name, the areas you allowed, optional guardrails (`dailyWriteLimit` and `allowedProjectIds`), its first characters, when you created it and last used it, and a one-way hash instead of the token itself. |
+| Emergency kill-switch | Whether AI agent access on your account is currently frozen and when the freeze was activated. |
 | App sign-in | Short-lived sign-in records and the tokens issued to the app. Access tokens last one hour and refresh tokens 30 days. |
 | Activity log | Every change an agent makes for you, kept for 180 days. |
 
@@ -27,7 +28,7 @@ Deleting your account removes your connected apps, tokens, sign-in records and a
 
 ## The Activity Log
 
-Every write call is recorded before it runs. Open [Developers & AI settings](/workspace/agents) and find **Agent Activity**. Each entry shows:
+Every write call is recorded before it runs. Open **AI agents & MCP** ([/workspace/agents](/workspace/agents)), switch to the **Activity Log** tab, and view **Security, Studio & Agent Audit Log**. You can filter the log to **AI Agents & Tokens** and download it with **Export CSV**. Each entry shows:
 
 - The tool, such as `foundry_create_post`.
 - Whether it came from an app or a token, and its name.
@@ -39,9 +40,15 @@ Entries appear newest first. Read calls aren't logged.
 
 ## Revoking Access
 
-1. Open [Developers & AI settings](/workspace/agents).
-2. Under **Connected Apps**, select **Disconnect** next to an app. Under **Personal Tokens**, select **Revoke** next to a token.
+1. Open **AI agents & MCP** ([/workspace/agents](/workspace/agents)) on the **Tokens & MCP** tab.
+2. Under **Connected Apps**, select **Disconnect** next to an app. Under **Personal Tokens & Kill-Switch**, select **Revoke** next to a token.
 3. Select **Disconnect** or **Revoke Token** to confirm. The app or token loses access to your Foundry account at once.
+
+For immediate account-wide cutoff, use the **Emergency Kill-Switch** under **Personal Tokens & Kill-Switch**:
+
+- **Freeze All AI Agents:** Blocks every personal token, CLI call, and connected OAuth app immediately while keeping your saved tokens intact.
+- **Freeze & Revoke Tokens:** Freezes all AI agent access immediately and permanently revokes all active personal tokens.
+- **Unfreeze AI Agents:** Re-enables AI agent access once you are ready (requires recent sign-in confirmation).
 
 Changing or resetting your password, changing your sign-in email, changing two-step sign-in or using Sign Out of All Devices ends every connection and token at once. See [Account and Sign-In](/help/foundry/account-and-sign-in).
 

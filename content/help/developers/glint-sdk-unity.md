@@ -9,8 +9,10 @@ The Unity adapter connects a Unity WebGL build to the Glint SDK. It has a JavaSc
 ## What's in the Adapter
 
 ```bash
-glint init unity unity-adapter
+npx @foundry-ykims/foundry glint init unity unity-adapter
 ```
+
+If `@foundry-ykims/foundry` is installed globally, you can run `glint ...` directly instead of prefixing with `npx @foundry-ykims/foundry`.
 
 | File | What it is |
 | --- | --- |
@@ -32,7 +34,7 @@ Create an empty GameObject named `Glint` in your first scene and add the **Glint
 
 The plugin sends events back to this GameObject by name, so keep it active and don't rename it while the game runs.
 
-In the Editor, every call does nothing, `LoadSlot()` returns an empty slot, and `OnReady` fires inside the component's `Awake()` with a placeholder player. In a WebGL build, `OnReady` fires once the SDK connects.
+In the Editor, every call does nothing, `LoadSlot()` returns an empty slot, and `OnReady` fires inside the component's `Awake()` with a placeholder player and `pendingInviteCode` set to `""` (empty string). In a WebGL build, `OnReady` fires once the SDK connects.
 
 ## Select the WebGL Template
 
@@ -212,11 +214,11 @@ The plugin covers the calls above. For anything else, such as `quickJoin`, room 
 Build for WebGL into a folder, then:
 
 ```bash
-glint preview path/to/build
-glint validate path/to/build
+npx @foundry-ykims/foundry glint preview path/to/build
+npx @foundry-ykims/foundry glint validate path/to/build
 ```
 
-Check that `index.html`, `glint.js` and `glint.json` are at the top of the build folder, then zip its contents with standard ZIP compression and upload it in Glint Studio. See [Upload a Build](/help/glint/upload-a-build).
+Check that `index.html`, `glint.js` and `glint.json` are at the top of the build folder. Then upload directly from the terminal with `npx @foundry-ykims/foundry glint publish path/to/build --interactive`, or zip its contents with standard ZIP compression and upload it in Glint Studio. See [Upload a Build](/help/glint/upload-a-build).
 
 ## Size and Threads
 

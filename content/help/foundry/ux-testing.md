@@ -1,37 +1,81 @@
 ---
 title: "UX Testing and Playtests"
-description: "Run structured human playtests on Glint builds, web apps, TestFlight links, or Package X-Ray inspected APKs and ZIPs with direct Stripe payouts."
-keywords: [ux testing, playtest, playtesters, beta testing, tester rank, probation, trusted, verified, bounty, feedback, bug report, testing/new]
+description: "Run free or paid human playtests on Glint builds, web apps, TestFlight links, APKs, and desktop ZIPs, earn Tester Ranks, and upload CLI playtest reports and Build Diffs."
+keywords: [ux testing, playtest, playtesters, beta testing, tester rank, probation, trusted, verified, bounty, feedback, bug report, one-strike rule, cli playtest]
 ---
 
-Foundry UX Testing lets you recruit real human playtesters for your game or software build directly on Foundry, without bouncing between Discord servers or external forums.
+Foundry UX Testing connects creators with structured human playtesters and automated CLI playtest diagnostics. Browse open tests in [UX Testing](/testing), launch campaigns from [Create a UX Testing Campaign](/testing/new), and manage your campaigns and claimed tests in [Workspace UX Testing](/workspace/testing).
 
-## What You Can Test
+## Supported Build Targets
 
-Launch a new playtest campaign from [Create a UX Testing Campaign](/testing/new) (`/testing/new`). You can attach:
+Each campaign targets one of five build formats:
 
-- **Glint browser builds** directly from your Glint Studio games (pre-fill with `/testing/new?glintGameId=<gameId>`).
-- **Web apps and staging URLs** with clear testing instructions and tasks.
-- **TestFlight links** for iOS builds.
-- **APK and ZIP build packages**, statically scanned by [Package X-Ray](/help/foundry/package-xray) before any tester can download them.
+| Target | Details |
+| --- | --- |
+| **Glint Build** | Draft or published Glint HTML5/WebGL game with verified playtime tracking. |
+| **Web URL** | Staging or production web app with enforced device targeting (**Mobile**, **Desktop**, or **Either**). |
+| **TestFlight URL** | Public iOS TestFlight link for mobile playtesting. |
+| **Android APK** | Uploaded `.apk` package (up to 100 MB), statically scanned by [Package X-Ray](/help/foundry/package-xray) before testers can download it. |
+| **Desktop ZIP** | Uploaded Windows, macOS, or Linux `.zip` archive (up to 100 MB), statically scanned by [Package X-Ray](/help/foundry/package-xray) before delivery. |
 
-You can link a campaign directly to an existing Foundry project (`/testing/new?projectId=<projectId>`) or Alloy Hub (`/testing/new?hubId=<hubId>`) so test reports stay connected to your team's workflow.
+Campaigns can also link directly to a Foundry project or Alloy Hub from the campaign editor so findings stay connected to your team's workspace.
 
-## Free Tests and Paid Tester Bounties
+## Designing a Test Campaign (Creators)
 
-- **Free community tests:** Open unpaid playtests on any Foundry membership, including Free.
-- **Paid tester bounties:** Pay Trusted testers directly ($3 to $500 per report) via Stripe Hosted Checkout when you unlock each report (standard Stripe processing applies).
+Configure clear scope before publishing so testers deliver actionable evidence:
+
+- **Curated Tasks (2 to 12 tasks)**: Mark each task required or optional, select its response format (**Pass / Fail / Blocked + Notes**, **1-5 Rating + Why**, or **Yes / No + Explanation**), set minimum character floors, and require per-task proof (screenshot or clip) where needed.
+- **Pre-Claim Screeners**: Add up to 3 multiple-choice screener questions that testers must pass before claiming a slot. Screeners allow one attempt with no retries.
+- **Known Issues**: List already-tracked bugs up front so testers avoid spending time writing duplicate reports.
+- **Recording Requirements**: Choose optional media, or require a full-session recording (**Screen + Mic**, **Screen Only**, **Voice Narration**, or an uploaded mobile screen recording).
+- **Saved Tester Bench and Blocked Testers**: Save reliable testers to your Bench to give them 24-hour early access to new campaigns, and block specific accounts from claiming future tests.
+- **Slot Waitlists**: When all slots are filled, eligible testers can join a waitlist to be notified automatically if a slot reopens.
+- **Broken Build Auto-Pause**: If testers report a build as broken or unlaunchable, the campaign pauses automatically so remaining slots are not wasted until you upload a fixed build and resume.
+
+## Testing Workbench and Recording Tools (Testers)
+
+When you claim a slot on [UX Testing](/testing), Foundry opens your dedicated claim workbench with an active completion timer:
+
+- **Browser Session Recorder**: Record full sessions directly in the browser (**Screen + Mic**, **Screen Only**, or **Voice Narration**) or upload a mobile recording. Recordings support up to 30 minutes and 150 MB per session and are retained for 30 days.
+- **Screenshot Annotator**: Capture and mark up screenshots directly on the workbench before attaching them to a task or bug entry.
+- **Pop-Out Task Checklist**: Open a floating checklist alongside the game or web app to log pass/fail verdicts and notes while playing.
+- **Penalty-Free Release**: Need to step away or hit an incompatible setup? Releasing a claimed slot within the first 30 minutes carries no completion penalty and reopens the slot immediately.
+
+Creators reviewing finished reports can export any logged bug to an Alloy Kanban Board in one click.
+
+## Free Tests vs. Paid Tests
+
+Campaigns support 1 to 50 tester slots and run either as free community tests or paid bounties ($3 to $500 per report):
+
+| Rule | Free Community Tests | Paid Tests ($3 to $500 / report) |
+| --- | --- | --- |
+| Creator Stripe setup | Not required | Completed at checkout when unlocking each report |
+| Tester prerequisites | Open to all accounts (or Trusted+ if the creator holds Trusted+ rank) | Must hold **Trusted** rank (or **Verified** rank for $10+ campaigns that require it) and connect Stripe once via [Commercial Onboarding](/workspace/commercial-onboarding) |
+| Review and unlocking | Full report is visible immediately upon submission | Creator inspects a randomized ~50% partial preview and pays directly via Stripe Hosted Checkout to unlock the full report |
+| Review deadline | Auto-approves after 120 hours if unreviewed | **72 hours** to pay and unlock each submitted report (subject to the One-Strike Rule below) |
+| Rejection appeals | Rejected free submissions include a 48-hour appeal window for Foundry review | Handled through Foundry dispute review if a submission violates testing rules (wrong app, blank media, skipped required tasks, fabricated steps, or copied reports) |
+
+### Paid Test One-Strike Rule
+
+To protect testers who invest time in paid playtests, creators have **72 hours** from submission to pay and unlock each valid paid report via Stripe Hosted Checkout. Refusing payment or allowing the 72-hour deadline to expire without unlocking permanently bans the creator account from posting future paid test campaigns.
 
 ## Merit-Based Tester Ranks
 
-Foundry ranks playtesters strictly on real, verified testing performance without AI-generated filler:
+Tester Ranks are earned solely from verified testing quality and completion history and cannot be purchased:
 
-- **Probation:** Starting rank for new testers.
-- **Trusted:** Earned through consistent, reproducible bug reports and actionable playtest feedback.
-- **Verified:** Top merit rank unlocked by sustained high-signal reports across campaigns.
+| Rank | Max concurrent claims | How it is earned | Access |
+| --- | --- | --- | --- |
+| **Probation** | 2 | Starting rank for new testers (or temporary rank following quality penalties) | Free community tests |
+| **Trusted** | 4 | Complete 3 free tests with a 3.80+ QualityScore and 80%+ completion rate | Free tests and paid campaigns open to Trusted testers |
+| **Verified** | 6 | Sustained high-signal track record (12+ approved passes and 4.50+ QualityScore) | All tests, including higher-bounty ($10+) Verified-only campaigns |
 
-Tester Ranks are earned and cannot be bought. Creators can filter campaign applicants by Tester Rank when reviewing submissions or setting campaign requirements.
+Track your current Tester Rank, active claims, and payout status in [Workspace UX Testing](/workspace/testing).
 
-## Managing Campaigns
+## CLI Automated Playtest Reports and Build Diffs
 
-Browse open campaigns at [UX Testing](/testing) (`/testing`), review incoming playtest reports and bug evidence in your campaign dashboard, approve completed bounty payouts, and upload updated test builds as you iterate. See [Security & Trust](/help/foundry/security-and-trust) for how uploaded test packages are inspected before delivery.
+Teams running automated build diagnostics with the Foundry CLI can upload structured playtest runs with `foundry playtest`:
+
+- **Shareable Playtest Reports**: Uploading a run generates a shareable report link covering loop stage, clarity, pacing, friction points, and telemetry snapshots. Unclaimed reports expire after 24 hours; claiming a report with your personal token saves it permanently to your account.
+- **Side-by-Side Build Diffs**: Compare any two uploaded playtest runs side by side to verify whether fixes improved core dimensions or introduced regressions between builds.
+
+For more on how uploaded test packages are inspected before delivery, see [Package X-Ray](/help/foundry/package-xray) and [Security & Trust](/help/foundry/security-and-trust).

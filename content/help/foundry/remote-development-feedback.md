@@ -1,48 +1,57 @@
 ---
 title: "Organizing Remote Development Feedback and Reviews"
-description: "Make asynchronous development reviews useful with a clear question, exact artifact version, actionable observations, recorded decisions, and a practical handoff."
-keywords: [remote feedback, code review, async review, workbench, handoff, kanban, alloy]
+description: "Run structured asynchronous reviews in Alloy using Rooms, Anchors, Workbench iterations and comparisons, Kanban follow-ups, and Client Review Portals."
+keywords: [remote feedback, code review, async review, workbench, anchors, rooms, client review portal, kanban, alloy]
 ---
 
-## Give each review a decision to make
+This guide shows how remote teams run clear asynchronous reviews on Foundry using Alloy Rooms, Workbench iterations, Anchors, and Client Review Portals.
 
-Asking someone to "take a look" could mean anything from checking rough layout to approving a release. Spell out what needs a decision and what can wait. Share what fits the question: a sketch works for layout feedback, while permission changes need the actual code and behavior.
+## Frame Each Review Around a Specific Decision
 
-Choose a reviewer and an expected response window. For a remote development team, asynchronous review works better when people know whether a reply is needed today or before the next milestone. If the question blocks work, say what can continue while it is unresolved.
+Replace open-ended requests ("take a look") with a concrete question, designated reviewer, and target turnaround window:
 
-## Attach the request to an exact version
+- State what requires a decision now versus what belongs to a later milestone.
+- Match the artifact to the question: rough wireframes fit layout checks, while gameplay, UI, or permission changes require a playable build or exact code diff.
+- Flag whether the item blocks other work so teammates know what can keep moving.
 
-Link the specific build, commit, design revision, or document iteration. Include enough context to open it, reproduce the relevant behavior, and understand the starting state. A link to a moving branch or a file silently replaced after review can make otherwise useful feedback ambiguous.
+## Pin Feedback to Exact Workbench Iterations
 
-For AI-assisted work, note what you decided, what AI wrote, what you tested, and what is still missing. Leave secrets out of the handoff, and if a reviewer needs private access, say so up front and grant only what they need.
+Upload builds, assets, code snapshots, or documents as a **Workbench Contribution** rather than dropping unversioned files into chat:
 
-> **Example:** Review request: Inventory, Iteration 3. Please check whether controller focus lands in a sensible place after removing an item (select slot 2 and remove it). I already tested keyboard navigation in this build, so I specifically need a controller check.
+- **Versioned Iterations**: Upload each revision as a new **Iteration** and use the Workbench **Compare** view to inspect what changed between versions.
+- **Anchored Comments**: Pin comments directly to image coordinates, code or text lines, or video timestamps so reviewers never have to describe where an issue appears.
+- **AI and Verification Context**: Note what was human-authored versus AI-assisted, which checks you actually ran, and any unresolved edge cases.
 
-## Write observations someone can act on
+See [Workbench and Shared Builds](/help/alloy/workbench-and-shared-builds).
 
-Describe the location, trigger, observed result, and expected result. Explain the user impact or decision behind a suggestion. Distinguish a blocking defect from a question, preference, or idea for a later milestone, so the author does not have to guess which comments prevent acceptance.
+## Write Actionable Review Notes
 
-Keep feedback focused on the agreed scope. If a finding reveals a larger problem, record it and decide whether it changes the milestone rather than quietly expanding the task. Ask a clarifying question when the intended behavior is uncertain; a detailed proposed fix can still be wrong about the requirement.
+Structure review comments so authors can act without extra back-and-forth:
 
-## Keep discussion and decisions connected
+- Include the location, reproduction trigger, observed result, and expected behavior.
+- Label whether a note is a **blocking defect**, a **clarifying question**, or a **future suggestion**.
+- Keep feedback inside the agreed milestone scope; spin out larger discoveries into separate tracked tasks instead of silently expanding the current iteration.
 
-Use one conversation for the review's context and one clear record for its outcome. In Alloy, Rooms can organize shared discussion and Threads can keep replies near a topic. Workbench Comments belong to a specific Contribution Version, including supported image spots and text or code line anchors.
+## Connect Rooms, Anchors, and Kanban Tasks
 
-Write down what you decided, who owns the next step, and which version it applies to. Pinned Decisions save Decision, Reference, and Handoff notes so they stay easy to find, though they are notes rather than formal contracts or release sign-offs.
+Keep discussion and outcomes linked inside your Alloy Hub:
 
-## Turn decisions into clear follow-up tasks
+1. Discuss context in the relevant **Alloy Room** and keep replies grouped inside **Threads**. See [Hubs, Rooms and Threads](/help/alloy/hubs-rooms-and-threads).
+2. Save finalized outcomes, specs, and handoffs as **Anchors** (Decision, Reference, or Handoff notes) so teammates can find them without scrolling through chat history.
+3. Convert every accepted fix into a **Kanban** card with an owner, link to the Workbench note, and clear acceptance check. Keep unresolved review items open until verified on the next iteration.
 
-Create a task for each accepted change with an owner, a clear definition of done, and a link to the review note. Use Kanban to track what is waiting, active, blocked, or ready for review, and still verify the fix before calling it done.
+## Share External Reviews With Client Review Portals
 
-When a new iteration is ready, identify what changed in response to the review. Keep unresolved findings visible rather than marking every comment complete because a new version exists. Ask for another review only where the change or remaining uncertainty warrants it.
+When collecting sign-off from clients, publishers, or external stakeholders outside your Alloy Hub, share a **Client Review Portal** from your project's **Roadmap & Sharing** tab instead of exposing internal rooms. External reviewers can inspect designated builds and leave structured feedback while internal team history stays private. See [Studio and Workspace Tools](/help/foundry/studio-and-workspace-tools).
 
-## Close with a handoff a teammate can use
+## Close With a Clear Handoff
 
-A good handoff lists the current status, exact version, what you tested, open issues, and the next step. Say clearly whether you only read the code or also ran it, and note that a green build does not mean the whole user flow was tested. Include rollback steps if the change affects a live service.
-
-Check in on how your review process is working. If decisions keep getting lost, pick fewer places to record them. If every comment turns into a meeting, add more context to review requests first so the team stays aligned without extra chat.
+End every completed milestone with a brief handoff summarizing the exact version or commit, what was executed and tested (not just read or compiled), known issues, rollback steps for live changes, and the next owner.
 
 ## Related Links
 
-- [Prepare a collaborative project](/help/foundry/starting-project)
-- [Evaluate AI-assisted collaborators](/help/foundry/vetting-ai-development-collaborators)
+- [Hubs, Rooms and Threads](/help/alloy/hubs-rooms-and-threads)
+- [Workbench and Shared Builds](/help/alloy/workbench-and-shared-builds)
+- [Studio and Workspace Tools](/help/foundry/studio-and-workspace-tools)
+- [How to Start a Collaborative Project](/help/foundry/starting-project)
+- [How to Vet Collaborators for AI-Assisted Application Development](/help/foundry/vetting-ai-development-collaborators)

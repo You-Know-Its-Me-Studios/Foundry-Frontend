@@ -1,43 +1,54 @@
 ---
 title: "How to Start a Collaborative Project"
-description: "Turn an existing prototype or design into a clear project brief, define the next contribution, and prepare evidence and terms before recruiting collaborators."
-keywords: [start project, recruiting, project brief, milestone, terms, hive-coding, prototype]
+description: "Set up a private project draft on Foundry, choose Showcase or Recruiting mode, attach inspectable evidence, and structure clear roles in Hiring & Team."
+keywords: [start project, recruiting, project brief, milestone, showcase, github import, hiring and team, prototype]
 ---
 
-## Create a private draft around the next outcome
+This guide covers turning an existing prototype or design into a structured Foundry project ready for teammates. Use [New Project](/projects/new) to build a private draft before publishing to [Projects](/projects).
 
-Name what you are making, who it serves, and what exists today. A private draft gives you space to improve the brief before asking other people to commit. Write the next outcome in plain language instead of describing every feature you might eventually add.
+## Start With a Private Draft or GitHub Import
 
-For an indie game, that outcome might be a short playable encounter. For an application, it might be one complete user flow with a defined failure state. Explain what is deliberately outside the milestone so collaborators can judge the scope.
+Open [New Project](/projects/new) (or [GitHub Import](/try/github-import) to prefill fields from a public repository) and define what exists today alongside your next milestone.
 
-## Show early work
+- **Name the next concrete outcome**: Frame the upcoming milestone around one shippable slice (such as a playable level or a single working user flow) and note what stays out of scope.
+- **Keep drafts private while iterating**: Save under **Keep Private** to refine media, stack details, and roles before publishing.
 
-Link a working UI, playable build, finished assets, code prototype, or detailed design doc. Say what each link shows and what is still missing. A cover image helps people find your project but says little about the work behind it.
+## Choose Showcase or Recruiting Mode
 
-Say who made the work and note any AI tools, third-party assets, or external libraries you used. Keep secrets and private data out of public links so collaborators can review the project without production access.
+Pick the mode that matches what you need now:
 
-## Define a first contribution with a finish line
+| Mode | Best for | What it publishes |
+| --- | --- | --- |
+| **Showcase Only** | Sharing work in progress, building a public devlog, or collecting interest later | Category, project name, pitch, media, and links |
+| **Recruiting** | Actively bringing collaborators onto scoped roles | Full overview, next milestone, tech stack, AI & Review Rule, public evidence, and at least one complete role |
 
-Break a role into a concrete deliverable someone can review. List the needed skills, weekly hours, target review date, dependencies, and who signs off on it. Bringing on a specialist does not mean handing them every related job on the project.
+You can switch modes or pause recruiting later from your project workspace's **Settings** tab. See [Projects and Collaboration](/help/foundry/projects-and-collaboration).
 
-For Hive-Coding or other AI-assisted team work, identify which decisions remain human responsibilities: accepting requirements, checking generated changes, handling data and permissions, and deciding when a release is ready. Faster generation does not remove the need for a clear owner.
+## Attach Inspectable Evidence
 
-> **Example:** Deliverable: add keyboard navigation to the existing inventory screen. Acceptance: every slot is reachable in a documented order, focus survives an item update, and a teammate can reproduce the supplied checks. Excludes: redesigning the inventory data model.
+Strong listings give collaborators concrete work to evaluate:
 
-## Agree on terms before the work expands
+- Link or upload a playable build, UI walkthrough, repository, code sample, or finished asset sheet.
+- State what each sample demonstrates, what remains unfinished, and which AI tools or third-party assets were used.
+- Keep secrets, API keys, and private data out of public links and media.
 
-Say whether the role is paid, unpaid, conditional, or revenue share. Cover ownership or licensing, credit, portfolio use, confidentiality, access, and how someone can leave. Your team's agreement is separate from your Foundry membership or seller agreements.
+## Define Roles With Clear Deliverables
 
-If you offer revenue share, define the revenue base, permitted deductions, reporting, and payment process. Avoid promising a reliable income from an unproven release. Get qualified advice where the arrangement creates legal or tax obligations you cannot assess yourself.
+Configure open roles in the editor and manage incoming applicants from your project workspace's **Hiring & Team** tab.
 
-## Recruit with a realistic review process
+1. **Scope a reviewable first deliverable**: Specify the target task, required skills, expected weekly hours, and who signs off.
+2. **State AI and review rules**: Note which tools are allowed and which changes require human sign-off (such as permissions, payments, or data handling).
+3. **Declare compensation and terms explicitly**: Select cash, revenue share, equity, skill exchange, or unpaid, along with credit, ownership, and exit terms. Paid roles require signing the Commercial Access Agreement before publishing.
+4. **Add an optional Scoped Trial**: Use a bounded 1 to 30 day trial deliverable when you want to evaluate collaboration before extending a full offer.
 
-Preview the public project, check its evidence and role links, and publish only when you can answer practical questions about the work. An accurate small opening is more useful than an ambitious listing with no review capacity behind it.
+## Publish and Run Your Workspace
 
-Once people join, keep the next milestone visible and write down decisions in one place. Alloy helps your team talk and review work, but your team is still responsible for setting scope, checking results, and sticking to what you agreed.
+Use **Preview as an Applicant** to check every link, role, and evidence attachment before clicking **Publish & Open Recruiting**. Once teammates accept written offers, track tasks in your project's connected Alloy Hub and manage roles, Team Radar, and your Live Recruitment Card from **Hiring & Team**.
 
 ## Related Links
 
-- [Start a private project draft](/projects/new)
-- [Understand Foundry collaboration](/help/foundry/how-it-works)
-- [Screen game development collaborators](/help/foundry/screening-game)
+- [Start a Project Draft](/projects/new)
+- [Import From GitHub](/try/github-import)
+- [Projects and Collaboration](/help/foundry/projects-and-collaboration)
+- [Openings, Applications and Offers](/help/foundry/openings-applications-and-offers)
+- [How to Screen Game Development Collaborators](/help/foundry/screening-game)

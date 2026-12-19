@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "../components/ApplicationNavigation";
 import { SponsoredSlot } from "../components/SponsoredSlot";
 import { CreatorShell, formatCountdownParts } from "./CreatorShell";
-import { BUILD_TOGETHER_ENABLED } from "./featureFlags";
 import { formatSupportDollars } from "../video/monetizationApi";
 import {
   VIDEO_CATEGORY_OPTIONS,
@@ -180,7 +179,7 @@ export function CreatorHubPage() {
 
   const totalOnAir = standaloneStreams.length + liveShowdowns.length + votingShowdowns.length;
   const hasLiveNow = totalOnAir > 0;
-  const visibleBuildTogether = BUILD_TOGETHER_ENABLED ? feed.buildTogether : [];
+  const visibleBuildTogether = feed.buildTogether;
   const hasActiveSection =
     visibleBuildTogether.length > 0 || feed.series.length > 0 || feed.sprints.length > 0;
   const isCompletelyEmpty = !loading && !hasLiveNow && feed.videos.length === 0 && !hasActiveSection;

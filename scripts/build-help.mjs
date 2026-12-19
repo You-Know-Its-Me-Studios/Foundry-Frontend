@@ -54,9 +54,12 @@ function validate(data, body, file) {
   return { title: title.trim(), description: description.trim(), keywords: [...new Set(keywords.map(keyword => keyword.trim()))] };
 }
 
-/** The article as markdown for agents: its title and description, with site links made absolute. */
+/** The article as markdown for agents: its title and description, with explicit {#id} markers removed and site links made absolute. */
 const agentMarkdown = (title, description, body) =>
-  `# ${title}\n\n${description}\n\n${body.trim().replace(/\]\(\/(?!\/)/g, `](${ORIGIN}/`)}\n`;
+  `# ${title}\n\n${description}\n\n${body
+    .trim()
+    .replace(/^(#{1,6}[^\n]*?)\s*\{#[a-z0-9-]+\}[ \t]*$/gm, "$1")
+    .replace(/\]\(\/(?!\/)/g, `](${ORIGIN}/`)}\n`;
 
 async function build() {
   const sections = readSections(JSON.parse(await readFile(new URL("sections.json", SOURCE), "utf8")));
@@ -111,8 +114,8 @@ async function build() {
   await writeFile(new URL("index.json", OUTPUT), JSON.stringify(index) + "\n");
   await writeFile(new URL("search.json", OUTPUT), JSON.stringify(search) + "\n");
   for (const article of articles) {
-    const { section, slug, title, description, group, html, headings, readingMinutes, markdown } = article;
-    await writeFile(new URL(`data/${section}/${slug}.json`, OUTPUT), JSON.stringify({ version: 1, section, slug, title, description, group, readingMinutes, html, headings, markdown }) + "\n");
+    const { section, slug, title, description, group, keywords, html, headings, readingMinutes, markdown } = article;
+    await writeFile(new URL(`data/${section}/${slug}.json`, OUTPUT), JSON.stringify({ version: 1, section, slug, title, description, group, keywords, readingMinutes, html, headings, markdown }) + "\n");
   }
   console.log(`Help: ${articles.length} article${articles.length === 1 ? "" : "s"} in ${sections.length} sections.`);
 }

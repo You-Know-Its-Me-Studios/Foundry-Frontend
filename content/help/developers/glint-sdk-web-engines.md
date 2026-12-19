@@ -379,7 +379,7 @@ void start();
 
 Each example also calls `sdk.saves.flush()` on pause. The SDK flushes pending saves on pause by itself, so this is a safeguard for engines that keep running briefly.
 
-Pass your loader's real progress to `sdk.lifecycle.loadingProgress()`. In Phaser, report the preloader's progress events and call `ready()` in the first scene's `create()`, as the example does. Keep the first scene small and load later levels after `ready()` to stay within the 2 MB Loads Fast budget.
+Pass your loader's real progress to `sdk.lifecycle.loadingProgress()`. In Phaser, report the preloader's progress events and call `ready()` in the first scene's `create()`, as the example does. Keep the first scene small and load later levels after `ready()` to stay within the 2 MB Loads Fast budget. For remappable gamepad controls across any web engine, declare actions in `glint.json` and read them with [`sdk.input`](/help/developers/glint-sdk-api#controller-input-and-remapping).
 
 ## Multiplayer
 
@@ -417,7 +417,10 @@ npm run build
 npx @foundry-ykims/foundry glint validate dist
 ```
 
-Then zip the contents of the folder you validated, so `index.html` and `glint.json` are at the top level of the ZIP, and upload it in Glint Studio. See [Upload a Build](/help/glint/upload-a-build).
+Then publish directly from the terminal or upload a manual ZIP in Glint Studio:
+
+- **From the CLI:** Run `npx @foundry-ykims/foundry glint publish dist --interactive` (or `my-game` for the plain Canvas starter) to create or update the game, upload cover/screenshots, and push the build. For subsequent build updates, run `npx @foundry-ykims/foundry glint upload dist --game <id-or-slug>`.
+- **Manual ZIP upload:** Zip the contents of the folder you validated, so `index.html` and `glint.json` are at the top level of the ZIP, and upload it in Glint Studio. See [Upload a Build](/help/glint/upload-a-build).
 
 > [!TIP]
 > A Vite build bundles the SDK into your script, and the SDK's standalone fallback uses `localStorage`, so `validate` shows warning [GL103](/help/developers/glint-sdk-cli#gl103) even when your own code uses `sdk.saves`. You can ignore it in that case.

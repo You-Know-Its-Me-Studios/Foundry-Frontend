@@ -4,7 +4,7 @@ description: "Go from an empty folder to a published Glint game: install the SDK
 keywords: ["@foundry-ykims/foundry", foundry, glint, glint sdk, browser game, html5 game, getting started, starter template, npx]
 ---
 
-The Glint SDK ships in the unified modular Foundry package (`@foundry-ykims/foundry`, imported via `@foundry-ykims/foundry/glint`) and connects a browser game to Glint: loading progress, pause and mute, cloud saves, achievements, leaderboards, controller remapping (`sdk.input`), and multiplayer rooms. The same package includes the `foundry` and `glint` CLIs, which launch an interactive guided setup wizard, scaffold starters, run a Local Emulator with Glint's sandbox, and validate builds before upload.
+The Glint SDK ships in the unified modular Foundry package (`@foundry-ykims/foundry`, imported via `@foundry-ykims/foundry/glint`) and connects a browser game to Glint: loading progress, pause and mute, cloud saves, achievements, leaderboards, controller remapping (`sdk.input`), and multiplayer rooms. The same package includes the `foundry` and `glint` CLIs, which launch an interactive guided setup wizard, scaffold starters, run a Local Emulator with Glint's sandbox, validate builds before upload, and provide `foundry mcp` (for `.mcp.json` setup) and `foundry playtest` (for playtest sessions).
 
 Just want to get an existing game folder online fast? Follow [Get Your Game on Glint in 60 Seconds](/help/developers/glint-in-60-seconds).
 
@@ -48,7 +48,7 @@ Inside a project that already lists `@foundry-ykims/foundry` as a dependency (th
 npx @foundry-ykims/foundry glint init vanilla-ts my-game
 ```
 
-`init` copies a starter into the folder you name (the current folder if you leave it out) and adds `glint.js`, the browser build of the SDK. Files with the same names in that folder are overwritten.
+`init` copies a starter into the folder you name (the current folder if you leave it out) and adds `glint.js`, the browser build of the SDK. If you omit the template name in an existing folder that already has `index.html` or `package.json`, `init` keeps your existing `index.html` and `glint.json` intact (creating `glint.json` if missing, and adding `glint.js` only when there is no `package.json`). Existing files with the same names are overwritten only when you specify a template name or initialize an empty folder.
 
 | Template | What you get |
 | --- | --- |
@@ -124,9 +124,9 @@ You can upload from the command line or in Glint Studio (`joinfoundry.xyz/glint/
    npx @foundry-ykims/foundry glint publish my-game --interactive
    ```
    This creates or updates your Glint Studio game, uploads your cover and screenshots, packages and uploads the build ZIP, waits for Package X-Ray and Brotli repackaging, and prints a link to the game in Glint Studio. For later builds, use `npx @foundry-ykims/foundry glint upload my-game --game <id-or-slug>` (or `glint upload` if installed globally).
-2. **Or in Glint Studio:** Create the game in Glint Studio ([Create a Game](/help/glint/create-a-game)) and upload the ZIP in **Build & X-Ray** ([Upload a Build](/help/glint/upload-a-build)). Drafts appear in the **Releases** list on the Glint Studio home page.
-3. If your game unlocks achievements or submits scores, define their keys in Glint Studio or with the MCP tools `glint_upsert_achievement` and `glint_upsert_leaderboard`. See [Achievements and Leaderboards](/help/glint/achievements-and-leaderboards).
-4. Open your game in Glint Studio, answer the **Content rating** questions, confirm your publishing rights, add seller details if the game is paid, and click **Publish**. See [Ratings and Publishing](/help/glint/ratings-and-publishing).
+2. **Or in Glint Studio:** Create a draft game in Glint Studio ([Create a Game](/help/glint/create-a-game)) and upload the ZIP under **Build & Playtest** > **Build & X-Ray** ([Upload a Build](/help/glint/upload-a-build)). Drafts appear in the **Releases** list on the Glint Studio home page.
+3. If your game unlocks achievements or submits scores, define their keys under **SDK & Features** in Glint Studio or with the MCP tools `glint_upsert_achievement` and `glint_upsert_leaderboard`. See [Achievements and Leaderboards](/help/glint/achievements-and-leaderboards).
+4. In **Listing & Price**, add your cover image, About description, pricing, and seller details if the game is paid, then answer the **Content rating** questions, confirm your publishing rights, and click **Publish**. See [Ratings and Publishing](/help/glint/ratings-and-publishing).
 
 ## Next Steps
 

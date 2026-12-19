@@ -1,10 +1,10 @@
 ---
 title: "JavaScript API Reference"
 description: "Every member of the Glint SDK: Glint.init(), lifecycle, meter, demo, system and master mute, player, saves, achievements, leaderboards, multiplayer rooms, binary frames, host migration and local gamepads."
-keywords: [Glint.init, sdk.lifecycle, ready, onPause, onResume, loadingProgress, sdk.saves, sdk.achievements, sdk.leaderboards, sdk.multiplayer, createRoom, joinRoom, quickJoin, onHostChange, Uint8Array, typescript, signatures]
+keywords: [Glint.init, sdk.lifecycle, ready, onPause, onResume, loadingProgress, sdk.saves, sdk.achievements, sdk.leaderboards, sdk.multiplayer, listRooms, createRoom, joinRoom, quickJoin, onHostChange, Uint8Array, sdk.input, controller, typescript, signatures]
 ---
 
-This is the reference for the Glint browser SDK in `@foundry-ykims/foundry` (`@foundry-ykims/foundry/glint`), protocol version 1. Signatures are copied from the TypeScript declarations that ship with the package (`dist/index.d.ts`). If anything here differs, the declarations are correct.
+This is the reference for the Glint browser SDK in `@foundry-ykims/foundry` (`@foundry-ykims/foundry/glint`), protocol version 2 (`protocolVersion: 2`). The signatures below cover the public runtime TypeScript API that ships with the package (`dist/index.d.ts`). If anything here differs, the declarations are correct.
 
 ## Load the SDK
 
@@ -44,11 +44,12 @@ Call it once at startup to connect to the Glint host page and resolve the SDK in
 | --- | --- | --- | --- |
 | `timeoutMs` | number | `1500` | How long to wait for Glint to answer before falling back to standalone mode. |
 
-The resolved object also has two read-only fields:
+The resolved object also has three read-only fields:
 
 | Field | Type | Value |
 | --- | --- | --- |
-| `sdk.protocol` | `1` | The bridge protocol version. |
+| `sdk.protocol` | `1` | The bridge handshake protocol version. |
+| `sdk.protocolVersion` | `2` | The SDK runtime API protocol version. |
 | `sdk.slug` | string | The game's address on Glint. `"local-preview"` in the Local Emulator, `"standalone"` outside Glint. |
 
 ### Standalone Mode
@@ -62,7 +63,7 @@ When the page isn't inside a frame, or nothing answers within `timeoutMs`, `init
 - Saves go to `localStorage` under keys starting with `glint:standalone:save:`.
 - Achievements unlock in memory, `leaderboards.submit()` returns `{ accepted: true, rank: 1 }`, `getTop()` returns `[]` and `getPlayerRank()` returns `null`.
 - `demo.openPurchaseModal()` returns `{ purchased: false }`.
-- `multiplayer.getPendingInviteCode()` reads `?room=` from the page's address. Creating or joining a room rejects with `Standalone mode: host bridge unavailable.`
+- `multiplayer.getPendingInviteCode()` reads `?room=` from the page's address, and `multiplayer.listRooms()` returns `{ rooms: [], waitingPlayers: 0 }`. Creating or joining a room rejects with `Standalone mode: host bridge unavailable.`
 
 ## Lifecycle
 
@@ -134,7 +135,7 @@ sdk.meter.onUpdate(cb: (state: MeterState) => void): Unsubscribe;
 
 | Kind | Meaning | `remainingSeconds` |
 | --- | --- | --- |
-| `free` | A free game, using the player's monthly free hours. | Seconds left this month |
+| `free` | A free game, using the player's monthly free hours (15 minutes per month for signed-out guests and unverified accounts; 5 hours per month for verified free accounts). | Seconds left this month |
 | `demo` | A paid game's demo. | Seconds left of the 15 minutes |
 | `owned` | The player owns the game. | `null` |
 | `pass` | The player has Player Pass. | `null` |
@@ -156,7 +157,7 @@ sdk.demo.openPurchaseModal(): Promise<{ purchased: boolean }>;
 | `isDemo()` | `true` when the running build is the game's demo. |
 | `getRemainingSeconds()` | Seconds left in the demo when the meter kind is `demo`, otherwise `null`. |
 | `triggerDemoEnd()` | Ends the demo now, for example at the end of the demo's content. Glint pauses the game with reason `demo` and shows the demo's end screen, which offers the full game. |
-| `openPurchaseModal()` | Opens Glint's purchase flow for the game. It resolves right away with `{ purchased: false }`; the purchase itself happens on Glint's page. |
+| `openPurchaseModal()` | Opens Glint's purchase flow for the game and resolves with `{ purchased }` once the player completes or closes it. In standalone mode and the Local Emulator, it resolves immediately with `{ purchased: false }`. |
 
 ```js
 if (sdk.demo.isDemo() && levelCompleted === 1) {
@@ -220,7 +221,7 @@ interface PlayerIdentity {
 sdk.player.get(): PlayerIdentity;
 ```
 
-`id` is an opaque ID that starts with `fp_` and is different for every game, so games can't follow a player across Glint. It is never the player's Foundry account ID. Signed-out players get an ID tied to Glint's visitor cookie and the display name `Guest`. `avatarUrl` is the player's profile photo, or `null`.
+`id` is an opaque ID that starts with `fp_` and is different for every game, so games can't follow a player across Glint. It is never the player's Foundry account ID. Signed-out players get a browser-scoped guest ID and the display name `Guest`. `avatarUrl` is the player's profile photo, or `null`.
 
 ## Saves
 
@@ -255,7 +256,7 @@ Saves are stored per player and per game on Glint's servers, so they follow the 
 | `delete(slot)` | Removes the slot and cancels any waiting write to it. |
 | `flush()` | Writes every waiting save now. The SDK also does this on every pause. |
 
-A save that would need a fifth slot, or take the total over 1 MB, rejects with an error. When a signed-out player signs in, their guest saves move to their account; for each slot, the newer copy wins.
+A save that would need a fifth slot, or take the total over 1 MB, rejects with an error. When a signed-out player signs in, guest saves for empty slots move to their account. If an account save already exists in that slot with different data, Glint keeps the account save active and preserves both versions so the player can choose which copy to keep (never silently overwriting either one).
 
 ```ts
 type Progress = { level: number; coins: number };
@@ -333,6 +334,7 @@ Online multiplayer runs through rooms that Glint relays for you. Your game doesn
 
 ```ts
 sdk.multiplayer.getPendingInviteCode(): string | null;
+sdk.multiplayer.listRooms(opts?: { mode?: string; bucket?: string }): Promise<{ rooms: PublicRoomSummary[]; waitingPlayers: number }>;
 sdk.multiplayer.createRoom(opts?: RoomCreateOptions): Promise<MultiplayerRoom>;
 sdk.multiplayer.joinRoom(code: string, opts?: { asSpectator?: boolean }): Promise<MultiplayerRoom>;
 sdk.multiplayer.quickJoin(opts?: QuickJoinOptions): Promise<MultiplayerRoom>;
@@ -342,9 +344,19 @@ sdk.multiplayer.local: LocalMultiplayerHelper;
 
 A player is in one room at a time. Creating or joining a room closes the connection to the previous one; call `leave()` on the old room object first so its listeners stop too.
 
-### Create, Join and Quick Join
+### Create, Join, Browse and Quick Join
 
 ```ts
+interface PublicRoomSummary {
+  code: string;
+  mode: string;
+  bucket: string;
+  playerCount: number;
+  maxPlayers: number;
+  spectatorCount: number;
+  createdAt: number;
+}
+
 interface RoomCreateOptions {
   mode?: string;
   bucket?: string;
@@ -380,6 +392,8 @@ interface QuickJoinOptions {
 | `metadata` | None | Accepted, but Glint doesn't store it yet. |
 
 `joinRoom(code, opts)` joins a room by its code. Codes are 4 characters and not case-sensitive. Pass `{ asSpectator: true }` to watch instead of play. Joining again with the same player while still in the room reconnects to the same seat.
+
+`listRooms(opts)` lists open, unlocked public rooms for this game, optionally filtered by `mode` or `bucket`, along with `waitingPlayers` so you can build a server browser or lobby counter.
 
 `quickJoin(opts)` joins the first public, unlocked room with the same `bucket` (or `mode`) that has a free seat. If none exists, it creates a public room with those options, unless `createIfNone` is `false`, in which case it rejects.
 
@@ -579,7 +593,7 @@ A room closes 60 seconds after its last member leaves or times out.
 
 ## Controller Input and Remapping
 
-`sdk.input` gives you synchronous, remappable input from USB and Bluetooth controllers (Xbox, PlayStation, Nintendo Switch, 8BitDo and generic pads). Players can remap buttons and sticks for each controller, rebind your game's actions from the controller button in the player or the **Controller** section of Foundry Account Settings, and set the deadzone and invert-Y. Signed-in players' settings follow them across devices.
+`sdk.input` gives you synchronous, remappable input from USB and Bluetooth controllers (Xbox, PlayStation, Nintendo Switch, 8BitDo and generic pads). Players can remap buttons and sticks for each controller, rebind your game's actions from the controller button in the player or the **Controller** section of [Glint Settings](/glint/account), and set the deadzone and invert-Y. Signed-in players' settings follow them across devices.
 
 ```ts
 type GamepadButtonId =
@@ -661,6 +675,7 @@ sdk.multiplayer.local.onGamepadChange(assign);
 ```ts
 interface GlintSdk {
   readonly protocol: 1;
+  readonly protocolVersion: 2;
   readonly slug: string;
   readonly lifecycle: {
     loadingProgress(progress: number): void;
@@ -710,6 +725,7 @@ interface GlintSdk {
   };
   readonly multiplayer: {
     getPendingInviteCode(): string | null;
+    listRooms(opts?: { mode?: string; bucket?: string }): Promise<{ rooms: PublicRoomSummary[]; waitingPlayers: number }>;
     createRoom(opts?: RoomCreateOptions): Promise<MultiplayerRoom>;
     joinRoom(code: string, opts?: { asSpectator?: boolean }): Promise<MultiplayerRoom>;
     quickJoin(opts?: QuickJoinOptions): Promise<MultiplayerRoom>;

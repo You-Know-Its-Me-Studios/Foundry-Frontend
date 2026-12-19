@@ -1,79 +1,72 @@
 ---
 title: "Memberships and Storage"
-description: "What Free, the four modular Suites, and Foundry Complete include, how billing and renewals work, what counts toward your storage, and what happens near or over your limit."
-keywords: [membership, free plan, creator suite, alloy suite, live suite, player pass, foundry complete, billing, cancel, downgrade, upgrade, storage, quota, my files, paid products, allowance, rollover, annual]
+description: "Compare Free, the four modular Suites, Foundry Complete, extra Cloud Storage, and Amity Credit Packs, plus how billing, storage quotas, and downgrades work."
+keywords: [membership, free plan, creator suite, alloy suite, live suite, player pass, foundry complete, billing, cancel, downgrade, upgrade, storage, quota, my files, amity credits, rollover, annual]
 ---
 
-Foundry, Alloy, Testing and Glint share one modular pricing system: a **Free** core platform ($0 per collaborator seat), four interlocking Suites you can add individually (**Creator Suite**, **Alloy Suite**, **Live Suite** at $15/mo each, and **Player Pass** at $3.99/mo), one all-in **Foundry Complete** bundle ($39/mo), and stackable **+250 GB R2 Storage** ($10/mo). See [Pricing](/pricing) for current prices, fees, and limits.
+Foundry, Alloy, UX Testing, and Glint share one modular pricing system: a **Free** core plan, four individual Suites (**Creator Suite**, **Alloy Suite**, **Live Suite** at $15/mo each, and **Player Pass** at $3.99/mo), the all-in **Foundry Complete** bundle ($39/mo), stackable **+250 GB Foundry Storage** blocks ($10/mo), and one-time **Amity Credit Packs** ($5 for 250 credits or $10 for 600 credits). Check [Pricing](/pricing) for current rates and limits.
 
-## What Differs Across Free, Suites, and Complete
+## Plans, Suites, and Add-Ons
 
-Each tier or suite sets allowances shown on [Pricing](/pricing):
-
-- **Project applications per month.** One is used only when you submit a new project or role application. Interest messages, invitations, replies and edits are free. Unused monthly applications roll over up to **2x your monthly allowance**, and unanswered applications refund after 21 days. Free includes 15/mo, Alloy Suite includes 75/mo, and Foundry Complete includes 200/mo.
-- **Shared storage** across Foundry, Alloy, Glint, courses and the Marketplace: 5 GB on Free, +100 GB each with Creator Suite or Alloy Suite, and 250 GB on Foundry Complete. Add stackable +250 GB R2 Storage blocks anytime.
-- **Unlimited paid Marketplace products.** Every plan, including Free, allows unlimited free and paid products within your shared storage allowance.
-- **Creator Channel & Video storage:** 120 min stored video on Free (20 min max upload, 3h live streams, 14-day stream replays), 1,200 min with Live Suite (120 min max upload, 8h live streams, 90-day replays), and 3,600 min on Foundry Complete (240 min max upload, 12h live streams, permanent replays).
-- **The Foundry platform fee** on paid Commerce sales (Marketplace products, courses, and paid Glint games): **10%** flat on Free (zero per-sale surcharge beyond Stripe processing), **5%** with Creator Suite, and **3%** on Foundry Complete.
-- **Live monetization fees** (tips, channel memberships, gifted subs, pitch boosts, Showdowns, video tickets, and Micro-Sprints): **10%** flat on Free, **5%** with Live Suite, and **3%** on Foundry Complete.
-- **Free and paid playtesting.** Run unpaid community tests for free or pay testers directly via Stripe.
-
-Tools across Free, Suites, and Foundry Complete:
-
-| Feature | Free | Modular Suite | Foundry Complete |
+| Category | Free | Modular Suites | Foundry Complete ($39/mo) |
 | --- | --- | --- | --- |
-| Profiles, free Proofline, 3D Business Card, Resume Builder, Package X-Ray, GitHub Import, basic Link-in-Bio, Live Presskit, Glint browser game hosting & Game Jams, Creator Channel, and free playtesting options | Yes | Yes | Yes |
-| Full Alloy workspace (Pulse, messages, Hubs, Kanban Boards, Workbench) and 50+ core MCP tools ($0/seat) | Yes | Yes | Yes |
-| Inline basic creator stats, B2B Invoices, Security Audit CSV, Contractor Grants, Split Ledger | Yes | Yes | Yes |
-| Custom-domain white-label Portfolio, NDA Vault, Hire Me Leads, Link-in-Bio click analytics, Matching Alerts, Storefront bundles/discounts, interactive previews, License Key API, signed webhooks, 366-day CSV analytics, Glint Telemetry | No | Creator Suite ($15/mo) | Yes |
-| 400 monthly Amity credits (Fast & Deep) + Studio Memory, 75 monthly applications, MCP power tools, Team Radar, Provenance / Built With license clearance & Credit Rolls, Client & Publisher Review Portals | No | Alloy Suite ($15/mo) | Yes |
-| 5% Live fee, 1,200 min stored video (120m upload, 8h live, 90d replays), Scheduled Pulse & channel posts, 366-day analytics | No | Live Suite ($15/mo) | Yes |
-| Player Pass (unlimited free Glint browser play, ad-free games and live streams, live PASS chat perks) | No | Player Pass ($3.99/mo) | Yes |
+| Fees | 10% flat platform fee on paid Commerce sales (Marketplace, Courses, Glint) and Live monetization | **Creator Suite ($15/mo):** 5% Commerce fee. **Live Suite ($15/mo):** 5% Live fee. | 3% platform fee across both Commerce and Live monetization |
+| Storage | 5 GB shared Cloud Storage (plus stackable +250 GB Foundry Storage add-ons anytime) | **Creator Suite:** +100 GB. **Alloy Suite:** +100 GB. | 250 GB shared Cloud Storage (plus stackable +250 GB add-ons anytime) |
+| Video & Live | Creator Channel with 120 min stored video (20 min max upload, 3h live streams, 14-day replays) | **Live Suite ($15/mo):** 1,200 min stored video (120 min max upload, 8h live streams, 90-day replays), scheduled Pulse and channel posts, 366-day analytics | 3,600 min stored video (240 min max upload, 12h live streams, permanent replays), scheduled posts, 366-day analytics |
+| Applications | 15 monthly project applications (rollover up to 30; unanswered applications refund after 21 days) | **Alloy Suite ($15/mo):** 75 monthly project applications (rollover up to 150) | 200 monthly project applications (rollover up to 400) |
+| Amity AI | 25 monthly Amity credits (Fast mode) | **Alloy Suite ($15/mo):** 400 monthly Amity credits (Fast & Deep + Studio Memory) | 1,000 monthly Amity credits (Fast & Deep + Studio Memory) |
+| Tools | Profiles, Proofline, 3D Business Card, Resume Builder, Package X-Ray, GitHub Import, basic Link-in-Bio, Live Presskit, full Alloy workspace ($0/seat), 50+ core MCP tools, free and paid UX Testing, B2B Invoices, Security Audit CSV, Contractor Grants, Split Ledger, unlimited free and paid Marketplace products | **Creator Suite:** custom-domain Portfolio, NDA Vault, Hire Me Leads, Link-in-Bio click analytics, Matching Alerts, Storefront bundles and discounts, interactive previews, License Key API, signed webhooks, 366-day CSV analytics, Glint Telemetry. **Alloy Suite:** MCP power tools, Team Radar, Provenance / Built With license clearance, Credit Rolls, Client Review Portals, Playtest Vaults. | Every Creator Suite, Alloy Suite, Live Suite, and Player Pass feature |
+| Glint | 5h/mo verified Glint browser play, free Glint game hosting, and Glint Game Jams | **Player Pass ($3.99/mo):** unlimited Glint browser play, ad-free games and live streams, PASS live chat perks | Includes full Player Pass benefits plus Glint Telemetry |
 
-Foundry Complete includes all four suites at once and drops fees to 3% across both Commerce and Live. For what Alloy includes, see [What Alloy Is](/help/alloy/what-is-alloy).
+### Add-On Blocks
+
+- **+250 GB Foundry Storage ($10/mo):** Stackable Cloud Storage add-on available on any plan, including Free.
+- **Amity Credit Packs:** One-time top-ups ($5 for 250 credits or $10 for 600 credits) that spend only after your included monthly Amity credits are used.
+
+For what Alloy workspaces include, see [What Is Alloy?](/help/alloy/what-is-alloy).
 
 ## Billing and Plan Changes
 
-Creator Suite, Alloy Suite, Live Suite, and Foundry Complete bill monthly or annually (two months free on annual billing, with 50% off your first yearly subscription for eligible first-time annual subscribers). On an annual plan you pay once a year, and monthly allowances renew each cycle.
+Creator Suite, Alloy Suite, Live Suite, and Foundry Complete bill monthly or annually. Annual billing includes two months free, and eligible first-time annual subscribers on Suites or Foundry Complete receive a 50% first-year annual intro offer. On an annual plan you pay once per year while monthly allowances renew each monthly cycle.
 
-- **Join**: choose any Suite or Foundry Complete on [Pricing](/pricing), review the renewal statement, and complete checkout with Stripe.
-- **Manage**: [Billing & Usage](/workspace/billing) shows your plan, active suites, renewal dates, and usage, with Manage Payment Method & Invoices.
-- **Upgrade to Foundry Complete**: if you hold individual suites or a standalone Player Pass and upgrade to Foundry Complete, overlapping suite and Player Pass renewals stop automatically so you are not double-billed.
-- **Cancel**: turn off renewal on any Suite, Storage Pack, or Foundry Complete membership anytime. Your benefits continue through the paid period, and your profile, projects, messages and purchases are kept.
+- **Join**: Select any Suite, Storage block, or Foundry Complete on [Pricing](/pricing), review the renewal statement, and complete Stripe checkout.
+- **Manage**: Open [Billing & plans](/workspace/billing) to view active suites, renewal dates, credit and storage usage, and **Manage Payment Method & Invoices**.
+- **Upgrade to Foundry Complete**: If you hold individual Suites or a standalone Player Pass and upgrade to Foundry Complete, overlapping renewals stop automatically so you are not double-billed.
+- **Cancel**: Turn off renewal on any Suite, Storage block, or Foundry Complete plan anytime in [Billing & plans](/workspace/billing). Paid benefits remain active through the current paid period, and your profile, projects, messages, and purchases stay intact.
 
-If a renewal payment fails, paid benefits stop when your billing period ends, and your profile, projects, messages and purchases are kept.
+If a renewal payment fails, paid benefits stop when the current period ends while your account data and purchases remain intact.
 
 ## What Counts Toward Storage
 
-One storage allowance covers the files you upload and own across Foundry, Alloy, Glint, courses and the Marketplace, including:
+One shared Cloud Storage allowance covers the files you upload and own across Foundry, Alloy, Glint, Courses, and the Marketplace, including:
 
-- Earlier versions of files that are kept.
-- Original uploads and the image sizes generated from them.
-- Marketplace release files and demos, and unpacked browser-game builds.
+- Retained earlier versions of files.
+- Original uploads and generated image sizes.
+- Marketplace release files, demos, and unpacked Glint browser-game builds.
 
-Products you buy or claim don't count, and neither do Foundry's own records. Reusing a file you've already stored doesn't count it twice, but a copy does. An upload in progress reserves its space. Deleting a file frees its space once the file is removed.
+Products you buy or claim and Foundry's own system records do not count. Reusing an already uploaded file does not count twice, though uploading a duplicate copy does. An active upload reserves space until completed or cancelled, and deleting a file frees its space once permanently removed.
 
-When you publish a new Marketplace release, Replace Previous Release stops the old files counting toward your storage, while buyers keep the downloads they're entitled to. Keep Both Available keeps them counting.
+When publishing a new Marketplace release, choosing **Replace Previous Release** stops the older release files from counting toward your quota while keeping downloads available for entitled buyers. Choosing **Keep Both Available** keeps older files counted.
 
-Check your usage in Billing & Usage and in [My Files](/workspace/files).
+Check current usage in [Billing & plans](/workspace/billing) and [My Files](/workspace/files).
 
-An export of your account or of a Hub you own doesn't count toward your storage. You can make one on any plan, and after a membership has ended. See [Export Your Data](/help/foundry/privacy-and-your-data#export-your-data).
+Account exports and Hub exports never count toward your storage and remain available on any plan, including after a membership ends. See [Data Export](/help/foundry/privacy-and-your-data#data-export).
 
 ## Near or Over Your Limit
 
-At 80% of an included allowance, you see a notice with links to view your usage and compare plans. At 100% of storage, new uploads are blocked until you remove files or add a Suite, Foundry Complete, or +250 GB storage add-on.
+At 80% of an included allowance, Foundry displays a notice with links to inspect usage and compare plans. At 100% of storage, new uploads are paused until you delete files or add a Suite, Foundry Complete, or a +250 GB Foundry Storage block.
 
-There is no cap on how many paid Marketplace products you can keep active; you can publish as many free and paid products as fit inside your shared storage allowance. See [Selling and Storefronts](/help/foundry/selling-and-storefronts#sell-paid-products).
+Every plan allows unlimited active free and paid Marketplace products within your shared storage allowance. See [Selling and Storefronts](/help/foundry/selling-and-storefronts#sell-paid-products).
 
 ## After a Downgrade or Ended Subscription
 
-A lower allowance starts when your paid period ends. If your files then exceed the new storage allowance:
+A lower allowance takes effect once your paid period ends. If stored files exceed the new limit:
 
-1. New uploads are blocked, and you have 30 days. [My Files](/workspace/files) shows your usage, your new limit, your deadline and the files scheduled for removal.
-2. Choose files to keep within your new limit, download or delete files, or add a Suite, Foundry Complete, or +250 GB storage block. You get a reminder when the deadline is a week away.
-3. After the deadline, the oldest files you didn't choose to keep are removed until you're within your limit. Getting back within your limit before then cancels the removal.
+1. New uploads pause and a 30-day grace window starts. [My Files](/workspace/files) displays current usage, the new limit, the deadline, and files scheduled for removal.
+2. Mark files to keep within the new limit, download or delete excess files, or add a Suite, Foundry Complete, or +250 GB Foundry Storage block. Foundry sends a reminder 7 days before the deadline.
+3. After the deadline, the oldest unselected files are deleted until usage drops within your limit. Getting back under your limit before then cancels removal.
 
-Files buyers need for completed sales, and signed records, are always kept. Active Marketplace products remain published (with the Foundry platform fee adjusting to your active tier/suite), and existing orders and buyer access stay available.
+Files required for completed buyer orders and signed records are always preserved. Active Marketplace listings remain published with your platform fee adjusting to your active plan, and existing buyers keep download access.
 
 > [!WARNING]
-> Foundry can't restore files after they're removed. Keep your own copies of anything you need.
+> Foundry cannot restore files once removed after the 30-day grace period. Keep local backups of any files you need.

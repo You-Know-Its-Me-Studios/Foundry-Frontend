@@ -27,6 +27,7 @@ const ATTRIBUTES: Record<string, string[]> = {
   time: ["datetime"],
   th: ["colspan", "rowspan", "scope"],
   td: ["colspan", "rowspan"],
+  tr: ["id"],
   ol: ["start", "reversed"],
   abbr: ["title"],
   h1: ["id"], h2: ["id"], h3: ["id"], h4: ["id"], h5: ["id"], h6: ["id"], section: ["id"], article: ["id"]
@@ -37,7 +38,7 @@ const CONTAINER = new Set(["article", "section", "ul", "ol", "dl", "table", "the
 /** Elements that end a line. */
 const LINE = new Set(["p", "h1", "h2", "h3", "h4", "h5", "h6", "li", "dt", "dd", "caption", "pre", "figcaption", "address"]);
 /** Running text: links and images inside it stay inline; elsewhere each gets its own line. */
-const FLOW = new Set(["p", "h1", "h2", "h3", "h4", "h5", "h6", "dt", "caption", "pre", "figcaption", "address"]);
+const FLOW = new Set(["p", "h1", "h2", "h3", "h4", "h5", "h6", "dt", "dd", "li", "td", "th", "blockquote", "caption", "pre", "figcaption", "address"]);
 
 const TOKEN = /<!--[\s\S]*?-->|<(\/?)([a-zA-Z][a-zA-Z0-9-]*)((?:\s+[^\s"'<>/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*)\s*(\/?)>|[^<]+|</g;
 const ATTRIBUTE = /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
@@ -99,7 +100,11 @@ export function projectContent(html: string): string {
       continue;
     }
     const values = attributes(rawAttributes);
-    const hidden = values.has("hidden") || values.get("aria-hidden") === "true" || /(?:^|\s)skip-link(?:\s|$)/.test(values.get("class") || "");
+    const cls = values.get("class") || "";
+    const isTabPanel = values.get("role") === "tabpanel" || /(?:^|\s)md-tab-panel(?:\s|$)/.test(cls);
+    const isDecorativeAnchor = name === "a" && /(?:^|\s)md-anchor(?:\s|$)/.test(cls);
+    const isOmittedChrome = /(?:^|\s)(?:skip-link|help-sidebar)(?:\s|$)/.test(cls);
+    const hidden = (!isTabPanel && values.has("hidden")) || values.get("aria-hidden") === "true" || isOmittedChrome || isDecorativeAnchor;
     const isVoid = VOID.has(name) || !!selfClosing;
     if (DROP.has(name) || hidden || (dropping && !isVoid)) {
       if (!isVoid) {
@@ -109,8 +114,10 @@ export function projectContent(html: string): string {
       continue;
     }
     if (dropping) continue;
-    const tag = RENAME[name] || name;
-    if (tag === "summary") {
+    const isCodeBar = name === "div" && /(?:^|\s)md-code-bar(?:\s|$)/.test(cls);
+    const isCallout = name === "aside" && /(?:^|\s)md-callout(?:\s|$)/.test(cls);
+    const tag = isCallout ? "blockquote" : RENAME[name] || name;
+    if (tag === "summary" || isCodeBar) {
       if (!isVoid) stack.push({ name, summary: true });
       out.push("<p><strong>");
       continue;
@@ -144,7 +151,11 @@ export function projectContent(html: string): string {
     previous = result;
     result = result.replace(empty, "");
   }
-  return result.replace(/[ \t]*\n[\s\n]*/g, "\n").trim();
+  return result
+    .split(/(<pre\b[^>]*>[\s\S]*?<\/pre>)/gi)
+    .map((chunk, index) => (index % 2 === 1 ? chunk : chunk.replace(/[ \t]*\n[\s\n]*/g, "\n")))
+    .join("")
+    .trim();
 }
 
 const escapeHtml = (value: string) =>

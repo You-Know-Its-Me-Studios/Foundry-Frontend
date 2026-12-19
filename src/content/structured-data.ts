@@ -54,6 +54,8 @@ export interface StructuredPage {
   webApp?: StructuredWebApp;
   /** Optional FAQ items for public tool, MCP, and comparison pages. */
   faq?: StructuredFaqItem[];
+  /** Optional article keywords for Help and TechArticle structured data. */
+  keywords?: string[];
 }
 
 const CORE_PLAN_IDS: readonly ("free" | "complete")[] = ["free", "complete"];
@@ -331,13 +333,25 @@ export function pageStructuredData(path: string, page?: StructuredPage): Record<
       }, breadcrumbList(path, [{ name: "Blog", path: "/blog" }, { name: article.name, path }])]
     };
   }
-  if (/^\/help\/developers\/[a-z0-9-]+$/.test(path) && page?.breadcrumbs) {
+  if (/^\/help\/[a-z0-9-]+\/[a-z0-9-]+$/.test(path) && page?.breadcrumbs) {
+    const isDeveloper = path.startsWith("/help/developers/");
+    const articleNode = isDeveloper
+      ? techArticleSchema({ path, headline: page.title, description: page.description, image: page.image, keywords: page.keywords })
+      : {
+          "@type": "Article",
+          "@id": `${origin}${path}#article`,
+          headline: page.title,
+          description: page.description,
+          image: page.image || SOCIAL_IMAGE,
+          url: `${origin}${path}`,
+          mainEntityOfPage: { "@type": "WebPage", "@id": `${origin}${path}` },
+          author: publisher,
+          publisher,
+          ...(page.keywords?.length ? { keywords: page.keywords.join(", ") } : {})
+        };
     return {
       "@context": "https://schema.org",
-      "@graph": [
-        breadcrumbList(path, page.breadcrumbs),
-        techArticleSchema({ path, headline: page.title, description: page.description, image: page.image })
-      ]
+      "@graph": [breadcrumbList(path, page.breadcrumbs), articleNode]
     };
   }
   if (/^\/learning\/courses\/[a-zA-Z0-9_-]+$/.test(path) && page?.breadcrumbs && !page.facts) {

@@ -1,5 +1,6 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { Link } from "../components/ApplicationNavigation";
+import { buildHelpFaq } from "./help-faq";
 import { legalContactEmail, supportContactEmail } from "./legal-contact";
 export const contact = (
   <a href={`mailto:${supportContactEmail}`}>{supportContactEmail}</a>
@@ -13,7 +14,7 @@ export const pages: Record<string, PageCopy> = {
   about: {
     title: "About Foundry",
     intro:
-      "Foundry puts team collaboration, playtesting, selling, and browser game hosting under one account with plain rules and transparent fees.",
+      "Foundry brings team collaboration, playtesting, selling, live creator formats, and browser game hosting under one account.",
     sections: [
       {
         id: "why",
@@ -21,16 +22,17 @@ export const pages: Record<string, PageCopy> = {
         body: (
           <>
             <p>
-              Indie developers and small studios spend too much time stitching together chat apps
-              that lose decisions, storefronts without file inspection, and overpriced playtesting
-              services.
+              Indie developers and small studios often have to split project management, build
+              review, playtesting, selling, and game hosting across separate tools.
             </p>
             <p>
-              Foundry puts four stages of shipping under one account: Build (
-              <Link to="/projects">Projects</Link> + Alloy Hubs and Workbench), Test (
-              <Link to="/testing">merit-ranked human playtesting with free and paid options</Link>), Ship and Sell (
-              <Link to="/marketplace">Package X-Ray Marketplace</Link> and{" "}
-              <Link to="/learning/courses">Courses</Link>), and Play (Glint browser arcade).
+              Foundry puts those stages under one account: Build (
+              <Link to="/projects">Projects</Link>, <Link to="/alloy">Alloy</Link> Hubs, Kanban,
+              and Workbench), Test (<Link to="/testing">human UX testing</Link>), Ship and Sell (
+              <Link to="/marketplace">Marketplace</Link>,{" "}
+              <Link to="/learning/courses">Courses</Link>, and{" "}
+              <Link to="/creator">Foundry Live</Link>), and Play (
+              <Link to="/glint">Glint</Link> browser arcade).
             </p>
           </>
         )
@@ -50,36 +52,36 @@ export const pages: Record<string, PageCopy> = {
               <Link to="/help/foundry/hive-coding">What Is Hive-Coding?</Link>
             </li>
             <li>
-              Testers willing to run thorough passes, capture repro clips, and earn a merit rank
-              for higher-paying test requests.
+              Testers running structured passes, capturing repro clips, and earning a merit rank
+              for paid test requests.
             </li>
             <li>
               Buyers and sellers who want{" "}
-              <Link to="/help/foundry/security-and-trust#package-xray">Package X-Ray</Link> static
-              inspection, clear license terms, and direct Stripe Connect payouts.
+              <Link to="/help/foundry/package-xray">Package X-Ray</Link> static inspection, clear
+              license terms, and direct Stripe Connect payouts.
             </li>
           </ul>
         )
       },
       {
         id: "not-for",
-        title: "Who Foundry Is NOT For",
+        title: "What Foundry Does Not Allow",
         body: (
           <ul>
             <li>
-              Unbacked idea pitches looking for unpaid labor with no prototype, schedule, or budget.
+              Unbacked project listings without inspectable work, a clear brief, and written role
+              terms.
             </li>
             <li>
-              Low-effort testers pasting generated summaries to farm bounties. Merit ranking keeps
-              unreliable testers out of paid pools.
+              Low-effort or automated playtest submissions. Merit ranking and quality checks keep
+              unreliable testers out of paid test pools.
             </li>
             <li>
-              Anyone looking to buy badges, boosted placement, or vanity metrics. Proofline and
-              Tester Rank are earned, never sold.
+              Paid verification badges or purchased placement for trust signals. Proofline and
+              Tester Rank are earned from activity records and cannot be bought.
             </li>
             <li>
-              Unlimited free hosting. Storage and bandwidth cost money, so paid plans and flat
-              sales fees cover infrastructure directly.
+              Unmetered file storage. Shared storage and video allowances scale with your plan.
             </li>
           </ul>
         )
@@ -91,17 +93,17 @@ export const pages: Record<string, PageCopy> = {
           <>
             <p>
               Project pages show builds, milestones, and written role terms. Every Marketplace
-              release and Glint upload is statically inspected by{" "}
-              <Link to="/help/foundry/security-and-trust#package-xray">Package X-Ray</Link> before
-              download, and creators disclose AI involvement plainly so buyers and teammates can
-              judge the work on its merits.
+              release, Testing build, and Glint upload is statically inspected by{" "}
+              <Link to="/help/foundry/package-xray">Package X-Ray</Link> before download, and
+              creators disclose AI involvement plainly so buyers and teammates can judge the work
+              on its merits.
             </p>
             <p>
-              Paid Marketplace, Course, and Glint sales pay out through your unified Stripe Connect
-              account, and Foundry takes no cut on{" "}
-              <Link to="/testing">UX Testing</Link> payouts.{" "}
-              <Link to="/help/foundry/security-and-trust#proofline">Proofline</Link> and Tester Rank
-              are earned from verified identity, shipped work, and member feedback; neither can be
+              Paid Marketplace, Course, Glint, and Foundry Live sales pay out through your unified
+              Stripe Connect account, and <Link to="/testing">UX Testing</Link> pays approved
+              testers directly via Stripe Checkout.{" "}
+              <Link to="/help/foundry/profiles-and-proofline">Proofline</Link> and Tester Rank are
+              earned from verified identity, shipped work, and member feedback; neither can be
               purchased.
             </p>
           </>
@@ -210,8 +212,7 @@ export const pages: Record<string, PageCopy> = {
               <Link to="/privacy" target="_blank" rel="noopener noreferrer">
                 Privacy Policy
               </Link>
-              . That record contains no images and no face
-              data.
+              . That record contains no images and no face data.
             </p>
           </>
         )
@@ -244,365 +245,31 @@ export const pages: Record<string, PageCopy> = {
         )
       }
     ]
-  },
-};
-export const faq: { id: string; title: string; items: [string, ReactNode][] }[] = [
-  {
-    id: "accounts",
-    title: "Accounts and Profiles",
-    items: [
-      [
-        "How Do I Join?",
-        <p>
-          Create a free account with email and password, Google, or GitHub. You must be at least 18.
-          Verify your email before applying, inviting people, or publishing.{" "}
-          <Link to="/register">Create an Account</Link>
-        </p>
-      ],
-      [
-        "Can I Recruit and Contribute?",
-        <p>
-          Yes. The same account can own projects and join other teams. Your workspace separates
-          owned projects, joined projects, and incoming and outgoing recruitment.
-        </p>
-      ],
-      [
-        "What Belongs on My Profile?",
-        <p>
-          Add relevant work, your contribution to team releases, disciplines, tools, experience, and
-          availability. Tool proficiency is self-assessed. Choose your arrangements in What I’m Open
-          To. <Link to="/workspace/settings">Profile Settings</Link>
-        </p>
-      ],
-      [
-        "How Do I Earn the Proofline Badge?",
-        <p>
-          Proofline is awarded automatically once you meet four requirements: a verified identity,
-          shipped work, member traction (5 unique members across your work, or an accepted team role
-          on a public project), and a complete profile in good standing. It cannot be bought, and it
-          is removed automatically if you no longer meet those requirements. Track your progress in{" "}
-          <Link to="/workspace/settings?tab=profile">Profile Settings</Link>.{" "}
-          <Link to="/help/foundry/security-and-trust#proofline">About Proofline</Link>
-        </p>
-      ],
-      [
-        "How Do I Recover Access?",
-        <p>
-          Choose <Link to="/forgot-password">Forgot password?</Link> to enable email sign-in or
-          replace a password. Google, GitHub, and enabled email sign-in access the same account. You
-          can also sign in with a connected provider and choose Enable Email Sign-In in Account
-          Settings. Link an additional provider from Account Settings while signed in. If a provider
-          reports an existing account, sign in to that account before linking it.
-        </p>
-      ]
-    ]
-  },
-  {
-    id: "discovery",
-    title: "Finding People and Projects",
-    items: [
-      [
-        "How Do Filters Match?",
-        <p>
-          Picking multiple options inside one filter matches any of them, while different filters
-          narrow results together. Weekly-hour filters match overlapping hour ranges, and flexible
-          availability is filtered separately from set hours. Discipline and workload filters must
-          match the same project role.
-        </p>
-      ],
-      [
-        "How Should I Evaluate a Match?",
-        <p>
-          Compare work samples, responsibilities, declared skills, available hours, working
-          windows, and compensation conditions. A listed timezone does not promise call
-          availability.
-        </p>
-      ],
-      [
-        "Can I Save Opportunities?",
-        <p>
-          Use Save on a project, role, or person, then open <Link to="/workspace/saved">Bookmarks</Link>{" "}
-          to review saved listings and keep track of open roles.
-        </p>
-      ]
-    ]
-  },
-  {
-    id: "projects",
-    title: "Publishing and Recruitment",
-    items: [
-      [
-        "What Early Work Do I Need Before Publishing?",
-        <p>
-          Include a clear brief, a next milestone, and something people can inspect, such as a
-          prototype, walkthrough, working UI, finished assets, or design docs. A cover image alone
-          is not enough, and research or planning projects still need initial notes and a specific
-          role to fill.
-        </p>
-      ],
-      [
-        "Can I Save an Unfinished Project?",
-        <p>
-          Yes. <Link to="/projects/new">Create a Draft</Link>, save it, and resume from{" "}
-          <Link to="/workspace/projects">Projects</Link>. The publication checklist explains
-          any missing recruitment requirements. Keep private supporting evidence distinct from
-          public evidence.
-        </p>
-      ],
-      [
-        "Why Can’t I Apply?",
-        <p>
-          Check the role and recruitment status. Invite Only projects do not accept open
-          applications, and projects set to Reviewing Applications, Paused, Filled, or Closed are
-          not taking new applications. Open to Interest projects accept free interest messages
-          before formal applications open. You also cannot apply if you are already on the team,
-          have an open application for that role, are blocked, or have not verified your email.
-        </p>
-      ],
-      [
-        "What Happens After I Apply?",
-        <p>
-          Your application appears in <Link to="/workspace/recruitment">Recruitment</Link>. The
-          owner can review your examples, shortlist or decline, start a conversation, and propose
-          terms. You can withdraw where the application still allows it. An invitation starts a
-          conversation; it does not automatically add you to the team.
-        </p>
-      ],
-      [
-        "What if an Offer Changes?",
-        <p>
-          Review the latest offer terms, including any mixed pay or conditions. If the owner sends a
-          revised offer, you have to accept the new version before it takes effect. Once you accept
-          an offer, you are added to the team and the terms cannot be changed without your
-          agreement.
-        </p>
-      ],
-      [
-        "How Do I Pause Recruitment?",
-        <p>
-          Open your project&apos;s management settings and change Recruitment Status. Existing
-          applications, invites, offers, and team members stay intact, while new applications are
-          paused on the public project page.
-        </p>
-      ]
-    ]
-  },
-  {
-    id: "work",
-    title: "Communication and Working Together",
-    items: [
-      [
-        "Where Are Conversations and Updates?",
-        <p>
-          <Link to="/alloy/messages">Direct Messages</Link>{" "}
-          in Alloy holds your one-on-one and group conversations, including private conversations
-          with built-in assistants. Hub and Room conversations are under Hubs. Project, recruitment
-          and support conversations open from the project, application or support request they
-          belong to. Project owners publish updates and manage milestones from project management.
-        </p>
-      ],
-      [
-        "What Should We Agree Before Work Starts?",
-        <p>
-          Confirm deliverables, hours, review, required tools and usage costs, access, compensation
-          conditions, ownership, credit, portfolio use, and departure arrangements. If a role
-          includes mentoring, say what support the mentor will give.
-        </p>
-      ],
-      [
-        "Can I Share Private Attachments?",
-        <p>
-          Attach files directly inside the project, application, or message where you want to share
-          them. Only people who can view that item can open the file, while public project files are
-          visible to everyone. Unlink an attachment before deleting it, and keep in mind that anyone
-          who already downloaded a file keeps their copy.
-        </p>
-      ],
-      [
-        "What Does a Confirmed Contribution Mean?",
-        <p>
-          A collaborator confirms the specific work listed on a project or deliverable, not every
-          skill on someone&apos;s profile. Request a correction or report the entry if it
-          misrepresents the work.
-        </p>
-      ]
-    ]
-  },
-  {
-    id: "costs",
-    title: "Free Access and Payments",
-    items: [
-      [
-        "What Can I Do for Free?",
-        <p>
-          Register without a card, browse projects and people, publish a prepared project, apply to
-          openings, receive invitations, reply, and communicate in Alloy Hubs and DMs. Free
-          includes 15 project applications per month (rolling over up to 2x), 5 GB of shared
-          storage, Package X-Ray inspection, live Presskits, basic Link-in-Bio, free Glint Game
-          Jams, Creator Channel, and free playtesting options.
-        </p>
-      ],
-      [
-        "What Happens to Uploads and Listings After a Downgrade?",
-        <p>
-          A lower plan starts when your current paid access ends. While you are over your storage
-          limit, new uploads are blocked. <Link to="/workspace/files?retention=1">My Files</Link>{" "}
-          shows your usage, your new limit and your 30-day deadline. Choose which files to keep,
-          download or delete files, or choose a plan with more storage. After the deadline, the
-          oldest files you did not choose to keep are removed until you are within your limit.
-          Files buyers need for completed sales and signed records are always kept. Paid listings
-          over your new limit become inactive, and you can choose which ones stay active. If you
-          do not choose, the listings you picked before stay active first, then your most recently
-          published ones. Existing orders and buyer access stay available.
-        </p>
-      ],
-      [
-        "What Should I Check Before Paying?",
-        <p>
-          Review the total, renewal terms, deliverables and cancellation or refund conditions before
-          confirming. <Link to="/pricing">Compare Plans and Fees</Link>.
-        </p>
-      ],
-      [
-        "Are Revenue Share and Future Employment Guaranteed?",
-        <p>
-          No. Inspect each arrangement’s conditions, calculation basis, and duration. Revenue share,
-          profit share, equity, deferred cash, portfolio credit, and a possible future job are
-          distinct from guaranteed cash. Discuss those conditions before accepting.
-        </p>
-      ]
-    ]
-  },
-  {
-    id: "marketplace",
-    title: "Marketplace",
-    items: [
-      [
-        "How Do I Get a Product?",
-        <p>
-          Open <Link to="/marketplace">Marketplace</Link>, review the deliverables, license,
-          compatibility, updates and refund policy, then add your selection to the cart. Each seller
-          has a separate checkout. Free claims require an account and appear in{" "}
-          <Link to="/workspace/library">Your Library</Link>.
-        </p>
-      ],
-      [
-        "How Do I Publish a Product?",
-        <p>
-          Open <Link to="/workspace/store">My Store</Link> and create a product draft. Your default
-          storefront is created automatically on first publish. Free products only need a verified
-          email, title, release file, and rights check. Paid products also require identity
-          verification, the unified Creator Payout Agreement, and Stripe Connect payout setup. Every
-          uploaded file passes Package X-Ray static inspection before download.
-        </p>
-      ],
-      [
-        "What Is Package X-Ray?",
-        <p>
-          Package X-Ray is Foundry&apos;s automated inspection of every Marketplace release file.
-          Nothing is executed. Each file&apos;s card shows readable source or binaries, the public
-          hosts it names, the system access it refers to and its SHA-256 checksum, without showing
-          the seller&apos;s source code. It is a static summary, not a safety guarantee.{" "}
-          <Link to="/help/foundry/security-and-trust#package-xray">How Package X-Ray works</Link>
-        </p>
-      ],
-      [
-        "How Does Marketplace Membership Work?",
-        <p>
-          One membership covers both Foundry and Alloy, including how many paid products you can
-          list and your Foundry platform fee. Free products do not count toward your paid-product
-          limit. Earlier seller plans and published catalogs keep their original terms.{" "}
-          <Link to="/pricing#marketplace-plans">Compare memberships and fees</Link>.
-        </p>
-      ],
-      [
-        "How Do Updates and Preorders Work?",
-        <p>
-          Your order keeps the license, update policy, and refund terms you bought under, and your
-          Library always shows the latest included release. Preorders are not charged until the full
-          product is ready, and you can cancel from your order page before you are charged. If a
-          release is delayed, your original price and rights still apply, and a demo does not count
-          as the finished product.
-        </p>
-      ],
-      [
-        "Where Do I Request Product Help or a Refund?",
-        <p>
-          Open the product or its order in <Link to="/workspace/library">Your Library</Link>, then
-          choose Product Support to contact the seller. If the seller does not reply within seven
-          days, you can escalate the request to Foundry. Report fraud, safety, security, or rights
-          issues directly to Foundry. For copyright or legal issues, email {legalContact}; for
-          account or billing help, email {contact}. Refunds follow the product&apos;s refund policy
-          and applicable consumer laws, and a refund is not finished while it is still pending with
-          the payment provider.
-        </p>
-      ],
-      [
-        "Who Can Manage a Storefront?",
-        <p>
-          One member owns each storefront and receives its payouts. Invited verified staff can
-          manage products and customer support, while payment accounts, plans, billing, and refund
-          approvals stay owner-only. Foundry does not split payouts between collaborators.
-        </p>
-      ]
-    ]
-  },
-  {
-    id: "identity-agreements",
-    title: "Identity and Agreements",
-    items: [
-      [
-        "How Do Identity Verification and Signing Work?",
-        <p>
-          Open Security to verify your identity with Didit. Review the privacy disclosure before
-          submitting your ID, liveness, and face match. Review the commercial agreement, and select
-          the consent checkbox to sign. Verification alone never signs an agreement. Download the
-          current document and your historical signed copies from Agreements in Account &amp;
-          Sign-In.
-        </p>
-      ]
-    ]
-  },
-  {
-    id: "privacy",
-    title: "Privacy, Reports, and Support",
-    items: [
-      [
-        "How Do I Change Visibility or Notifications?",
-        <p>
-          Use <Link to="/workspace/settings">Profile Settings</Link> for profile visibility and
-          availability, and <Link to="/workspace/account">Account Settings</Link> for email
-          notifications. Who can see an attachment, application, or conversation also depends on the
-          project or message it belongs to.
-        </p>
-      ],
-      [
-        "How Do I Report or Block Someone?",
-        <p>
-          Use Report on the relevant project or profile. Describe the concern and include its
-          context. Block is available on a person’s profile and can be undone in Settings. A
-          moderator reviews every report. See the{" "}
-          <Link to="/guidelines">Community Guidelines</Link>.
-        </p>
-      ],
-      [
-        "How Do I Request Account Closure or My Data?",
-        <p>
-          For account closure assistance, email {contact}. For personal-data access, correction,
-          export, or deletion requests, email {legalContact}. Use your account address where possible
-          and include your handle. Requests are handled
-          manually and may require ownership confirmation. See the{" "}
-          <Link to="/privacy#retention">Privacy Policy</Link> for retention and shared records.
-        </p>
-      ],
-      [
-        "How Do I Contact Support?",
-        <p>
-          Email {contact}. Include the relevant page, what you were trying to do, and any visible
-          error. Never include passwords, recovery tokens, payment credentials, or unnecessary
-          identity documents.
-        </p>
-      ]
-    ]
   }
-];
+};
+
+export const faq: { id: string; title: string; items: [string, ReactNode][] }[] = buildHelpFaq(
+  supportContactEmail,
+  legalContactEmail
+).map(group => ({
+  id: group.id,
+  title: group.title,
+  items: group.items.map(item => [
+    item.question,
+    <p key={item.question}>
+      {item.parts.map((part, idx) =>
+        typeof part === "string" ? (
+          <Fragment key={idx}>{part}</Fragment>
+        ) : "to" in part ? (
+          <Link key={idx} to={part.to}>
+            {part.label}
+          </Link>
+        ) : (
+          <a key={idx} href={part.mailto}>
+            {part.label}
+          </a>
+        )
+      )}
+    </p>
+  ])
+}));

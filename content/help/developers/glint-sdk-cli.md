@@ -1,7 +1,7 @@
 ---
 title: "CLI and Local Emulator"
-description: "Every glint command: init, preview with the Local Emulator and Multi-Player Room Lab, validate with its full error and warning code table, and upload."
-keywords: [glint, cli, init, preview, validate, upload, local emulator, room lab, performance score, loads fast, error codes, GL001, GL101, json report]
+description: "Every glint command: init, preview with the Local Emulator and Multi-Player Room Lab, validate with its full error and warning code table, games, publish, and upload."
+keywords: [glint, cli, init, preview, validate, games, publish, upload, local emulator, room lab, performance score, loads fast, error codes, GL001, GL101, json report]
 ---
 
 The `foundry` and `glint` commands ship in the unified modular `@foundry-ykims/foundry` package. Run `npx @foundry-ykims/foundry` for interactive guided setup (Spacebar to pick modules, Enter to install locally or globally), or use the `glint` CLI to scaffold starters, run your build in a Local Emulator with Glint's sandbox, check builds against Glint's rules, and publish to Glint Studio.
@@ -80,11 +80,11 @@ Starts the Local Emulator for the build in `dir` (default: the current folder) a
 
 | Flag | Default | Meaning |
 | --- | --- | --- |
-| `--port <port>` | `4173` | Port for the Emulator page. Your game is served from the next port up, as a separate origin. |
+| `--port <port>` | `4173` | Starting port for the Emulator page. Your game is served from the next port up as a separate origin. If `4173` or `4174` is already in use, `preview` automatically picks the next free ports. |
 | `--players <n>` | `1` | How many player panes to open at the start, 1 to 4. |
 | `--advanced` | Off | Serves the game and the Emulator with `Cross-Origin-Opener-Policy` and `Cross-Origin-Embedder-Policy`, as Glint does for [advanced mode](/help/developers/glint-sdk-platform-rules#advanced-mode-for-threads). It's also on when `capabilities.threads` is `true` in `glint.json`. |
 
-With the defaults, the Emulator is at `http://127.0.0.1:4173` and your game at `http://127.0.0.1:4174`. Your files are served with Glint's production Content Security Policy and caching turned off, so reload after each change. The entry page comes from `entry` in `glint.json`, or `index.html`.
+With the defaults, the Emulator starts at `http://127.0.0.1:4173` and your game at `http://127.0.0.1:4174` (automatically stepping to the next open ports if either port is busy). Your files are served with Glint's production Content Security Policy and caching turned off, so reload after each change. The entry page comes from `entry` in `glint.json`, or `index.html`.
 
 If the build folder has no `glint.js`, the Emulator serves the package's own copy. Glint doesn't, so make sure the file is in your build if `index.html` loads it.
 
@@ -218,6 +218,7 @@ Creates a new Glint Studio draft or updates an existing game, uploads a 16:10 co
 | Flag | Default | Meaning |
 | --- | --- | --- |
 | `--inspect` | Off | Inspects the project's `glint.json`, build output, candidate cover/screenshot images (with pixel dimensions and 16:10 eligibility), and existing Glint Studio games without modifying anything. |
+| `--project-dir <path>` | `.` | Project root folder searched for `glint.json`, `package.json`, build folders, and candidate images when running from another directory or targeting a build ZIP. |
 | `--interactive` | On in a terminal when you pass no `--create`, `--game`, `--inspect` or `--json` | Prompts step by step for a new or existing game, title, version, description, genres, controls, price, and whether to use a project image or upload one later in Glint Studio. |
 | `--create` | Off | Creates a new Glint Studio draft game. |
 | `--game <id\|slug>` | None | Updates an existing Glint Studio game by ID or slug. |
@@ -228,7 +229,7 @@ Creates a new Glint Studio draft or updates an existing game, uploads a 16:10 co
 | `--genres <g1,g2>` | None | Comma-separated list of 1 to 3 Glint genres. |
 | `--controls <c1,c2>` | Manifest inputs | Comma-separated subset of `keyboard`, `gamepad`, `touch`. |
 | `--orientation <mode>` | Manifest display | `landscape`, `portrait`, or `any`. |
-| `--mobile-optimized <bool>` | `false` | Set `true` to add the **Optimized for Mobile** tag (the game stays playable on desktop). Also synced to `inputs.mobileOptimized` in `glint.json`. |
+| `--mobile-optimized <bool>` | `false` | Set `true` to add the **Optimized for Mobile** tag (playable on both desktop and mobile) and sync `inputs.mobileOptimized` in `glint.json`. Leaving it unset (or `false`) leaves the game **Desktop Only**, which hides and blocks it on mobile web and the mobile app. |
 | `--price <value>` | `free` | `free`, a dollar price such as `4.99` (minimum `$0.50`), or integer cents. |
 | `--cover <file>` | None | Local PNG, JPEG, WebP, or GIF image (must be 16:10, at least `640x400`, up to 10 MB). Checked locally before uploading. |
 | `--skip-cover` | Off | Skips uploading a cover image so you can upload it manually in Glint Studio. |
@@ -261,3 +262,13 @@ Validates the build and stops if there are errors. It then zips a folder with st
 | `--no-wait` | Wait enabled | Skip waiting for background inspection to complete. |
 | `--api <url>` | `https://api.joinfoundry.xyz` | The API address. |
 | `--json` | Off | Print structured JSON output. |
+
+## Other Foundry CLI Commands
+
+Besides `foundry glint`, the `@foundry-ykims/foundry` package includes three top-level commands (run directly as `foundry <command>` when installed globally, or via `npx @foundry-ykims/foundry <command>`):
+
+| Command | What it does |
+| --- | --- |
+| `foundry setup [--dry-run]` | Launches the interactive modular setup wizard (also available as `foundry install`). Pass `--dry-run` to preview changes without writing files. |
+| `foundry mcp [--write] [--dir <path>] [--json]` | Prints the Foundry `.mcp.json` configuration, or creates/merges `.mcp.json` with `foundry-public` and `foundry` when `--write` is passed. |
+| `foundry playtest` | Opens the interactive Player 0 playtester terminal and CLI (`init`, `adapter`, `verify`, `run`, `runs`, `compare`, `tools`). See [UX Testing and Playtests](/help/foundry/ux-testing). |

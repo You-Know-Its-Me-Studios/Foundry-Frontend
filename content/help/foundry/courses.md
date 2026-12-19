@@ -1,72 +1,81 @@
 ---
 title: "Courses"
-description: "Find and enroll in self-paced Foundry courses, work through lessons, quizzes and tests, show a completion on your profile, ask for a refund, and create and publish a course of your own."
+description: "Browse and enroll in self-paced Foundry courses, complete lessons, quizzes, and tests, show completions on your profile, request refunds, and publish your own courses."
 keywords: [course, enroll, lesson, quiz, test, exercise feedback, course completion, course review, refund, create course, publish course, course dashboard, learning]
 ---
 
-Foundry Courses are self-paced lessons with hands-on work, quizzes, and tests.
+Foundry Courses are self-paced lessons featuring hands-on labs, downloadable project files, quizzes, tests, and optional creator exercise feedback.
 
 ## Find a Course
 
-Open [Learning](/learning) to browse Courses by topic or search. Before enrolling, check the course page for prerequisites, required software, any finished-result or validation guidance, the creator's exercise feedback turnaround and rounds, the code and asset reuse license, and the AI disclosure.
+Browse [Courses](/learning/courses) by topic or search. Before enrolling, review the course page for prerequisites, required software, finished-result or validation guidance, exercise feedback turnaround and revision rounds, the code and asset reuse license, and AI disclosure.
 
-Anyone can choose **Read the Free Lesson** to open the first lesson. Later lessons, and the downloads in any lesson, need enrollment.
+Anyone can choose **Read the Free Lesson** to preview the opening lesson. Subsequent lessons and downloadable lesson files require enrollment.
 
 ## Enroll
 
-Sign in, then choose **Start Free Course** or, for a paid course, **Buy Course**. A paid course is a one-time purchase that includes future published updates; review the [Purchase & Refund Terms](/terms) before paying. If a course page says **New enrollments are paused**, you can't enroll for now, but people already enrolled keep their access.
+Sign in, then choose **Start Free Course** or, for a paid course, **Buy Course**. Paid courses are one-time purchases that include future published versions; review the [Terms of Service](/terms) before purchasing. If a course displays **New enrollments are paused**, new sign-ups are temporarily disabled while existing learners retain access.
 
-Find your enrolled courses in [My Learning](/workspace/learning/courses).
+Access enrolled courses from [My Learning](/workspace/learning/courses).
 
 ## Lessons, Quizzes and Tests
 
-Lessons are labelled Lesson, Lab, Exercise, Practical Exam, Capstone, or Reference. You can mark lessons complete or incomplete as you go.
+Lessons are tagged as Lesson, Lab, Exercise, Practical Exam, Capstone, or Reference. Mark lessons complete or incomplete as you progress.
 
 | Activity | How it works |
 | --- | --- |
-| Quiz | Answer as many times as you like. Quizzes aren't graded, and the explanation appears once you answer correctly. |
-| Test | One point per question. After three submitted attempts, a new set is available once a 24-hour cooldown ends. Autosaving doesn't use an attempt. A test has a passing score only if the creator set one. |
-| Exercise | When the creator offers personal feedback, you submit your work privately and the page shows when feedback is due. If that time passes without a response, **Report Overdue Feedback** appears. |
+| Quiz | Answer as many times as needed. Quizzes are ungraded, and explanations unlock once you answer correctly. |
+| Test | One point per question. After three submitted attempts, another set unlocks after a 24-hour cooldown. Autosaving does not consume an attempt. Passing thresholds apply only when configured by the creator. |
+| Exercise | When the creator includes personal feedback, submit your work privately and view the due date. If that deadline passes without a response, **Report Overdue Feedback** appears. |
 
-You complete a course by completing every lesson and passing any tests the creator marked as required.
+You complete a course by finishing every lesson and passing any tests marked required by the creator.
 
 ## After You Finish
 
-- Tick **Show this completed course on my profile** to add the course to Courses Completed on your profile. You can choose **Hide from Profile** there at any time, even after a refund.
-- If the course page shows **Graduates Building on Foundry**, you can tick **List me here while I'm building in a published project**. This is separate from your profile setting. You're listed only while your profile isn't private and you own or belong to a published public project.
-- You can review a course once you've completed two of its lessons, or its only lesson. You have one review, which you can edit, and the creator can reply but can't change it.
+- Select **Show this completed course on my profile** to display it under Courses Completed on your profile. Choose **Hide from Profile** at any time, including after a refund.
+- If the course page displays **Graduates Building on Foundry**, select **List me here while I'm building in a published project**. This setting is independent of your profile visibility and lists you only while your profile is not private and you belong to a published public project.
+- Leave a review after completing two lessons (or the sole lesson of a single-lesson course). You can edit your review at any time; the creator can reply publicly but cannot modify your review.
 
 ## Problems, Reports and Refunds
 
-**Report a Problem** in a lesson sends a private note to the creator: Inaccurate Steps, Missing Files, Broken Video or Other. It isn't a public rating.
+**Report a Problem** inside a lesson sends a private note directly to the course creator (Inaccurate Steps, Missing Files, Broken Video, or Other). It does not affect public ratings.
 
-**Report Course** and **Report Review** go to Foundry moderators instead. A report alone never hides a course. See [Reporting and Moderation](/help/foundry/reporting-and-moderation).
+**Report Course** and **Report Review** route privately to Foundry moderators. A report alone never hides a course; see [Reporting and Moderation](/help/foundry/reporting-and-moderation).
 
-To ask for a refund, open Billing & Usage, find the course in **Purchase History**, open **Purchase & Refund Details** and choose **Request Refund**. Foundry decides course refunds; the creator can add evidence but can't approve or decline. You keep access while the request is pending, and a confirmed full refund ends it. See [Payouts and Refunds](/help/foundry/payouts-and-refunds).
+To request a refund for a paid course:
+
+1. Open [Billing & plans](/workspace/billing) and locate the course under **Purchase History**.
+2. Open **Purchase & Refund Details** and choose **Request Refund**.
+
+Foundry reviews and decides course refund requests; the creator can submit evidence but cannot approve or deny them directly. You retain course access while a request is pending, and a confirmed full refund removes access. See [Payouts and Refunds](/help/foundry/payouts-and-refunds).
 
 ## Create a Course
 
-Choose **+ Create Course** on the Courses page. The editor has two tabs, **1. Course Details & Pricing** and **2. Lessons**, and keeps incomplete work as a private draft. **Preview Course** shows it as a learner would, without recording any progress. Each course has exactly one owner.
+Create and manage courses from [Store & Courses](/workspace/store?tab=courses) or choose **+ Create Course** on [Courses](/learning/courses). The editor has two tabs, **1. Course Details & Pricing** and **2. Lessons**, and saves incomplete work as a private draft. **Preview Course** renders the learner experience without recording progress. Each course has one owner.
 
-To publish, a course needs:
+Before publishing, a course requires:
 
-- Its course page details, a thumbnail and learning outcomes
-- At least one titled lesson with usable content; a paid course needs more than one lesson
-- Complete content for every exercise and assessment you added
-- Course media that has passed file inspection, and alternative text for images (or marking them decorative)
-- A finished-result description if the course builds something, and validation and recovery guidance if it teaches an AI workflow
-- Three confirmations: you have the rights to all included material, you checked the instructions and materials, and the promised instruction and outcomes are complete
+- Course page details, thumbnail, and learning outcomes
+- At least one titled lesson with usable content (paid courses require more than one lesson)
+- Complete prompts and answers for every exercise and assessment included
+- Uploaded media that passed file inspection, plus alt text (or a decorative flag) for every image
+- A finished-result description if the course builds an artifact, and validation/recovery guidance if it teaches an AI workflow
+- Three rights and accuracy confirmations: ownership/rights to all material, verified instructions and files, and complete coverage of promised outcomes
 
-There is no required transcript, word count or duration.
+There is no required transcript, word count, or video length.
 
 ### Pricing
 
-A free course needs only an account in good standing with a verified email. A paid course also requires [identity verification](/help/foundry/identity-verification) and a connected Stripe account via **Set Up Payments**. Foundry's platform fee depends on your membership; see [Pricing](/pricing).
+Free courses require only an account in good standing with a verified email. Paid courses require completing [Commercial Onboarding](/workspace/commercial-onboarding):
 
-The access type and regular price are fixed after first publication. You can run a **Temporary Sale** with a sale price, start and end.
+1. [Verify your identity](/help/foundry/identity-verification).
+2. Accept the [Foundry Creator Payout Agreement](/marketplace/seller-agreement).
+3. Connect your Stripe account via **Set Up Payments**.
+
+Foundry's platform fee depends on your membership; check [Pricing](/pricing) for current rates. Access type (free or paid) and regular price lock after initial publication, though you can schedule a **Temporary Sale** with a sale price and start/end dates.
 
 ### Updates and the Course Dashboard
 
-Choose **Publish Free Course** or **Publish Paid Course** the first time, and **Publish Changes** after that, with a **What Changed** note for existing learners. Each publication is a new version, and learners are notified. **Discard Unpublished Changes** returns your draft to the published course.
+Choose **Publish Free Course** or **Publish Paid Course** initially, and **Publish Changes** with a **What Changed** summary for subsequent updates. Each publication creates a new version and notifies enrolled learners. **Discard Unpublished Changes** reverts draft edits to the live version.
 
-The **Course Dashboard** shows enrollments, completions, reviews, paid and refunded amounts, reports, your exercise feedback inbox and Test Performance across all learners. If a moderator pauses new enrollments, the dashboard lists **Required Corrections**, and a moderator reopens enrollments after reviewing your changes.
+The **Course Dashboard** tracks enrollments, completions, reviews, revenue and refunds, learner problem reports, your exercise feedback inbox, and aggregate Test Performance. If moderation pauses new enrollments, the dashboard lists **Required Corrections**, and moderators reopen enrollments after reviewing your updated version.

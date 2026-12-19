@@ -207,7 +207,7 @@ export function ProductDetailsSection({
             <UsageWarnings metric="products" />
             {!canPromoteStorefront && (
               <p>
-                Upgrade to Creator or Studio to create and edit product bundles. Existing published
+                Upgrade to Creator Suite or Foundry Complete to create and edit product bundles. Existing published
                 bundles and buyer access stay intact.{" "}
                 <UpgradeLink feature="storefront-promotions" />
               </p>

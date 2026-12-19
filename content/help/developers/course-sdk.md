@@ -8,7 +8,7 @@ Foundry has no separate Course SDK package or API key for your own code. You bui
 
 ## Build in the Course Editor
 
-Create and manage your courses from the **Courses** tab of **Store & Courses** in your Workspace. The editor has two tabs, **1. Course Details & Pricing** and **2. Lessons**, and you can publish from either one. Drafts can stay incomplete while you work, and learners see nothing until you publish. How courses work for creators and learners is in [Courses](/help/foundry/courses).
+Create and manage your courses from the **Courses** tab of **My Store** ([/workspace/store?tab=courses](/workspace/store?tab=courses)). The editor has two tabs, **1. Course Details & Pricing** and **2. Lessons**, and you can publish from either one. Drafts can stay incomplete while you work, and learners see nothing until you publish. How courses work for creators and learners is in [Courses](/help/foundry/courses).
 
 ## Work on Courses With an AI Agent
 

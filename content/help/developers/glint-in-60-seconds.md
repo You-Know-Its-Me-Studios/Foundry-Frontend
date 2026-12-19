@@ -28,7 +28,8 @@ Open a terminal inside your game folder and run:
 glint init
 ```
 
-- **Existing game folder** (already has `index.html` or `package.json`): `glint init` creates `glint.json` and adds `glint.js` without touching your existing `index.html` or game files.
+- **Existing plain HTML5 folder** (has `index.html`, no `package.json`): `glint init` creates `glint.json` and adds `glint.js` without touching your existing `index.html` or game files.
+- **Existing bundler project** (has `package.json`, such as Vite, Phaser, or Three.js): `glint init` creates `glint.json` (or `public/glint.json` if a `public/` folder exists) without adding `glint.js`, since bundler projects import `@foundry-ykims/foundry/glint` directly.
 - **Empty folder**: `glint init` creates a ready-to-run starter game with `index.html`, `glint.json`, and `glint.js` already wired up. Pass an engine name (`glint init phaser my-game`, `threejs`, `kaplay`, `multiplayer-ts`, `godot`, or `unity`) if you want a specific engine starter.
 
 Using an AI coding tool (Claude Code, Cursor, Codex)? Tell it:
@@ -49,11 +50,13 @@ Open the printed local URL (`http://127.0.0.1:4173`, or the next open port if `4
 glint validate .
 ```
 
+For Vite or other bundler projects, run `npm run build` first and pass `dist` (not `.`) to `glint preview`, `glint validate`, and `glint publish`.
+
 ## 4. Upload and Publish
 
-Zip the files inside your build folder (or `dist/` for Vite, Phaser, or Three.js), open [Glint Studio](/glint/studio), click **New Game**, drop the ZIP into **Build & X-Ray**, answer the content rating questions, and click **Publish**.
+Zip the files inside your build folder (or `dist/` after `npm run build` for Vite, Phaser, or Three.js), open [Glint Studio](/glint/studio), enter a title under **New game title** and click **Create draft game**, then open **Build & Playtest** > **Build & X-Ray** to upload the ZIP. In **Listing & Price**, add a 16:10 cover image (minimum 640x400) and an About description (20+ characters), complete the content rating, tick **I have rights to publish this game**, and click **Publish**.
 
-To upload directly from your terminal instead, run `glint publish . --interactive`.
+To upload directly from your terminal instead, run `glint publish . --interactive` (or `glint publish dist --interactive` for bundler projects).
 
 ## Next Steps
 

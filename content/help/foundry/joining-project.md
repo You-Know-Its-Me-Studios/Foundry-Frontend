@@ -1,43 +1,49 @@
 ---
 title: "How to Join a Collaborative Project"
-description: "Find a suitable project, evaluate its evidence and role, present relevant work, and agree on a manageable first contribution with clear expectations."
-keywords: [join project, collaboration, roles, offer terms, work samples, handoff, indie dev]
+description: "Browse open Foundry projects, evaluate evidence and roles, manage your Application Allowance, send Express Interest messages, and review written offers."
+keywords: [join project, collaboration, roles, application allowance, express interest, offer terms, work samples, profile]
 ---
 
-## Read the project before applying
+This guide walks through finding a well-scoped Foundry project, submitting focused applications or free interest messages, and reviewing offer terms before joining a team.
 
-Start with what already exists. Open the prototype, walkthrough, assets, or design docs linked on the project and compare them to the next milestone. A cool pitch and a long feature list are not the same as working progress.
+## Prepare Your Profile and Work Samples
 
-Look for a contribution you can complete with the time and skills you have. If the next step is unclear, ask what success would look like at the end of the first milestone. You do not need to promise responsibility for the entire project to offer useful help.
+Before applying, make sure your [Profile & Resume](/workspace/profile) includes a concise headline, current weekly availability, and at least one inspectable work sample matching the role you want. Keep only work you have permission to share, and state what you built versus what teammates or AI tools generated. See [Profiles and Proofline](/help/foundry/profiles-and-proofline).
 
-## Evaluate the opening and its conditions
+## Evaluate a Project Before Using an Application
 
-Read responsibilities, expected hours, duration, required tools, and the review process. Ask who provides access, who reviews the work, and who can resolve a decision that blocks progress. Discuss any tool or hosting costs before accepting them.
+Browse [Projects](/projects) and check four things on any listing before applying:
 
-Keep guaranteed pay separate from revenue share, equity, or payments tied to a future launch. If pay depends on sales or profit, ask how it is calculated and what happens if the project never ships. Talk to a lawyer or accountant before signing major legal or financial commitments.
+1. **Public evidence**: Inspect the linked prototype, build, walkthrough, or assets and compare them against the stated next milestone.
+2. **Project Pulse**: Check recent task completions, builds, and updates to confirm the project is active.
+3. **Role scope and hours**: Verify the expected weekly hours, tools, reviewer, and deliverables match your schedule.
+4. **Compensation terms**: Separate guaranteed cash from conditional models such as revenue share, equity, or deferred pay, and review ownership, credit, and exit terms.
 
-## Show one relevant piece of evidence
+## Use Express Interest or Your Application Allowance
 
-Choose a sample that helps the owner assess the specific opening. Explain your contribution, the constraints, and a decision you made. A focused technical example can be more useful than a long list of unrelated releases.
+Foundry provides two ways to reach out depending on a project's recruitment status:
 
-If you used AI, say what the tools wrote, how you checked it, and what is still unfinished. Only share work you have permission to show, and leave out passwords, customer data, or confidential client code.
+- **Express Interest (Free)**: On projects set to **Open to Interest**, choose **Express Interest** and write a brief note (30+ characters) describing how you could contribute. Interest messages do not use your monthly Application Allowance.
+- **Apply for Role**: On **Actively Recruiting** projects, choose **Apply for role**, write a focused approach (40+ characters) referencing the project's existing work, attach relevant samples from [Profile & Resume](/workspace/profile), and confirm your availability.
 
-> **Example:** I built the keyboard navigation in this existing prototype. I can contribute four hours each week. For a first milestone, I could add focus restoration to the settings dialog and document the behavior for review.
+Each submitted role application uses one unit from your monthly **Application Allowance** (15/month on Free, 75/month on Alloy Suite, 200/month on Foundry Complete, with 2x rollover and automatic refunds after 21 unanswered days). See [Openings, Applications and Offers](/help/foundry/openings-applications-and-offers).
 
-## Discuss and review the actual offer
+## Review Scoped Trials and Written Offers
 
-Use the application to start a focused discussion. Ask about scope changes, credit, ownership, portfolio use, access, and leaving the project. Record the agreed deliverable and acceptance conditions instead of relying on an informal promise that everything will be worked out later.
+Chatting in Alloy or accepting an invitation does not bind you to a team. You join only when you explicitly accept a written offer revision:
 
-On Foundry, an invite or chat does not lock you into a team. Read the offer terms before you accept. Free collaboration never requires setting up a Marketplace storefront or seller account.
+- **Scoped Trials**: If the owner proposes a bounded trial (1 to 30 days), review the fixed deliverable, compensation or portfolio credit, and rights terms before clicking **Accept Trial**.
+- **Offer Revisions**: Read the current **Offer Revision** carefully. Use **Request Changes** if deliverables, hours, credit, or access need clarification, and accept only when the exact revision reflects what you agreed.
 
-## Start with a reviewable handoff
+Paid roles and paid Scoped Trials require identity verification and a signed Commercial Access Agreement. Free collaboration never requires setting up a Marketplace storefront.
 
-After joining, confirm where the work will be tracked, which artifact the reviewer needs, and when to raise blockers. Share progress early enough to correct a misunderstanding before the whole milestone is complete.
+## Make Your First Handoff Easy to Review
 
-When handing off, link the exact version, explain what changed, list the checks you ran, and identify unresolved decisions. A concise handoff helps a remote teammate continue without reconstructing your entire conversation.
+Once you join a project's Alloy Hub, confirm which Room and Kanban Board track your milestone. Upload your deliverable to the Workbench linked to a specific version, summarize what changed and what you tested, and flag any open blockers early.
 
 ## Related Links
 
-- [Find a project](/projects)
-- [Prepare a public work sample](/learning/start/work)
-- [Organize remote development reviews](/help/foundry/remote-development-feedback)
+- [Explore Published Projects](/projects)
+- [Edit Profile & Resume](/workspace/profile)
+- [Openings, Applications and Offers](/help/foundry/openings-applications-and-offers)
+- [Organizing Remote Development Feedback and Reviews](/help/foundry/remote-development-feedback)

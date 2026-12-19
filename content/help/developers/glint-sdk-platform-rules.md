@@ -22,13 +22,13 @@ A build is served from a path like `/<slug>/b/<hash>/index.html`, or `/<slug>/x/
 Every file Glint serves for a game carries this policy, plus a `frame-ancestors` rule naming the Glint page that launched it:
 
 ```text
-default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; worker-src blob:; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'none'
+default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'none'
 ```
 
 What that means for your game:
 
 - Scripts, styles, fonts, images, audio, video and data load only from your own build (or `data:` and `blob:` URLs). Bundle every library, font, texture, shader and sound into the ZIP.
-- `fetch`, XHR and WebSocket connections reach only your own build's files. CDNs, Google Fonts, analytics, ad scripts and external APIs are all blocked.
+- `worker-src 'self' blob:` and `connect-src 'self' blob: data:` allow same-origin web workers and `fetch()` or XHR requests to your own build's files as well as `blob:` and `data:` URLs used by WASM and engine loaders. CDNs, Google Fonts, analytics, ad scripts and external APIs are all blocked.
 - Online play goes through `sdk.multiplayer`. Don't open `new WebSocket()`, `new RTCPeerConnection()` or `new EventSource()` yourself.
 - Forms can't submit anywhere.
 
@@ -94,7 +94,7 @@ Any of these can also be pre-compressed with a `.br` or `.gz` suffix, like Unity
 | `glint.json` | 64 KB | Glint |
 | Call `sdk.lifecycle.ready()` | Within 15 seconds | Glint reveals the game after 15 seconds even if `ready()` never comes. |
 
-The initial boot payload is what a player downloads before the first screen: `index.html`, every `.wasm`, `.pck` and `.unityweb` file, and the `.js`, `.mjs`, `.css`, `.json` and `.data` files at the top level or one folder down. For a ZIP, the validator uses each file's compressed size. For a folder, it estimates the Brotli size of files up to 2 MB and assumes larger WASM files shrink to 35% and other large files to 65%. Already-compressed media (PNG, JPEG, WebP, AVIF, GIF, MP3, OGG, M4A, MP4, WebM, WOFF2) count at full size.
+The initial boot payload is what a player downloads before the first screen: `index.html`, every `.wasm`, `.pck` and `.unityweb` file, the `.js`, `.mjs`, `.css`, `.json` and `.data` files at the top level or one folder down, and any deeper local files referenced via `<script src>` or `<link href>` inside `index.html`. For a ZIP, the validator uses each file's compressed size. For a folder, it estimates the Brotli size of files up to 2 MB and assumes larger WASM files shrink to 35% and other large files to 65%. Already-compressed media (PNG, JPEG, WebP, AVIF, GIF, MP3, OGG, M4A, MP4, WebM, WOFF2) count at full size.
 
 ### Runtime Budgets
 
@@ -132,10 +132,17 @@ The CLI validator and Glint's upload server both evaluate **Loads Fast** and **P
 
 | | `glint validate` | Glint, on upload |
 | --- | --- | --- |
-| Loads Fast | No errors, and an estimated initial boot payload of 2 MB or less. | Initial boot payload of 2 MB or less compressed, and no `.wav` or `.bmp` files over 256 KB. |
-| Performance Score starts at 100 | Minus 20 per error and 5 per warning; minus 15 if initial boot is over 1.6 MB; minus 5 for more than 500 files. | Minus 15 if initial boot is over 1.6 MB, or 25 if over 30 MB; minus 5 for more than 500 files; minus 5 per `.wav` or `.bmp` file over 256 KB, up to 20. |
+| Loads Fast | No errors, and an estimated initial boot payload of 2 MB or less. | Initial boot payload of 2 MB or less compressed, and no `.wav` files over 256 KB (`.bmp` files are rejected by [GL010](/help/developers/glint-sdk-cli#gl010)). |
+| Performance Score starts at 100 | Minus 20 per error and 5 per warning; minus 15 if initial boot is over 1.6 MB; minus 5 for more than 500 files. | Minus 15 if initial boot is over 1.6 MB, or 25 if over 30 MB; minus 5 for more than 500 files; minus 5 per `.wav` file over 256 KB, up to 20. |
 
 Glint's result is the one players see: a game with the badge shows **Loads Fast** on its page, and Glint Studio shows the badge and score for the live build. Use standard ZIP compression rather than storing files uncompressed in the ZIP.
+
+## Device Support (Desktop Only vs. Mobile)
+
+> [!WARNING]
+> New Glint games default to **Desktop Only** (`inputs.mobileOptimized: false`). Desktop Only games are hidden from mobile browsing and blocked from launching on mobile web and the mobile app.
+
+If your game plays well on phones with touch controls, set `"inputs": { "mobileOptimized": true }` in `glint.json` (or pass `--mobile-optimized true` in `glint publish`) to mark it **Optimized for Mobile** (playable on both desktop and mobile). For phone-only titles, choose **Mobile Only** under **Where It Plays** in Glint Studio.
 
 ## Built-In Room Text and Voice Chat
 
@@ -162,4 +169,4 @@ For a game that hasn't been published yet, Glint takes the advanced setting from
 
 ## What Glint Checks on Upload
 
-When you upload a build from the CLI or Glint Studio, Glint inspects the files and runs Package X-Ray, then checks the ZIP itself: `index.html` at the top level, supported file types only, standard compression, no encrypted files or links, no names that clash ignoring capitals, and the 500 MB and 10,000 file limits. It also rejects any file over 1 MB that expands to more than 1,000 times its compressed size. Package X-Ray treats minified production bundles from Vite, Rollup, esbuild, Three.js, Unity, Godot and `glint.js` as normal packaging and doesn't flag them as obfuscated. It ignores URLs in code comments and Foundry's `$schema` URLs. If `glint.json` is present, it must be valid; Glint is stricter than the validator and rejects unknown fields at every level. A build that fails shows the reason in Glint Studio, and the current build keeps playing. See [Upload a Build](/help/glint/upload-a-build).
+When you upload a build from the CLI or Glint Studio, Glint inspects the files and runs Package X-Ray, then checks the ZIP itself: `index.html` at the top level, supported file types only, standard compression, no encrypted files or links, no names that clash ignoring capitals, and the 500 MB and 10,000 file limits. It also rejects any file over 1 MB that expands to more than 1,000 times its compressed size. Package X-Ray treats minified production bundles from Vite, Rollup, esbuild, Three.js, Unity, Godot and `glint.js` as normal packaging and doesn't flag them as obfuscated. It ignores URLs in code comments and Foundry's `$schema` URLs. If `glint.json` is present, it must be valid; Glint is stricter than the validator and rejects unknown fields at every level. A build that fails shows the reason in Glint Studio, and the current build keeps playing. When a new build replaces a live one, Glint keeps the previous build available for 1-click rollback during a 48-hour drain retention window. See [Upload a Build](/help/glint/upload-a-build).

@@ -1,51 +1,54 @@
 ---
 title: "Planning Revenue-Sharing Arrangements for Indie Game Projects"
-description: "Define a revenue base, costs, contribution scope, reporting, ownership, and exit terms before agreeing to revenue share on an indie game project."
-keywords: [revenue share, revshare, indie game, copyright, payouts, contract, recoupment, ownership]
+description: "Structure revenue-sharing terms for indie game projects, define revenue bases and deductions, and track splits using Foundry's Terms & Clearance and Split Ledger."
+keywords: [revenue share, revshare, indie game, commercial access agreement, split ledger, terms and clearance, recoupment, ownership]
 ---
 
-## Talk about risk before percentages
+This guide provides a practical checklist for planning revenue-sharing arrangements on indie game projects and explains how Foundry's **Terms & Clearance**, **Commercial Access Agreement**, and **Split Ledger** tools support your workflow. This checklist is for project planning, not legal or tax advice.
 
-Revenue sharing ties pay to future sales. There is no guarantee a game will ship, sell, or pay out. Before negotiating percentages, lay out the work, expected costs, who decides when to ship, and how much risk each person can afford.
+## Define the Revenue Base and Deductions
 
-There is no standard split for a programmer, artist, writer, or designer. Time, existing assets, funding, scope, and project stage all change the numbers, so talk through those details instead of copying a split from the internet. Use this guide as a planning checklist, not a contract or legal advice.
+Before choosing percentages, write down exactly which receipts are shared and in what order deductions apply:
 
-## Define exactly what money is shared
+- **Covered products and channels**: Specify which game, platforms, editions, DLC, bundles, ports, or licensing deals are included.
+- **Deductions before splitting**: List store platform fees, payment processing fees, refunds, chargebacks, sales taxes, and currency conversion costs.
+- **Recoupment rules**: If direct development expenses (such as software, contractors, or marketing) are recouped first, define eligible categories, spending caps, approval rules, and recoupment order.
 
-Name the game, releases, platforms, and kinds of receipts covered. Decide whether downloadable content, bundles, licensing, sponsorship, subscription payments, and a later port are included. Explain how refunds, chargebacks, sales taxes, store fees, payment-processing fees, and currency conversion are treated.
+| Example calculation step | Amount | Notes |
+| --- | --- | --- |
+| Gross receipts | $1,000 | Total sales collected in the reporting period |
+| Less refunds and store fees | -$200 | Documented refunds and platform fees |
+| Less approved recoupment | -$200 | Pre-approved expenses under written cap |
+| Net distributable pool | $600 | Base used to compute percentage shares |
+| Example 20% contributor share | $120 | Illustration only; terms vary by team |
 
-Avoid an unexplained term such as net profit. List each deduction, whether it needs prior approval, and who can inspect the supporting records. If approved development costs are recouped before sharing begins, state which costs qualify, any limit, and the order of recoupment. A change to that order can matter more than a change to the headline split.
+## Tie Shares to Deliverables and Departure Rules
 
-> **Example:** Illustration only: a statement shows $1,000 in receipts, $100 in refunds and $100 in agreed store fees, leaving $800. If the contract then permits $200 of documented recoupment, the sharing pool is $600. A hypothetical 20% share of that pool is $120. Different definitions or deduction order change the result; these figures are not a recommended deal.
+Connect each contributor's share to explicit scope so expectations stay clear if plans shift:
 
-## Connect the share to an explicit contribution
+- State whether shares are fixed, earned per completed milestone, or vested over time.
+- Define post-launch maintenance expectations separately from initial production deliverables.
+- Specify how an early departure, missed milestone, or project cancellation affects earned percentages and the team's right to keep using accepted work.
 
-Spell out deliverables, review steps, hours, and how scope changes work. Agree on whether the share is fixed, earned by milestone, or adjusted if the work changes later, and be clear about what happens if someone misses a milestone or drops out.
+## Clarify Rights, Credit, and Release Decisions
 
-Discuss maintenance and release support separately. Someone who supplies one asset set may not have agreed to provide years of updates. Likewise, a team needs to know whether it may keep using an accepted contribution if that person leaves. Do not assume a label such as collaborator or contractor settles those questions.
+Revenue sharing does not automatically transfer intellectual property ownership. Document who owns or licenses contributed code, art, audio, and writing (including pre-existing tools or assets), how contributors are credited, portfolio permissions, and who holds decision authority for pricing, discounts, ports, and publishing deals. Consult a qualified attorney when drafting copyright assignments or formal contracts.
 
-## Address rights, credit, and decision-making
+## Use Foundry Tools to Record Terms and Track Splits
 
-Specify who owns or licenses the code, art, music, writing, and other contributions, including pre-existing material. List permitted uses, credit, portfolio permissions, and third-party restrictions. Sharing revenue is not a substitute for a clear rights arrangement.
+Foundry provides structured workspace tools to keep records transparent across the project lifecycle:
 
-Copyright law varies by country. In the United States, work-made-for-hire only applies in specific cases, and transferring copyright usually requires a signed written agreement. Have a lawyer review your rights agreement instead of assuming payment transfers ownership automatically. Also decide who can edit, discount, discontinue, or sign a publisher deal for the game.
+1. **Commercial Access Agreement**: Because revenue share is a paid compensation model on Foundry, project owners and contributors complete identity verification and sign the [Commercial Access Agreement](/commercial-access-agreement) before publishing paid roles or accepting paid offers.
+2. **Terms & Clearance**: Store versioned Project Collaboration Terms, track third-party asset provenance, and maintain your project's Credit Roll inside the project workspace's **Terms & Clearance** tab. See [Projects and Collaboration](/help/foundry/projects-and-collaboration).
+3. **Co-Creator Revenue Splits & Net Ledger**: When selling on the Marketplace, define co-creator split percentages on your product and export itemized net revenue statements from your **Split Ledger** to calculate collaborator payouts transparently. See [Storefront Tools and Analytics](/help/foundry/storefront-tools-and-analytics).
 
-## Make reporting and payment workable
+Foundry's platform agreements and Split Ledger support record-keeping and transparency, but do not replace a standalone legal contract signed between teammates.
 
-Agree on who gets store statements, who calculates payouts, how often reports go out, payment timing, currency, payment method, and how mistakes get fixed. Make sure contributors can check records and flag numbers they disagree with, and keep bank and tax details in private channels.
+## Related Links and Sources
 
-Plan for late store payouts, refunds after you have already paid out, moving the project to a new company, or a teammate going unreachable. Tax, labor, and payment rules still apply regardless of what your team calls the arrangement, so check local rules with a professional instead of relying on payout tools alone.
-
-## Record the agreement and revisit it deliberately
-
-Write down the agreed definitions and review them together before work starts. Include how changes are approved, how a contributor leaves, what survives departure, what happens if the project ends, and how disagreements are handled. Do not silently edit a shared document after someone has accepted a different version.
-
-Foundry helps you post roles and talk through the work, and you only need to sign the Commercial Access Agreement when a feature requires it. A Foundry account or checkbox does not replace a written revenue-share contract between teammates.
-
-## Related Links & Sources
-
-- [Prepare a project for collaborators](/help/foundry/starting-project)
-- [Read the Commercial Access Agreement](/commercial-access-agreement)
-- [Explore public projects](/projects)
+- [Commercial Access Agreement](/commercial-access-agreement)
+- [Storefront Tools and Analytics](/help/foundry/storefront-tools-and-analytics)
+- [Projects and Collaboration](/help/foundry/projects-and-collaboration)
+- [How to Start a Collaborative Project](/help/foundry/starting-project)
 - [U.S. Copyright Office: Works Made for Hire](https://www.copyright.gov/circs/circ30.pdf)
 - [U.S. Copyright Office: Copyright Ownership and Transfer](https://www.copyright.gov/title17/92chap2.html)

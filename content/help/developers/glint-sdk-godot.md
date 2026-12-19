@@ -9,8 +9,10 @@ The Godot adapter connects a Godot 4.3 or later Web export to the Glint SDK. It 
 ## What's in the Adapter
 
 ```bash
-glint init godot godot-adapter
+npx @foundry-ykims/foundry glint init godot godot-adapter
 ```
+
+If `@foundry-ykims/foundry` is installed globally, you can run `glint ...` directly instead of prefixing with `npx @foundry-ykims/foundry`.
 
 | File | What it is |
 | --- | --- |
@@ -214,11 +216,11 @@ See [Multiplayer Rooms](/help/developers/glint-sdk-api#multiplayer-rooms) for wh
 3. Preview and validate the export:
 
 ```bash
-glint preview build
-glint validate build
+npx @foundry-ykims/foundry glint preview build
+npx @foundry-ykims/foundry glint validate build
 ```
 
-4. Zip the contents of `build/` with standard ZIP compression and upload it in Glint Studio. Don't pre-compress the exported files; Glint compresses them with Brotli on upload. See [Uncompressed Export and Brotli Repackaging](/help/developers/glint-sdk-platform-rules#uncompressed-export-and-brotli-repackaging).
+4. Upload the build either directly from the terminal with `npx @foundry-ykims/foundry glint publish build --interactive`, or zip the contents of `build/` with standard ZIP compression and upload it in Glint Studio. Don't pre-compress the exported files; Glint compresses them with Brotli on upload. See [Uncompressed Export and Brotli Repackaging](/help/developers/glint-sdk-platform-rules#uncompressed-export-and-brotli-repackaging).
 
 > [!NOTE]
 > The validator scans HTML and JavaScript, not GDScript inside the `.pck`. An online Godot game shows warning [GL014](/help/developers/glint-sdk-cli#gl014) even when it handles `host_changed`.

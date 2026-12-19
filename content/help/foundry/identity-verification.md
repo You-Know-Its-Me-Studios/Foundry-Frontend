@@ -1,40 +1,40 @@
 ---
 title: "Identity Verification"
-description: "When Foundry needs a verified identity, how to verify with a government ID and a live selfie through Didit, what each status means, and what data Foundry keeps."
+description: "When Foundry needs a verified identity, how to verify with a government ID and live selfie through Didit, what each status means, and what data Foundry keeps."
 keywords: [id verification, kyc, didit, government id, selfie, liveness, verify identity, biometric]
 ---
 
-Some Foundry features need a verified identity. Foundry's verification partner, Didit, checks a government-issued photo ID and a live selfie to confirm who you are. If you don't use those features, you don't need to verify.
+Some Foundry features require a verified identity. Foundry's verification partner, Didit, checks a government-issued photo ID and a live selfie to confirm who you are. If you do not use these features, you do not need to verify.
 
 ## When You Need a Verified Identity
 
 | Feature | Notes |
 | --- | --- |
-| Selling paid Marketplace products | Also needs the Marketplace Seller Agreement and payment setup. See [Selling and Storefronts](/help/foundry/selling-and-storefronts). |
-| Publishing paid courses and other paid learning | Also needs payment setup. See [Courses](/help/foundry/courses). |
-| Signing the Commercial Access Agreement | Required to publish a project with paid roles, take one over or join one. |
-| Playing, downloading or buying anything rated Adult (18+) | See [Content Ratings](/help/foundry/content-ratings). |
-| Earning Proofline | A verified identity is the first milestone. See [Profiles and Proofline](/help/foundry/profiles-and-proofline). |
+| Selling paid Marketplace products | Also requires accepting the [Foundry Creator Payout Agreement](/marketplace/seller-agreement) and Stripe Connect setup in [Commercial Onboarding](/workspace/commercial-onboarding). See [Selling and Storefronts](/help/foundry/selling-and-storefronts). |
+| Publishing paid courses, paid Glint games, and other paid creator payouts | Also requires accepting the Foundry Creator Payout Agreement and Stripe Connect setup. See [Courses](/help/foundry/courses) and [Payouts and Refunds](/help/foundry/payouts-and-refunds). |
+| Signing the Commercial Access Agreement | Required to publish a project with paid roles, take one over, or apply to and join one. |
+| Playing, downloading, or buying anything rated Adult (18+) | See [Content Ratings](/help/foundry/content-ratings). |
+| Earning Proofline | A verified identity is the first Proofline milestone. See [Profiles and Proofline](/help/foundry/profiles-and-proofline). |
 
-Free storefronts, free products and free courses don't need a verified identity. When a task needs one, Foundry shows the verification step inside that task, on the same page.
+Free storefronts, free products, free courses, and free Glint games do not require identity verification. When a task requires verification, Foundry presents the step inline or routes you to [Commercial Onboarding](/workspace/commercial-onboarding).
 
 ## What You Need
 
-- A valid government-issued photo ID. Only adult government IDs are approved.
+- A valid, unexpired government-issued photo ID. Only adult government IDs are approved.
 - A working, uncovered camera.
-- A few minutes to take photos of your ID and a quick live selfie check.
-- A verified email.
+- A few minutes to photograph your ID and complete a live selfie check.
+- A verified email address.
 
-You don't type in your legal name. Didit reads what it needs from the ID.
+You do not type in your legal name. Didit reads the required details directly from your ID.
 
 ## Verify Your Identity
 
-1. Open [Security](/workspace/security#identity) and find **Identity Verification**.
-2. Read the consent statement, which explains what Didit collects and when it is deleted, with links to the [Biometric Data Policy](/biometric-data-policy) and Didit's privacy policy.
-3. Check the box to agree, then choose **Continue**.
-4. Didit's verification opens inside the page. Follow its prompts to photograph your ID and take the live selfie.
+1. Open [Security](/workspace/security) and find **Identity Verification** (or start from [Commercial Onboarding](/workspace/commercial-onboarding)).
+2. Read the consent statement explaining what Didit collects and when it is deleted, with links to the [Biometric Data Policy](/biometric-data-policy) and Didit's privacy policy.
+3. Check the consent box, then choose **Continue**.
+4. Didit opens inside the page. Follow the prompts to photograph your ID and complete the live selfie.
 
-Verification usually takes a few minutes. When it is approved, the card shows **Your identity is verified.** Choose **Cancel** to stop a verification that is open. Closing it doesn't count as a declined check.
+Verification usually completes within a few minutes. Once approved, the card displays **Your identity is verified.** Choose **Cancel** to close an open check without recording a decline.
 
 > [!NOTE]
 > Nothing is captured until you check the consent box. Foundry records which version of the consent statement you agreed to and when.
@@ -43,29 +43,29 @@ Verification usually takes a few minutes. When it is approved, the card shows **
 
 | Status | What it means | What to do |
 | --- | --- | --- |
-| Not Verified | You haven't started. | Choose **Continue** to begin. |
-| Verification Pending | A verification is started but not finished. | Choose **Continue Verification** to pick up where you left off. |
+| Not Verified | You have not started verification. | Choose **Continue** to begin. |
+| Verification Pending | A check was started but not finished. | Choose **Continue Verification** to resume. |
 | Identity Under Review | Your check is being reviewed. | Choose **Check Verification** later to see the result. |
-| Identity Verified | Your identity is verified. | Nothing. The features above are open to you. |
+| Identity Verified | Your identity is verified. | Nothing further needed. |
 | Verification Declined | The check was not approved. | Start a new verification from the same card. |
-| Verification Expired | The verification ran out of time before it finished. | Start a new verification. |
+| Verification Expired | The check timed out before finishing. | Start a new verification. |
 | Verification Revoked | Foundry withdrew the verification. | Contact [support@joinfoundry.xyz](mailto:support@joinfoundry.xyz). |
 
 ## What Foundry Keeps
 
-- Didit collects and processes the ID images, the selfie, the liveness check data and the face data for Foundry.
-- Foundry receives only the verification result and check references, and keeps an encrypted record of them. Foundry never receives or stores your images or face data.
-- Didit permanently deletes each verification within 30 days after the decision. If you start and don't finish, what was captured is deleted within 30 days after you started.
-- None of it is sold or used for anything other than confirming you are the person on the ID.
+- Didit collects and processes the ID images, selfie, liveness check data, and face data on Foundry's behalf.
+- Foundry receives only the verification decision and check references, storing an encrypted record of them. Foundry never receives or stores your ID images or face data.
+- Didit permanently deletes each verification within 30 days after the decision, or within 30 days of starting an unfinished check.
+- Verification data is never sold or used for any purpose other than confirming your identity.
 
-The [Biometric Data Policy](/biometric-data-policy) has the full retention schedule, and [Privacy and Your Data](/help/foundry/privacy-and-your-data) covers how to make requests about your data.
+Read the [Biometric Data Policy](/biometric-data-policy) for the full retention schedule, and [Privacy and Your Data](/help/foundry/privacy-and-your-data) for how to submit data requests.
 
 ## Verification and Signing Agreements
 
-Verifying your identity never signs an agreement. When a task needs the Commercial Access Agreement, you review it and check **I have read and agree to the Foundry Commercial Access Agreement. I consent to sign it electronically.**, then choose **Sign Commercial Access Agreement**.
+Verifying your identity never signs an agreement automatically. When a workflow requires the Commercial Access Agreement or the [Foundry Creator Payout Agreement](/marketplace/seller-agreement), you review the terms, check the electronic consent box, and submit your signature explicitly.
 
-Your accepted and signed agreements are listed on the [Agreements](/workspace/agreements) page of your account, where you can **View** or **Download** each one.
+Your accepted and signed agreements appear in **Privacy & agreements** ([/workspace/privacy](/workspace/privacy)), which also opens when you visit [/workspace/agreements](/workspace/agreements). From there you can **View** or **Download** each agreement.
 
 ## Verification and Your Profile
 
-Once you're verified, your public profile's Proofline strip shows **ID-Verified**. Once all Proofline milestones are met, **Proofline Approved** appears across your profile and Package X-Ray cards. See [Security & Trust](/help/foundry/security-and-trust#privacy-first-identity-verification) for more on how Foundry handles verification and privacy.
+Once verified, your public profile's Proofline strip displays **ID-Verified**. Once all four Proofline milestones are met, **Proofline Approved** appears across your profile, storefront, and Package X-Ray cards. See [Security & Trust](/help/foundry/security-and-trust#privacy-first-identity-verification) for how Foundry handles verification and privacy.

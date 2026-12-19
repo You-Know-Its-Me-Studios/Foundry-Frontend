@@ -14,7 +14,11 @@ Foundry's public MCP address needs no account and no sign-in:
 https://api.joinfoundry.xyz/mcp/public
 ```
 
-Add it to your client the same way as the signed-in address, without the sign-in step:
+Add it to your client the same way as the signed-in address, without the sign-in step, or run `npx @foundry-ykims/foundry mcp --write` to create or merge `.mcp.json` with both `foundry-public` and `foundry`:
+
+```bash tab="Project .mcp.json"
+npx @foundry-ykims/foundry mcp --write
+```
 
 ```bash tab="Claude Code"
 claude mcp add --transport http glint https://api.joinfoundry.xyz/mcp/public
@@ -54,7 +58,7 @@ When you're signed in to the account address (`https://api.joinfoundry.xyz/mcp`)
 | `glint_list_my_games` | `marketplace:read` or `marketplace:write` | Lists all games you manage in Glint Studio (drafts and published), with IDs, slugs, revisions, build/cover status, and Studio URLs. |
 | `glint_studio_game_config` | `marketplace:read` or `marketplace:write` | Reads one game's revision, metadata, real achievement keys, leaderboard IDs and score bounds, live/pending build status, Package X-Ray findings, and exact `publishChecklist`. |
 | `glint_create_game` | `marketplace:write` | Creates a new Glint Studio draft game (`title`, optional `slug`). |
-| `glint_update_game` | `marketplace:write` | Updates title, slug (before first publish), description, genres, controls, orientation, price, cover/screenshot media IDs, and patch notes. |
+| `glint_update_game` | `marketplace:write` | Updates title, slug (before first publish), description, genres, controls, orientation, `mobileOptimized`, `advanced` (threads flag), price, cover/screenshot media IDs, and patch notes. |
 | `glint_upsert_achievement` | `marketplace:write` | Creates or updates an achievement definition in Glint Studio to match `sdk.achievements.unlock(key)`. |
 | `glint_upsert_leaderboard` | `marketplace:write` | Creates or updates a leaderboard definition in Glint Studio to match `sdk.leaderboards.submit(key, score)`. |
 
@@ -90,7 +94,7 @@ Following `SKILL.md`, your agent will:
 
 1. Check that you are using the latest `@foundry-ykims/foundry` (via `npx @foundry-ykims/foundry glint ...`, `npx --yes --prefer-online @foundry-ykims/foundry@latest glint ...`, or by updating with `npm install @foundry-ykims/foundry@latest`).
 2. Run `glint publish --inspect --json` to read `glint.json`, locate your build folder, check existing Glint Studio games, and scan for cover and screenshot images (including checking Glint's `16:10`, minimum `640x400` cover requirement).
-3. Ask for any missing details: whether this is a new game or an update, title, semver version, short description, 1 to 3 genres, controls, orientation, free or paid pricing, and whether to use project images for the cover and screenshots or upload them manually on the site.
+3. Ask for any missing details: whether this is a new game or an update, title, semver version, short description, 1 to 3 genres, controls, orientation, whether the game is **Optimized for Mobile** (or Desktop Only), free or paid pricing, and whether to use project images for the cover and screenshots or upload them manually on the site.
 4. Update `glint.json`, run `glint validate --json` (fixing any blocking `GL001`-`GL014` errors), and run `glint publish ... --json` to create or update the game, upload media and the build ZIP, and wait for Package X-Ray and Brotli inspection.
 5. Return a direct Glint Studio link (`https://joinfoundry.xyz/glint/studio/games/<gameId>`; the game is also in the **Releases** list at `https://joinfoundry.xyz/glint/studio`) and list what's left to finish in Glint Studio, such as content rating, rights confirmation or a cover image.
 

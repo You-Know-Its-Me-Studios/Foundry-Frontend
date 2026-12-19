@@ -10,7 +10,6 @@ import { Link } from "../components/ApplicationNavigation";
 import { TheaterModeButton, useShellRail } from "../components/shell";
 import { alloyPath } from "../domain/origins";
 import { brandedTitle, foundryPageLabel } from "../domain/page-title";
-import { BUILD_TOGETHER_ENABLED } from "./featureFlags";
 import "./creator-platform.css";
 
 export type CreatorSurfaceKey =
@@ -31,10 +30,6 @@ const NAV_ITEMS: { key: CreatorSurfaceKey; label: string; to: string }[] = [
   { key: "series", label: "Weekly episodes", to: "/series" },
   { key: "sprints", label: "Micro-Sprints", to: "/sprints" },
 ];
-
-const VISIBLE_NAV_ITEMS = NAV_ITEMS.filter(
-  (item) => item.key !== "build-together" || BUILD_TOGETHER_ENABLED
-);
 
 export function formatMoneyCents(cents: number): string {
   const dollars = cents / 100;
@@ -159,7 +154,7 @@ export function CreatorShell({
           <div ref={subnavRef} className="cp-subnav" role="region" aria-label="Live formats">
             <div className="cp-subnav-inner">
               <nav className="cp-subnav-tabs" aria-label="Live format tabs">
-                {VISIBLE_NAV_ITEMS.map((item) => (
+                {NAV_ITEMS.map((item) => (
                   <Link
                     key={item.key}
                     to={item.to}

@@ -1,10 +1,10 @@
 ---
 title: "Manifest Reference"
-description: "Every field of glint.json version 1: type, whether it's required, allowed values, defaults, examples, and how Glint and the validator use it."
+description: "Every field of glint.json: types, required values, defaults, examples, schema versions 1 and 2, and how Glint and the validator use the manifest."
 keywords: [glint.json, manifest, schema, schemaVersion, json schema, engine, orientation, aspect ratio, capabilities, threads, multiplayer, devMock]
 ---
 
-`glint.json` describes your game to Glint: its name and version, engine, display and inputs, multiplayer settings and the browser features it needs. This page documents every field of version 1. The JSON Schema is published at [https://joinfoundry.xyz/schemas/glint-manifest-v1.json](https://joinfoundry.xyz/schemas/glint-manifest-v1.json).
+`glint.json` describes your game to Glint: its name and version, engine, display and inputs, multiplayer settings and the browser features it needs. Version `1` is standard for Glint games, with its JSON Schema published at [https://joinfoundry.xyz/schemas/glint-manifest-v1.json](https://joinfoundry.xyz/schemas/glint-manifest-v1.json). The validator also supports `schemaVersion: 2` using [https://joinfoundry.xyz/schemas/glint-manifest-v2.json](https://joinfoundry.xyz/schemas/glint-manifest-v2.json).
 
 ## Where the File Goes
 
@@ -79,8 +79,8 @@ The manifest from the `multiplayer-ts` starter:
 
 | Field | Type | Required | Allowed values | Default |
 | --- | --- | --- | --- | --- |
-| `$schema` | string (URL) | No | `https://joinfoundry.xyz/schemas/glint-manifest-v1.json` | None |
-| `schemaVersion` | number | Yes | `1` | None |
+| `$schema` | string (URL) | No | `https://joinfoundry.xyz/schemas/glint-manifest-v1.json` (standard) or `https://joinfoundry.xyz/schemas/glint-manifest-v2.json` (for v2) | None |
+| `schemaVersion` | number | Yes | `1` (standard for Glint games) or `2` | None |
 | `name` | string | Yes | 2 to 120 characters | None |
 | `version` | string | Yes | Semantic version: `1.0.0`, or with a pre-release tag like `1.2.0-beta.1` | None |
 | `entry` | string | No | `"index.html"` only | `"index.html"` |
@@ -91,7 +91,7 @@ The manifest from the `multiplayer-ts` starter:
 | `capabilities` | object | No | See [capabilities](#capabilities) | All `false` |
 | `sdk` | object | No | See [sdk](#sdk) | `{ "features": [] }` |
 
-No other top-level fields are allowed. `version` takes three numbers separated by dots and an optional `-` tag of letters, digits, dots and hyphens; build metadata such as `+build.5` isn't accepted.
+No other top-level fields are allowed in version 1 (`schemaVersion: 2` is accepted by the schema validator when using the v2 schema URL above). `version` takes three numbers separated by dots and an optional `-` tag of letters, digits, dots and hyphens; build metadata such as `+build.5` isn't accepted.
 
 ## display
 
@@ -109,12 +109,15 @@ No other top-level fields are allowed. `version` takes three numbers separated b
 | `supported` | array of strings | 1 to 4 of `keyboard`, `mouse`, `gamepad`, `touch` | `["keyboard"]` |
 | `primary` | string | One of `keyboard`, `mouse`, `gamepad`, `touch` | `"keyboard"` |
 | `touchPlayable` | boolean | `true` if the game is fully playable by touch | `false` |
-| `mobileOptimized` | boolean | `true` when the game works well on phone screens with touch controls. It stays playable on desktop. Adds the **Optimized for Mobile** tag on Glint. | Falls back to `touchPlayable` on draft uploads |
+| `mobileOptimized` | boolean | `true` when the game works well on phone screens with touch controls. It stays playable on desktop and adds the **Optimized for Mobile** tag on Glint. Omitting it (or setting `false`) defaults the game to **Desktop Only**, which hides and blocks it on mobile web and the mobile app. | `false` (falls back to `touchPlayable` on draft uploads) |
 | `gamepad` | object | Optional controller setup and default remappable actions (see `inputs.gamepad` below) | None |
+
+> [!WARNING]
+> Leaving `inputs.mobileOptimized` unset (and `touchPlayable` false) leaves your game as **Desktop Only**, which hides it from mobile listings and blocks mobile web and app launches. Set `inputs.mobileOptimized: true` (or choose **Mobile Only** in Glint Studio) if mobile players should be able to launch it.
 
 ### inputs.gamepad
 
-Declare named controller actions to show your default controls on the game page. Players can rebind them in the game or in the **Controller** section of Foundry Account Settings.
+Declare named controller actions to show your default controls on the game page. Players can rebind them in the game or in the **Controller** section of [Glint Settings](/glint/account).
 
 | Field | Type | Allowed values | Default |
 | --- | --- | --- | --- |
